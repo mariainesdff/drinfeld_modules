@@ -24,7 +24,6 @@ def SkAddMonoidAlgebra (φ : G → k → k) :=
 
 @[inherit_doc]
 scoped[SkAddMonoidAlgebra] notation:9000 k:max "[" G ";" φ "]" => SkAddMonoidAlgebra k G φ
-
 namespace SkAddMonoidAlgebra
 
 instance inhabited : Inhabited k[G;φ] :=
@@ -53,57 +52,7 @@ variable {k G}
 
 noncomputable section
 
-variable [Semiring k] {φ : G → k → k} [NonUnitalNonAssocSemiring R]
-
-abbrev single (a : G) (b : k) : k[G;φ] := @Finsupp.single _ _ _ a b
-
-theorem single_zero (a : G) : (single a 0 : k[G;φ]) = 0 := Finsupp.single_zero a
-
-theorem single_add (a : G) (b₁ b₂ : k) : @single k G _ φ a (b₁ + b₂) = single a b₁ + single a b₂ :=
-  Finsupp.single_add a b₁ b₂
-
-@[simp]
-theorem sum_single_index [AddCommMonoid N] {a : G} {b : k} {h : G → k → N} (h_zero : h a 0 = 0) :
-    (@single k G _ φ a b).sum h = h a b := Finsupp.sum_single_index h_zero
-
-@[simp]
-theorem sum_single (f : k[G;φ]) : f.sum single = f :=
-  Finsupp.sum_single f
-
-theorem single_apply {a a' : G} {b : k} [Decidable (a = a')] :
-    @single k G _ φ a b a' = if a = a' then b else 0 :=
-  Finsupp.single_apply
-
-@[simp]
-theorem single_eq_zero {a : G} {b : k} : @single k G _ φ a b = 0 ↔ b = 0 := Finsupp.single_eq_zero
-
-abbrev mapDomain {G' : Type*} (f : G → G') (v : k[G;φ]) : k[G'] :=
-  Finsupp.mapDomain f v
-
-theorem mapDomain_sum {k' G' : Type*} [Semiring k'] {φ': G → k' → k'} {f : G → G'}
-    {s : SkAddMonoidAlgebra k' G (φ')} {v : G → k' → k[G;φ]} :
-    mapDomain f (s.sum v) = s.sum fun a b => mapDomain f (v a b) :=
-  Finsupp.mapDomain_sum
-
-theorem mapDomain_single {G' : Type*} {φ'': G' → k → k} {f : G → G'} {a : G} {b : k} :
-    mapDomain f (@single k G _ φ a b) = @single k G' _ φ'' (f a) b :=
-  Finsupp.mapDomain_single
-
-/-- A non-commutative version of `AddMonoidAlgebra.lift`: given an additive homomorphism
-`f : k →+ R` and a map `g : Multiplicative G → R`, returns the additive
-homomorphism from `k[G]` such that `liftNC f g (single a b) = f b * g a`. If `f`
-is a ring homomorphism and the range of either `f` or `g` is in center of `R`, then the result is a
-ring homomorphism.  If `R` is a `k`-algebra and `f = algebraMap k R`, then the result is an algebra
-homomorphism called `AddMonoidAlgebra.lift`. -/
-def liftNC (f : k →+ R) (g : Multiplicative G → R) : k[G] →+ R :=
-  Finsupp.liftAddHom fun x : G => (AddMonoidHom.mulRight (g <| Multiplicative.ofAdd x)).comp f
-
-@[simp]
-theorem liftNC_single (f : k →+ R) (g : Multiplicative G → R) (a : G) (b : k) :
-    liftNC f g (@single k G _ φ a b)  = f b * g (Multiplicative.ofAdd a) :=
-  Finsupp.liftAddHom_apply_single _ _ _
-
-end
+variable [Semiring k] (φ : G → k → k) [NonUnitalNonAssocSemiring R]
 
 noncomputable section Mul
 
@@ -118,6 +67,10 @@ So we create a map `toFun'` that returns the map.
 Is this the right way to do it?
 Finally, should this be a `def` or a `lemma`? -/
 def toFun' (φ : G → k →+ k) (a : G) (b : k): k := φ a b
+-- Q: could we coerce using mathlib lemmas directly?
+
+
+-- k →+ k so that left_distrib holds
 
 /-- The product of `f g : k[G;φ]` is the finitely supported function
   whose value at `a` is the sum of `f x * g y` over all pairs `x, y`
@@ -125,7 +78,7 @@ def toFun' (φ : G → k →+ k) (a : G) (b : k): k := φ a b
   polynomials where `α` is the additive monoid of monomial exponents.) -/
 instance hasMul : Mul k[G; toFun' φ] :=
   ⟨fun f g => Finsupp.sum f
-    (fun a₁ b₁ => Finsupp.sum g fun a₂ b₂ => single (a₁ + a₂) (b₁ * (φ a₁ b₂)))⟩
+    (fun a₁ b₁ => Finsupp.sum g fun a₂ b₂ => AddMonoidAlgebra.single (a₁ + a₂) (b₁ * (φ a₁ b₂)))⟩
 
 theorem mul_def {f g : k[G; toFun' φ]} :
     f * g = f.sum fun a₁ b₁ => g.sum fun a₂ b₂ => single (a₁ + a₂) (b₁ * (φ a₁ b₂)) :=
@@ -188,11 +141,9 @@ noncomputable section One
 
 variable [Semiring k] [Zero G] [NonAssocSemiring R] {φ : G → k → k}
 
-instance one : One k[G;φ] :=
-  ⟨single 0 1⟩
+instance one : One k[G;φ] := ⟨AddMonoidAlgebra.single 0 1⟩
 
-theorem one_def : (1 : k[G;φ]) = single 0 1 :=
-  rfl
+theorem one_def : (1 : k[G;φ]) = AddMonoidAlgebra.single 0 1 := rfl
 
 /-
 @[simp]
@@ -222,6 +173,22 @@ between `G` and `k → k` `(¹)` and the fact that `φ a` is a multiplicative mo
   `φ a₁ (b₂ * (φ a₂ b₃)) =² (φ a₁ b₂) * (φ a₁ (φ a₂ b₃)) =¹ (φ a₁ b₂) * (φ (a₁ + a₂) b₃)`
 so that we only need
 -/
+
+example : Monoid (k → k) := inferInstance
+
+
+variable (H : Type*) [AddMonoid H]
+
+variable (φ : Multiplicative H →* (k → k)) (h : H)
+
+#check (φ h)
+
+variable (prop_H : ∀ h : H, ∀ a b : k, φ h (a * b) = φ h a * φ h b)
+
+-- `φ : Multiplicative G →* (k → k)`
+
+--`φ : G → k →+* k`
+
 /- Why does the previous `toFun'` work here?-/
 instance nonUnitalSemiring : NonUnitalSemiring k[G; toFun' φ] :=
   { SkAddMonoidAlgebra.nonUnitalNonAssocSemiring with
