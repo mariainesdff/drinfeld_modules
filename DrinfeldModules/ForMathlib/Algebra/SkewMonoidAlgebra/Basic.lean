@@ -1,6 +1,6 @@
 import Mathlib.Algebra.MonoidAlgebra.Basic
 
-open AddMonoidAlgebra
+
 
 noncomputable section
 open BigOperators
@@ -12,6 +12,8 @@ open Finsupp hiding single mapDomain
 universe u₁ u₂ u₃ u₄
 
 variable (k : Type u₁) (G : Type u₂) (H : Type*) {R : Type*}
+
+section
 
 variable [Semiring k]
 
@@ -32,12 +34,8 @@ instance inhabited : Inhabited k[G;φ] :=
 instance addCommMonoid : AddCommMonoid k[G;φ] :=
   inferInstanceAs (AddCommMonoid (G →₀ k))
 
--- I am a bit confused why I get `failed to synthesize instance`, I get this error even if I don't
--- modify anything in MonoidAlgebra.
-
 instance instIsCancelAdd [IsCancelAdd k] : IsCancelAdd (SkAddMonoidAlgebra k G φ) :=
     inferInstanceAs (IsCancelAdd (G →₀ k))
-
 
 instance coeFun : CoeFun k[G;φ] fun _ => G → k :=
   Finsupp.coeFun
@@ -49,10 +47,6 @@ end
 namespace SkAddMonoidAlgebra
 
 variable {k G}
-
-noncomputable section
-
-variable [Semiring k] (φ : G → k → k) [NonUnitalNonAssocSemiring R]
 
 noncomputable section Mul
 
@@ -81,7 +75,7 @@ instance hasMul : Mul k[G; toFun' φ] :=
     (fun a₁ b₁ => Finsupp.sum g fun a₂ b₂ => AddMonoidAlgebra.single (a₁ + a₂) (b₁ * (φ a₁ b₂)))⟩
 
 theorem mul_def {f g : k[G; toFun' φ]} :
-    f * g = f.sum fun a₁ b₁ => g.sum fun a₂ b₂ => single (a₁ + a₂) (b₁ * (φ a₁ b₂)) :=
+    f * g = f.sum fun a₁ b₁ => g.sum fun a₂ b₂ => AddMonoidAlgebra.single (a₁ + a₂) (b₁ * (φ a₁ b₂)) :=
   rfl
 
 /- It is here that we need `φ a` to be an additive morphism. (In `left_disctrib`) -/
@@ -91,13 +85,14 @@ instance nonUnitalNonAssocSemiring : NonUnitalNonAssocSemiring k[G; toFun' φ] :
       haveI := Classical.decEq G
       simp only [mul_def]
       refine Eq.trans (congr_arg (sum f) (funext₂ fun a₁ b₁ => sum_add_index ?_ ?_)) ?_ <;>
-      simp only [map_add, map_zero, mul_add, mul_zero, single_add, single_zero,
-       forall_true_iff, sum_add]
+      simp only [map_add, map_zero, mul_add, mul_zero, AddMonoidAlgebra.single_add,
+      AddMonoidAlgebra.single_zero, forall_true_iff, sum_add]
     right_distrib := fun f g h => by
       haveI := Classical.decEq G
       simp only [mul_def]
       refine Eq.trans (sum_add_index ?_ ?_) ?_ <;>
-        simp only [add_mul, zero_mul, single_zero, single_add, forall_true_iff, sum_zero, sum_add]
+        simp only [add_mul, zero_mul, AddMonoidAlgebra.single_zero,
+        AddMonoidAlgebra.single_add, forall_true_iff, sum_zero, sum_add]
     zero_mul := fun f => by
       simp only [mul_def]
       exact sum_zero_index
@@ -114,6 +109,8 @@ instance nonUnitalNonAssocSemiring : NonUnitalNonAssocSemiring k[G; toFun' φ] :
       refine Finsupp.ext fun _ => ?_
       simp only [fun n => Nat.add_comm n 1]
       simp [-nsmul_eq_mul, add_smul] }
+
+end Mul
 
 variable [Semiring R]
 
@@ -136,7 +133,6 @@ end Mul
 -/
 
 
-
 noncomputable section One
 
 variable [Semiring k] [Zero G] [NonAssocSemiring R] {φ : G → k → k}
@@ -156,13 +152,9 @@ end One
 
 section Semigroup
 open Finsupp hiding single mapDomain
-/- Here, I am trying to give the required properties to the map, but this is not what we want.
-The problem is that this is the Monoid of additive morphism.
-We want multiplicative.
-Function composition is written with a `+` (I think?), which is not ideal.-/
-variable [Semiring k] [AddSemigroup G] {φ : AddHom G (AddMonoid.End k)}
 
-def AddHomtoEnd.toFun (φ : AddHom G (AddMonoid.End k)) (a : G) (b : k) : k := φ a b
+variable [Semiring k] [AddSemigroup G] {φ : G → k →+ k}
+variable {hφ : ∀ a₁ a₂ : G, ∀ b₁ b₂ : k, φ a₁ (b₁ * (φ a₂ b₂)) = (φ a₁ b₁) * (φ (a₁ + a₂) b₂)}
 
 /-
 Need the associativity relation. That is, we need that
@@ -172,72 +164,52 @@ Note that this associativity relation follows from the fact that `φ` is a morph
 between `G` and `k → k` `(¹)` and the fact that `φ a` is a multiplicative morphism `(²)`. Indeed we get
   `φ a₁ (b₂ * (φ a₂ b₃)) =² (φ a₁ b₂) * (φ a₁ (φ a₂ b₃)) =¹ (φ a₁ b₂) * (φ (a₁ + a₂) b₃)`
 so that we only need
+
+Finally this also uses `map_add` and `map_zero`.
 -/
 
-example : Monoid (k → k) := inferInstance
-
-
-variable (H : Type*) [AddMonoid H]
-
-variable (φ : Multiplicative H →* (k → k)) (h : H)
-
-#check (φ h)
-
-variable (prop_H : ∀ h : H, ∀ a b : k, φ h (a * b) = φ h a * φ h b)
-
--- `φ : Multiplicative G →* (k → k)`
-
---`φ : G → k →+* k`
-
-/- Why does the previous `toFun'` work here?-/
 instance nonUnitalSemiring : NonUnitalSemiring k[G; toFun' φ] :=
   { SkAddMonoidAlgebra.nonUnitalNonAssocSemiring with
     mul_assoc := fun f g h => by
-      repeat rw [mul_def]
+      simp only [mul_def]
       rw [sum_sum_index]; congr; ext a₁ b₁
       rw [sum_sum_index, sum_sum_index]; congr; ext a₂ b₂
-      rw [sum_sum_index, sum_single_index]; congr; ext a₃ b₃
-      simp only [map_zero, mul_zero, Finsupp.single_zero, Finsupp.sum_single_index]
-      --simp only [map_mul _ b₂ _]
-      --rw [map_mul (φ a₁) b₂ (φ a₂ b₃)]
-      rw [map_add]
-      all_goals simp only [single_zero, single_add, forall_true_iff, add_mul,
+      rw [sum_sum_index, AddMonoidAlgebra.sum_single_index]; congr; ext a₃ b₃
+      rw [AddMonoidAlgebra.sum_single_index, hφ, mul_assoc, add_assoc a₁ a₂ a₃]
+      all_goals simp only [map_zero, map_add, single_zero, single_add, forall_true_iff, add_mul,
         mul_add, zero_mul, mul_zero, sum_zero, sum_add] }
 
 end Semigroup
 
 noncomputable section MulOneClass
 
-variable [Semiring k] [AddZeroClass G] {φ :  G → (Monoid.End k)}
--- {φ' : G → k →+ k}  --
-
-def mytoFun (φ' :  G → (Monoid.End k)) (a : G) (b : k) : k := φ' a b
+variable [Semiring k] [AddZeroClass G] {φ : G → k →+ k}
+variable {hφ_zero : ∀ b : k, ((φ 0) b) = b} {hφ_one : ∀ a : G, (φ a) 1 = 1}
 
 /-
 Needs:
-  - one_mul requires `(φ 0) b₂ = id b₂ = b₂` (`ZeroHom`?)
+  - one_mul requires `(φ 0) b₂ = id b₂ = b₂` (`ZeroHom`?) 
   - mul_one requires `(φ a₁) 1 = 1` (`OneHom`?)
+
+As of now this works but maybe it is better to use what is already in Mathlib :
+  (`ZeroHom`?) (`OneHom`?)
  -/
 
-instance nonAssocSemiring : NonAssocSemiring k[G; mytoFun φ] :=
+instance nonAssocSemiring : NonAssocSemiring k[G; toFun' φ] :=
   { SkAddMonoidAlgebra.nonUnitalNonAssocSemiring with
-    natCast := fun n => single 0 n
+    natCast := fun n => AddMonoidAlgebra.single 0 n
     natCast_zero := by simp
     natCast_succ := fun _ => by simp; rfl
     one_mul := fun f => by
-      simp only [mul_def, one_def, sum_single_index, sum_zero]
-      --simp only
-      simp only [map_zero, AddMonoidHom.zero_apply, mul_zero, Finsupp.single_zero,
-        sum_zero, Finsupp.sum_single_index]
+      simp only [hφ_zero, mul_def, one_def, sum_single_index, zero_mul, single_zero, sum_zero, zero_add,
+        one_mul, AddMonoidAlgebra.sum_single]
     mul_one := fun f => by
-      simp only [mul_def, one_def, sum_single_index, mul_zero, single_zero, Finsupp.sum_zero, add_zero,
-        mul_one, sum_single]
-      simp
-      rw [map_one]
-      simp only [add_zero, map_zero, mul_zero, Finsupp.single_zero, Finsupp.sum_single_index]
+      simp only [hφ_one, mul_def, one_def, sum_single_index, mul_zero, single_zero, sum_zero, add_zero,
+        mul_one, AddMonoidAlgebra.sum_single, map_zero]
        }
 
-theorem nat_cast_def (n : ℕ) : (n : k[G;φ]) = single (0 : G) (n : k) :=
+-- This doesn't get casted
+theorem nat_cast_def (n : ℕ) : (n : k[G; toFun' φ]) = AddMonoidAlgebra.single (0 : G) (n : k) :=
   rfl
 
 end MulOneClass
