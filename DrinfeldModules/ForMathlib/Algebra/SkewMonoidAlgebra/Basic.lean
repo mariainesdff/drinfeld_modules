@@ -47,6 +47,14 @@ namespace SkMonoidAlgebra
 
 variable {k G}
 
+section
+
+variable [Semiring k]
+
+abbrev single (a : G) (b : k) : SkMonoidAlgebra k G := Finsupp.single a b
+
+end
+
 section Mul
 
 variable [Semiring k] [Monoid G] {φ : G → k → k} [MulSemiringAction G k]
@@ -85,6 +93,7 @@ instance nonUnitalNonAssocSemiring : NonUnitalNonAssocSemiring (SkMonoidAlgebra 
 
 variable [Semiring R]
 
+-- Is this true?
 theorem liftNC_mul {g_hom : Type*} [MulHomClass g_hom G R] (f : k →+* R) (g : g_hom)
     (a b : SkMonoidAlgebra k G) (h_comm : ∀ {x y}, y ∈ a.support → Commute (f (b x)) (g y)) :
     MonoidAlgebra.liftNC (f : k →+ R) g (a * b) =
@@ -275,56 +284,69 @@ theorem mul_apply [DecidableEq G] [Monoid G] [MulSemiringAction G k] (f g : SkMo
 
 theorem mul_apply_antidiagonal [Monoid G] (f g : SkMonoidAlgebra k G) [MulSemiringAction G k]
     (x : G) (s : Finset (G × G)) (hs : ∀ {p : G × G}, p ∈ s ↔ p.1 * p.2 = x) :
-    (f * g) x = ∑ p in s, f p.1 * g p.2 := by
+    (f * g) x = ∑ p in s, f p.1 * p.1 • g p.2 := by
   classical exact
-      let F : G × G → k := fun p => if p.1 * p.2 = x then f p.1 * g p.2 else 0
+      let F : G × G → k := fun p => if p.1 * p.2 = x then f p.1 * p.1 • g p.2 else 0
       calc
         (f * g) x = ∑ a₁ in f.support, ∑ a₂ in g.support, F (a₁, a₂) := mul_apply f g x
         _ = ∑ p in f.support ×ˢ g.support, F p := Finset.sum_product.symm
-        _ = ∑ p in (f.support ×ˢ g.support).filter fun p : G × G => p.1 * p.2 = x, f p.1 * g p.2 :=
+        _ = ∑ p in (f.support ×ˢ g.support).filter fun p : G × G => p.1 * p.2 = x, f p.1 * p.1 • g p.2 :=
           (Finset.sum_filter _ _).symm
-        _ = ∑ p in s.filter fun p : G × G => p.1 ∈ f.support ∧ p.2 ∈ g.support, f p.1 * g p.2 :=
+        _ = ∑ p in s.filter fun p : G × G => p.1 ∈ f.support ∧ p.2 ∈ g.support, f p.1 * p.1 • g p.2 :=
           (sum_congr
             (by
               ext
               simp only [mem_filter, mem_product, hs, and_comm])
             fun _ _ => rfl)
-        _ = ∑ p in s, f p.1 * g p.2 :=
+        _ = ∑ p in s, f p.1 * p.1 • g p.2 :=
           sum_subset (filter_subset _ _) fun p hps hp => by
             simp only [mem_filter, mem_support_iff, not_and, Classical.not_not] at hp ⊢
             by_cases h1 : f p.1 = 0
             · rw [h1, zero_mul]
-            · rw [hp hps h1, mul_zero]
+            · rw [hp hps h1, smul_zero, mul_zero]
 
+
+/- Here, I needed to add an abbrev for `SkMonoidAlgebra.single` because I didn't know
+  any other way for lean to chose the multiplication from `SkMonoidAlgebra` and
+  not `MonoidAlgebra`. -/
 @[simp]
 theorem single_mul_single [Monoid G] [MulSemiringAction G k] {a₁ a₂ : G} {b₁ b₂ : k} :
-    MonoidAlgebra.single a₁ b₁ * MonoidAlgebra.single a₂ b₂ =
-    MonoidAlgebra.single (a₁ * a₂) (b₁ * a₁ • b₂) := by
-  rw [← mul_def]
+    (SkMonoidAlgebra.single a₁ b₁) * (SkMonoidAlgebra.single a₂ b₂) =
+    MonoidAlgebra.single (a₁ * a₂) (b₁ * a₁ • b₂) :=
+  (sum_single_index (by simp only [zero_mul, MonoidAlgebra.single_zero, sum_zero])).trans
+    (sum_single_index (by rw [smul_zero, mul_zero, MonoidAlgebra.single_zero]))
 
-  --(sum_single_index (by simp only [zero_mul, MonoidAlgebra.single_zero, sum_zero])).trans
-  --  (sum_single_index (by rw [mul_zero, MonoidAlgebra.single_zero]))
-
+-- This looks like prod a^i b^(i+1)
+-- Xavier: Do we care about this?
 @[simp]
-theorem single_pow [Monoid G] {a : G} {b : k} : ∀ n : ℕ, single a b ^ n = single (a ^ n) (b ^ n)
+theorem single_pow [Monoid G] [MulSemiringAction G k] {a : G} {b : k} : ∀ n : ℕ,
+    (single a b) ^ n = single (a ^ n) (b * (a • b)^ n)
   | 0 => by
     simp only [pow_zero]
+    simp
     rfl
-  | n + 1 => by simp only [pow_succ, single_pow n, single_mul_single]
+  | n + 1 => by
+    simp only [pow_succ, single_pow n, single_mul_single]
+    simp only [smul_mul', smul_pow']
+
 
 section
 
+open Finsupp
+
 /-- Like `Finsupp.mapDomain_zero`, but for the `1` we define in this file -/
 @[simp]
-theorem mapDomain_one {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [One α] [One α₂]
-    {F : Type*} [OneHomClass F α α₂] (f : F) :
-    (mapDomain f (1 : MonoidAlgebra β α) : MonoidAlgebra β α₂) = (1 : MonoidAlgebra β α₂) := by
+theorem mapDomain_one {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [Monoid α] [Monoid α₂]
+    {F : Type*} [MonoidHomClass F α α₂] (f : F)
+    [MulSemiringAction α β] [MulSemiringAction α₂ β] :
+    (mapDomain f (1 : SkMonoidAlgebra β α) : SkMonoidAlgebra β α₂) =
+    (1 : SkMonoidAlgebra β α₂) := by
   simp_rw [one_def, mapDomain_single, map_one]
-#align monoid_algebra.map_domain_one MonoidAlgebra.mapDomain_one
 
 /-- Like `Finsupp.mapDomain_add`, but for the convolutive multiplication we define in this file -/
-theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [Mul α] [Mul α₂]
-    {F : Type*} [MulHomClass F α α₂] (f : F) (x y : MonoidAlgebra β α) :
+theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [Monoid α] [Monoid α₂]
+    [MulSemiringAction α β] [MulSemiringAction α₂ β]
+    {F : Type*} [MonoidHomClass F α α₂] (f : F) (x y : SkMonoidAlgebra β α) :
     mapDomain f (x * y) = mapDomain f x * mapDomain f y := by
   simp_rw [mul_def, mapDomain_sum, mapDomain_single, map_mul]
   rw [Finsupp.sum_mapDomain_index]
@@ -335,71 +357,58 @@ theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [M
     · simp [mul_add]
   · simp
   · simp [add_mul]
-#align monoid_algebra.map_domain_mul MonoidAlgebra.mapDomain_mul
 
 variable (k G)
 
+-- Note theses are not magmas but rather Monoids
 /-- The embedding of a magma into its magma algebra. -/
 @[simps]
-def ofMagma [Mul G] : G →ₙ* MonoidAlgebra k G where
+def ofMagma [Monoid G] [MulSemiringAction G k] : G →ₙ* SkMonoidAlgebra k G where
   toFun a := single a 1
-  map_mul' a b := by simp only [mul_def, mul_one, sum_single_index, single_eq_zero, mul_zero]
-#align monoid_algebra.of_magma MonoidAlgebra.ofMagma
-#align monoid_algebra.of_magma_apply MonoidAlgebra.ofMagma_apply
+  map_mul' a b := by simp only [single_mul_single, smul_one, mul_one]
 
 /-- The embedding of a unital magma into its magma algebra. -/
 @[simps]
-def of [MulOneClass G] : G →* MonoidAlgebra k G :=
+def of [Monoid G] [MulSemiringAction G k]: G →* SkMonoidAlgebra k G :=
   { ofMagma k G with
     toFun := fun a => single a 1
     map_one' := rfl }
-#align monoid_algebra.of MonoidAlgebra.of
-#align monoid_algebra.of_apply MonoidAlgebra.of_apply
 
 end
 
-theorem smul_of [MulOneClass G] (g : G) (r : k) : r • of k G g = single g r := by
+theorem smul_of [Monoid G] [MulSemiringAction G k] (g : G) (r : k) : r • of k G g = single g r := by
   -- Porting note: Was `simp`.
   rw [of_apply, smul_single', mul_one]
-#align monoid_algebra.smul_of MonoidAlgebra.smul_of
 
-theorem of_injective [MulOneClass G] [Nontrivial k] :
+theorem of_injective [Monoid G] [MulSemiringAction G k] [Nontrivial k] :
     Function.Injective (of k G) := fun a b h => by
   simpa using (single_eq_single_iff _ _ _ _).mp h
-#align monoid_algebra.of_injective MonoidAlgebra.of_injective
 
 /-- `Finsupp.single` as a `MonoidHom` from the product type into the monoid algebra.
 
 Note the order of the elements of the product are reversed compared to the arguments of
 `Finsupp.single`.
+Xavier : this is removed; here it is not a MulHom.
 -/
-@[simps]
-def singleHom [MulOneClass G] : k × G →* MonoidAlgebra k G where
-  toFun a := single a.2 a.1
-  map_one' := rfl
-  map_mul' _a _b := single_mul_single.symm
-#align monoid_algebra.single_hom MonoidAlgebra.singleHom
-#align monoid_algebra.single_hom_apply MonoidAlgebra.singleHom_apply
 
-theorem mul_single_apply_aux [Mul G] (f : MonoidAlgebra k G) {r : k} {x y z : G}
-    (H : ∀ a, a * x = z ↔ a = y) : (f * single x r) z = f y * r := by
+theorem mul_single_apply_aux [Monoid G] [MulSemiringAction G k] (f : SkMonoidAlgebra k G) {r : k}
+    {x y z : G} (H : ∀ a, a * x = z ↔ a = y) : (f * single x r) z = f y * y • r := by
   classical exact
       have A :
         ∀ a₁ b₁,
-          ((single x r).sum fun a₂ b₂ => ite (a₁ * a₂ = z) (b₁ * b₂) 0) =
-            ite (a₁ * x = z) (b₁ * r) 0 :=
+          ((single x r).sum fun a₂ b₂ => ite (a₁ * a₂ = z) (b₁ * a₁ • b₂) 0) =
+            ite (a₁ * x = z) (b₁ * a₁ • r) 0 :=
         fun a₁ b₁ => sum_single_index <| by simp
       calc
-        (HMul.hMul (β := MonoidAlgebra k G) f (single x r)) z =
-            sum f fun a b => if a = y then b * r else 0 := by simp only [mul_apply, A, H]
-        _ = if y ∈ f.support then f y * r else 0 := (f.support.sum_ite_eq' _ _)
-        _ = f y * r := by split_ifs with h <;> simp at h <;> simp [h]
-#align monoid_algebra.mul_single_apply_aux MonoidAlgebra.mul_single_apply_aux
+        (HMul.hMul (β := SkMonoidAlgebra k G) f (single x r)) z =
+            sum f fun a b => if a = y then b * y • r else 0 := by simp only [mul_apply, A, H]; simp
+              only [Finsupp.sum_ite_eq', mem_support_iff, ne_eq, ite_not]
+        _ = if y ∈ f.support then f y * y • r else 0 := (f.support.sum_ite_eq' _ _)
+        _ = f y * y • r := by split_ifs with h <;> simp at h <;> simp [h]
 
 theorem mul_single_one_apply [MulOneClass G] (f : MonoidAlgebra k G) (r : k) (x : G) :
     (HMul.hMul (β := MonoidAlgebra k G) f (single 1 r)) x = f x * r :=
   f.mul_single_apply_aux fun a => by rw [mul_one]
-#align monoid_algebra.mul_single_one_apply MonoidAlgebra.mul_single_one_apply
 
 theorem mul_single_apply_of_not_exists_mul [Mul G] (r : k) {g g' : G} (x : MonoidAlgebra k G)
     (h : ¬∃ d, g' = d * g) : (x * single g r) g' = 0 := by
@@ -412,7 +421,6 @@ theorem mul_single_apply_of_not_exists_mul [Mul G] (r : k) {g g' : G} (x : Monoi
       rintro g'' _hg'' rfl
       exfalso
       exact h ⟨_, rfl⟩
-#align monoid_algebra.mul_single_apply_of_not_exists_mul MonoidAlgebra.mul_single_apply_of_not_exists_mul
 
 theorem single_mul_apply_aux [Mul G] (f : MonoidAlgebra k G) {r : k} {x y z : G}
     (H : ∀ a, x * a = y ↔ a = z) : (single x r * f) y = r * f z := by
@@ -578,26 +586,23 @@ end NonUnitalNonAssocAlgebra
 
 section Algebra
 
--- attribute [local reducible] MonoidAlgebra -- Porting note: `reducible` cannot be `local`.
-
-theorem single_one_comm [CommSemiring k] [MulOneClass G] (r : k) (f : MonoidAlgebra k G) :
-    single (1 : G) r * f = f * single (1 : G) r := by
-  -- Porting note: `ext` → `refine Finsupp.ext fun _ => ?_`
+theorem single_one_comm [CommSemiring k] [Monoid G] [MulSemiringAction G k] (r : k)
+    (f : MonoidAlgebra k G) :
+    MonoidAlgebra.single (1 : G) r * f = f * MonoidAlgebra.single (1 : G) r := by
   refine Finsupp.ext fun _ => ?_
-  rw [single_one_mul_apply, mul_single_one_apply, mul_comm]
-#align monoid_algebra.single_one_comm MonoidAlgebra.single_one_comm
+  rw [MonoidAlgebra.single_one_mul_apply, MonoidAlgebra.mul_single_one_apply, mul_comm]
 
 /-- `Finsupp.single 1` as a `RingHom` -/
+/- That is not the case here. -/
 @[simps]
-def singleOneRingHom [Semiring k] [MulOneClass G] : k →+* MonoidAlgebra k G :=
+def singleOneRingHom [Semiring k] [Monoid G] [MulSemiringAction G k]: k →+* SkMonoidAlgebra k G :=
   { Finsupp.singleAddHom 1 with
     map_one' := rfl
     map_mul' := fun x y => by
-      -- Porting note: Was `rw`.
+      simp only [ZeroHom.toFun_eq_coe, AddMonoidHom.toZeroHom_coe, singleAddHom_apply]
+
       simp only [ZeroHom.toFun_eq_coe, AddMonoidHom.toZeroHom_coe, singleAddHom_apply,
         single_mul_single, mul_one] }
-#align monoid_algebra.single_one_ring_hom MonoidAlgebra.singleOneRingHom
-#align monoid_algebra.single_one_ring_hom_apply MonoidAlgebra.singleOneRingHom_apply
 
 /-- If `f : G → H` is a multiplicative homomorphism between two monoids, then
 `Finsupp.mapDomain f` is a ring homomorphism between their monoid algebras. -/
@@ -607,8 +612,6 @@ def mapDomainRingHom (k : Type*) {H F : Type*} [Semiring k] [Monoid G] [Monoid H
   { (Finsupp.mapDomain.addMonoidHom f : MonoidAlgebra k G →+ MonoidAlgebra k H) with
     map_one' := mapDomain_one f
     map_mul' := fun x y => mapDomain_mul f x y }
-#align monoid_algebra.map_domain_ring_hom MonoidAlgebra.mapDomainRingHom
-#align monoid_algebra.map_domain_ring_hom_apply MonoidAlgebra.mapDomainRingHom_apply
 
 /-- If two ring homomorphisms from `MonoidAlgebra k G` are equal on all `single a 1`
 and `single 1 b`, then they are equal. -/
