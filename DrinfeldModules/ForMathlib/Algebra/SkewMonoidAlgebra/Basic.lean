@@ -53,6 +53,9 @@ variable [Semiring k]
 
 abbrev single (a : G) (b : k) : SkMonoidAlgebra k G := Finsupp.single a b
 
+abbrev mapDomain {G' : Type*} (f : G → G') (v : SkMonoidAlgebra k G) : SkMonoidAlgebra k G' :=
+  Finsupp.mapDomain f v
+
 end
 
 section Mul
@@ -343,20 +346,8 @@ theorem mapDomain_one {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [M
     (1 : SkMonoidAlgebra β α₂) := by
   simp_rw [one_def, mapDomain_single, map_one]
 
-/-- Like `Finsupp.mapDomain_add`, but for the convolutive multiplication we define in this file -/
-theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [Monoid α] [Monoid α₂]
-    [MulSemiringAction α β] [MulSemiringAction α₂ β]
-    {F : Type*} [MonoidHomClass F α α₂] (f : F) (x y : SkMonoidAlgebra β α) :
-    mapDomain f (x * y) = mapDomain f x * mapDomain f y := by
-  simp_rw [mul_def, mapDomain_sum, mapDomain_single, map_mul]
-  rw [Finsupp.sum_mapDomain_index]
-  · congr
-    ext a b
-    rw [Finsupp.sum_mapDomain_index]
-    · simp
-    · simp [mul_add]
-  · simp
-  · simp [add_mul]
+/- Like `Finsupp.mapDomain_add`, but for the convolutive multiplication we define in this file -/
+-- Removed `theorem mapDomain_mul` as it is not true here
 
 variable (k G)
 
@@ -410,38 +401,37 @@ theorem mul_single_one_apply [MulOneClass G] (f : MonoidAlgebra k G) (r : k) (x 
     (HMul.hMul (β := MonoidAlgebra k G) f (single 1 r)) x = f x * r :=
   f.mul_single_apply_aux fun a => by rw [mul_one]
 
-theorem mul_single_apply_of_not_exists_mul [Mul G] (r : k) {g g' : G} (x : MonoidAlgebra k G)
-    (h : ¬∃ d, g' = d * g) : (x * single g r) g' = 0 := by
+theorem mul_single_apply_of_not_exists_mul [Monoid G] [MulSemiringAction G k] (r : k) {g g' : G}
+    (x : SkMonoidAlgebra k G) (h : ¬∃ d, g' = d * g) : (x * single g r) g' = 0 := by
   classical
     rw [mul_apply, Finsupp.sum_comm, Finsupp.sum_single_index]
     swap
-    · simp_rw [Finsupp.sum, mul_zero, ite_self, Finset.sum_const_zero]
+    · simp_rw [Finsupp.sum, smul_zero, mul_zero, ite_self, Finset.sum_const_zero]
     · apply Finset.sum_eq_zero
       simp_rw [ite_eq_right_iff]
       rintro g'' _hg'' rfl
       exfalso
       exact h ⟨_, rfl⟩
 
-theorem single_mul_apply_aux [Mul G] (f : MonoidAlgebra k G) {r : k} {x y z : G}
-    (H : ∀ a, x * a = y ↔ a = z) : (single x r * f) y = r * f z := by
+theorem single_mul_apply_aux [Monoid G] (f : SkMonoidAlgebra k G) [MulSemiringAction G k] {r : k}
+    {x y z : G} (H : ∀ a, x * a = y ↔ a = z) : (single x r * f) y = r * x • f z := by
   classical exact
-      have : (f.sum fun a b => ite (x * a = y) (0 * b) 0) = 0 := by simp
+      have : (f.sum fun a b => ite (x * a = y) (0 * x • b) 0) = 0 := by simp
       calc
-        (HMul.hMul (α := MonoidAlgebra k G) (single x r) f) y =
-            sum f fun a b => ite (x * a = y) (r * b) 0 :=
+        (HMul.hMul (α := SkMonoidAlgebra k G) (single x r) f) y =
+            sum f fun a b => ite (x * a = y) (r * x • b) 0 :=
           (mul_apply _ _ _).trans <| sum_single_index this
-        _ = f.sum fun a b => ite (a = z) (r * b) 0 := by simp only [H]
-        _ = if z ∈ f.support then r * f z else 0 := (f.support.sum_ite_eq' _ _)
+        _ = f.sum fun a b => ite (a = z) (r * x • b) 0 := by simp only [H]
+        _ = if z ∈ f.support then r * x • f z else 0 := (f.support.sum_ite_eq' _ _)
         _ = _ := by split_ifs with h <;> simp at h <;> simp [h]
-#align monoid_algebra.single_mul_apply_aux MonoidAlgebra.single_mul_apply_aux
 
-theorem single_one_mul_apply [MulOneClass G] (f : MonoidAlgebra k G) (r : k) (x : G) :
-    (single (1 : G) r * f) x = r * f x :=
-  f.single_mul_apply_aux fun a => by rw [one_mul]
-#align monoid_algebra.single_one_mul_apply MonoidAlgebra.single_one_mul_apply
+theorem single_one_mul_apply [Monoid G] (f : SkMonoidAlgebra k G) [MulSemiringAction G k] (r : k)
+    (x : G) : (single (1 : G) r * f) x = r * f x := by
+  rw [single_mul_apply_aux, one_smul]
+  simp only [one_mul, forall_const]
 
-theorem single_mul_apply_of_not_exists_mul [Mul G] (r : k) {g g' : G} (x : MonoidAlgebra k G)
-    (h : ¬∃ d, g' = g * d) : (single g r * x) g' = 0 := by
+theorem single_mul_apply_of_not_exists_mul [Monoid G] [MulSemiringAction G k] (r : k) {g g' : G}
+    (x : SkMonoidAlgebra k G) (h : ¬∃ d, g' = g * d) : (single g r * x) g' = 0 := by
   classical
     rw [mul_apply, Finsupp.sum_single_index]
     swap
@@ -451,7 +441,6 @@ theorem single_mul_apply_of_not_exists_mul [Mul G] (r : k) {g g' : G} (x : Monoi
       rintro g'' _hg'' rfl
       exfalso
       exact h ⟨_, rfl⟩
-#align monoid_algebra.single_mul_apply_of_not_exists_mul MonoidAlgebra.single_mul_apply_of_not_exists_mul
 
 theorem liftNC_smul [MulOneClass G] {R : Type*} [Semiring R] (f : k →+* R) (g : G →* R) (c : k)
     (φ : MonoidAlgebra k G) : liftNC (f : k →+ R) g (c • φ) = f c * liftNC (f : k →+ R) g φ := by
