@@ -564,27 +564,24 @@ In particular this provides the instance `Algebra k (MonoidAlgebra k G)`.
 -/
 -- removed `instance algebra` we don't have `commutes'`
 
--- TODO: I think that SkMonoidAlgebra A G should still be an algebra over k if
-
-/- instance algebra {A : Type*} [CommSemiring k] [Semiring A] [Algebra k A] [Monoid G]
-    [MulSemiringAction G A] :
+def algebra {A : Type*} [CommSemiring k] [Semiring A] [Monoid G] [MulSemiringAction G A]
+    [Algebra k A] (h_triv : ∀ (g : G) (r : k), g • (algebraMap k A r) = algebraMap k A r) :
     Algebra k (SkMonoidAlgebra A G) :=
   { singleOneRingHom.comp (algebraMap k A) with
     -- Porting note: `ext` → `refine Finsupp.ext fun _ => ?_`
     smul_def' := fun r a => by
-
-      sorry/- fun r a => by
       refine Finsupp.ext fun _ => ?_
-      -- Porting note: Newly required.
       rw [Finsupp.coe_smul]
-      simp [single_one_mul_apply, Algebra.smul_def, Pi.smul_apply] -/
+      simp only [Pi.smul_apply, Algebra.smul_def, RingHom.toMonoidHom_eq_coe, RingHom.coe_mk,
+        MonoidHom.coe_coe, RingHom.coe_comp, Function.comp_apply, singleOneRingHom, singleAddHom]
+      simp only [ZeroHom.toFun_eq_coe, ZeroHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
+        single_one_mul_apply]
     commutes' := fun r f => by
-      simp only [RingHom.toMonoidHom_eq_coe, RingHom.coe_mk, MonoidHom.coe_coe, RingHom.coe_comp,
-        Function.comp_apply, singleOneRingHom_apply, ZeroHom.toFun_eq_coe,
-        AddMonoidHom.toZeroHom_coe, singleAddHom_apply]
-      refine Finsupp.ext fun x => ?_
-      simp [single_one_mul_apply, mul_single_one_apply, Algebra.commutes]
-      sorry } -/
+      refine Finsupp.ext fun g => ?_
+      simp [singleOneRingHom, singleAddHom]
+      rw [single_one_mul_apply, mul_single_one_apply, Algebra.commutes, h_triv] }
+
+#check algebra
 
 end Algebra
 
@@ -608,8 +605,10 @@ variable {A : Type u₃} [Semiring A] [Algebra k A] {B : Type*} [Semiring B] [Al
 variable [MulSemiringAction G A]
 
 /-- `liftNCRingHom` as an `AlgHom`, for when `f` is an `AlgHom` -/
-def liftNCAlgHom (f : A →ₐ[k] B) (g : G →* B) (h_comm : ∀ x y, Commute (f x) (g y)) :
-    SkMonoidAlgebra A G →ₐ[k] B :=
+def liftNCAlgHom (f : A →ₐ[k] B) (g : G →* B) (h_comm : ∀ x y, Commute (f x) (g y))
+  (h_triv : ∀ (g : G) (r : k), g • (algebraMap k A r) = algebraMap k A r) :
+  @AlgHom k (SkMonoidAlgebra A G) B _ _ _ (algebra h_triv) _
+    /- SkMonoidAlgebra A G →ₐ[k] B  -/:=
   { liftNCRingHom (f : A →+* B) g h_comm with
     commutes' := by simp [liftNCRingHom] }
 
