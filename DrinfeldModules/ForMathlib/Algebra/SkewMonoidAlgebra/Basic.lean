@@ -1,9 +1,4 @@
 import Mathlib.Algebra.MonoidAlgebra.Basic
-/- import Mathlib.Algebra.Algebra.Equiv
-import Mathlib.Algebra.Algebra.NonUnitalHom
-import Mathlib.Algebra.BigOperators.Finsupp
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.LinearAlgebra.Finsupp -/
 
 set_option autoImplicit true
 
@@ -100,7 +95,17 @@ instance nonUnitalNonAssocSemiring : NonUnitalNonAssocSemiring (SkMonoidAlgebra 
 
 variable [Semiring R]
 
--- removed `liftNC_mul`.
+theorem liftNC_mul {g_hom : Type*} [MulHomClass g_hom G R] (f : k →+* R) (g : g_hom)
+    (a b : SkMonoidAlgebra k G)
+    (h_comm : ∀ {x y}, y ∈ a.support → (f (y • b x)) * g y = (g y) * (f (b x))) :
+    MonoidAlgebra.liftNC (f : k →+ R) g (a * b) =
+      MonoidAlgebra.liftNC (f : k →+ R) g a * MonoidAlgebra.liftNC (f : k →+ R) g b := by
+  conv_rhs => rw [← sum_single a, ← sum_single b]
+  simp_rw [mul_def, map_finsupp_sum, MonoidAlgebra.liftNC_single, Finsupp.sum_mul, Finsupp.mul_sum]
+  refine Finset.sum_congr rfl fun y hy => Finset.sum_congr rfl fun x _hx => ?_
+  simp only [AddMonoidHom.coe_coe, map_mul]
+  rw [mul_assoc, ← mul_assoc (f (y • b x)), h_comm hy]
+  simp [mul_assoc]
 
 end Mul
 
@@ -176,6 +181,14 @@ instance semiring : Semiring (SkMonoidAlgebra k G) :=
     SkMonoidAlgebra.nonAssocSemiring with }
 
 variable [Semiring R]
+
+/-- `liftNC` as a `RingHom`, for when `f x` and `g y` commute -/
+def liftNCRingHom (f : k →+* R) (g : G →* R)
+  (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x)) :
+    SkMonoidAlgebra k G →+* R :=
+  { MonoidAlgebra.liftNC (f : k →+ R) g with
+    map_one' := liftNC_one _ _
+    map_mul' := fun _a _b => liftNC_mul _ _ _ _ fun {_ _} _ => h_comm }
 
 end Semiring
 
@@ -269,7 +282,7 @@ theorem mul_apply [DecidableEq G] [Monoid G] [MulSemiringAction G k] (f g : SkMo
 theorem mul_apply_antidiagonal [Monoid G] (f g : SkMonoidAlgebra k G) [MulSemiringAction G k]
     (x : G) (s : Finset (G × G)) (hs : ∀ {p : G × G}, p ∈ s ↔ p.1 * p.2 = x) :
     (f * g) x = ∑ p in s, f p.1 * p.1 • g p.2 := by
-  classical -- exact (?)
+  classical -- exact --(?)
     let F : G × G → k := fun p => if p.1 * p.2 = x then f p.1 * p.1 • g p.2 else 0
     calc
       (f * g) x = ∑ a₁ in f.support, ∑ a₂ in g.support, F (a₁, a₂) := mul_apply f g x
@@ -328,8 +341,26 @@ theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [M
     [MulSemiringAction α β] [Monoid α₂] [MulSemiringAction α₂ β]
     {F : Type*} [MulHomClass F α α₂] (f : F) (x y : SkMonoidAlgebra β α) :
     mapDomain f (x * y) = mapDomain f x * mapDomain f y := by
-  rw [mapDomain, Finsupp.mapDomain]
-  sorry
+  --rw [mapDomain, Finsupp.mapDomain]
+  simp only [mul_def, mapDomain]
+  rw [mapDomain_sum]
+  rw [Finsupp.sum_mapDomain_index]
+  · congr
+    ext a b
+    simp only
+    rw [Finsupp.sum_mapDomain_index]
+    · rw [Finsupp.mapDomain]
+      simp only [Finsupp.sum_apply]
+      simp only [sum, ne_eq]
+      sorry
+    · simp
+    · simp [mul_add]
+    /- rw [Finsupp.sum_mapDomain_index]
+    · simp
+    · simp [mul_add] -/
+  · simp
+  · simp [add_mul]
+  --simp_rw [mapDomain_single, map_mul]
   /- simp_rw [mul_def, mapDomain_sum, mapDomain_single, map_mul]
   rw [Finsupp.sum_mapDomain_index]
   · congr
@@ -342,7 +373,7 @@ theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [M
 
 variable (k G)
 
--- Note theses are not magmas but rather Monoids
+-- Note these are not magmas but rather Monoids
 /-- The embedding of a magma into its magma algebra. -/
 @[simps]
 def ofMagma [Monoid G] [MulSemiringAction G k] : G →ₙ* SkMonoidAlgebra k G where
@@ -508,12 +539,6 @@ section Algebra
 -- removed `single_one_comm`
 
 /-- `Finsupp.single 1` as a `RingHom` -/
-/- That is not the case here. -/
--- Why do you say that? It works if we add the correct hypotheses, right?
-
-/- instance mul : Mul (SkMonoidAlgebra k G) :=
-  ⟨fun f g => f.sum fun a₁ b₁ => g.sum fun a₂ b₂ => single (a₁ * a₂) (b₁ * (a₁ • b₂))⟩ -/
-
 def singleOneRingHom [Semiring k] [Monoid G] [MulSemiringAction G k] :
   k →+* SkMonoidAlgebra k G :=
   { Finsupp.singleAddHom 1 with
@@ -523,8 +548,6 @@ def singleOneRingHom [Semiring k] [Monoid G] [MulSemiringAction G k] :
       simp only [ZeroHom.toFun_eq_coe, AddMonoidHom.toZeroHom_coe, singleAddHom_apply,
         single_mul_single, mul_one]
       simp only [one_smul] }
-
--- removed `def mapDomainRingHom`
 
 def mapDomainRingHom (k : Type*) {H F : Type*} [Semiring k] [Monoid G] [Monoid H]
     [MonoidHomClass F G H] [MulSemiringAction G k] [MulSemiringAction H k] (f : F) :
@@ -581,8 +604,6 @@ def algebra {A : Type*} [CommSemiring k] [Semiring A] [Monoid G] [MulSemiringAct
       simp [singleOneRingHom, singleAddHom]
       rw [single_one_mul_apply, mul_single_one_apply, Algebra.commutes, h_triv] }
 
-#check algebra
-
 end Algebra
 
 -- Have to check properly if this `Lift` section is applicable
@@ -611,8 +632,6 @@ def liftNCAlgHom (f : A →ₐ[k] B) (g : G →* B) (h_comm : ∀ x y, Commute (
     /- SkMonoidAlgebra A G →ₐ[k] B  -/:=
   { liftNCRingHom (f : A →+* B) g h_comm with
     commutes' := by simp [liftNCRingHom] }
-
-#exit
 
 /-- A `k`-algebra homomorphism from `MonoidAlgebra k G` is uniquely defined by its
 values on the functions `single a 1`. -/
@@ -835,7 +854,7 @@ theorem mul_apply_right (f g : SkMonoidAlgebra k G) (x : G) :
 
 end
 
-section Opposite
+/- section Opposite
 
 open Finsupp MulOpposite
 
@@ -843,7 +862,7 @@ variable [Semiring k] [Monoid G] [MulSemiringAction G k]
 
 /-- The opposite of a `MonoidAlgebra R I` equivalent as a ring to
 the `MonoidAlgebra Rᵐᵒᵖ Iᵐᵒᵖ` over the opposite ring, taking elements to their opposite. -/
-@[simps! (config := { simpRhs := true }) apply symm_apply]
+--@[simps! (config := { simpRhs := true }) apply symm_apply]
 protected noncomputable def opRingEquiv  :
     (SkMonoidAlgebra k G)ᵐᵒᵖ ≃+* SkMonoidAlgebra kᵐᵒᵖ Gᵐᵒᵖ :=
   { opAddEquiv.symm.trans <|
@@ -878,7 +897,7 @@ theorem opRingEquiv_symm_single [Monoid G] (r : kᵐᵒᵖ) (x : Gᵐᵒᵖ) :
     MonoidAlgebra.opRingEquiv.symm (single x r) = op (single x.unop r.unop) := by simp
 #align monoid_algebra.op_ring_equiv_symm_single MonoidAlgebra.opRingEquiv_symm_single
 
-end Opposite
+end Opposite -/
 
 section Submodule
 
