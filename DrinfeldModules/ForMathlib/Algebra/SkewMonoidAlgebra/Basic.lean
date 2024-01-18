@@ -581,11 +581,11 @@ theorem ringHom_ext' {R} [Semiring k] [Monoid G] [Semiring R] [MulSemiringAction
     f = g :=
   ringHom_ext (RingHom.congr_fun h₁) (FunLike.congr_fun h_of)
 
-/- The instance `Algebra k (MonoidAlgebra A G)` whenever we have `Algebra k A`.
+/- The instance `Algebra k (SkMonoidAlgebra A G)` whenever we have `Algebra k A`.
+In particular this provides the instance `Algebra k (SkMonoidAlgebra k G)`.
 
-In particular this provides the instance `Algebra k (MonoidAlgebra k G)`.
+This requires `(h_triv : ∀ (g : G) (r : k), g • (algebraMap k A r) = algebraMap k A r)`.
 -/
--- removed `instance algebra` we don't have `commutes'`
 
 def algebra {A : Type*} [CommSemiring k] [Semiring A] [Monoid G] [MulSemiringAction G A]
     [Algebra k A] (h_triv : ∀ (g : G) (r : k), g • (algebraMap k A r) = algebraMap k A r) :
@@ -604,6 +604,22 @@ def algebra {A : Type*} [CommSemiring k] [Semiring A] [Monoid G] [MulSemiringAct
       simp [singleOneRingHom, singleAddHom]
       rw [single_one_mul_apply, mul_single_one_apply, Algebra.commutes, h_triv] }
 
+@[simp]
+theorem coe_algebraMap {A : Type*} [CommSemiring k] [Semiring A] [Algebra k A] [Monoid G]
+    [MulSemiringAction G A] (h_triv : ∀ (g : G) (r : k), g • (algebraMap k A r) = algebraMap k A r):
+    ⇑(@algebraMap k (SkMonoidAlgebra A G) _ _ (algebra h_triv)) = single 1 ∘ algebraMap k A :=
+  rfl
+
+theorem single_eq_algebraMap_mul_of [CommSemiring k] [Monoid G] (a : G) (b : k)
+    [MulSemiringAction G k] (h_triv : ∀ (g : G) (r : k), g • (algebraMap k k r) = algebraMap k k r):
+    single a b = (@algebraMap k (SkMonoidAlgebra k G) _ _ (algebra h_triv)) b * of k G a := by simp
+
+theorem single_algebraMap_eq_algebraMap_mul_of {A : Type*} [CommSemiring k] [Semiring A]
+    [Algebra k A] [Monoid G] (a : G) (b : k) [MulSemiringAction G A]
+    (h_triv : ∀ (g : G) (r : k), g • (algebraMap k _ r) = algebraMap k _ r) :
+    single a (algebraMap k A b) =
+    (@algebraMap k (SkMonoidAlgebra A G) _ _ (algebra h_triv)) b * of A G a := by simp
+
 end Algebra
 
 -- Have to check properly if this `Lift` section is applicable
@@ -612,112 +628,96 @@ section lift
 variable [CommSemiring k] [Monoid G] [Monoid H] [MulSemiringAction G k] [MulSemiringAction H k]
 
 variable {A : Type u₃} [Semiring A] [Algebra k A] {B : Type*} [Semiring B] [Algebra k B]
-
-
-/-
-
-variable [CommSemiring k] [Monoid G] [Monoid H]
-
-variable {A : Type u₃} [Semiring A] [Algebra k A] {B : Type*} [Semiring B] [Algebra k B]
-
--/
-
--- We would at least need this to get the semiring structure:
 variable [MulSemiringAction G A]
 
 /-- `liftNCRingHom` as an `AlgHom`, for when `f` is an `AlgHom` -/
-def liftNCAlgHom (f : A →ₐ[k] B) (g : G →* B) (h_comm : ∀ x y, Commute (f x) (g y))
+def liftNCAlgHom (f : A →ₐ[k] B) (g : G →* B) (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x))
   (h_triv : ∀ (g : G) (r : k), g • (algebraMap k A r) = algebraMap k A r) :
-  @AlgHom k (SkMonoidAlgebra A G) B _ _ _ (algebra h_triv) _
-    /- SkMonoidAlgebra A G →ₐ[k] B  -/:=
-  { liftNCRingHom (f : A →+* B) g h_comm with
-    commutes' := by simp [liftNCRingHom] }
+  @AlgHom k (SkMonoidAlgebra A G) B _ _ _ (algebra h_triv) _ := by
+  use liftNCRingHom (f : A →+* B) g h_comm
+  simp [liftNCRingHom]
 
-/-- A `k`-algebra homomorphism from `MonoidAlgebra k G` is uniquely defined by its
+/-Hypothesis needed for `k`-algebra homomorphism from `SkMonoidAlgebra k G`-/
+variable (h_triv : ∀ (g : G) (r : k), g • r = r)
+
+/-- A `k`-algebra homomorphism from `SkMonoidAlgebra k G` is uniquely defined by its
 values on the functions `single a 1`. -/
-theorem algHom_ext ⦃φ₁ φ₂ : MonoidAlgebra k G →ₐ[k] A⦄
+theorem algHom_ext ⦃φ₁ φ₂ : @AlgHom k (SkMonoidAlgebra k G) A _ _ _ (algebra h_triv) _⦄
     (h : ∀ x, φ₁ (single x 1) = φ₂ (single x 1)) : φ₁ = φ₂ :=
-  AlgHom.toLinearMap_injective <| Finsupp.lhom_ext' fun a => LinearMap.ext_ring (h a)
+    @AlgHom.toLinearMap_injective _ _ _ _ _ _ (algebra h_triv) _ _ _
+      (Finsupp.lhom_ext' fun a => (LinearMap.ext_ring (h a)))
 
--- Porting note: The priority must be `high`.
-/-- See note [partially-applied ext lemmas]. -/
 @[ext high]
-theorem algHom_ext' ⦃φ₁ φ₂ : MonoidAlgebra k G →ₐ[k] A⦄
-    (h :
-      (φ₁ : MonoidAlgebra k G →* A).comp (of k G) = (φ₂ : MonoidAlgebra k G →* A).comp (of k G)) :
-    φ₁ = φ₂ :=
-  algHom_ext <| FunLike.congr_fun h
+theorem algHom_ext' ⦃φ₁ φ₂ : @AlgHom k (SkMonoidAlgebra k G) A _ _ _ (algebra h_triv) _⦄
+    (h : (φ₁ : SkMonoidAlgebra k G →* A).comp (of k G) =
+      (φ₂ : SkMonoidAlgebra k G →* A).comp (of k G)) :
+    φ₁ = φ₂ :=  algHom_ext h_triv <| FunLike.congr_fun h
 
 variable (k G A)
 
 /-- Any monoid homomorphism `G →* A` can be lifted to an algebra homomorphism
-`MonoidAlgebra k G →ₐ[k] A`. -/
-def lift : (G →* A) ≃ (MonoidAlgebra k G →ₐ[k] A) where
-  invFun f := (f : MonoidAlgebra k G →* A).comp (of k G)
-  toFun F := liftNCAlgHom (Algebra.ofId k A) F fun _ _ => Algebra.commutes _ _
-  left_inv f := by
-    ext
-    simp [liftNCAlgHom, liftNCRingHom]
-  right_inv F := by
-    ext
-    simp [liftNCAlgHom, liftNCRingHom]
-#align monoid_algebra.lift MonoidAlgebra.lift
+`SkMonoidAlgebra k G →ₐ[k] A`. -/
+/- `G → SkMonoidAlgebra k G →* A `-/
+def lift : (G →* A) ≃ (@AlgHom k (SkMonoidAlgebra k G) A _ _ _ (algebra h_triv) _) where
+  invFun f := MonoidHom.comp (f : SkMonoidAlgebra k G →* A) (of k G)
+  toFun F := by 
+    refine liftNCAlgHom (Algebra.ofId k A) F ?_ h_triv
+    intro x y
+    rw [h_triv]
+    exact Algebra.commutes _ _
+  left_inv f := by sorry
+    
+  right_inv F := by sorry
 
 variable {k G H A}
 
-theorem lift_apply' (F : G →* A) (f : MonoidAlgebra k G) :
-    lift k G A F f = f.sum fun a b => algebraMap k A b * F a :=
+theorem lift_apply' (F : G →* A) (f : SkMonoidAlgebra k G) :
+    lift k G A h_triv F f = f.sum fun a b => algebraMap k A b * F a :=
   rfl
-#align monoid_algebra.lift_apply' MonoidAlgebra.lift_apply'
 
 theorem lift_apply (F : G →* A) (f : MonoidAlgebra k G) :
-    lift k G A F f = f.sum fun a b => b • F a := by simp only [lift_apply', Algebra.smul_def]
-#align monoid_algebra.lift_apply MonoidAlgebra.lift_apply
+    lift k G A h_triv F f = f.sum fun a b => b • F a := by simp only [lift_apply', Algebra.smul_def]
 
-theorem lift_def (F : G →* A) : ⇑(lift k G A F) = liftNC ((algebraMap k A : k →+* A) : k →+ A) F :=
+
+theorem lift_def (F : G →* A) : ⇑(lift k G A h_triv F) = 
+    MonoidAlgebra.liftNC ((algebraMap k A : k →+* A) : k →+ A) F :=
   rfl
-#align monoid_algebra.lift_def MonoidAlgebra.lift_def
 
 @[simp]
-theorem lift_symm_apply (F : MonoidAlgebra k G →ₐ[k] A) (x : G) :
-    (lift k G A).symm F x = F (single x 1) :=
+theorem lift_symm_apply (F : @AlgHom k (SkMonoidAlgebra k G) A _ _ _ (algebra h_triv) _) (x : G) :
+    (lift k G A h_triv).symm F x = F (single x 1) :=
   rfl
-#align monoid_algebra.lift_symm_apply MonoidAlgebra.lift_symm_apply
 
-theorem lift_of (F : G →* A) (x) : lift k G A F (of k G x) = F x := by
+theorem lift_of (F : G →* A) (x) : lift k G A h_triv F (of k G x) = F x := by
   rw [of_apply, ← lift_symm_apply, Equiv.symm_apply_apply]
-#align monoid_algebra.lift_of MonoidAlgebra.lift_of
 
 @[simp]
-theorem lift_single (F : G →* A) (a b) : lift k G A F (single a b) = b • F a := by
-  rw [lift_def, liftNC_single, Algebra.smul_def, AddMonoidHom.coe_coe]
-#align monoid_algebra.lift_single MonoidAlgebra.lift_single
+theorem lift_single (F : G →* A) (a b) : lift k G A h_triv F (single a b) = b • F a := by
+  rw [lift_def, MonoidAlgebra.liftNC_single, Algebra.smul_def, AddMonoidHom.coe_coe]
 
-theorem lift_unique' (F : MonoidAlgebra k G →ₐ[k] A) :
-    F = lift k G A ((F : MonoidAlgebra k G →* A).comp (of k G)) :=
-  ((lift k G A).apply_symm_apply F).symm
-#align monoid_algebra.lift_unique' MonoidAlgebra.lift_unique'
 
-/-- Decomposition of a `k`-algebra homomorphism from `MonoidAlgebra k G` by
+theorem lift_unique' (F : @AlgHom k (SkMonoidAlgebra k G) A _ _ _ (algebra h_triv) _) :
+    F = lift k G A h_triv ((F : SkMonoidAlgebra k G →* A).comp (of k G)) :=
+  ((lift k G A h_triv).apply_symm_apply F).symm
+
+/-- Decomposition of a `k`-algebra homomorphism from `SkMonoidAlgebra k G` by
 its values on `F (single a 1)`. -/
-theorem lift_unique (F : MonoidAlgebra k G →ₐ[k] A) (f : MonoidAlgebra k G) :
-    F f = f.sum fun a b => b • F (single a 1) := by
+theorem lift_unique (F : @AlgHom k (SkMonoidAlgebra k G) A _ _ _ (algebra h_triv) _) 
+    (f : SkMonoidAlgebra k G) : F f  = f.sum fun a b => b • F (single a 1) := by
   conv_lhs =>
-    rw [lift_unique' F]
+    rw [lift_unique' h_triv F]
     simp [lift_apply]
-#align monoid_algebra.lift_unique MonoidAlgebra.lift_unique
 
 /-- If `f : G → H` is a homomorphism between two magmas, then
 `Finsupp.mapDomain f` is a non-unital algebra homomorphism between their magma algebras. -/
+/- Here we only have Magmas-/
 @[simps apply]
 def mapDomainNonUnitalAlgHom (k A : Type*) [CommSemiring k] [Semiring A] [Algebra k A]
     {G H F : Type*} [Mul G] [Mul H] [MulHomClass F G H] (f : F) :
-    MonoidAlgebra A G →ₙₐ[k] MonoidAlgebra A H :=
+    SkMonoidAlgebra A G →ₙₐ[k] SkMonoidAlgebra A H :=
   { (Finsupp.mapDomain.addMonoidHom f : MonoidAlgebra A G →+ MonoidAlgebra A H) with
     map_mul' := fun x y => mapDomain_mul f x y
     map_smul' := fun r x => mapDomain_smul r x }
-#align monoid_algebra.map_domain_non_unital_alg_hom MonoidAlgebra.mapDomainNonUnitalAlgHom
-#align monoid_algebra.map_domain_non_unital_alg_hom_apply MonoidAlgebra.mapDomainNonUnitalAlgHom_apply
 
 variable (A) in
 theorem mapDomain_algebraMap {F : Type*} [MonoidHomClass F G H] (f : F) (r : k) :
