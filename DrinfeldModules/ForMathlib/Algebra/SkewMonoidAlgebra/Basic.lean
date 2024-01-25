@@ -336,10 +336,12 @@ theorem mapDomain_one {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [M
 /- Like `Finsupp.mapDomain_add`, but for the convolutive multiplication we define in this file -/
 -- Removed `theorem mapDomain_mul` as it is not true here
 
--- TODO: This is false as stated, but my guess is that it can be adapted.
+-- I added the `h` hypothesis for this to hold, but I am not sure about how useful it is to have
+-- the lemma in that case.
 theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [Monoid α]
     [MulSemiringAction α β] [Monoid α₂] [MulSemiringAction α₂ β]
-    {F : Type*} [MulHomClass F α α₂] (f : F) (x y : SkMonoidAlgebra β α) :
+    {F : Type*} [MulHomClass F α α₂] {f : F} (x y : SkMonoidAlgebra β α)
+    (hf : ∀ (a : α) (x : β), a • x = (f a) • x) :
     mapDomain f (x * y) = mapDomain f x * mapDomain f y := by
   simp only [mul_def, mapDomain]
   rw [mapDomain_sum]
@@ -351,14 +353,9 @@ theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [M
     · congr
       ext a b c
       rw [Finsupp.sum_mapDomain_index]
-      · --simp only [Finsupp.sum_apply, ne_eq]
-        --congr
-        congr
+      · congr
         ext a₂ b₂ a₃
-        apply FunLike.congr_fun
-        rw [single_eq_single_iff]
-        simp only [true_and]
-        sorry
+        rw [hf]
       · simp [mul_add]
       · intros a₂ b₁ b₂
         simp only [smul_add, mul_add, single]
@@ -367,34 +364,6 @@ theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [M
     · simp [add_mul]
   convert this
   rw [mapDomain_sum]
-  /- rw [Finsupp.sum_mapDomain_index]
-  · congr
-    ext a b c
-    simp only
-    rw [Finsupp.sum_mapDomain_index]
-    · rw [Finsupp.mapDomain]
-      simp only [Finsupp.sum_apply]
-      simp only [sum, ne_eq]
-
-
-      sorry
-    · simp
-    · simp [mul_add] -/
-    /- rw [Finsupp.sum_mapDomain_index]
-    · simp
-    · simp [mul_add] -/
-  --· simp
-  --· simp [add_mul]
-  --simp_rw [mapDomain_single, map_mul]
-  /- simp_rw [mul_def, mapDomain_sum, mapDomain_single, map_mul]
-  rw [Finsupp.sum_mapDomain_index]
-  · congr
-    ext a b
-    rw [Finsupp.sum_mapDomain_index]
-    · simp
-    · simp [mul_add]
-  · simp
-  · simp [add_mul] -/
 
 variable (k G)
 
@@ -575,11 +544,12 @@ def singleOneRingHom [Semiring k] [Monoid G] [MulSemiringAction G k] :
       simp only [one_smul] }
 
 def mapDomainRingHom (k : Type*) {H F : Type*} [Semiring k] [Monoid G] [Monoid H]
-    [MonoidHomClass F G H] [MulSemiringAction G k] [MulSemiringAction H k] (f : F) :
+    [MonoidHomClass F G H] [MulSemiringAction G k] [MulSemiringAction H k] {f : F}
+    (hf : ∀ (a : G) (x : k), a • x = (f a) • x) :
     SkMonoidAlgebra k G →+* SkMonoidAlgebra k H :=
   { (Finsupp.mapDomain.addMonoidHom f : MonoidAlgebra k G →+ MonoidAlgebra k H) with
     map_one' := mapDomain_one f
-    map_mul' := fun x y => mapDomain_mul f x y }
+    map_mul' := fun x y => mapDomain_mul x y hf }
 
 /-- If two ring homomorphisms from `SkMonoidAlgebra k G` are equal on all `single a 1`
 and `single 1 b`, then they are equal. -/
@@ -757,10 +727,10 @@ theorem lift_unique (F : AlgHom k (SkMonoidAlgebra k G) A)
 @[simps apply]
 def mapDomainNonUnitalAlgHom (k A : Type*) [CommSemiring k] [Semiring A] [Algebra k A]
     {G H F : Type*} [Monoid G] [Monoid H] [MulHomClass F G H] [MulSemiringAction G A]
-    [MulSemiringAction H A] (f : F) :
+    [MulSemiringAction H A] (f : F) (hf : ∀ (a : G) (x : A), a • x = (f a) • x)  :
     SkMonoidAlgebra A G →ₙₐ[k] SkMonoidAlgebra A H :=
   { (Finsupp.mapDomain.addMonoidHom f : MonoidAlgebra A G →+ MonoidAlgebra A H) with
-    map_mul' := fun x y => mapDomain_mul f x y
+    map_mul' := fun x y => mapDomain_mul x y hf
     map_smul' := fun r x => mapDomain_smul r x }
 
 variable (A) in
@@ -774,48 +744,57 @@ theorem mapDomain_algebraMap {F : Type*} [MonoidHomClass F G H] [MulSemiringActi
 @[simps!]
 def mapDomainAlgHom (k A : Type*) [CommSemiring k] [Semiring A] [Algebra k A] {H F : Type*}
     [Monoid H] [MonoidHomClass F G H] [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A] (f : F) :
+    [SmulTrivAction G k A] [SmulTrivAction H k A] {f : F}
+    (hf : ∀ (a : G) (x : A), a • x = (f a) • x) :
     SkMonoidAlgebra A G →ₐ[k] SkMonoidAlgebra A H :=
-  { mapDomainRingHom A f with commutes' := mapDomain_algebraMap A f }
+  { mapDomainRingHom A hf with commutes' := mapDomain_algebraMap A f }
 
 variable (k A)
 
 /-- If `e : G ≃* H` is a multiplicative equivalence between two monoids, then
 `MonoidAlgebra.domCongr e` is an algebra equivalence between their monoid algebras. -/
 def domCongr [MulSemiringAction G A] [MulSemiringAction H A] [SmulTrivAction G k A]
-    [SmulTrivAction H k A](e : G ≃* H) : SkMonoidAlgebra A G ≃ₐ[k] SkMonoidAlgebra A H :=
+    [SmulTrivAction H k A] {e : G ≃* H} (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
+    SkMonoidAlgebra A G ≃ₐ[k] SkMonoidAlgebra A H :=
   AlgEquiv.ofLinearEquiv
     (Finsupp.domLCongr e : (G →₀ A) ≃ₗ[k] (H →₀ A))
     ((equivMapDomain_eq_mapDomain _ _).trans <| mapDomain_one e)
-    (fun f g => (equivMapDomain_eq_mapDomain _ _).trans <| (mapDomain_mul e f g).trans <|
+    (fun f g => (equivMapDomain_eq_mapDomain _ _).trans <| (mapDomain_mul f g he).trans <|
         congr_arg₂ _ (equivMapDomain_eq_mapDomain _ _).symm (equivMapDomain_eq_mapDomain _ _).symm)
 
 theorem domCongr_toAlgHom [MulSemiringAction G A] [MulSemiringAction H A] [SmulTrivAction G k A]
-    [SmulTrivAction H k A] (e : G ≃* H) : (domCongr k A e).toAlgHom = mapDomainAlgHom k A e :=
+    [SmulTrivAction H k A] {e : G ≃* H} (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
+    (domCongr k A he).toAlgHom = mapDomainAlgHom k A he :=
   AlgHom.ext <| fun _ => equivMapDomain_eq_mapDomain _ _
 
 @[simp] theorem domCongr_apply [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A] (e : G ≃* H) (f : MonoidAlgebra A G) (h : H) :
-    domCongr k A e f h = f (e.symm h) :=
+    [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
+    (he : ∀ (a : G) (x : A), a • x = (e a) • x) (f : MonoidAlgebra A G) (h : H) :
+    domCongr k A he f h = f (e.symm h) :=
   rfl
 
 @[simp] theorem domCongr_support [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A] (e : G ≃* H) (f : MonoidAlgebra A G) :
-    (domCongr k A e f).support = f.support.map e :=
+    [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
+    (he : ∀ (a : G) (x : A), a • x = (e a) • x) (f : MonoidAlgebra A G) :
+    (domCongr k A he f).support = f.support.map e :=
   rfl
 
 @[simp] theorem domCongr_single [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A] (e : G ≃* H) (g : G) (a : A) :
-    domCongr k A e (single g a) = single (e g) a :=
+    [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
+    (he : ∀ (a : G) (x : A), a • x = (e a) • x) (g : G) (a : A) :
+    domCongr k A he (single g a) = single (e g) a :=
   Finsupp.equivMapDomain_single _ _ _
 
 @[simp] theorem domCongr_refl [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A]: domCongr k A (MulEquiv.refl G) = AlgEquiv.refl :=
+    [SmulTrivAction G k A] [SmulTrivAction H k A] :
+    @domCongr k _ _ _ _ _ A _ _ _ _ _ _ (MulEquiv.refl G) (fun _ _ => rfl) = AlgEquiv.refl :=
   AlgEquiv.ext fun _ => Finsupp.ext fun _ => rfl
 
 @[simp] theorem domCongr_symm [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A] (e : G ≃* H) :
-    (domCongr k A e).symm = domCongr k A e.symm := rfl
+    [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
+    (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
+    (domCongr k A he).symm = @domCongr k _ _ _ _ _ A _ _ _ _ _ _ e.symm
+      (fun a x => by rw [he, MulEquiv.apply_symm_apply]) := rfl
 
 end lift
 
