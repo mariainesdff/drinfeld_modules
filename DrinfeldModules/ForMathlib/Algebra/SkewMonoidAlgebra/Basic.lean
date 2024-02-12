@@ -603,9 +603,8 @@ See note [partially-applied ext lemmas]. -/
 @[ext high]
 theorem ringHom_ext' {R} [Semiring k] [Monoid G] [Semiring R] [MulSemiringAction G k]
     {f g : SkewMonoidAlgebra k G →+* R} (h₁ : f.comp singleOneRingHom = g.comp singleOneRingHom)
-    (h_of :
-      (f : SkewMonoidAlgebra k G →* R).comp (of k G) = (g : SkewMonoidAlgebra k G →* R).comp (of k G)) :
-    f = g :=
+    (h_of : (f : SkewMonoidAlgebra k G →* R).comp (of k G) =
+      (g : SkewMonoidAlgebra k G →* R).comp (of k G)) : f = g :=
   ringHom_ext (RingHom.congr_fun h₁) (FunLike.congr_fun h_of)
 
 /-- The class `SmulTrivAction` of actions of `G` on `A` that are trivial on the embedding of `k`
