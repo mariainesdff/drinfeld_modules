@@ -23,15 +23,6 @@ such that `x * y = a`.
 The associativity of the skewed multiplication depends on the `[MulSemiringAction G k]` instance.
 In particular, this means that unlike in `Mathlib.Algebra.MonoidAlgebra.Basic`, `G` will
 need to be a monoid for most of our uses.
-
-
---TODO: Discuss
-As `Mathlib.Algebra.MonoidAlgebra.Basic` is used to define the ring of polynomials,
-we can similarly define the ring of skew-polynomials by setting `(G, *) ≃ (ℕ, +)`.
-Let `n ∈ ℕ` and `f(x) = aₙxⁿ + ... + a₁x + a₀` be a polynomial over some ring `k`.
-Then in our notation, `f n` refers to the coefficient `aₙ` of `f`. In terms of monomials,
-we obtain the following rule for multiplication:
-`aₙxⁿ * bₘxᵐ = aₙ(n • bₘ)xⁿ⁺ᵐ`
 -/
 
 noncomputable section
@@ -117,7 +108,6 @@ theorem mapDomain_sum {k' G' : Type*} [Semiring k'] {f : G → G'} {s : SkewMono
 `f : k →+ R` and a homomorphism `g : G → R`, returns the additive homomorphism from
 `SkewMonoidAlgebra k G` such that `liftNC f g (single a b) = f b * g a`.
 
---TODO: check
 If `f` is a ring homomorphism and for all `x : R`, `y : G` the equality
 `(f (y • x)) * g y = (g y) * (f x))` holds, then the result is a ring homomorphism.
 
@@ -567,7 +557,6 @@ def singleOneRingHom [Semiring k] [Monoid G] [MulSemiringAction G k] :
   { Finsupp.singleAddHom 1 with
     map_one' := rfl
     map_mul' := fun x y => by
-      -- Porting note: Was `rw`.
       simp only [ZeroHom.toFun_eq_coe, AddMonoidHom.toZeroHom_coe, singleAddHom_apply,
         single_mul_single, mul_one]
       simp only [one_smul] }
@@ -621,7 +610,6 @@ instance algebra {A : Type*} [CommSemiring k] [Semiring A] [Monoid G] [MulSemiri
     [Algebra k A] [SmulTrivAction G k A] :
     Algebra k (SkewMonoidAlgebra A G) :=
   { singleOneRingHom.comp (algebraMap k A) with
-    -- Porting note: `ext` → `refine Finsupp.ext fun _ => ?_`
     smul_def' := fun r a => by
       refine Finsupp.ext fun _ => ?_
       rw [Finsupp.coe_smul]
@@ -820,9 +808,7 @@ def equivariantOfLinearOfComm [SmulTrivAction G k k] : V →ₗ[SkewMonoidAlgebr
   toFun := f
   map_add' v v' := by simp
   map_smul' c v := by
-    -- Porting note: `dsimp` is required for beta reduction.
     dsimp only []
-    -- Porting note: Was `apply`.
     refine Finsupp.induction c ?_ ?_
     · simp
     · intro g r c' _nm _nz w
