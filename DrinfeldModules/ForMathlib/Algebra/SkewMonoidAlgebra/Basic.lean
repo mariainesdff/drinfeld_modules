@@ -59,7 +59,7 @@ instance SkewMonoidAlgebra.instIsCancelAdd [IsCancelAdd k] : IsCancelAdd (SkewMo
   inferInstanceAs (IsCancelAdd (G →₀ k))
 
 instance SkewMonoidAlgebra.coeFun : CoeFun (SkewMonoidAlgebra k G) fun _ => G → k :=
-  Finsupp.coeFun
+  Finsupp.instCoeFun
 
 end
 
@@ -147,7 +147,7 @@ section DistribSMul
 variable [DistribSMul G k]
 
 instance nonUnitalNonAssocSemiring : NonUnitalNonAssocSemiring (SkewMonoidAlgebra k G) :=
-  { Finsupp.addCommMonoid with
+  { Finsupp.instAddCommMonoid with
     left_distrib := fun f g h => by
       haveI := Classical.decEq G
       simp only [mul_def]
@@ -266,7 +266,7 @@ def liftNCRingHom (f : k →+* R) (g : G →* R)
 end Semiring
 
 instance nontrivial [Semiring k] [Nontrivial k] [Nonempty G] : Nontrivial (SkewMonoidAlgebra k G) :=
-  Finsupp.nontrivial
+  Finsupp.instNontrivial
 
 /-! #### Derived instances -/
 
@@ -276,7 +276,7 @@ instance unique [Semiring k] [Subsingleton k] : Unique (SkewMonoidAlgebra k G) :
   Finsupp.uniqueOfRight
 
 instance addCommGroup [Ring k] : AddCommGroup (SkewMonoidAlgebra k G) :=
-  Finsupp.addCommGroup
+  Finsupp.instAddCommGroup
 
 instance nonUnitalNonAssocRing [Ring k] [Monoid G] [MulSemiringAction G k]:
     NonUnitalNonAssocRing (SkewMonoidAlgebra k G) :=
@@ -501,10 +501,9 @@ theorem single_mul_apply_of_not_exists_mul [Monoid G] [MulSemiringAction G k] (r
 theorem liftNC_smul [MulOneClass G] {R : Type*} [Semiring R] (f : k →+* R) (g : G →* R) (c : k)
     (φ : SkewMonoidAlgebra k G) :
     liftNC (f : k →+ R) g (c • φ) = f c * liftNC (f : k →+ R) g φ := by
-  suffices :
+  suffices this :
     (liftNC (↑f) g).comp (smulAddHom k (SkewMonoidAlgebra k G) c) =
-      (AddMonoidHom.mulLeft (f c)).comp (liftNC (↑f) g)
-  exact DFunLike.congr_fun this φ
+      (AddMonoidHom.mulLeft (f c)).comp (liftNC (↑f) g) by exact DFunLike.congr_fun this φ
   refine addHom_ext' fun a => AddMonoidHom.ext fun b => ?_
   unfold SkewMonoidAlgebra
   simp only [AddMonoidHom.coe_comp, Function.comp_apply, singleAddHom_apply, smulAddHom_apply,
