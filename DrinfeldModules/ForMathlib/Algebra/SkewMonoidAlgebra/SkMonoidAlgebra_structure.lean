@@ -247,7 +247,6 @@ theorem ofFinsupp_single (a : G) (b : k) : ⟨Finsupp.single a b⟩ = single a b
 theorem single_zero_right (a : G) : single a (0 : k) = 0 := by
   ext; simp only [Finsupp.single_zero, Finsupp.coe_zero, Pi.zero_apply, toFinsupp_zero]
 
--- TODO: can't we just delete this one?
 @[simp]
 theorem single_add (a : G) (b₁ b₂ : k) : single a (b₁ + b₂) = single a b₁ + single a b₂ :=
   by ext; simp only [Finsupp.single_add, Finsupp.coe_add, Pi.add_apply, toFinsupp_add]
@@ -258,6 +257,22 @@ theorem single_mul_single (a₁ a₂ : ℕ) (r s : R) :
   toFinsupp_injective <| by
     simp only [toFinsupp_single, toFinsupp_mul, AddMonoidAlgebra.single_mul_single]
 -/
+
+theorem single_zero (a : G) : (single a 0 : SkewMonoidAlgebra k G) = 0 := by
+  rw [ofFinsupp_eq_zero]
+  exact Finsupp.single_zero a
+
+theorem single_apply {a a' : G} {b : k} [Decidable (a = a')] :
+    single a b a' = if a = a' then b else 0 :=
+  Finsupp.single_apply
+
+@[simp]
+theorem single_eq_zero {a : G} {b : k} : single a b = 0 ↔ b = 0 := by
+  simp only [ofFinsupp_eq_zero, Finsupp.single_eq_zero]
+
+theorem toFinsupp_single' :
+     single =  (fun (a : G) (b : k) ↦ ofFinsupp (Finsupp.single a b)) := by
+  rfl
 
 @[simps apply symm_apply]
 def toFinsuppIso : SkewMonoidAlgebra k G ≃+ (G →₀ k) where
@@ -283,10 +298,6 @@ end single
 
 section sum
 
-theorem single_zero (a : G) : (single a 0 : SkewMonoidAlgebra k G) = 0 := by
-  rw [ofFinsupp_eq_zero]
-  exact Finsupp.single_zero a
-
 instance [DecidableEq G] [DecidableEq k] : DecidableEq (SkewMonoidAlgebra k G) :=
   @Equiv.decidableEq (SkewMonoidAlgebra k G) _ (toFinsuppIso).toEquiv (Finsupp.instDecidableEq)
 
@@ -301,10 +312,6 @@ theorem sum_def [AddCommMonoid N] (f : SkewMonoidAlgebra k G) (g : G → k → N
 theorem sum_single_index {N} [AddCommMonoid N] {a : G} {b : k} {h : G → k → N}
     (h_zero : h a 0 = 0) : (SkewMonoidAlgebra.single a b).sum h = h a b :=
   Finsupp.sum_single_index h_zero
-
-theorem toFinsupp_single' :
-     single =  (fun (a : G) (b : k) ↦ ofFinsupp (Finsupp.single a b)) := by
-  rfl
 
 theorem map_sum' {N : Type u_10} {P : Type u_11}
     [AddCommMonoid N] [AddCommMonoid P] {H : Type u_16} [FunLike H N P]
@@ -329,14 +336,6 @@ theorem toFinsupp_sum' [AddCommMonoid k'] (f : SkewMonoidAlgebra k' G)
 theorem sum_single (f : SkewMonoidAlgebra k G) : f.sum single = f :=
   (ofFinsupp_sum _ _).symm.trans (congr_arg _ <| Finsupp.sum_single _)
 
-theorem single_apply {a a' : G} {b : k} [Decidable (a = a')] :
-    single a b a' = if a = a' then b else 0 :=
-  Finsupp.single_apply
-
-@[simp]
-theorem single_eq_zero {a : G} {b : k} : single a b = 0 ↔ b = 0 := by
-  simp only [ofFinsupp_eq_zero, Finsupp.single_eq_zero]
-
 theorem sum_add_index' {S : Type*} [AddCommMonoid S] {f g : SkewMonoidAlgebra k G} {h : G → k → S}
     (hf : ∀ i, h i 0 = 0) (h_add : ∀ a b₁ b₂, h a (b₁ + b₂) = h a b₁ + h a b₂) :
     (f + g).sum h = f.sum h + g.sum h := by
@@ -352,7 +351,7 @@ theorem sum_add_index {S : Type*} [DecidableEq G] [AddCommMonoid S]
 
 @[simp]
 theorem sum_add' {S : Type*} [AddCommMonoid S] (p : SkewMonoidAlgebra k G) (f g : G → k → S) :
-    p.sum (f + g) = p.sum f + p.sum g := by simpa using Finsupp.sum_add
+    p.sum (f + g) = p.sum f + p.sum g := Finsupp.sum_add
 
 @[simp]
 theorem sum_add {S : Type*} [AddCommMonoid S] (p : SkewMonoidAlgebra k G) (f g : G → k → S) :
