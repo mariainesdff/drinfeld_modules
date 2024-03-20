@@ -1019,6 +1019,7 @@ def singleAddHom (a : G) : k →+ SkewMonoidAlgebra k G where
   map_zero' := single_zero a
   map_add' _ := single_add a _
 
+@[simp]
 lemma singleAddHom_apply (a : G)
     (b : k) : ((singleAddHom a) b)  = single a b := by
   simp only [singleAddHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
@@ -1064,6 +1065,7 @@ section DistribMulActionHom
 variable [Semiring R] [AddCommMonoid M] [AddCommMonoid N]
 variable [DistribMulAction R M] [DistribMulAction R N]
 
+@[simps]
 def DistribMulActionHom.single (a : α) : M →+[R] SkewMonoidAlgebra M α :=
   { singleAddHom a with
     map_smul' := fun k m => by
@@ -1087,11 +1089,7 @@ theorem nonUnitalAlgHom_ext [DistribMulAction k A] {φ₁ φ₂ : SkewMonoidAlge
   intro a
   ext
   simp only [DistribMulActionHom.comp_apply, NonUnitalAlgHom.coe_to_distribMulActionHom]
-  rw [DistribMulActionHom.single]
-  simp
-  have : (DistribMulActionHom.single a) (1 : k) = single a 1 := by sorry
- -- NonUnitalAlgHom.to_distribMulActionHom_injective <|
-  --  Finsupp.distribMulActionHom_ext' fun a => DistribMulActionHom.ext_ring (h a)
+  simp [h]
 
 /-- See note [partially-applied ext lemmas]. -/
 @[ext high]
