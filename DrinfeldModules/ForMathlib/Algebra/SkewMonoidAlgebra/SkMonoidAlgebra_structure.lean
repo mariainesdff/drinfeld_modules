@@ -34,6 +34,7 @@ noncomputable section
 structure SkewMonoidAlgebra (k : Type*) (G : Type*) [Zero k] where ofFinsupp ::
   toFinsupp : G →₀ k
 
+open BigOperators
 open Function hiding Commute
 
 namespace SkewMonoidAlgebra
@@ -829,9 +830,11 @@ theorem mul_apply [DecidableEq G] [Monoid G] [MulSemiringAction G k] (f g : Skew
   rw [sum_apply]; congr; ext
   apply single_apply
 
+open BigOperators
+
 theorem mul_apply_antidiagonal [Monoid G] (f g : SkewMonoidAlgebra k G) [MulSemiringAction G k]
     (x : G) (s : Finset (G × G)) (hs : ∀ {p : G × G}, p ∈ s ↔ p.1 * p.2 = x) :
-    (f * g) x = sum s (fun p ↦ f p.1 * p.1 • g p.2) := by
+    (f * g) x = Finset.sum s (fun p ↦ f p.1 * p.1 • g p.2) := by
   classical
     let F : G × G → k := fun p => if p.1 * p.2 = x then f p.1 * p.1 • g p.2 else 0
     calc
@@ -995,23 +998,14 @@ section AddHom
 
 variable [AddCommMonoid k]
 
-/-This proof can probably be improved. -/
 theorem addHom_ext [AddZeroClass N] ⦃f g : (SkewMonoidAlgebra k G) →+ N⦄
     (H : ∀ x y, f (single x y) = g (single x y)) : f = g := by
-  have (x : G →₀ k) {f : (SkewMonoidAlgebra k G) →+ N} :
+  have hf (x : G →₀ k) {f : (SkewMonoidAlgebra k G) →+ N} :
     f (ofFinsupp x) = (AddMonoidHom.comp f
-    ⟨⟨ofFinsupp, ofFinsupp_zero⟩, (fun _ _ ↦ ofFinsupp_add)⟩) _ := by rfl
-  simp_rw [this] at H
+      ⟨⟨ofFinsupp, ofFinsupp_zero⟩, (fun _ _ ↦ ofFinsupp_add)⟩) _ := by rfl
+  simp_rw [hf] at H
   convert Finsupp.addHom_ext H
-  constructor
-  intro heq
-  ext
-  simp [heq]
-  intro heq
-  ext x
-  rw [← eta x]
-  simp_rw [this]
-  congr
+  refine' ⟨fun heq => by rw [heq], fun heq => by ext x; rw [← eta x]; simp_rw [hf, heq]⟩
 
 @[simps]
 def singleAddHom (a : G) : k →+ SkewMonoidAlgebra k G where
