@@ -1459,6 +1459,58 @@ end
 
 section
 
+/--
+`erase a f` is the finitely supported function equal to `f` except at `a` where it is equal to `0`.
+If `a` is not in the support of `f` then `erase a f = f`.
+-/
+def erase [AddCommMonoid M] (a : α) (f : (SkewMonoidAlgebra M α)) : (SkewMonoidAlgebra M α) where
+  toFinsupp :=
+    ⟨ haveI := Classical.decEq α
+      f.support.erase a,
+      fun a' ↦ haveI := Classical.decEq α
+        if a' = a then 0 else f a',
+      by
+      classical
+      intro a
+      rw [Finset.mem_erase, mem_support_iff]; dsimp
+      split_ifs with h
+      exact ⟨fun H _ => H.1 h, fun H => (H rfl).elim⟩
+      exact and_iff_right h⟩
+
+@[simp]
+theorem toFinsupp_erase [AddCommMonoid M] (f : (SkewMonoidAlgebra M α)) (a : α) :
+    (f.erase a).toFinsupp = f.toFinsupp.erase a := rfl
+
+@[simp]
+theorem support_erase [AddCommMonoid M] [DecidableEq α] {a : α} {f : SkewMonoidAlgebra M α} :
+    (f.erase a).support = f.support.erase a := by
+  rcases f with ⟨⟩
+  ext
+  simp only [support, erase, Finsupp.support_erase, Finset.mem_erase, Finsupp.mem_support_iff]
+
+theorem single_add_erase [AddCommMonoid M] (a : α) (f : SkewMonoidAlgebra M α) :
+    single a (f a) + f.erase a = f := by
+  ext
+  simp only [toFinsupp_add, toFinsupp_erase, Finsupp.single_add_erase]
+
+@[elab_as_elim]
+theorem induction [AddCommMonoid M] {p : (SkewMonoidAlgebra M α) → Prop}
+    (f : SkewMonoidAlgebra M α) (h0 : p 0)
+    (ha : ∀ (a b) (f : SkewMonoidAlgebra M α), a ∉ f.support → b ≠ 0 → p f → p (single a b + f)) :
+    p f :=
+  suffices ∀ (s) (f : SkewMonoidAlgebra M α), f.support = s → p f from this _ _ rfl
+  fun s =>
+  Finset.cons_induction_on s (fun f hf => by rwa [support_eq_empty.1 hf]) fun a s has ih f hf => by
+    suffices p (single a (f a) + f.erase a) by rwa [single_add_erase] at this
+    classical
+      apply ha
+      · rw [support_erase, Finset.mem_erase]
+        exact fun H => H.1 rfl
+      · rw [← mem_support_iff, hf]
+        exact Finset.mem_cons_self _ _
+      · apply ih _ _
+        rw [support_erase, hf, Finset.erase_cons]
+
 variable [Monoid G] [CommSemiring k] {V : Type u₃} {W : Type u₄} [AddCommMonoid V] [Module k V]
   [MulSemiringAction G k] [Module (SkewMonoidAlgebra k G) V]
   [IsScalarTower k (SkewMonoidAlgebra k G) V] [AddCommMonoid W] [Module k W]
@@ -1471,7 +1523,7 @@ def equivariantOfLinearOfComm [SmulTrivAction G k k] : V →ₗ[SkewMonoidAlgebr
   map_add' v v' := by simp
   map_smul' c v := by
     dsimp only []
-    refine Finsupp.induction c ?_ ?_
+    refine induction c ?_ ?_
     · simp
     · intro g r c' _nm _nz w
       dsimp at *
