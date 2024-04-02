@@ -419,6 +419,10 @@ variable [NonUnitalNonAssocSemiring R]
 abbrev mapDomain {G' : Type*} (f : G → G') (v : SkewMonoidAlgebra k G) : SkewMonoidAlgebra k G' :=
   v.sum fun a => single (f a)
 
+lemma toFinsupp_mapDomain {G' : Type*} (f : G → G') (v : SkewMonoidAlgebra k G) :
+    (mapDomain f v).toFinsupp = Finsupp.mapDomain f v.toFinsupp := by
+  rw [mapDomain, Finsupp.mapDomain, toFinsupp_sum']
+
 @[simp]
 theorem mapDomain_id {v : SkewMonoidAlgebra k G} : mapDomain id v = v :=
   sum_single _
@@ -459,6 +463,11 @@ theorem sum_mapDomain_index {α : Type u_1} {β : Type u_2} {M : Type u_5} {N : 
 @[simp]
 theorem mapDomain_single {f : G → G'} {a : G} {b : k} : mapDomain f (single a b) = single (f a) b :=
   sum_single_index <| single_zero _
+
+theorem mapDomain_smul {_ : Monoid R} [AddCommMonoid M] [DistribMulAction R M] {f : α → β} (b : R)
+    (v : SkewMonoidAlgebra M α) : mapDomain f (b • v) = b • mapDomain f v := by
+  ext
+  simp only [toFinsupp_mapDomain, toFinsupp_smul, Finsupp.mapDomain_smul]
 
 /-- A non-commutative version of `SkewMonoidAlgebra.lift`: given an additive homomorphism
 `f : k →+ R` and a homomorphism `g : G → R`, returns the additive homomorphism from
@@ -1186,7 +1195,7 @@ instance algebra {A : Type*} [CommSemiring k] [Semiring A] [Monoid G] [MulSemiri
   { singleOneRingHom.comp (algebraMap k A) with
     smul_def' := fun r a => by
       --refine Finsupp.ext fun _ => ?_
-      simp 
+      simp
       ext
       simp only [coe_smul]
       simp only [Pi.smul_apply, Algebra.smul_def, RingHom.toMonoidHom_eq_coe, RingHom.coe_mk,
@@ -1245,7 +1254,7 @@ lemma SmulTrivAction.smul_triv' (g : G) (r : k) : g • r = r := by
 /-- A `k`-algebra homomorphism from `SkewMonoidAlgebra k G` is uniquely defined by its
 values on the functions `single a 1`. -/
 theorem algHom_ext ⦃φ₁ φ₂ : AlgHom k (SkewMonoidAlgebra k G) A ⦄
-    (h : ∀ x, φ₁ (single x 1) = φ₂ (single x 1)) : φ₁ = φ₂ := 
+    (h : ∀ x, φ₁ (single x 1) = φ₂ (single x 1)) : φ₁ = φ₂ :=
     AlgHom.toLinearMap_injective (lhom_ext' fun a => (LinearMap.ext_ring (h a)))
 
 @[ext high]
@@ -1326,55 +1335,124 @@ def mapDomainAlgHom (k A : Type*) [CommSemiring k] [Semiring A] [Algebra k A] {H
 
 end lift
 
+section equivMapDomain
+
+variable [AddCommMonoid k]
+
+/-- Given `f : α ≃ β`, we can map `l : α →₀ M` to `equivMapDomain f l : β →₀ M` (computably)
+by mapping the support forwards and the function backwards. -/
+def equivMapDomain (f : G ≃ H) (l : SkewMonoidAlgebra k G) : SkewMonoidAlgebra k H
+    where
+  toFinsupp :=
+    ⟨l.support.map f.toEmbedding, fun a ↦ l (f.symm a),
+      by simp only [Finset.mem_map_equiv, mem_support_iff, ne_eq, implies_true]⟩
+
+@[simp]
+theorem equivMapDomain_apply (f : G ≃ H) (l : SkewMonoidAlgebra k G) (b : H) :
+    equivMapDomain f l b = l (f.symm b) :=
+  rfl
+
+lemma toFinsupp_equivMapDomain (f : G ≃ H) (l : SkewMonoidAlgebra k G) :
+    (equivMapDomain f l).toFinsupp = Finsupp.equivMapDomain f l.toFinsupp := rfl
+
+theorem equivMapDomain_eq_mapDomain (f : G ≃ H) (l : SkewMonoidAlgebra k G) :
+    equivMapDomain f l = mapDomain f l := by
+  ext x
+  simp only [toFinsupp_equivMapDomain, Finsupp.equivMapDomain_apply, toFinsupp_mapDomain,
+    Finsupp.mapDomain_equiv_apply]
+
+theorem equivMapDomain_trans (f : G ≃ G') (g : G' ≃ G'')
+    (l : SkewMonoidAlgebra k G) :
+    equivMapDomain (f.trans g) l = equivMapDomain g (equivMapDomain f l) := by
+  ext x; rfl
+
+@[simp]
+theorem equivMapDomain_refl (l : SkewMonoidAlgebra k G) : equivMapDomain (Equiv.refl _) l = l := by
+  ext x; rfl
+
+@[simp]
+theorem equivMapDomain_single (f : G ≃ H) (a : G) (b : k) :
+    equivMapDomain f (single a b) = single (f a) b := by
+  classical
+    ext x
+    simp only [Finsupp.single_apply, Equiv.apply_eq_iff_eq_symm_apply, equivMapDomain_apply]
+
+
+end equivMapDomain
+
 section
 
-variable [Monoid G] [Monoid H] [Semiring A] [CommSemiring k] [Algebra k A]
-variable [MulSemiringAction G A] [MulSemiringAction H A] 
+@[simps apply]
+def domCongr [AddCommMonoid A] (e : G ≃ H) :
+    (SkewMonoidAlgebra A G) ≃+ SkewMonoidAlgebra A H
+    where
+  toFun := equivMapDomain e
+  invFun := equivMapDomain e.symm
+  left_inv v := by
+    simp only [← equivMapDomain_trans, Equiv.self_trans_symm]
+    exact equivMapDomain_refl _
+  right_inv := by
+    intro v
+    simp only [← equivMapDomain_trans, Equiv.symm_trans_self]
+    exact equivMapDomain_refl _
+  map_add' a b := by simp only [equivMapDomain_eq_mapDomain]; exact mapDomain_add
 
+def domLCongr [Semiring k] [AddCommMonoid A] [Module k A] (e : G ≃ H) :
+  (SkewMonoidAlgebra A G) ≃ₗ[k] SkewMonoidAlgebra A H :=
+  (domCongr e : (SkewMonoidAlgebra A G) ≃+ (SkewMonoidAlgebra A H)).toLinearEquiv <| by
+    simp only [domCongr_apply]
+    intro c x
+    simp [equivMapDomain_eq_mapDomain, mapDomain_smul]
+
+variable (k A)
+
+variable [Monoid G] [Monoid H] [Semiring A] [CommSemiring k] [Algebra k A]
+variable [MulSemiringAction G A] [MulSemiringAction H A] [SmulTrivAction G k A] [SmulTrivAction H k A]
 
 /-- If `e : G ≃* H` is a multiplicative equivalence between two monoids and
  ` ∀ (a : G) (x : A), a • x = (e a) • x`, then `SkewMonoidAlgebra.domCongr e` is an
   algebra equivalence between their skew monoid algebras. -/
-def domCongr [MulSemiringAction G A] [MulSemiringAction H A] [SmulTrivAction G k A]
-    [SmulTrivAction H k A] {e : G ≃* H} (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
+def domCongrAlg  {e : G ≃* H}
+    (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
     SkewMonoidAlgebra A G ≃ₐ[k] SkewMonoidAlgebra A H :=
   AlgEquiv.ofLinearEquiv
-    (Finsupp.domLCongr e : (G →₀ A) ≃ₗ[k] (H →₀ A))
+    (domLCongr e : (SkewMonoidAlgebra A G) ≃ₗ[k] (SkewMonoidAlgebra A H))
     ((equivMapDomain_eq_mapDomain _ _).trans <| mapDomain_one e)
     (fun f g => (equivMapDomain_eq_mapDomain _ _).trans <| (mapDomain_mul f g he).trans <|
         congr_arg₂ _ (equivMapDomain_eq_mapDomain _ _).symm (equivMapDomain_eq_mapDomain _ _).symm)
 
-theorem domCongr_toAlgHom [MulSemiringAction G A] [MulSemiringAction H A] [SmulTrivAction G k A]
-    [SmulTrivAction H k A] {e : G ≃* H} (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
-    (domCongr he).toAlgHom = mapDomainAlgHom k A he :=
+theorem domCongrAlg_toAlgHom {e : G ≃* H}
+    (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
+    (domCongrAlg k A he).toAlgHom = mapDomainAlgHom k A he :=
   AlgHom.ext <| fun _ => equivMapDomain_eq_mapDomain _ _
 
-@[simp] theorem domCongr_apply [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
+@[simp] theorem domCongrAlg_apply {e : G ≃* H}
     (he : ∀ (a : G) (x : A), a • x = (e a) • x) (f : SkewMonoidAlgebra A G) (h : H) :
-    domCongr k A he f h = f (e.symm h) :=
+    domCongrAlg k A he f h = f (e.symm h) :=
   rfl
 
 @[simp] theorem domCongr_support [MulSemiringAction G A] [MulSemiringAction H A]
     [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
     (he : ∀ (a : G) (x : A), a • x = (e a) • x) (f : SkewMonoidAlgebra A G) :
-    (domCongr k A he f).support = f.support.map e :=
+    (domCongrAlg k A he f).support = f.support.map e :=
   rfl
 
 @[simp] theorem domCongr_single [MulSemiringAction G A] [MulSemiringAction H A]
     [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
     (he : ∀ (a : G) (x : A), a • x = (e a) • x) (g : G) (a : A) :
-    domCongr k A he (single g a) = single (e g) a :=
-  Finsupp.equivMapDomain_single _ _ _
+    domCongrAlg k A he (single g a) = single (e g) a := equivMapDomain_single _ _ _
 
 theorem domCongr_refl [MulSemiringAction G A] [SmulTrivAction G k A] :
-    @domCongr k _ _ _ _ _ A _ _ _ _ _ _ (MulEquiv.refl G) (fun _ _ => rfl) = AlgEquiv.refl :=
-  AlgEquiv.ext fun _ => Finsupp.ext fun _ => rfl
+    @domCongrAlg k _ _ A _ _ _ _ _ _ _ _ _ (MulEquiv.refl G) (fun _ _ => rfl) = AlgEquiv.refl := by
+  apply AlgEquiv.ext
+  intro a
+  ext
+  simp only [domCongrAlg_apply, MulEquiv.refl_symm, MulEquiv.refl_apply, AlgEquiv.coe_refl, id_eq]
 
 @[simp] theorem domCongr_symm [MulSemiringAction G A] [MulSemiringAction H A]
     [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
     (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
-    (domCongr k A he).symm = @domCongr k _ _ _ _ _ A _ _ _ _ _ _ e.symm
+    (domCongrAlg k A he).symm = @domCongrAlg k _ _ A _ _ _ _ _ _ _ _ _ e.symm
       (fun a x => by rw [he, MulEquiv.apply_symm_apply]) := rfl
 
 end
