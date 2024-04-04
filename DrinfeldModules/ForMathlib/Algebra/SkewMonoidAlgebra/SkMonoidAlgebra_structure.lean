@@ -12,12 +12,10 @@ import Mathlib.LinearAlgebra.Finsupp
 
 This file presents a skewed version of `Mathlib.Algebra.MonoidAlgebra.Basic`.
 
-
 We define `SkewMonoidAlgebra k G := G →₀ k` attached with a skewed convolution product.
 Here, the product of two elements `f g : SkewMonoidAlgebra k G` is the finitely supported
 function whose value at `a` is the sum of `f x * (x • g y)` over all pairs `x, y`
 such that `x * y = a`.
-
 
 The associativity of the skewed multiplication depends on the `[MulSemiringAction G k]` instance.
 In particular, this means that unlike in `Mathlib.Algebra.MonoidAlgebra.Basic`, `G` will
@@ -46,114 +44,69 @@ variable [AddCommMonoid k]
 @[simp]
 theorem eta (f : (SkewMonoidAlgebra k G)) : ofFinsupp f.toFinsupp = f := by cases f; rfl
 
-private irreducible_def add : (SkewMonoidAlgebra k G)
-    → (SkewMonoidAlgebra k G) → (SkewMonoidAlgebra k G)
+private irreducible_def add :
+    (SkewMonoidAlgebra k G) → (SkewMonoidAlgebra k G) → (SkewMonoidAlgebra k G)
   | ⟨a⟩, ⟨b⟩ => ⟨a + b⟩
 
-private irreducible_def neg {k : Type u} [AddCommGroup k] : (SkewMonoidAlgebra k G)
-    → (SkewMonoidAlgebra k G)
-  | ⟨a⟩ => ⟨-a⟩
+instance zero : Zero (SkewMonoidAlgebra k G) := ⟨⟨0⟩⟩
 
--- private irreducible_def mul [AddCommMonoid k] : SkewMonoidAlgebra k G → SkewMonoidAlgebra k G → SkewMonoidAlgebra k G
---  | ⟨a⟩, ⟨b⟩ => ⟨a * b⟩
+instance add' : Add (SkewMonoidAlgebra k G) := ⟨add⟩
 
-instance zero : Zero (SkewMonoidAlgebra k G) :=
-  ⟨⟨0⟩⟩
-
-instance add' : Add (SkewMonoidAlgebra k G) :=
-  ⟨add⟩
-
-instance neg' {k : Type u} [AddCommGroup k] : Neg (SkewMonoidAlgebra k G) :=
-  ⟨neg⟩
-
-instance sub {k : Type u} [AddCommGroup k] : Sub (SkewMonoidAlgebra k G) :=
-  ⟨fun a b => a + -b⟩
-
-instance smulZeroClass {S : Type*} [SMulZeroClass S k] : SMulZeroClass S (SkewMonoidAlgebra k G) where
+instance smulZeroClass {S : Type*} [SMulZeroClass S k] :
+    SMulZeroClass S (SkewMonoidAlgebra k G) where
   smul r p := ⟨r • p.toFinsupp⟩
   smul_zero a := congr_arg ofFinsupp (smul_zero a)
 
 @[simp]
-theorem ofFinsupp_zero : (⟨0⟩ : SkewMonoidAlgebra k G) = 0 :=
-  rfl
+theorem ofFinsupp_zero : (⟨0⟩ : SkewMonoidAlgebra k G) = 0 := rfl
 
 @[simp]
 theorem ofFinsupp_add {a b} : (⟨a + b⟩ : SkewMonoidAlgebra k G) = ⟨a⟩ + ⟨b⟩ :=
   show _ = add _ _ by rw [add_def]
-
-
-@[simp]
-theorem ofFinsupp_neg {k : Type u} [Ring k] {a} : (⟨-a⟩ : SkewMonoidAlgebra k G) = -⟨a⟩ :=
-  show _ = neg _ by rw [neg_def]
-
-
-@[simp]
-theorem ofFinsupp_sub {k : Type u} [Ring k] {a b} : (⟨a - b⟩ : SkewMonoidAlgebra k G) = ⟨a⟩ - ⟨b⟩ := by
-  rw [sub_eq_add_neg, ofFinsupp_add, ofFinsupp_neg]
-  rfl
-
 
 @[simp]
 theorem ofFinsupp_smul {S : Type*} [SMulZeroClass S k] (a : S) (b) :
     (⟨a • b⟩ : SkewMonoidAlgebra k G) = (a • ⟨b⟩ : SkewMonoidAlgebra k G) :=
   rfl
 
+@[simp]
+theorem toFinsupp_zero : (0 : SkewMonoidAlgebra k G).toFinsupp = 0 := rfl
 
 @[simp]
-theorem toFinsupp_zero : (0 : SkewMonoidAlgebra k G).toFinsupp = 0 :=
-  rfl
-
-
-@[simp]
-theorem toFinsupp_add (a b : SkewMonoidAlgebra k G) : (a + b).toFinsupp = a.toFinsupp + b.toFinsupp := by
+theorem toFinsupp_add (a b : SkewMonoidAlgebra k G) :
+    (a + b).toFinsupp = a.toFinsupp + b.toFinsupp := by
   cases a
   cases b
   rw [← ofFinsupp_add]
-
-
-@[simp]
-theorem toFinsupp_neg {k : Type u} [Ring k] (a : SkewMonoidAlgebra k G) : (-a).toFinsupp = -a.toFinsupp := by
-  cases a
-  rw [← ofFinsupp_neg]
-
-
-@[simp]
-theorem toFinsupp_sub {k : Type u} [Ring k] (a b : SkewMonoidAlgebra k G) :
-    (a - b).toFinsupp = a.toFinsupp - b.toFinsupp := by
-  rw [sub_eq_add_neg, ← toFinsupp_neg, ← toFinsupp_add]
-  rfl
-
 
 @[simp]
 theorem toFinsupp_smul {S : Type*} [SMulZeroClass S k] (a : S) (b : SkewMonoidAlgebra k G) :
     (a • b).toFinsupp = a • b.toFinsupp :=
   rfl
 
-
 theorem _root_.IsSMulRegular.skewMonoidAlgebra {S : Type*} [Monoid S] [DistribMulAction S k] {a : S}
     (ha : IsSMulRegular k a) : IsSMulRegular (SkewMonoidAlgebra k G) a
   | ⟨_x⟩, ⟨_y⟩, h => congr_arg _ <| ha.finsupp (ofFinsupp.inj h)
 
-
-theorem toFinsupp_injective : Function.Injective (toFinsupp : SkewMonoidAlgebra k G → Finsupp _ _) :=
+theorem toFinsupp_injective :
+    Function.Injective (toFinsupp : SkewMonoidAlgebra k G → Finsupp _ _) :=
   fun ⟨_x⟩ ⟨_y⟩ => congr_arg _
 
 @[simp]
 theorem toFinsupp_inj {a b : SkewMonoidAlgebra k G} : a.toFinsupp = b.toFinsupp ↔ a = b :=
   toFinsupp_injective.eq_iff
 
-theorem ofFinsupp_injective : Function.Injective (ofFinsupp : Finsupp _ _ → SkewMonoidAlgebra k G) :=
+theorem ofFinsupp_injective :
+    Function.Injective (ofFinsupp : Finsupp _ _ → SkewMonoidAlgebra k G) :=
   fun _x _y => congr_arg toFinsupp
 
 @[simp]
 theorem toFinsupp_eq_zero {a : SkewMonoidAlgebra k G} : a.toFinsupp = 0 ↔ a = 0 := by
   rw [← toFinsupp_zero, toFinsupp_inj]
 
-
-/-- A more convenient spelling of `Polynomial.ofFinsupp.injEq` in terms of `Iff`. -/
+/-- A more convenient spelling of `SkewMonoidAlgebra.ofFinsupp.injEq` in terms of `Iff`. -/
 theorem ofFinsupp_inj {a b} : (⟨a⟩ : SkewMonoidAlgebra k G) = ⟨b⟩ ↔ a = b :=
   iff_of_eq (ofFinsupp.injEq _ _)
-
 
 @[simp]
 theorem ofFinsupp_eq_zero {a} : (⟨a⟩ : SkewMonoidAlgebra k G) = 0 ↔ a = 0 := by
@@ -161,16 +114,17 @@ theorem ofFinsupp_eq_zero {a} : (⟨a⟩ : SkewMonoidAlgebra k G) = 0 ↔ a = 0 
 
 instance inhabited : Inhabited (SkewMonoidAlgebra k G) := ⟨0⟩
 
-instance nontrivial [AddCommMonoid k] [Nontrivial k] [Nonempty G] :
+instance nontrivial [Nontrivial k] [Nonempty G] :
     Nontrivial (SkewMonoidAlgebra k G) := Function.Injective.nontrivial ofFinsupp_injective
 
 instance addCommMonoid : AddCommMonoid (SkewMonoidAlgebra k G) :=
 { Function.Injective.addCommMonoid toFinsupp toFinsupp_injective toFinsupp_zero
       toFinsupp_add (fun _ _ => toFinsupp_smul _ _) with
-    toAdd := SkewMonoidAlgebra.add'
+    toAdd  := SkewMonoidAlgebra.add'
     toZero := SkewMonoidAlgebra.zero
-    nsmul := (. • .) }
+    nsmul  := (. • .) }
 
+--TODO
 @[to_additive (attr := reducible) "A type endowed with `+` is an additive left cancel
 semigroup, if it admits an injective map that preserves `+` to an additive left cancel semigroup."]
 protected def IsCancelMul [Mul M₁] [Mul M₂] [IsCancelMul M₂] (f : M₁ → M₂) (hf : Injective f)
@@ -186,15 +140,14 @@ protected def IsCancelAdd [Add M₁] [Add M₂] [IsCancelAdd M₂] (f : M₁ →
 instance instIsCancelAdd [IsCancelAdd k] : IsCancelAdd (SkewMonoidAlgebra k G) :=
   SkewMonoidAlgebra.IsCancelAdd toFinsupp toFinsupp_injective toFinsupp_add
 
-instance coeFun : CoeFun (SkewMonoidAlgebra k G) fun _ => G → k :=
-  ⟨fun s ↦ s.toFinsupp⟩
+instance coeFun : CoeFun (SkewMonoidAlgebra k G) fun _ => G → k := ⟨fun s ↦ s.toFinsupp⟩
 
 @[simp, norm_cast]
 theorem coe_smul [SMulZeroClass R k] (b : R) (v : SkewMonoidAlgebra k G) :
     ⇑(b • v) = b • ⇑v :=
   rfl
 
-section support
+section Support
 
 def support : SkewMonoidAlgebra k G → Finset G
   | ⟨p⟩ => p.support
@@ -202,7 +155,8 @@ def support : SkewMonoidAlgebra k G → Finset G
 @[simp]
 theorem support_ofFinsupp (p) : support (⟨p⟩ : SkewMonoidAlgebra k G) = p.support := by rw [support]
 
-theorem support_toFinsupp (p : SkewMonoidAlgebra k G) : p.toFinsupp.support = p.support := by rw [support]
+theorem support_toFinsupp (p : SkewMonoidAlgebra k G) : p.toFinsupp.support = p.support := by
+  rw [support]
 
 @[simp]
 theorem support_zero : (0 : SkewMonoidAlgebra k G).support = ∅ :=
@@ -220,9 +174,9 @@ theorem mem_support_iff {f : SkewMonoidAlgebra k G} : ∀ {a : G}, a ∈ f.suppo
   rcases f with ⟨⟩
   simp only [support_ofFinsupp, Finsupp.mem_support_iff, ne_eq, implies_true]
 
-end support
+end Support
 
-section single
+section Single
 
 /-- `single a b` is the finitely supported function with value `b` at `a` and zero otherwise. -/
 abbrev single (a : G) (b : k) : SkewMonoidAlgebra k G := ⟨Finsupp.single a b⟩
@@ -291,7 +245,7 @@ theorem single_injective (a : G) : Function.Injective (single a : k → SkewMono
 theorem single_eq_zero_iff (a : G) (b : k) : single a b = 0 ↔ b = 0 :=
   LinearMap.map_eq_zero_iff _ (Finsupp.single_injective a)-/
 
-end single
+end Single
 
 section sum
 
@@ -487,6 +441,42 @@ end mapDomain
 
 end AddCommMonoid
 
+section AddCommGroup
+
+variable [AddCommGroup k]
+
+private irreducible_def neg : (SkewMonoidAlgebra k G) → (SkewMonoidAlgebra k G)
+  | ⟨a⟩ => ⟨-a⟩
+
+instance neg' : Neg (SkewMonoidAlgebra k G) :=
+  ⟨neg⟩
+
+instance sub : Sub (SkewMonoidAlgebra k G) :=
+  ⟨fun a b => a + -b⟩
+
+@[simp]
+theorem ofFinsupp_neg {a} : (⟨-a⟩ : SkewMonoidAlgebra k G) = -⟨a⟩ :=
+  show _ = neg _ by rw [neg_def]
+
+@[simp]
+theorem ofFinsupp_sub {a b} : (⟨a - b⟩ : SkewMonoidAlgebra k G) = ⟨a⟩ - ⟨b⟩ := by
+  rw [sub_eq_add_neg, ofFinsupp_add, ofFinsupp_neg]
+  rfl
+
+@[simp]
+theorem toFinsupp_neg  (a : SkewMonoidAlgebra k G) : (-a).toFinsupp = -a.toFinsupp := by
+  cases a
+  rw [← ofFinsupp_neg]
+
+@[simp]
+theorem toFinsupp_sub {k : Type u} [Ring k] (a b : SkewMonoidAlgebra k G) :
+    (a - b).toFinsupp = a.toFinsupp - b.toFinsupp := by
+  rw [sub_eq_add_neg, ← toFinsupp_neg, ← toFinsupp_add]
+  rfl
+
+
+end AddCommGroup
+
 section sum
 
 theorem sum_smul_index [Semiring k] [AddCommMonoid M] {g : SkewMonoidAlgebra k G} {b : k}
@@ -604,8 +594,8 @@ instance nonUnitalSemiring : NonUnitalSemiring (SkewMonoidAlgebra k G) :=
       rw [sum_sum_index, sum_sum_index]; congr; ext a₂ b₂
       rw [sum_sum_index, sum_single_index]; congr; ext a₃ b₃
       rw [sum_single_index, mul_assoc, mul_assoc]
-      all_goals simp only [smul_add,SemigroupAction.mul_smul, smul_mul, smul_zero, mul_zero, forall_const,
-        single_zero, single_add, forall_true_iff, add_mul,
+      all_goals simp only [smul_add,SemigroupAction.mul_smul, smul_mul, smul_zero,
+        mul_zero, forall_const, single_zero, single_add, forall_true_iff, add_mul,
         mul_add, zero_mul, mul_zero, sum_zero, sum_add] }
 
 end MulSemiringAction
@@ -747,7 +737,8 @@ instance ring [Ring k] [Monoid G] [MulSemiringAction G k]: Ring (SkewMonoidAlgeb
 
 variable {S : Type*}
 
-instance distribSMul {S} [AddCommMonoid k] [DistribSMul S k] : DistribSMul S (SkewMonoidAlgebra k G) :=
+instance distribSMul {S} [AddCommMonoid k] [DistribSMul S k] :
+    DistribSMul S (SkewMonoidAlgebra k G) :=
   { Function.Injective.distribSMul ⟨⟨toFinsupp, toFinsupp_zero⟩, toFinsupp_add⟩ toFinsupp_injective
       toFinsupp_smul with
     toSMulZeroClass := SkewMonoidAlgebra.smulZeroClass }
@@ -769,8 +760,8 @@ instance faithfulSMul {S} [AddCommMonoid k] [SMulZeroClass S k] [FaithfulSMul S 
   eq_of_smul_eq_smul {_s₁ _s₂} h :=
     eq_of_smul_eq_smul fun a : G →₀ k => congr_arg toFinsupp (h ⟨a⟩)
 
-instance isScalarTower {S₁ S₂} [AddCommMonoid k] [SMul S₁ S₂] [SMulZeroClass S₁ k] [SMulZeroClass S₂ k]
-  [IsScalarTower S₁ S₂ k] : IsScalarTower S₁ S₂ (SkewMonoidAlgebra k G) :=
+instance isScalarTower {S₁ S₂} [AddCommMonoid k] [SMul S₁ S₂] [SMulZeroClass S₁ k]
+    [SMulZeroClass S₂ k] [IsScalarTower S₁ S₂ k] : IsScalarTower S₁ S₂ (SkewMonoidAlgebra k G) :=
   ⟨by
     rintro _ _ ⟨⟩
     simp_rw [← ofFinsupp_smul, smul_assoc]⟩
@@ -1402,8 +1393,8 @@ def domLCongr [Semiring k] [AddCommMonoid A] [Module k A] (e : G ≃ H) :
 
 variable (k A)
 
-variable [Monoid G] [Monoid H] [Semiring A] [CommSemiring k] [Algebra k A]
-variable [MulSemiringAction G A] [MulSemiringAction H A] [SmulTrivAction G k A] [SmulTrivAction H k A]
+variable [Monoid G] [Monoid H] [Semiring A] [CommSemiring k] [Algebra k A] [MulSemiringAction G A]
+  [MulSemiringAction H A] [SmulTrivAction G k A] [SmulTrivAction H k A]
 
 /-- If `e : G ≃* H` is a multiplicative equivalence between two monoids and
  ` ∀ (a : G) (x : A), a • x = (e a) • x`, then `SkewMonoidAlgebra.domCongr e` is an
