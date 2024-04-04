@@ -5,12 +5,8 @@ Authors: María Inés de Frutos Fernández, Xavier Généreux
 -/
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Algebra.Algebra.NonUnitalHom
-import Mathlib.Algebra.BigOperators.Finsupp
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.LinearAlgebra.Finsupp
-import Mathlib.Algebra.BigOperators.Basic
-import Mathlib.Data.Finsupp.Defs
-import Mathlib.Data.Finset.Basic
 
 /-!
 
