@@ -8,6 +8,8 @@ import Mathlib.Algebra.Algebra.NonUnitalHom
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.LinearAlgebra.Finsupp
 
+set_option autoImplicit false
+
 /-!
 
 This file presents a skewed version of `Mathlib.Algebra.MonoidAlgebra.Basic`.
@@ -23,6 +25,20 @@ need to be a monoid for most of our uses.
 -/
 
 noncomputable section
+
+section
+
+open Function
+
+--TODO: move (to Mathlib.Algebra.Group.Defs (?))
+@[to_additive (attr := reducible) "A type endowed with `+` is an additive left cancel
+semigroup, if it admits an injective map that preserves `+` to an additive left cancel semigroup."]
+lemma IsCancelMul.ofInjective {M₁ M₂ : Type*} [Mul M₁] [Mul M₂] [IsCancelMul M₂]
+    {f : M₁ → M₂} (hf : Injective f) (mul : ∀ x y, f (x * y) = f x * f y) : IsCancelMul M₁ :=
+  { mul_left_cancel  := fun x y z H => hf <| (mul_right_inj (f x)).1 <| by rw [← mul, ← mul, H]
+    mul_right_cancel := fun x y z H => hf <| (mul_left_inj (f y)).1 <| by rw [← mul, ← mul, H] }
+
+end
 
 @[ext]
 structure SkewMonoidAlgebra (k : Type*) (G : Type*) [Zero k] where ofFinsupp ::
@@ -124,21 +140,8 @@ instance addCommMonoid : AddCommMonoid (SkewMonoidAlgebra k G) :=
     toZero := SkewMonoidAlgebra.zero
     nsmul  := (. • .) }
 
---TODO
-@[to_additive (attr := reducible) "A type endowed with `+` is an additive left cancel
-semigroup, if it admits an injective map that preserves `+` to an additive left cancel semigroup."]
-protected def IsCancelMul [Mul M₁] [Mul M₂] [IsCancelMul M₂] (f : M₁ → M₂) (hf : Injective f)
-    (mul : ∀ x y, f (x * y) = f x * f y) : IsCancelMul M₁ :=
-  { mul_left_cancel := fun x y z H => hf <| (mul_right_inj (f x)).1 <| by rw [← mul, ← mul, H]
-    mul_right_cancel := fun x y z H => hf <| (mul_left_inj (f y)).1 <| by rw [← mul, ← mul, H] }
-
-protected def IsCancelAdd [Add M₁] [Add M₂] [IsCancelAdd M₂] (f : M₁ → M₂) (hf : Injective f)
-    (mul : ∀ x y, f (x + y) = f x + f y) : IsCancelAdd M₁ :=
-  { add_left_cancel := fun x y z H => hf <| (add_right_inj (f x)).1 <| by rw [← mul, ← mul, H]
-    add_right_cancel := fun x y z H => hf <| (add_left_inj (f y)).1 <| by rw [← mul, ← mul, H] }
-
-instance instIsCancelAdd [IsCancelAdd k] : IsCancelAdd (SkewMonoidAlgebra k G) :=
-  SkewMonoidAlgebra.IsCancelAdd toFinsupp toFinsupp_injective toFinsupp_add
+instance isCancelAdd [IsCancelAdd k] : IsCancelAdd (SkewMonoidAlgebra k G) :=
+  IsCancelAdd.ofInjective toFinsupp_injective toFinsupp_add
 
 instance coeFun : CoeFun (SkewMonoidAlgebra k G) fun _ => G → k := ⟨fun s ↦ s.toFinsupp⟩
 
@@ -159,15 +162,14 @@ theorem support_toFinsupp (p : SkewMonoidAlgebra k G) : p.toFinsupp.support = p.
   rw [support]
 
 @[simp]
-theorem support_zero : (0 : SkewMonoidAlgebra k G).support = ∅ :=
-  rfl
+theorem support_zero : (0 : SkewMonoidAlgebra k G).support = ∅ := rfl
 
 @[simp]
-theorem support_eq_empty : p.support = ∅ ↔ (p : SkewMonoidAlgebra k G) = 0 := by
+theorem support_eq_empty {p} : p.support = ∅ ↔ (p : SkewMonoidAlgebra k G) = 0 := by
   rcases p with ⟨⟩
   simp [support]
 
-theorem card_support_eq_zero : p.support.card = 0 ↔ (p : SkewMonoidAlgebra k G) = 0 := by simp
+theorem card_support_eq_zero {p} : p.support.card = 0 ↔ (p : SkewMonoidAlgebra k G) = 0 := by simp
 
 @[simp]
 theorem mem_support_iff {f : SkewMonoidAlgebra k G} : ∀ {a : G}, a ∈ f.support ↔ f a ≠ 0 := by
@@ -181,11 +183,6 @@ section Single
 /-- `single a b` is the finitely supported function with value `b` at `a` and zero otherwise. -/
 abbrev single (a : G) (b : k) : SkewMonoidAlgebra k G := ⟨Finsupp.single a b⟩
 
-/- def single (a : G) : k →ₗ[k] SkewMonoidAlgebra k G where
-  toFun t := ⟨Finsupp.single a t⟩
-  map_add' x y := by simp; rw [ofFinsupp_add]
-  map_smul' r x := by simp; rw [← ofFinsupp_smul, smul_single']-/
-
 @[simp]
 theorem toFinsupp_single (a : G) (b : k) : (single a b).toFinsupp = Finsupp.single a b := by
   simp [single]
@@ -194,7 +191,6 @@ theorem toFinsupp_single (a : G) (b : k) : (single a b).toFinsupp = Finsupp.sing
 theorem ofFinsupp_single (a : G) (b : k) : ⟨Finsupp.single a b⟩ = single a b := by
   simp [single]
 
--- @[simp] -- Porting note (#10618): simp can prove this
 theorem single_zero_right (a : G) : single a (0 : k) = 0 := by
   ext; simp only [Finsupp.single_zero, Finsupp.coe_zero, Pi.zero_apply, toFinsupp_zero]
 
@@ -202,36 +198,27 @@ theorem single_zero_right (a : G) : single a (0 : k) = 0 := by
 theorem single_add (a : G) (b₁ b₂ : k) : single a (b₁ + b₂) = single a b₁ + single a b₂ :=
   by ext; simp only [Finsupp.single_add, Finsupp.coe_add, Pi.add_apply, toFinsupp_add]
 
-/-
-theorem single_mul_single (a₁ a₂ : ℕ) (r s : R) :
-    single a b * single m s = single (n + m) (r * s) :=
-  toFinsupp_injective <| by
-    simp only [toFinsupp_single, toFinsupp_mul, AddMonoidAlgebra.single_mul_single]
--/
-
 theorem single_zero (a : G) : (single a 0 : SkewMonoidAlgebra k G) = 0 := by
-  rw [ofFinsupp_eq_zero]
-  exact Finsupp.single_zero a
+  rw [ofFinsupp_eq_zero, Finsupp.single_zero]
 
 theorem single_apply {a a' : G} {b : k} [Decidable (a = a')] :
     single a b a' = if a = a' then b else 0 :=
   Finsupp.single_apply
 
-@[simp]
 theorem single_eq_zero {a : G} {b : k} : single a b = 0 ↔ b = 0 := by
   simp only [ofFinsupp_eq_zero, Finsupp.single_eq_zero]
 
 theorem toFinsupp_single' :
-     single =  (fun (a : G) (b : k) ↦ ofFinsupp (Finsupp.single a b)) := by
+     single = (fun (a : G) (b : k) ↦ ofFinsupp (Finsupp.single a b)) := by
   rfl
 
 @[simps apply symm_apply]
 def toFinsuppIso : SkewMonoidAlgebra k G ≃+ (G →₀ k) where
-  toFun := toFinsupp
-  invFun := ofFinsupp
-  left_inv := fun ⟨_p⟩ => rfl
+  toFun        := toFinsupp
+  invFun       := ofFinsupp
+  left_inv     := fun ⟨_p⟩ => rfl
   right_inv _p := rfl
-  map_add' := toFinsupp_add
+  map_add'     := toFinsupp_add
 
 theorem smul_single {S} [SMulZeroClass S k] (s : S) (a : G) (b : k) :
     s • single a b = single a (s • b) :=
@@ -240,11 +227,6 @@ theorem smul_single {S} [SMulZeroClass S k] (s : S) (a : G) (b : k) :
 theorem single_injective (a : G) : Function.Injective (single a : k → SkewMonoidAlgebra k G) :=
   (toFinsuppIso).symm.injective.comp (Finsupp.single_injective a)
 
-/-
-@[simp]
-theorem single_eq_zero_iff (a : G) (b : k) : single a b = 0 ↔ b = 0 :=
-  LinearMap.map_eq_zero_iff _ (Finsupp.single_injective a)-/
-
 end Single
 
 section sum
@@ -252,11 +234,10 @@ section sum
 instance [DecidableEq G] [DecidableEq k] : DecidableEq (SkewMonoidAlgebra k G) :=
   @Equiv.decidableEq (SkewMonoidAlgebra k G) _ (toFinsuppIso).toEquiv (Finsupp.instDecidableEq)
 
-/-see `ofFinsupp_sum` and `toFinsupp_sum`? Do we need these>-/
-def sum [AddCommMonoid N] (f : SkewMonoidAlgebra k G) (g : G → k → N) : N :=
+def sum {N : Type*} [AddCommMonoid N] (f : SkewMonoidAlgebra k G) (g : G → k → N) : N :=
   (f.toFinsupp).sum g
 
-theorem sum_def [AddCommMonoid N] (f : SkewMonoidAlgebra k G) (g : G → k → N) :
+theorem sum_def {N : Type*} [AddCommMonoid N] (f : SkewMonoidAlgebra k G) (g : G → k → N) :
     sum f g = Finsupp.sum f.toFinsupp g := by rfl
 
 @[simp]
@@ -264,8 +245,7 @@ theorem sum_single_index {N} [AddCommMonoid N] {a : G} {b : k} {h : G → k → 
     (h_zero : h a 0 = 0) : (SkewMonoidAlgebra.single a b).sum h = h a b :=
   Finsupp.sum_single_index h_zero
 
-theorem map_sum' {N : Type u_10} {P : Type u_11}
-    [AddCommMonoid N] [AddCommMonoid P] {H : Type u_16} [FunLike H N P]
+theorem map_sum' {N P : Type*} [AddCommMonoid N] [AddCommMonoid P] {H : Type*} [FunLike H N P]
     [AddMonoidHomClass H N P] (h : H) (f : SkewMonoidAlgebra k G) (g : G → k → N) :
     h (sum f g) = sum f fun (a : G) (b : k) => h (g a b) :=
   map_sum h _ _
@@ -279,7 +259,7 @@ theorem toFinsupp_sum {ι : Type*} (s : Finset ι) (f : ι → SkewMonoidAlgebra
     (Finset.sum s f : SkewMonoidAlgebra k G).toFinsupp = Finset.sum s (fun i ↦ (f i).toFinsupp) :=
   map_sum (toFinsuppIso) f s
 
-theorem toFinsupp_sum' [AddCommMonoid k'] (f : SkewMonoidAlgebra k' G)
+theorem toFinsupp_sum' {k' G' : Type*} [AddCommMonoid k'] (f : SkewMonoidAlgebra k' G)
     (g : G → k' → SkewMonoidAlgebra k G') :
     (sum f g).toFinsupp = Finsupp.sum f.toFinsupp (fun (a : G) (b : k') ↦ (g a b).toFinsupp) :=
   map_sum (toFinsuppIso) (fun (a : G) => g a (f a)) (f.toFinsupp.support)
@@ -315,45 +295,40 @@ theorem sum_zero_index {S : Type*} [AddCommMonoid S] {f : G → k → S} :
   simp [sum]
 
 @[simp]
-theorem sum_zero [AddCommMonoid N] {f : SkewMonoidAlgebra k G} :
+theorem sum_zero {N : Type*} [AddCommMonoid N] {f : SkewMonoidAlgebra k G} :
     (f.sum fun _ _ => (0 : N)) = 0 :=
   Finset.sum_const_zero
 
-theorem sum_sum_index {α : Type u_1} {β : Type u_7} {M : Type u_8} {N : Type u_10}
-    {P : Type u_11} [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P]
-    {f : SkewMonoidAlgebra M α}
-    {g : α → M → SkewMonoidAlgebra N β} {h : β → N → P} (h_zero : ∀ (a : β), h a 0 = 0)
+theorem sum_sum_index {α β M N P : Type*} [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P]
+    {f : SkewMonoidAlgebra M α} {g : α → M → SkewMonoidAlgebra N β} {h : β → N → P}
+    (h_zero : ∀ (a : β), h a 0 = 0)
     (h_add : ∀ (a : β) (b₁ b₂ : N), h a (b₁ + b₂) = h a b₁ + h a b₂) :
     sum (sum f g) h = sum f fun (a : α) (b : M) => sum (g a b) h := by
-  rw [sum]
-  rw [toFinsupp_sum' f g]
-  exact Finsupp.sum_sum_index h_zero h_add
+  rw [sum, toFinsupp_sum' f g, Finsupp.sum_sum_index h_zero h_add]; rfl
 
 @[simp]
-theorem sum_apply [AddCommMonoid k'] {f : SkewMonoidAlgebra k G}
+theorem sum_apply {k' G' : Type*} [AddCommMonoid k'] {f : SkewMonoidAlgebra k G}
     {g : G → k → SkewMonoidAlgebra k' G'} {a₂ : G'} :
     (f.sum g) a₂ = f.sum fun a₁ b => g a₁ b a₂ := by
   rw [toFinsupp_sum']
   exact Finsupp.finset_sum_apply _ _ _
 
-theorem sum_mul (b : S) [NonUnitalNonAssocSemiring S] (s : SkewMonoidAlgebra k G)
+theorem sum_mul {S : Type*} [NonUnitalNonAssocSemiring S] (b : S) (s : SkewMonoidAlgebra k G)
     {f : G → k → S} : s.sum f * b = s.sum fun a c => f a c * b := by
   simp only [sum, Finsupp.sum, Finset.sum_mul]
 
-theorem mul_sum (b : S) [NonUnitalNonAssocSemiring S] (s : SkewMonoidAlgebra k G)
+theorem mul_sum {S : Type*} [NonUnitalNonAssocSemiring S] (b : S) (s : SkewMonoidAlgebra k G)
     {f : G → k → S} : b * s.sum f = s.sum fun a c => b * f a c := by
   simp only [sum, Finsupp.sum, Finset.mul_sum]
 
 @[simp]
-theorem sum_ite_eq'{α : Type u_1} [AddCommMonoid N] [DecidableEq G]
-    (f : SkewMonoidAlgebra k G) (a : G) (b : G → k → N) :
+theorem sum_ite_eq' {N : Type*} [AddCommMonoid N] [DecidableEq G] (f : SkewMonoidAlgebra k G)
+    (a : G) (b : G → k → N) :
     (sum f fun (x : G) (v : k) => if x = a then b x v else 0) =
-    if a ∈ f.support then b a (f a) else 0 := by
-  dsimp [sum, Finsupp.sum]
-  rw [f.toFinsupp.support.sum_ite_eq']
-  simp only [support]
+      if a ∈ f.support then b a (f a) else 0 := by
+  simp only [sum, Finsupp.sum, f.toFinsupp.support.sum_ite_eq', support]
 
-theorem smul_sum [AddCommMonoid M] [DistribSMul R M]
+theorem smul_sum {M : Type*} [AddCommMonoid M] [DistribSMul R M]
     {v : SkewMonoidAlgebra k G} {c : R} {h : G → k → M} :
     c • v.sum h = v.sum fun a b => c • h a b :=
   Finset.smul_sum
@@ -374,48 +349,41 @@ lemma toFinsupp_mapDomain {G' : Type*} (f : G → G') (v : SkewMonoidAlgebra k G
   rw [mapDomain, Finsupp.mapDomain, toFinsupp_sum']
 
 @[simp]
-theorem mapDomain_id {v : SkewMonoidAlgebra k G} : mapDomain id v = v :=
-  sum_single _
+theorem mapDomain_id {v : SkewMonoidAlgebra k G} : mapDomain id v = v := sum_single _
 
-theorem mapDomain_comp {f : G → G'} {g : G' → G''} {v : SkewMonoidAlgebra k G} :
-    mapDomain (g ∘ f) v = mapDomain g (mapDomain f v) := by
-  refine' ((sum_sum_index _ _).trans _).symm
-  · intro
-    exact single_zero _
-  · intro
-    exact single_add _
-  refine' Finsupp.sum_congr fun _ _ => sum_single_index _
-  · exact single_zero _
+theorem mapDomain_comp {G' G'' : Type*} {f : G → G'} {g : G' → G''} {v : SkewMonoidAlgebra k G} :
+    mapDomain (g ∘ f) v = mapDomain g (mapDomain f v) :=
+  ((sum_sum_index (fun a => single_zero (g a)) (fun a => single_add (g a))).trans
+    (Finsupp.sum_congr fun _ _ => sum_single_index (single_zero _))).symm
 
-@[simp]
-theorem mapDomain_zero {f : G → G'} :
+theorem mapDomain_zero {G' : Type*} {f : G → G'} :
     mapDomain f (0 : SkewMonoidAlgebra k G) = (0 : SkewMonoidAlgebra k G') :=
   sum_zero_index
 
-theorem mapDomain_add {f : G → G'} {v₁ v₂ : SkewMonoidAlgebra k G} :
+theorem mapDomain_add {G' : Type*} {f : G → G'} {v₁ v₂ : SkewMonoidAlgebra k G} :
     mapDomain f (v₁ + v₂) = mapDomain f v₁ + mapDomain f v₂ :=
   sum_add_index' (fun _ => single_zero _) fun _ => single_add _
 
-theorem mapDomain_sum {k' G' : Type*} [Semiring k'] {f : G → G'} {s : SkewMonoidAlgebra k' G}
+theorem mapDomain_sum {k' G' : Type*} [AddCommMonoid k'] {f : G → G'} {s : SkewMonoidAlgebra k' G}
     {v : G → k' → SkewMonoidAlgebra k G} :
     mapDomain f (s.sum v) = s.sum fun a b => mapDomain f (v a b) := by
   ext1
   simp only [toFinsupp_sum']
   exact Finsupp.mapDomain_sum
 
-theorem sum_mapDomain_index {α : Type u_1} {β : Type u_2} {M : Type u_5} {N : Type u_7}
+theorem sum_mapDomain_index {α β M N : Type*}
     [Semiring M] [AddCommMonoid N] {f : α → β} {s : SkewMonoidAlgebra M α} {h : β → M → N}
     (h_zero : ∀ (b : β), h b 0 = 0)
     (h_add : ∀ (b : β) (m₁ m₂ : M), h b (m₁ + m₂) = h b m₁ + h b m₂) :
     sum (mapDomain f s) h = sum s fun (a : α) (m : M) => h (f a) m :=
   (sum_sum_index h_zero h_add).trans <| Finsupp.sum_congr fun _ _ => sum_single_index (h_zero _)
 
-@[simp]
-theorem mapDomain_single {f : G → G'} {a : G} {b : k} : mapDomain f (single a b) = single (f a) b :=
+theorem mapDomain_single {G' : Type*} {f : G → G'} {a : G} {b : k} :
+    mapDomain f (single a b) = single (f a) b :=
   sum_single_index <| single_zero _
 
-theorem mapDomain_smul {_ : Monoid R} [AddCommMonoid M] [DistribMulAction R M] {f : α → β} (b : R)
-    (v : SkewMonoidAlgebra M α) : mapDomain f (b • v) = b • mapDomain f v := by
+theorem mapDomain_smul {M α β : Type*} [Monoid R] [AddCommMonoid M] [DistribMulAction R M]
+    {f : α → β} (b : R) (v : SkewMonoidAlgebra M α) : mapDomain f (b • v) = b • mapDomain f v := by
   ext
   simp only [toFinsupp_mapDomain, toFinsupp_smul, Finsupp.mapDomain_smul]
 
@@ -436,7 +404,6 @@ def liftNC (f : k →+ R) (g : G → R) : SkewMonoidAlgebra k G →+ R :=
     liftNC f g (single a b) = f b * g a :=
   Finsupp.liftAddHom_apply_single _ _ _
 
-/-Question: Should we do a SkewMonoidAlgebra.liftAddHom? -/
 end mapDomain
 
 end AddCommMonoid
@@ -460,32 +427,29 @@ theorem ofFinsupp_neg {a} : (⟨-a⟩ : SkewMonoidAlgebra k G) = -⟨a⟩ :=
 
 @[simp]
 theorem ofFinsupp_sub {a b} : (⟨a - b⟩ : SkewMonoidAlgebra k G) = ⟨a⟩ - ⟨b⟩ := by
-  rw [sub_eq_add_neg, ofFinsupp_add, ofFinsupp_neg]
-  rfl
+  rw [sub_eq_add_neg, ofFinsupp_add, ofFinsupp_neg]; rfl
 
 @[simp]
 theorem toFinsupp_neg  (a : SkewMonoidAlgebra k G) : (-a).toFinsupp = -a.toFinsupp := by
-  cases a
-  rw [← ofFinsupp_neg]
+  cases a; rw [← ofFinsupp_neg]
 
 @[simp]
-theorem toFinsupp_sub {k : Type u} [Ring k] (a b : SkewMonoidAlgebra k G) :
+theorem toFinsupp_sub (a b : SkewMonoidAlgebra k G) :
     (a - b).toFinsupp = a.toFinsupp - b.toFinsupp := by
-  rw [sub_eq_add_neg, ← toFinsupp_neg, ← toFinsupp_add]
-  rfl
-
+  rw [sub_eq_add_neg, ← toFinsupp_neg, ← toFinsupp_add]; rfl
 
 end AddCommGroup
 
 section sum
 
-theorem sum_smul_index [Semiring k] [AddCommMonoid M] {g : SkewMonoidAlgebra k G} {b : k}
-    {h : G → k → M} (h0 : ∀ i, h i 0 = 0) : (b • g).sum h = g.sum fun i a => h i (b * a) := by
+theorem sum_smul_index {M : Type*} [Semiring k] [AddCommMonoid M] {g : SkewMonoidAlgebra k G}
+    {b : k} {h : G → k → M} (h0 : ∀ i, h i 0 = 0) :
+    (b • g).sum h = g.sum fun i a => h i (b * a) := by
   apply Finsupp.sum_mapRange_index h0
   simp only [smul_eq_mul, mul_zero]
 
 /-Note: I put `[Semiring k]` instead of `[AddMonoid k]`.-/
-theorem sum_smul_index' [Semiring k] [DistribSMul R k] [AddCommMonoid N]
+theorem sum_smul_index' {N : Type*} [AddCommMonoid k] [DistribSMul R k] [AddCommMonoid N]
     {g : SkewMonoidAlgebra k G} {b : R} {h : G → k → N} (h0 : ∀ i, h i 0 = 0) :
     (b • g).sum h = g.sum fun i c => h i (b • c) := by
   apply Finsupp.sum_mapRange_index h0
@@ -572,18 +536,19 @@ class DistribSemigroupAction (M A : Type*) [Mul M] [AddZeroClass A]
   /-- Scalar multiplication distributes across addition -/
   smul_add : ∀ (a : M) (x y : A), a • (x + y) = a • x + a • y
 
-class SemigroupSemiringAction (M : Type u) (k : Type v) [Mul M] [MulOneClass k] [AddZeroClass k]
+class SemigroupSemiringAction (M k : Type*) [Mul M] [MulOneClass k] [AddZeroClass k]
     extends DistribSemigroupAction M k where
   /-- Multipliying `1` by a scalar gives `1` -/
   smul_one : ∀ g : M, (g • (1 : k) : k) = 1
   /-- Scalar multiplication distributes across multiplication -/
   smul_mul : ∀ (g : M) (x y : k), g • (x * y) = g • x * g • y
 
-instance (priority := 100) DistribSemigroupAction.toDistribSMul [Mul M] [AddMonoid A]
+instance (priority := 100) DistribSemigroupAction.toDistribSMul {M A : Type*} [Mul M] [AddMonoid A]
     [DistribSemigroupAction M A] : DistribSMul M A :=
   { ‹DistribSemigroupAction M A› with }
 
 variable [SemigroupSemiringAction G k]
+
 open SemigroupSemiringAction
 
 instance nonUnitalSemiring : NonUnitalSemiring (SkewMonoidAlgebra k G) :=
@@ -606,32 +571,32 @@ variable [AddCommMonoid k] [One G] [One k]
 
 /-- The unit of the multiplication is `single 1 1`, i.e. the function that is `1` at `1` and
   zero elsewhere. -/
-instance one [One G] : One (SkewMonoidAlgebra k G) :=
+instance one : One (SkewMonoidAlgebra k G) :=
    ⟨⟨Finsupp.single 1 1⟩⟩
 
 @[simp]
-theorem ofFinsupp_one [One G] : (⟨Finsupp.single 1 1⟩ : SkewMonoidAlgebra k G) = 1 :=
+theorem ofFinsupp_one : (⟨Finsupp.single 1 1⟩ : SkewMonoidAlgebra k G) = 1 :=
   rfl
 
 @[simp]
-theorem toFinsupp_one [One G]: (1 : SkewMonoidAlgebra k G).toFinsupp = Finsupp.single 1 1 :=
+theorem toFinsupp_one : (1 : SkewMonoidAlgebra k G).toFinsupp = Finsupp.single 1 1 :=
   rfl
 
 @[simp]
-theorem toFinsupp_eq_one {a : SkewMonoidAlgebra k G} [One G] :
+theorem toFinsupp_eq_one {a : SkewMonoidAlgebra k G} :
     a.toFinsupp = Finsupp.single 1 1 ↔ a = 1 := by
   rw [← toFinsupp_one, toFinsupp_inj]
 
 @[simp]
-theorem ofFinsupp_eq_one {a} [One G] :
+theorem ofFinsupp_eq_one {a} :
     (⟨a⟩ : SkewMonoidAlgebra k G) = 1 ↔ a = Finsupp.single 1 1 := by
   rw [← ofFinsupp_one, ofFinsupp_inj]
 
 -- This is not a `simp` lemma as `single_zero_left` is more general.
-theorem single_zero_one [One k] : single 1 (1 : k) = 1 :=
+theorem single_zero_one  : single 1 (1 : k) = 1 :=
   rfl
 
-theorem one_def [One G] : (1 : SkewMonoidAlgebra k G) = single 1 1 :=
+theorem one_def : (1 : SkewMonoidAlgebra k G) = single 1 1 :=
   rfl
 
 end One
@@ -643,9 +608,6 @@ variable [Semiring k] [Monoid G] [MulSemiringAction G k]
 instance  MulSemiringAction.toSemigroupSemiringAction : SemigroupSemiringAction G k :=
   { ‹MulSemiringAction G k› with }
 
-/-
-Doesn't use : `mul_smul` `smul_mul`
--/
 
 instance nonAssocSemiring : NonAssocSemiring (SkewMonoidAlgebra k G) :=
   { SkewMonoidAlgebra.nonUnitalNonAssocSemiring with
@@ -778,7 +740,7 @@ instance isCentralScalar {S} [AddCommMonoid k] [SMulZeroClass S k] [SMulZeroClas
     rintro _ ⟨⟩
     simp_rw [← ofFinsupp_smul, op_smul_eq_smul]⟩
 
-variable [Monoid G] [AddCommMonoid M] [MulAction G α]
+variable {M α : Type*} [Monoid G] [AddCommMonoid M] [MulAction G α]
 
 def comapSMul [AddCommMonoid M] : SMul G (SkewMonoidAlgebra M α) where smul g := mapDomain (g • ·)
 
@@ -800,18 +762,16 @@ def comapMulAction : MulAction G (SkewMonoidAlgebra M α)
 attribute [local instance] comapMulAction
 /-- This is not an instance as it conflicts with `SkewMonoidAlgebra.distribMulAction`
   when `G = kˣ`. -/
-def comapDistribMulActionSelf [Group G] [Semiring k] : DistribMulAction G (SkewMonoidAlgebra k G)
-    where
+def comapDistribMulActionSelf [AddCommMonoid k] :
+    DistribMulAction G (SkewMonoidAlgebra k G) where
   smul_zero g := by
     ext
-    simp [smul_zero]
-    simp only [comapSMul_def]
-    simp
+    simp only [comapSMul_def, smul_eq_mul, sum_zero_index, toFinsupp_zero, Finsupp.coe_zero,
+      Pi.zero_apply]
   smul_add g f f' := by
     ext
-    simp only [comapSMul_def]
-    simp [mapDomain_add]
-  -- Finsupp.comapDistribMulAction
+    simp only [comapSMul_def, mapDomain_add]
+
 
 end DerivedInstances
 
@@ -901,15 +861,14 @@ theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [M
 variable (k G)
 
 /-- The embedding of a monoid into its skew monoid algebra. -/
-@[simps]
-def of [Monoid G] [MulSemiringAction G k]: G →* SkewMonoidAlgebra k G where
-  toFun a := single a 1
-  map_one' := rfl
+def of [Monoid G] [MulSemiringAction G k] : G →* SkewMonoidAlgebra k G where
+  toFun a      := single a 1
+  map_one'     := rfl
   map_mul' a b := by simp only [single_mul_single, smul_one, mul_one]
 
 @[simp]
 lemma of_apply [inst : Semiring k] [inst : Monoid G]
-  [inst : MulSemiringAction G k] (a : G) : (of k G) a = single a 1 := by
+    [inst : MulSemiringAction G k] (a : G) : (of k G) a = single a 1 := by
   simp only [of, MonoidHom.coe_mk, OneHom.coe_mk]
 
 end
@@ -924,21 +883,17 @@ theorem of_injective [Monoid G] [MulSemiringAction G k] [Nontrivial k] :
 
 theorem mul_single_apply_aux [Monoid G] [MulSemiringAction G k] (f : SkewMonoidAlgebra k G) {r : k}
     {x y z : G} (H : ∀ a, a * x = z ↔ a = y) : (f * single x r) z = f y * y • r := by
-  classical exact
-      have A :
-        ∀ a₁ b₁,
-          ((single x r).sum fun a₂ b₂ => ite (a₁ * a₂ = z) (b₁ * a₁ • b₂) 0) =
-            ite (a₁ * x = z) (b₁ * a₁ • r) 0 :=
-        fun a₁ b₁ => sum_single_index <| by simp
-      calc
-        (HMul.hMul (β := SkewMonoidAlgebra k G) f (single x r)) z =
-            sum f fun a b => if a = y then b * y • r else 0 := by
-              simp only [mul_apply, A, H]
-              rw [sum_ite_eq' f y (fun a₁ b₁ ↦ b₁ * a₁ • r)]
-              rw [sum_ite_eq' f y (fun _ b ↦ b * y • r)]
-              use k; use G -- What is this
-        _ = if y ∈ f.support then f y * y • r else 0 := (f.support.sum_ite_eq' _ _)
-        _ = f y * y • r := by split_ifs with h <;> simp [support] at h <;> simp [h]
+  classical
+  have A : ∀ a₁ b₁, ((single x r).sum fun a₂ b₂ => ite (a₁ * a₂ = z) (b₁ * a₁ • b₂) 0) =
+      ite (a₁ * x = z) (b₁ * a₁ • r) 0 :=
+    fun a₁ b₁ => sum_single_index <| by simp
+  calc
+    (HMul.hMul (β := SkewMonoidAlgebra k G) f (single x r)) z =
+        sum f fun a b => if a = y then b * y • r else 0 := by
+          simp only [mul_apply, A, H, sum_ite_eq']
+
+    _ = if y ∈ f.support then f y * y • r else 0 := (f.support.sum_ite_eq' _ _)
+    _ = f y * y • r := by split_ifs with h <;> simp [support] at h <;> simp [h]
 
 theorem mul_single_one_apply [Monoid G] (f : SkewMonoidAlgebra k G) [MulSemiringAction G k] (r : k)
     (x : G) : (HMul.hMul (β := SkewMonoidAlgebra k G) f (single 1 r)) x = f x * x • r :=
@@ -947,28 +902,26 @@ theorem mul_single_one_apply [Monoid G] (f : SkewMonoidAlgebra k G) [MulSemiring
 theorem mul_single_apply_of_not_exists_mul [Monoid G] [MulSemiringAction G k] (r : k) {g g' : G}
     (x : SkewMonoidAlgebra k G) (h : ¬∃ d, g' = d * g) : (x * single g r) g' = 0 := by
   classical
-    rw [mul_apply]
-    simp_rw [sum]
-    rw [Finsupp.sum_comm, Finsupp.sum_single_index]
-    swap
-    · simp_rw [Finsupp.sum, smul_zero, mul_zero, ite_self, Finset.sum_const_zero]
-    · apply Finset.sum_eq_zero
-      simp_rw [ite_eq_right_iff]
-      rintro g'' _hg'' rfl
-      exfalso
-      exact h ⟨_, rfl⟩
+  simp_rw [mul_apply, sum]
+  rw [Finsupp.sum_comm, Finsupp.sum_single_index]
+  · apply Finset.sum_eq_zero
+    simp_rw [ite_eq_right_iff]
+    rintro g'' _ rfl
+    exact absurd ⟨_, rfl⟩ h
+  · simp_rw [Finsupp.sum, smul_zero, mul_zero, ite_self, Finset.sum_const_zero]
 
 theorem single_mul_apply_aux [Monoid G] (f : SkewMonoidAlgebra k G) [MulSemiringAction G k] {r : k}
     {x y z : G} (H : ∀ a, x * a = y ↔ a = z) : (single x r * f) y = r * x • f z := by
-  classical exact
-      have : (f.sum fun a b => ite (x * a = y) (0 * x • b) 0) = 0 := by simp
-      calc
-        (HMul.hMul (α := SkewMonoidAlgebra k G) (single x r) f) y =
-            sum f fun a b => ite (x * a = y) (r * x • b) 0 :=
-          (mul_apply _ _ _).trans <| sum_single_index this
-        _ = f.sum fun a b => ite (a = z) (r * x • b) 0 := by simp only [H]
-        _ = if z ∈ f.support then r * x • f z else 0 := (f.support.sum_ite_eq' _ _)
-        _ = _ := by split_ifs with h <;> simp [support] at h <;> simp [h]
+  classical
+  have : (f.sum fun a b => ite (x * a = y) (0 * x • b) 0) = 0 := by
+    simp only [zero_mul, ite_self,sum_zero]
+  calc
+    (HMul.hMul (α := SkewMonoidAlgebra k G) (single x r) f) y =
+        sum f fun a b => ite (x * a = y) (r * x • b) 0 :=
+      (mul_apply _ _ _).trans <| sum_single_index this
+    _ = f.sum fun a b => ite (a = z) (r * x • b) 0 := by simp only [H]
+    _ = if z ∈ f.support then r * x • f z else 0 := (f.support.sum_ite_eq' _ _)
+    _ = _ := by split_ifs with h <;> simp [support] at h <;> simp [h]
 
 theorem single_one_mul_apply [Monoid G] (f : SkewMonoidAlgebra k G) [MulSemiringAction G k] (r : k)
     (x : G) : (single (1 : G) r * f) x = r * f x := by
@@ -978,15 +931,12 @@ theorem single_one_mul_apply [Monoid G] (f : SkewMonoidAlgebra k G) [MulSemiring
 theorem single_mul_apply_of_not_exists_mul [Monoid G] [MulSemiringAction G k] (r : k) {g g' : G}
     (x : SkewMonoidAlgebra k G) (h : ¬∃ d, g' = g * d) : (single g r * x) g' = 0 := by
   classical
-    rw [mul_apply, sum_single_index]
-    swap
-    · simp_rw [sum, Finsupp.sum, zero_mul, ite_self, Finset.sum_const_zero]
-    · apply Finset.sum_eq_zero
-      simp_rw [ite_eq_right_iff]
-      rintro g'' _hg'' rfl
-      exfalso
-      exact h ⟨_, rfl⟩
-variable (f : (SkewMonoidAlgebra k G) → N)
+  rw [mul_apply, sum_single_index]
+  · apply Finset.sum_eq_zero
+    simp_rw [ite_eq_right_iff]
+    rintro g'' _hg'' rfl
+    exact absurd ⟨_, rfl⟩ h
+  · simp_rw [sum, Finsupp.sum, zero_mul, ite_self, Finset.sum_const_zero]
 
 end MiscTheorems
 
@@ -994,7 +944,7 @@ section AddHom
 
 variable [AddCommMonoid k]
 
-theorem addHom_ext [AddZeroClass N] ⦃f g : (SkewMonoidAlgebra k G) →+ N⦄
+theorem addHom_ext {N : Type*} [AddZeroClass N] ⦃f g : (SkewMonoidAlgebra k G) →+ N⦄
     (H : ∀ x y, f (single x y) = g (single x y)) : f = g := by
   have hf (x : G →₀ k) {f : (SkewMonoidAlgebra k G) →+ N} :
     f (ofFinsupp x) = (AddMonoidHom.comp f
@@ -1009,13 +959,11 @@ def singleAddHom (a : G) : k →+ SkewMonoidAlgebra k G where
   map_zero' := single_zero a
   map_add' _ := single_add a _
 
-@[simp]
-lemma singleAddHom_apply (a : G)
-    (b : k) : ((singleAddHom a) b)  = single a b := by
+lemma singleAddHom_apply (a : G) (b : k) : ((singleAddHom a) b)  = single a b := by
   simp only [singleAddHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
 
 @[ext high]
-theorem addHom_ext' [AddZeroClass N] ⦃f g : (SkewMonoidAlgebra k G) →+ N⦄
+theorem addHom_ext'  {N : Type*} [AddZeroClass N] ⦃f g : (SkewMonoidAlgebra k G) →+ N⦄
     (H : ∀ x, f.comp (singleAddHom x) = g.comp (singleAddHom x)) : f = g :=
   addHom_ext fun x => DFunLike.congr_fun (H x)
 end AddHom
@@ -1052,41 +1000,41 @@ end NonUnitalNonAssocAlgebra
 
 section DistribMulActionHom
 
-variable [Semiring R] [AddCommMonoid M] [AddCommMonoid N]
+variable [Semiring R] {M N : Type*} [AddCommMonoid M] [AddCommMonoid N]
 variable [DistribMulAction R M] [DistribMulAction R N]
 
 @[simps]
-def DistribMulActionHom.single (a : α) : M →+[R] SkewMonoidAlgebra M α :=
+def DistribMulActionHom.single {α : Type*} (a : α) : M →+[R] SkewMonoidAlgebra M α :=
   { singleAddHom a with
     map_smul' := fun k m => by
       simp only [singleAddHom, smul_single] }
 
-theorem distribMulActionHom_ext {f g : (SkewMonoidAlgebra M α) →+[R] N}
+theorem distribMulActionHom_ext {α : Type*} {f g : (SkewMonoidAlgebra M α) →+[R] N}
     (h : ∀ (a : α) (m : M), f (single a m) = g (single a m)) : f = g :=
   DistribMulActionHom.toAddMonoidHom_injective <| addHom_ext h
 
 /-- See note [partially-applied ext lemmas]. -/
 @[ext]
-theorem distribMulActionHom_ext' {f g : (SkewMonoidAlgebra M α) →+[R] N}
+theorem distribMulActionHom_ext' {α : Type*} {f g : (SkewMonoidAlgebra M α) →+[R] N}
     (h : ∀ a : α, f.comp (DistribMulActionHom.single a) = g.comp (DistribMulActionHom.single a)) :
     f = g :=
   distribMulActionHom_ext fun a => DistribMulActionHom.congr_fun (h a)
 
-def lsingle (a : α) [Module R M] : M →ₗ[R] (SkewMonoidAlgebra M α) :=
+def lsingle {α : Type*} (a : α) [Module R M] : M →ₗ[R] (SkewMonoidAlgebra M α) :=
   { singleAddHom a with map_smul' := fun _ _ => (smul_single _ _ _).symm }
 
 /-- Two `R`-linear maps from `Finsupp X M` which agree on each `single x y` agree everywhere. -/
-theorem lhom_ext [Module R M] [Module R N] ⦃φ ψ : (SkewMonoidAlgebra M α) →ₗ[R] N⦄
+theorem lhom_ext {α : Type*} [Module R M] [Module R N] ⦃φ ψ : (SkewMonoidAlgebra M α) →ₗ[R] N⦄
     (h : ∀ a b, φ (single a b) = ψ (single a b)) : φ = ψ :=
   LinearMap.toAddMonoidHom_injective <| addHom_ext h
 
 @[ext high]
-theorem lhom_ext' [Module R M] [Module R N] ⦃φ ψ : (SkewMonoidAlgebra M α) →ₗ[R] N⦄
+theorem lhom_ext' {α : Type*} [Module R M] [Module R N] ⦃φ ψ : (SkewMonoidAlgebra M α) →ₗ[R] N⦄
     (h : ∀ a, φ.comp (lsingle a) = ψ.comp (lsingle a)) :
     φ = ψ :=
   lhom_ext fun a => LinearMap.congr_fun (h a)
 
-variable {A : Type u₃} [NonUnitalNonAssocSemiring A]
+variable {A : Type*} [NonUnitalNonAssocSemiring A]
 variable [Semiring k] [Monoid G] [MulSemiringAction G k]
 
 /-- A non_unital `k`-algebra homomorphism from `SkewMonoidAlgebra k G` is uniquely defined by its
@@ -1115,7 +1063,7 @@ section Algebra
 
 /-- `single 1` as a `RingHom` -/
 def singleOneRingHom [Semiring k] [Monoid G] [MulSemiringAction G k] :
-  k →+* SkewMonoidAlgebra k G :=
+    k →+* SkewMonoidAlgebra k G :=
   { singleAddHom 1 with
     map_one' := rfl
     map_mul' := fun x y => by
@@ -1124,9 +1072,8 @@ def singleOneRingHom [Semiring k] [Monoid G] [MulSemiringAction G k] :
       simp only [one_smul] }
 
 @[simps]
-def mapDomain.addMonoidHom [AddCommMonoid M] (f : α → β) :
-      (SkewMonoidAlgebra M α) →+ SkewMonoidAlgebra M β
-    where
+def mapDomain.addMonoidHom {M α β : Type*} [AddCommMonoid M] (f : α → β) :
+    (SkewMonoidAlgebra M α) →+ SkewMonoidAlgebra M β where
   toFun := mapDomain f
   map_zero' :=  mapDomain_zero
   map_add' _ _ := mapDomain_add
@@ -1144,7 +1091,7 @@ def mapDomainRingHom (k : Type*) {H F : Type*} [Semiring k] [Monoid G] [Monoid H
 
 /-- If two ring homomorphisms from `SkewMonoidAlgebra k G` are equal on all `single a 1`
 and `single 1 b`, then they are equal. -/
-theorem ringHom_ext {k} [Semiring k] [Monoid G] [Semiring k] [MulSemiringAction G k]
+theorem ringHom_ext [Monoid G] [Semiring k] [MulSemiringAction G k]
     {f g : SkewMonoidAlgebra k G →+* k}
     (h₁ : ∀ b, f (single 1 b) = g (single 1 b)) (h_of : ∀ a, f (single a 1) = g (single a 1)) :
     f = g :=
@@ -1160,7 +1107,7 @@ and `single 1 b`, then they are equal.
 
 See note [partially-applied ext lemmas]. -/
 @[ext high]
-theorem ringHom_ext' {k} [Semiring k] [Monoid G] [Semiring k] [MulSemiringAction G k]
+theorem ringHom_ext' [Monoid G] [Semiring k] [MulSemiringAction G k]
     {f g : SkewMonoidAlgebra k G →+* k} (h₁ : f.comp singleOneRingHom = g.comp singleOneRingHom)
     (h_of : (f : SkewMonoidAlgebra k G →* k).comp (of k G) =
       (g : SkewMonoidAlgebra k G →* k).comp (of k G)) : f = g :=
@@ -1177,23 +1124,20 @@ class SmulTrivAction (G k A : Type*) [CommSemiring k] [Semiring A] [Monoid G] [S
   In particular this provides the instance `Algebra k (SkewMonoidAlgebra k G)`.
   This requires `SmulTrivAction G k A`. -/
 instance algebra {A : Type*} [CommSemiring k] [Semiring A] [Monoid G] [MulSemiringAction G A]
-    [Algebra k A] [SmulTrivAction G k A] :
-    Algebra k (SkewMonoidAlgebra A G) :=
+    [Algebra k A] [SmulTrivAction G k A] : Algebra k (SkewMonoidAlgebra A G) :=
   { singleOneRingHom.comp (algebraMap k A) with
     smul_def' := fun r a => by
-      --refine Finsupp.ext fun _ => ?_
-      simp
+      simp only [RingHom.coe_comp, comp_apply]
       ext
-      simp only [coe_smul]
-      simp only [Pi.smul_apply, Algebra.smul_def, RingHom.toMonoidHom_eq_coe, RingHom.coe_mk,
-        MonoidHom.coe_coe, RingHom.coe_comp, Function.comp_apply, singleOneRingHom, singleAddHom]
-      simp only [ZeroHom.toFun_eq_coe, ZeroHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
-        single_one_mul_apply]
+      simp only [toFinsupp_smul, Finsupp.coe_smul, Pi.smul_apply, Algebra.smul_def,
+        singleOneRingHom, singleAddHom, ZeroHom.toFun_eq_coe, ZeroHom.coe_mk, RingHom.coe_mk,
+        MonoidHom.coe_mk, OneHom.coe_mk, single_one_mul_apply]
     commutes' := fun r f => by
-      simp
+      simp only [RingHom.coe_comp, comp_apply]
       ext
-      simp [singleOneRingHom, singleAddHom]
-      rw [single_one_mul_apply, mul_single_one_apply, Algebra.commutes, SmulTrivAction.smul_triv] }
+      simp only [singleOneRingHom, singleAddHom, ZeroHom.toFun_eq_coe, ZeroHom.coe_mk,
+        RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk, single_one_mul_apply, mul_single_one_apply,
+        SmulTrivAction.smul_triv, Algebra.commutes] }
 
 @[simp]
 theorem coe_algebraMap {A : Type*} [CommSemiring k] [Semiring A] [Algebra k A] [Monoid G]
@@ -1204,15 +1148,14 @@ theorem coe_algebraMap {A : Type*} [CommSemiring k] [Semiring A] [Algebra k A] [
 theorem single_eq_algebraMap_mul_of [CommSemiring k] [Monoid G] (a : G) (b : k)
     [MulSemiringAction G k] [SmulTrivAction G k k] :
     single a b = (@algebraMap k (SkewMonoidAlgebra k G) _ _ _) b * of k G a := by
-  simp only [coe_algebraMap,
-      Algebra.id.map_eq_id, Function.comp_apply, RingHom.id_apply, of_apply, single_mul_single,
-      one_mul, smul_one, mul_one]
+  simp only [coe_algebraMap, Algebra.id.map_eq_id, Function.comp_apply, RingHom.id_apply, of_apply,
+    single_mul_single, one_mul, smul_one, mul_one]
 
 theorem single_algebraMap_eq_algebraMap_mul_of {A : Type*} [CommSemiring k] [Semiring A]
     [Algebra k A] [Monoid G] (a : G) (b : k) [MulSemiringAction G A] [SmulTrivAction G k A] :
     single a (algebraMap k A b) = (algebraMap k (SkewMonoidAlgebra A G)) b * of A G a := by
-      simp only [coe_algebraMap, Function.comp_apply, of_apply, single_mul_single, one_mul,
-        smul_one, mul_one]
+  simp only [coe_algebraMap, Function.comp_apply, of_apply, single_mul_single, one_mul,
+    smul_one, mul_one]
 
 end Algebra
 
@@ -1220,7 +1163,7 @@ section lift
 
 variable [CommSemiring k] [Monoid G] [Monoid H] [MulSemiringAction G k] [MulSemiringAction H k]
 
-variable {A : Type u₃} [Semiring A] [Algebra k A] {B : Type*} [Semiring B] [Algebra k B]
+variable {A : Type*} [Semiring A] [Algebra k A] {B : Type*} [Semiring B] [Algebra k B]
 variable [MulSemiringAction G A]
 
 /-- `liftNCRingHom` as an `AlgHom`, for when `f` is an `AlgHom` and
@@ -1348,7 +1291,7 @@ theorem equivMapDomain_eq_mapDomain (f : G ≃ H) (l : SkewMonoidAlgebra k G) :
   simp only [toFinsupp_equivMapDomain, Finsupp.equivMapDomain_apply, toFinsupp_mapDomain,
     Finsupp.mapDomain_equiv_apply]
 
-theorem equivMapDomain_trans (f : G ≃ G') (g : G' ≃ G'')
+theorem equivMapDomain_trans {G' G'' : Type*} (f : G ≃ G') (g : G' ≃ G'')
     (l : SkewMonoidAlgebra k G) :
     equivMapDomain (f.trans g) l = equivMapDomain g (equivMapDomain f l) := by
   ext x; rfl
@@ -1368,6 +1311,8 @@ theorem equivMapDomain_single (f : G ≃ H) (a : G) (b : k) :
 end equivMapDomain
 
 section
+
+variable {A : Type*}
 
 @[simps apply]
 def domCongr [AddCommMonoid A] (e : G ≃ H) :
@@ -1446,6 +1391,7 @@ end
 
 section
 
+variable {M α : Type*}
 /--
 `erase a f` is the finitely supported function equal to `f` except at `a` where it is equal to `0`.
 If `a` is not in the support of `f` then `erase a f = f`.
@@ -1498,7 +1444,7 @@ theorem induction [AddCommMonoid M] {p : (SkewMonoidAlgebra M α) → Prop}
       · apply ih _ _
         rw [support_erase, hf, Finset.erase_cons]
 
-variable [Monoid G] [CommSemiring k] {V : Type u₃} {W : Type u₄} [AddCommMonoid V] [Module k V]
+variable [Monoid G] [CommSemiring k] {V W : Type*} [AddCommMonoid V] [Module k V]
   [MulSemiringAction G k] [Module (SkewMonoidAlgebra k G) V]
   [IsScalarTower k (SkewMonoidAlgebra k G) V] [AddCommMonoid W] [Module k W]
   [Module (SkewMonoidAlgebra k G) W] [IsScalarTower k (SkewMonoidAlgebra k G) W] (f : V →ₗ[k] W)
@@ -1506,14 +1452,14 @@ variable [Monoid G] [CommSemiring k] {V : Type u₃} {W : Type u₄} [AddCommMon
 
 /-- Build a `k[G]`-linear map from a `k`-linear map and evidence that it is `G`-equivariant. -/
 def equivariantOfLinearOfComm [SmulTrivAction G k k] : V →ₗ[SkewMonoidAlgebra k G] W where
-  toFun := f
+  toFun         := f
   map_add' v v' := by simp
   map_smul' c v := by
-    dsimp only []
+    dsimp only
     refine induction c ?_ ?_
-    · simp
+    · simp only [zero_smul, map_zero]
     · intro g r c' _nm _nz w
-      dsimp at *
+      dsimp only [RingHom.id_apply] at w ⊢
       simp only [add_smul, f.map_add, w, add_left_inj, single_eq_algebraMap_mul_of, ← smul_smul]
       erw [algebraMap_smul (SkewMonoidAlgebra k G) r, algebraMap_smul (SkewMonoidAlgebra k G) r,
         f.map_smul, h g v, of_apply]
@@ -1567,9 +1513,9 @@ variable [Module k V] [Module (SkewMonoidAlgebra k G) V] [IsScalarTower k (SkewM
 submodule over `SkewMonoidAlgebra k G`  -/
 def submoduleOfSmulMem (W : Submodule k V) (h : ∀ (g : G) (v : V), v ∈ W → of k G g • v ∈ W) :
     Submodule (SkewMonoidAlgebra k G) V where
-  carrier := W
+  carrier   := W
   zero_mem' := W.zero_mem'
-  add_mem' := W.add_mem'
+  add_mem'  := W.add_mem'
   smul_mem' := by
     intro f v hv
     rw [← sum_single f, sum, Finsupp.sum, Finset.sum_smul]
@@ -1579,3 +1525,5 @@ def submoduleOfSmulMem (W : Submodule k V) (h : ∀ (g : G) (v : V), v ∈ W →
 end Submodule
 
 end SkewMonoidAlgebra
+
+--#lint
