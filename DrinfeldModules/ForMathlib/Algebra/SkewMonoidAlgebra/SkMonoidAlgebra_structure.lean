@@ -48,7 +48,7 @@ endowed with a skewed convolution product.
 -/
 @[ext]
 structure SkewMonoidAlgebra (k : Type*) (G : Type*) [Zero k] where ofFinsupp ::
-/-- Map to the associated finitely support function `G →₀ k`. -/
+/-- Map to the associated finitely supported function `G →₀ k`. -/
   toFinsupp : G →₀ k
 
 open BigOperators
@@ -352,8 +352,9 @@ section mapDomain
 
 variable [NonUnitalNonAssocSemiring R]
 
-/-- Given `f : α → β` and `v : α →₀ M`, `mapDomain f v : β →₀ M` is the finitely supported function
-  whose value at `a : β` is the sum of `v x` over all `x` such that `f x = a`. -/
+/-- Given `f : G → G'` and `v : SkewMonoidAlgebra k G`, `mapDomain f v : SkewMonoidAlgebra k G'`
+is the finitely supported function whose value at `a : G'` is the sum of `v x` over all `x`
+such that `f x = a`. -/
 abbrev mapDomain {G' : Type*} (f : G → G') (v : SkewMonoidAlgebra k G) : SkewMonoidAlgebra k G' :=
   v.sum fun a => single (f a)
 
@@ -738,7 +739,7 @@ theorem comapSMul_def (g : G) (f : SkewMonoidAlgebra M α) : g • f = mapDomain
 theorem comapSMul_single (g : G) (a : α) (b : M) : g • single a b = single (g • a) b :=
   mapDomain_single
 
-/-- `Finsupp.comapSMul` is multiplicative -/
+/-- `comapSMul` is multiplicative -/
 def comapMulAction : MulAction G (SkewMonoidAlgebra M α)
     where
   one_smul f := by rw [comapSMul_def, one_smul_eq_id, mapDomain_id]
@@ -807,14 +808,14 @@ section
 
 open Finsupp
 
-/-- Like `Finsupp.mapDomain_zero`, but for the `1` we define in this file -/
+/-- Like `mapDomain_zero`, but for the `1` we define in this file -/
 theorem mapDomain_one {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [Monoid α] [Monoid α₂]
     {F : Type*} [FunLike F α α₂] [MonoidHomClass F α α₂] (f : F) :
     (mapDomain f (1 : SkewMonoidAlgebra β α) : SkewMonoidAlgebra β α₂) =
       (1 : SkewMonoidAlgebra β α₂) := by
   simp_rw [one_def, single, mapDomain_single, map_one]
 
-/- Like `Finsupp.mapDomain_add`, but for the skewed convolutive multiplication we define in this
+/- Like `mapDomain_add`, but for the skewed convolutive multiplication we define in this
   file. This theorem holds assuming that `(hf : ∀ (a : α) (x : β), a • x = (f a) • x)`. -/
 theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [Monoid α]
     [MulSemiringAction α β] [Monoid α₂] [MulSemiringAction α₂ β]
@@ -1016,7 +1017,8 @@ theorem distribMulActionHom_ext' {α : Type*} {f g : (SkewMonoidAlgebra M α) �
 def lsingle {α : Type*} (a : α) [Module R M] : M →ₗ[R] (SkewMonoidAlgebra M α) :=
   { singleAddHom a with map_smul' := fun _ _ => (smul_single _ _ _).symm }
 
-/-- Two `R`-linear maps from `Finsupp X M` which agree on each `single x y` agree everywhere. -/
+/-- Two `R`-linear maps from `SkewMonoidAlgebra M α` which agree on each `single x y`
+agree everywhere. -/
 theorem lhom_ext {α : Type*} [Module R M] [Module R N] ⦃φ ψ : (SkewMonoidAlgebra M α) →ₗ[R] N⦄
     (h : ∀ a b, φ (single a b) = ψ (single a b)) : φ = ψ :=
   LinearMap.toAddMonoidHom_injective <| addHom_ext h
@@ -1064,7 +1066,7 @@ def singleOneRingHom [Semiring k] [Monoid G] [MulSemiringAction G k] :
         single_mul_single, mul_one]
       simp only [one_smul] }
 
-/-- `Finsupp.mapDomain` is an `AddMonoidHom`. -/
+/-- `mapDomain` is an `AddMonoidHom`. -/
 @[simps]
 def mapDomain.addMonoidHom {M α β : Type*} [AddCommMonoid M] (f : α → β) :
     (SkewMonoidAlgebra M α) →+ SkewMonoidAlgebra M β where
@@ -1073,7 +1075,7 @@ def mapDomain.addMonoidHom {M α β : Type*} [AddCommMonoid M] (f : α → β) :
   map_add' _ _ := mapDomain_add
 
 /-- If f : G → H is a multiplicative homomorphism between two monoids and
-  `∀ (a : G) (x : k), a • x = (f a) • x`, then `Finsupp.mapDomain f` is a ring homomorphism
+  `∀ (a : G) (x : k), a • x = (f a) • x`, then `mapDomain f` is a ring homomorphism
   between their skew monoid algebras. -/
 def mapDomainRingHom (k : Type*) {H F : Type*} [Semiring k] [Monoid G] [Monoid H] [FunLike F G H]
     [MonoidHomClass F G H] [MulSemiringAction G k] [MulSemiringAction H k] {f : F}
@@ -1247,7 +1249,7 @@ theorem mapDomain_algebraMap
   simp only [coe_algebraMap, mapDomain_single, map_one, (· ∘ ·)]
 
 /-- If `f : G → H` is a multiplicative homomorphism between two monoids, then
-`Finsupp.mapDomain f` is an algebra homomorphism between their monoid algebras. -/
+`mapDomain f` is an algebra homomorphism between their monoid algebras. -/
 @[simps!]
 def mapDomainAlgHom (k A : Type*) [CommSemiring k] [Semiring A] [Algebra k A] {H F : Type*}
     [Monoid H] [FunLike F G H] [MonoidHomClass F G H] [MulSemiringAction G A]
@@ -1263,8 +1265,9 @@ section equivMapDomain
 
 variable [AddCommMonoid k]
 
-/-- Given `f : α ≃ β`, we can map `l : α →₀ M` to `equivMapDomain f l : β →₀ M` (computably)
-by mapping the support forwards and the function backwards. -/
+/-- Given `f : G ≃ H`, we can map `l : SkewMonoidAlgebra k G` to
+`equivMapDomain f l : SkewMonoidAlgebra k H` (computably) by mapping the support forwards
+and the function backwards. -/
 def equivMapDomain (f : G ≃ H) (l : SkewMonoidAlgebra k G) : SkewMonoidAlgebra k H
     where
   toFinsupp :=
@@ -1309,7 +1312,7 @@ section
 variable {A : Type*}
 
 /-- Given `AddCommMonoid A` and `e : G ≃ H`, `domCongr e` is the corresponding `Equiv` between
-`(SkewMonoidAlgebra A G)` and `SkewMonoidAlgebra A H`.-/
+`SkewMonoidAlgebra A G` and `SkewMonoidAlgebra A H`.-/
 @[simps apply]
 def domCongr [AddCommMonoid A] (e : G ≃ H) :
     (SkewMonoidAlgebra A G) ≃+ SkewMonoidAlgebra A H
@@ -1343,8 +1346,7 @@ variable [Monoid G] [Monoid H] [Semiring A] [CommSemiring k] [Algebra k A] [MulS
 /-- If `e : G ≃* H` is a multiplicative equivalence between two monoids and
  ` ∀ (a : G) (x : A), a • x = (e a) • x`, then `SkewMonoidAlgebra.domCongr e` is an
   algebra equivalence between their skew monoid algebras. -/
-def domCongrAlg  {e : G ≃* H}
-    (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
+def domCongrAlg  {e : G ≃* H} (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
     SkewMonoidAlgebra A G ≃ₐ[k] SkewMonoidAlgebra A H :=
   AlgEquiv.ofLinearEquiv
     (domLCongr e : (SkewMonoidAlgebra A G) ≃ₗ[k] (SkewMonoidAlgebra A H))
@@ -1352,14 +1354,12 @@ def domCongrAlg  {e : G ≃* H}
     (fun f g => (equivMapDomain_eq_mapDomain _ _).trans <| (mapDomain_mul f g he).trans <|
         congr_arg₂ _ (equivMapDomain_eq_mapDomain _ _).symm (equivMapDomain_eq_mapDomain _ _).symm)
 
-theorem domCongrAlg_toAlgHom {e : G ≃* H}
-    (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
+theorem domCongrAlg_toAlgHom {e : G ≃* H} (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
     (domCongrAlg k A he).toAlgHom = mapDomainAlgHom k A he :=
   AlgHom.ext <| fun _ => equivMapDomain_eq_mapDomain _ _
 
-@[simp] theorem domCongrAlg_apply {e : G ≃* H}
-    (he : ∀ (a : G) (x : A), a • x = (e a) • x) (f : SkewMonoidAlgebra A G) (h : H) :
-    domCongrAlg k A he f h = f (e.symm h) :=
+@[simp] theorem domCongrAlg_apply {e : G ≃* H} (he : ∀ (a : G) (x : A), a • x = (e a) • x)
+    (f : SkewMonoidAlgebra A G) (h : H) : domCongrAlg k A he f h = f (e.symm h) :=
   rfl
 
 @[simp] theorem domCongr_support [MulSemiringAction G A] [MulSemiringAction H A]
@@ -1391,6 +1391,7 @@ end
 section
 
 variable {M α : Type*}
+
 /--
 `erase a f` is the finitely supported function equal to `f` except at `a` where it is equal to `0`.
 If `a` is not in the support of `f` then `erase a f = f`.
