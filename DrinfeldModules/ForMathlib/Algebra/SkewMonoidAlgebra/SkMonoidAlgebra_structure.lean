@@ -32,8 +32,12 @@ open Function
 
 --TODO: move to `Mathlib.Algebra.Group.InjSurj`
 
-@[to_additive (attr := reducible) Function.Injective.isCancelAdd]
-lemma Function.Injective.isCancelMul {M₁ M₂ : Type*} [Mul M₁] [Mul M₂] [IsCancelMul M₂]
+/-- A type endowed with `*` has cancellative multiplication, if it admits an injective map that
+preserves `*` to a type with cancellative multiplication. See note [reducible non-instances]. -/
+@[to_additive (attr := reducible) Function.Injective.isCancelAdd "A type endowed with `+` has
+cancellative addition, if it admits an injective map that preserves `+` to a type with
+cancellative addition."]
+protected def Function.Injective.isCancelMul {M₁ M₂ : Type*} [Mul M₁] [Mul M₂] [IsCancelMul M₂]
     {f : M₁ → M₂} (hf : Injective f) (mul : ∀ x y, f (x * y) = f x * f y) : IsCancelMul M₁ :=
   { mul_left_cancel  := fun x y z H => hf <| (mul_right_inj (f x)).1 <| by rw [← mul, ← mul, H]
     mul_right_cancel := fun x y z H => hf <| (mul_left_inj (f y)).1 <| by rw [← mul, ← mul, H] }
@@ -44,16 +48,24 @@ section
 
 --TODO: Move to the end of `Mathlib.Algebra.Algebra.Basic`
 
-/-- The class `SmulTrivAction` of actions of `G` on `A` that are trivial on the embedding of `k`
+/-- The class `SMulCommClass` of actions of `G` on `A` that are trivial on the embedding of `k`
   into `A` given by the `Algebra` structure.-/
 class SmulTrivAction (G k A : Type*) [CommSemiring k] [Semiring A] [Monoid G] [SMul G A]
     [Algebra k A] : Prop where
   smul_triv : ∀ (g : G) (r : k), g • (algebraMap k A r) = algebraMap k A r
 
 lemma SmulTrivAction.smul_triv' (G k : Type*) [CommSemiring k] [Monoid G] [SMul G k]
-    [SmulTrivAction G k k] (g : G) (r : k) : g • r = r := by
-  have : algebraMap k k r = r := rfl
-  rw [← this, SmulTrivAction.smul_triv]
+    [SmulTrivAction G k k] (g : G) (r : k) : g • r = r :=
+  SmulTrivAction.smul_triv _ (algebraMap k k _)
+
+@[simp]
+theorem _root_.smul_algebraMap_add {α A R: Type*}
+    [Semiring A] [CommSemiring R ] [Monoid α] [Algebra R A]
+    [MulSemiringAction α A] [SMulCommClass α R A] (a : α) (r : R) :
+    a • algebraMap R A r = algebraMap R A r := by
+  --rw [Algebra.smul_def']
+  rw [Algebra.algebraMap_eq_smul_one, smul_comm a r (1 : A)]
+  rw [MulDistribMulAction.smul_one]
 
 end
 
@@ -1107,7 +1119,7 @@ variable [CommSemiring k]
   In particular this provides the instance `Algebra k (SkewMonoidAlgebra k G)`.
   This requires `SmulTrivAction G k A`. -/
 instance algebra {A : Type*} [Semiring A] [MulSemiringAction G A] [Algebra k A]
-    [SmulTrivAction G k A] : Algebra k (SkewMonoidAlgebra A G) :=
+    [SMulCommClass G k A] : Algebra k (SkewMonoidAlgebra A G) :=
   { singleOneRingHom.comp (algebraMap k A) with
     smul_def' := fun r a => by
       simp only [RingHom.coe_comp, comp_apply]
@@ -1120,21 +1132,22 @@ instance algebra {A : Type*} [Semiring A] [MulSemiringAction G A] [Algebra k A]
       ext
       simp only [singleOneRingHom, singleAddHom, ZeroHom.toFun_eq_coe, ZeroHom.coe_mk,
         RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk, single_one_mul_apply, mul_single_one_apply,
-        SmulTrivAction.smul_triv, Algebra.commutes] }
-
+        smul_algebraMap, Algebra.commutes]
+         }
+--SMulCommClass.smul_triv
 @[simp]
 theorem coe_algebraMap {A : Type*} [Semiring A] [Algebra k A] [MulSemiringAction G A]
-    [SmulTrivAction G k A] :
+    [SMulCommClass G k A] :
     ⇑(@algebraMap k (SkewMonoidAlgebra A G) _ _ _) = single 1 ∘ algebraMap k A :=
   rfl
 
-theorem single_eq_algebraMap_mul_of (a : G) (b : k) [MulSemiringAction G k] [SmulTrivAction G k k] :
+theorem single_eq_algebraMap_mul_of (a : G) (b : k) [MulSemiringAction G k] [SMulCommClass G k k] :
     single a b = (@algebraMap k (SkewMonoidAlgebra k G) _ _ _) b * of k G a := by
   simp only [coe_algebraMap, Algebra.id.map_eq_id, comp_apply, RingHom.id_apply, of_apply,
     single_mul_single, one_mul, smul_one, mul_one]
 
 theorem single_algebraMap_eq_algebraMap_mul_of {A : Type*} [Semiring A] [Algebra k A] (a : G)
-    (b : k) [MulSemiringAction G A] [SmulTrivAction G k A] :
+    (b : k) [MulSemiringAction G A] [SMulCommClass G k A] :
     single a (algebraMap k A b) = (algebraMap k (SkewMonoidAlgebra A G)) b * of A G a := by
   simp only [coe_algebraMap, comp_apply, of_apply, single_mul_single, one_mul, smul_one, mul_one]
 
@@ -1151,12 +1164,12 @@ variable [MulSemiringAction G A]
 /-- `liftNCRingHom` as an `AlgHom`, for when `f` is an `AlgHom` and
   `∀ {x y}, (f (y • x)) * g y = (g y) * (f x)`.-/
 def liftNCAlgHom (f : A →ₐ[k] B) (g : G →* B) (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x))
-    [SmulTrivAction G k A] : AlgHom k (SkewMonoidAlgebra A G) B := by
+    [SMulCommClass G k A] : AlgHom k (SkewMonoidAlgebra A G) B := by
   use liftNCRingHom (f : A →+* B) g h_comm
   simp [liftNCRingHom]
 
 /- Hypothesis needed for `k`-algebra homomorphism from `SkewMonoidAlgebra k G`-/
-variable [SmulTrivAction G k k]
+variable [SMulCommClass G k k]
 
 /-- A `k`-algebra homomorphism from `SkewMonoidAlgebra k G` is uniquely defined by its
 values on the functions `single a 1`. -/
@@ -1171,14 +1184,15 @@ theorem algHom_ext' ⦃φ₁ φ₂ : AlgHom k (SkewMonoidAlgebra k G) A⦄
     φ₁ = φ₂ :=  algHom_ext <| DFunLike.congr_fun h
 
 variable (k G A)
-
+-- _ (algebraMap k k _)
 /-- Any monoid homomorphism `G →* A` can be lifted to an algebra homomorphism
   `SkewMonoidAlgebra k G →ₐ[k] A`. -/
 def lift : (G →* A) ≃ (AlgHom k (SkewMonoidAlgebra k G) A) where
   invFun f := (f : SkewMonoidAlgebra k G →* A).comp  (of k G)
   toFun F := by
     apply liftNCAlgHom (Algebra.ofId k A) F
-    simp_rw [SmulTrivAction.smul_triv']
+    simp_rw [show ∀ (g : G) (r : k), g • r = r by
+        exact fun _ _ ↦ smul_algebraMap _ (algebraMap k k _)]
     exact Algebra.commutes _ _
   left_inv f := by
     ext
@@ -1222,7 +1236,7 @@ theorem lift_unique (F : AlgHom k (SkewMonoidAlgebra k G) A)
     simp [lift_apply]
 
 theorem mapDomain_algebraMap {F : Type*} [FunLike F G H] [MonoidHomClass F G H]
-    [MulSemiringAction G A] [MulSemiringAction H A] [SmulTrivAction G k A] [SmulTrivAction H k A]
+    [MulSemiringAction G A] [MulSemiringAction H A] [SMulCommClass G k A] [SMulCommClass H k A]
     (f : F) (r : k) : mapDomain f (algebraMap k (SkewMonoidAlgebra A G) r) =
       algebraMap k (SkewMonoidAlgebra A H) r := by
   simp only [coe_algebraMap, mapDomain_single, map_one, (· ∘ ·)]
@@ -1232,13 +1246,47 @@ theorem mapDomain_algebraMap {F : Type*} [FunLike F G H] [MonoidHomClass F G H]
 @[simps!]
 def mapDomainAlgHom (k A : Type*) [CommSemiring k] [Semiring A] [Algebra k A] {H F : Type*}
     [Monoid H] [FunLike F G H] [MonoidHomClass F G H] [MulSemiringAction G A]
-    [MulSemiringAction H A] [SmulTrivAction G k A] [SmulTrivAction H k A] {f : F}
+    [MulSemiringAction H A] [SMulCommClass G k A] [SMulCommClass H k A] {f : F}
     (hf : ∀ (a : G) (x : A), a • x = (f a) • x) :
     SkewMonoidAlgebra A G →ₐ[k] SkewMonoidAlgebra A H :=
   { mapDomainRingHom hf with
     commutes' := mapDomain_algebraMap f }
 
 end lift
+section CommSemiring
+
+example (G k : Type*) [CommSemiring k] [CommMonoid G] [SMul G k]
+    [SmulTrivAction G k k] (f₁ f₂ : SkewMonoidAlgebra k G) :
+    f₁ * f₂ = f₂ * f₁  := by
+  simp_rw [mul_def, SmulTrivAction.smul_triv', sum]
+  rw [Finsupp.sum_comm];
+  apply Finsupp.sum_congr
+  intro x _
+  apply Finsupp.sum_congr
+  intro y _
+  rw [mul_comm, mul_comm (f₁.toFinsupp y) _]
+
+instance commSemiring [CommSemiring k] [CommMonoid G] [SMul G k]
+    [SMulCommClass G k k] [MulSemiringAction G k] : CommSemiring (SkewMonoidAlgebra k G) :=
+  { SkewMonoidAlgebra.semiring with
+    mul_comm := by
+      intro a b
+      simp only [mul_def]
+      simp_rw [← smul_eq_mul]
+      simp_rw [SMulCommClass.smul_comm]
+      --rw [mul_smul]
+
+      simp_rw [Algebra.smul_def, smul_algebraMap, sum]
+      rw [Finsupp.sum_comm];
+      apply Finsupp.sum_congr
+      intro x _
+      apply Finsupp.sum_congr
+      intro y _
+      rw [mul_comm, mul_comm (f₁.toFinsupp y) _]}
+
+end CommSemiring
+
+
 section equivMapDomain
 
 variable [AddCommMonoid k]
@@ -1309,7 +1357,7 @@ def domLCongr [Semiring k] [AddCommMonoid A] [Module k A] (e : G ≃ H) :
 variable (k A)
 
 variable [Monoid G] [Monoid H] [Semiring A] [CommSemiring k] [Algebra k A] [MulSemiringAction G A]
-  [MulSemiringAction H A] [SmulTrivAction G k A] [SmulTrivAction H k A]
+  [MulSemiringAction H A] [SMulCommClass G k A] [SMulCommClass H k A]
 
 /-- If `e : G ≃* H` is a multiplicative equivalence between two monoids and
  ` ∀ (a : G) (x : A), a • x = (e a) • x`, then `SkewMonoidAlgebra.domCongr e` is an
@@ -1331,17 +1379,17 @@ theorem domCongrAlg_toAlgHom {e : G ≃* H} (he : ∀ (a : G) (x : A), a • x =
   rfl
 
 @[simp] theorem domCongr_support [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
+    [SMulCommClass G k A] [SMulCommClass H k A] {e : G ≃* H}
     (he : ∀ (a : G) (x : A), a • x = (e a) • x) (f : SkewMonoidAlgebra A G) :
     (domCongrAlg k A he f).support = f.support.map e :=
   rfl
 
 @[simp] theorem domCongr_single [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
+    [SMulCommClass G k A] [SMulCommClass H k A] {e : G ≃* H}
     (he : ∀ (a : G) (x : A), a • x = (e a) • x) (g : G) (a : A) :
     domCongrAlg k A he (single g a) = single (e g) a := equivMapDomain_single _ _ _
 
-theorem domCongr_refl [MulSemiringAction G A] [SmulTrivAction G k A] :
+theorem domCongr_refl [MulSemiringAction G A] [SMulCommClass G k A] :
     @domCongrAlg k _ _ A _ _ _ _ _ _ _ _ _ (MulEquiv.refl G) (fun _ _ => rfl) = AlgEquiv.refl := by
   apply AlgEquiv.ext
   intro a
@@ -1349,7 +1397,7 @@ theorem domCongr_refl [MulSemiringAction G A] [SmulTrivAction G k A] :
   simp only [domCongrAlg_apply, MulEquiv.refl_symm, MulEquiv.refl_apply, AlgEquiv.coe_refl, id_eq]
 
 @[simp] theorem domCongr_symm [MulSemiringAction G A] [MulSemiringAction H A]
-    [SmulTrivAction G k A] [SmulTrivAction H k A] {e : G ≃* H}
+    [SMulCommClass G k A] [SMulCommClass H k A] {e : G ≃* H}
     (he : ∀ (a : G) (x : A), a • x = (e a) • x) :
     (domCongrAlg k A he).symm = @domCongrAlg k _ _ A _ _ _ _ _ _ _ _ _ e.symm
       (fun a x => by rw [he, MulEquiv.apply_symm_apply]) := rfl
@@ -1417,7 +1465,7 @@ variable [Monoid G] [CommSemiring k] {V W : Type*} [AddCommMonoid V] [Module k V
   (h : ∀ (g : G) (v : V), f (single g (1 : k) • v) = single g (1 : k) • f v)
 
 /-- Build a `k[G]`-linear map from a `k`-linear map and evidence that it is `G`-equivariant. -/
-def equivariantOfLinearOfComm [SmulTrivAction G k k] : V →ₗ[SkewMonoidAlgebra k G] W where
+def equivariantOfLinearOfComm [SMulCommClass G k k] : V →ₗ[SkewMonoidAlgebra k G] W where
   toFun         := f
   map_add'      := map_add _
   map_smul' c v := by
@@ -1431,7 +1479,7 @@ def equivariantOfLinearOfComm [SmulTrivAction G k k] : V →ₗ[SkewMonoidAlgebr
         f.map_smul, h g v, of_apply]
 
 @[simp]
-theorem equivariantOfLinearOfComm_apply [SmulTrivAction G k k] (v : V) :
+theorem equivariantOfLinearOfComm_apply [SMulCommClass G k k] (v : V) :
   (equivariantOfLinearOfComm f h) v = f v := rfl
 
 end erase
@@ -1489,5 +1537,41 @@ def submoduleOfSmulMem (W : Submodule k V) (h : ∀ (g : G) (v : V), v ∈ W →
     exact Submodule.sum_smul_mem W _ fun g _ => h g v hv
 
 end Submodule
+
+
+section test
+
+/-
+Here is some lemmas to test what the `SmulTrivAction G k k` imply. This seems to trivialise
+the `SkewMonoidAlgebra k G`.
+
+In partical, `[SmulTrivAction G k k]` seems to mean that `(algebraMap k A r)`
+(the embedding of k in A) commutes with the elements of `SkewMonoidAlgebra A G`.
+-/
+
+example (G k : Type*) [CommSemiring k] [Monoid G] [SMul G k]
+    [SmulTrivAction G k k] (b : k) (f : SkewMonoidAlgebra k G) :
+    single 1 b * f = f * single 1 b := by
+  simp_rw [mul_def]
+  rw [sum_single_index]
+  simp [SmulTrivAction.smul_triv']
+  simp_rw [mul_comm]
+  simp [single_zero]
+
+/-
+class SmulTrivAction (G k A : Type*) [CommSemiring k] [Semiring A] [Monoid G] [SMul G A]
+    [Algebra k A] : Prop where
+  smul_triv : ∀ (g : G) (r : k), g • (algebraMap k A r) = algebraMap k A r
+-/
+
+/- When we have `smul_mul`, for example found in `MulDistribMulAction` and `MulSemiringAction`,
+then `SmulTrivAction` implies `SmulCommClass`.
+Note: we also need `MulDistribMulAction` for the converse. So they seem equiv.-/
+instance SmulTrivAction.SmulCommClass {G k A : Type*} [CommSemiring k] [Semiring A] [Monoid G]
+    [MulDistribMulAction G A] [Algebra k A] [SmulTrivAction G k A] : SMulCommClass G k A :=
+  ⟨by intro g r a; rw [Algebra.smul_def, MulDistribMulAction.smul_mul,
+    SmulTrivAction.smul_triv, ← Algebra.smul_def]⟩
+
+end test
 
 end SkewMonoidAlgebra
