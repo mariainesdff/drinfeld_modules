@@ -1266,23 +1266,23 @@ example (G k : Type*) [CommSemiring k] [CommMonoid G] [SMul G k]
   intro y _
   rw [mul_comm, mul_comm (f₁.toFinsupp y) _]
 
-instance commSemiring [CommSemiring k] [CommMonoid G] [SMul G k]
-    [SMulCommClass G k k] [MulSemiringAction G k] : CommSemiring (SkewMonoidAlgebra k G) :=
+instance commSemiring [CommSemiring k] [CommMonoid G] [MulSemiringAction G k]
+    [SMulCommClass G k k] : CommSemiring (SkewMonoidAlgebra k G) :=
   { SkewMonoidAlgebra.semiring with
     mul_comm := by
       intro a b
       simp only [mul_def]
-      simp_rw [← smul_eq_mul]
-      simp_rw [SMulCommClass.smul_comm]
-      --rw [mul_smul]
-
-      simp_rw [Algebra.smul_def, smul_algebraMap, sum]
+      have (g : G) (r : k) : g • r = r := by
+        rw [← Algebra.id.map_eq_self r]
+        rw [smul_algebraMap g r]
+      simp_rw [this]
+      simp_rw [sum]
       rw [Finsupp.sum_comm];
       apply Finsupp.sum_congr
       intro x _
       apply Finsupp.sum_congr
       intro y _
-      rw [mul_comm, mul_comm (f₁.toFinsupp y) _]}
+      rw [mul_comm, mul_comm (a.toFinsupp y) _]}
 
 end CommSemiring
 
