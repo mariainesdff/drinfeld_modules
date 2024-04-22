@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Johannes Hölzl, Scott Morrison, Jens Wagemaker
 -/
 
-import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.SkMonoidAlgebra_structure
+import MyProject2.SKP
 
 /-!
 # Theory of univariate polynomials
@@ -12,6 +12,8 @@ import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.SkMonoidAlgebra_stru
 Polynomials are represented as `add_monoid_algebra R ℕ`, where `R` is a commutative Semiring.
 In this file, we define `SkewPolynomial`, provide basic instances, and prove an `ext` lemma.
 -/
+
+set_option autoImplicit false
 
 noncomputable section
 
@@ -21,7 +23,7 @@ open SkewMonoidAlgebra
 
 Polynomials should be seen as (semi-)rings with the additional constructor `X`.
 The embedding from `R` is called `C`. -/
-def SkewPolynomial (R : Type*) [Semiring R] := SkewMonoidAlgebra R (Multiplicative ℕ)
+def SkewPolynomial (R : Type*) [AddCommMonoid R] := SkewMonoidAlgebra R (Multiplicative ℕ)
 
 namespace SkewPolynomial
 universe u
@@ -69,68 +71,11 @@ by simp [support]
 lemma card_support_eq_zero : p.support.card = 0 ↔ p = 0 :=
 by simp
 
-
---instance smul : SMul ℕ R := ⟨fun n b ↦ Multiplicative.ofAdd n • b⟩
 variable [MulSemiringAction (Multiplicative ℕ) R]
-
---instance MulSemiringAction' : MulSemiringAction ℕ R :=
---  ⟨fun n b ↦ Multiplicative.ofAdd n • b, _, _⟩
-
-example (a : R) : 1 • 1 • a = 2 • a := by simp; sorry -- a = 2 * a
-example (a : R) : Multiplicative.ofAdd 0 • a = a := by simp
-def single (a : ℕ) (b : R) : SkewPolynomial R :=
-  SkewMonoidAlgebra.single (Multiplicative.ofAdd a) b
-def single' (a : Multiplicative ℕ) (b : R) : SkewPolynomial R :=
-  SkewMonoidAlgebra.single a b
-def single'' (a : ℕ) (b : R) : SkewPolynomial R :=
-  SkewMonoidAlgebra.single a b
-example : single'' 0 (1 : R) * single'' 1 1 = sorry := by
-  rw [mul_def, single'', single'']
-  rw [sum_single_index];
-  rw [sum_single_index];
-  simp -- 0 * 1 `==` 0 + 1 = 1
-  sorry
-  sorry
-  sorry
-
-example : (fun a ↦  1 * (a : Multiplicative ℕ)) = fun a ↦ a := by simp?
-example (a : ℕ) (b : R) : single a b * single a b = 0 := by
-  rw [single, single_mul_single]
-  rw [mul_def, single];
-  rw [sum_single_index];
-  simp
-  rw [← single]
-  rw [← ofAdd_toAdd 0]
-  rw [sum_single_index];
-
-example (a : ℕ) (b : R) : single 0 b * f = f * single 0 b := by
-  rw [mul_def, single, sum_single_index]
-  rw [mul_def]
-  simp
-  rw [single, single_mul_single]
-  rw [mul_def, single];
-  rw [sum_single_index];
-  simp
-  rw [← single]
-  rw [← ofAdd_toAdd 0]
-  rw [sum_single_index];
-
-
 
 /-- `monomial s a` is the monomial `a * X^s` -/
 def monomial (n : ℕ) : R →ₗ[R] SkewPolynomial R := lsingle (Multiplicative.ofAdd n)
-def monomial' (n : ℕ) : R →ₗ[R] SkewPolynomial R := lsingle n
 
-
-#check (single (Multiplicative.ofAdd n) a : SkewPolynomial R)
-example : single (Multiplicative.ofAdd n) a = single n a := by rfl --?????????
-example : (Multiplicative ℕ) = ℕ := rfl -- ??????
-example (a b : ℕ) : Multiplicative.ofAdd (a + b) =
-  (Multiplicative.ofAdd a) * (Multiplicative.ofAdd b) := rfl -- ??????
-example (a : ℕ) : Multiplicative.ofAdd a = a := rfl -- ??????
-example (a b : ℕ) : Multiplicative.ofAdd (0 + 0) = 1 * 1 := rfl -- ??????
-example : single (Multiplicative.ofAdd 0) a = single 1 a := by rfl -- 1 : Multiplicative ℕ
-/- SkewMonoidAlgebra R (Multiplicative ℕ) ; SkewMonoidAlgebra R ℕ-/
 @[simp]
 lemma monomial_zero_right (n : ℕ) :
   monomial n (0 : R) = 0 := single_zero _
@@ -138,7 +83,7 @@ lemma monomial_zero_right (n : ℕ) :
 -- This is not a `simp` lemma as `monomial_zero_left` is more general.
 lemma monomial_zero_one : monomial (0 : ℕ) (1 : R) = 1 := by rfl
 
-lemma monomial_def (n : ℕ) (a : R) : monomial n a = single n a := rfl
+lemma monomial_def (n : ℕ) (a : R) : monomial n a = single (Multiplicative.ofAdd n) a := rfl
 
 lemma monomial_add (n : ℕ) (r s : R) :
     monomial n (r + s) = monomial n r + monomial n s :=
@@ -155,6 +100,47 @@ smul_single _ _ _
 
 /- Need SkewMonoidAlgebra.support_add -/
 lemma support_add : (p + q).support ⊆ p.support ∪ q.support := sorry --support_add
+
+
+/- This section presents adapted lemmas from `SkewMonoidAlgebra`. In particular,
+these lemmas quantify/take argument over `ℕ` as oposed to `Multiplicative ℕ`. 
+This make them more easely usable for the user.-/
+section SkewPolynomial
+
+open SkewPolynomial Multiplicative
+
+theorem mul_def {f g : SkewPolynomial R} :
+    f * g = f.sum fun (a₁ : ℕ) b₁ => g.sum fun (a₂ : ℕ) b₂ =>
+    monomial (a₁ + a₂) (b₁ * ((ofAdd a₁) • b₂)) :=
+  rfl
+
+/- Keeping also this version for now. -/
+theorem mul_def' {f g : SkewPolynomial R} :
+    f * g = f.sum fun a₁ b₁ => g.sum fun a₂ b₂ =>
+    monomial ((toAdd a₁) + (toAdd a₂)) (b₁ * (a₁ • b₂)) :=
+  rfl
+
+@[simp]
+theorem sum_monomial_index {N} [AddCommMonoid N] {n : ℕ} {b : R} {h : ℕ → R → N}
+    (h_zero : h n 0 = 0) : (monomial n b).sum h = h n b :=
+  SkewMonoidAlgebra.sum_single_index h_zero
+
+theorem sum_sum_index {R' P : Type*} [AddCommMonoid P] [Semiring R']
+    {f : SkewPolynomial R} {g : ℕ → R → SkewPolynomial R'} {h : ℕ → R' → P}
+    (h_zero : ∀ (a : ℕ), h a 0 = 0)
+    (h_add : ∀ (a : ℕ) (b₁ b₂ : R'), h a (b₁ + b₂) = h a b₁ + h a b₂) :
+    sum (sum f g) h = sum f fun (a : ℕ) (b : R) => sum (g a b) h := by
+  rw [sum, toFinsupp_sum' f g, Finsupp.sum_sum_index h_zero h_add]; rfl
+
+@[simp]
+theorem sum_zero {N : Type*} [AddCommMonoid N] {f : SkewPolynomial R} :
+    (f.sum fun (_ : ℕ) _ => (0 : N)) = 0 :=
+  SkewMonoidAlgebra.sum_zero
+
+theorem sum_monomial (f : SkewPolynomial R) : 
+    f.sum (fun (a : ℕ) ↦ monomial a) = f := SkewMonoidAlgebra.sum_single _
+
+end SkewPolynomial
 
 /--
 `C a` is the constant SkewPolynomial `a`.
@@ -188,69 +174,63 @@ sum_single_index h
 def X : SkewPolynomial R := monomial 1 1
 
 lemma monomial_one_one_eq_X : monomial 1 (1 : R) = X := rfl
+
 lemma monomial_one_right_eq_X_pow (n : ℕ) : monomial n (1 : R) = X^n := by
   induction' n with n ih
   · simp [monomial_zero_one]
   · rw [pow_succ, ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial, add_comm, smul_one, one_mul];
 
-/- The fact that `monomial` takes a different input than single makes it very hard to change-/
-lemma aux_rw :
-    (sum (sum p fun (a) b => (monomial a) (ofAdd 1 • b)) fun a₁ b₁ =>
-    single (a₁ * ofAdd 1) b₁) =
-    sum (sum p fun a b => single (a) (ofAdd 1 • b)) fun (a₁) b₁ =>
-    single (a₁ * ofAdd 1) b₁ := rfl
-
-/-- `X` commutes with everything, even when the coefficients are noncommutative. -/
 lemma X_mul : X * p = sum p (fun a b ↦ monomial a ((ofAdd 1) • b)) * X := by
-  --simp [X, monomial, mul_apply, sum_single_index, add_comm]
   rw [X, mul_def, mul_def];
-  simp_rw [show (monomial 1) (1 : R) = single (ofAdd 1) 1 by rfl]
-  simp [sum_single_index]; rw [sum_single_index]
+  simp only [map_zero, sum_monomial_index, smul_zero, mul_zero, smul_one, mul_one];
+  rw [sum_monomial_index]
   · simp
-    rw [aux_rw]; simp [sum_sum_index, mul_comm];
-  simp [single_zero]
+    rw [sum_sum_index]
+    all_goals congr
+    · simp only [map_zero, sum_monomial_index]
+      congr; funext; rw [add_comm]
+    · simp
+    · simp
+  simp only [zero_mul, map_zero, sum_zero];
 
-
-
-lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun a b ↦ monomial a ((ofAdd n) • b)) * X^n := by
-  induction' n with n ih
-  · simp [sum_single]; rw [show (fun a b => (monomial a) b = monomial) by sorry]
-  · sorry --conv_lhs { rw pow_succ', },
-    --rw [mul_assoc, X_mul, ←mul_assoc, ih, mul_assoc, ←pow_succ']
-
-
-lemma X_pow_mul_assoc {n : ℕ} : (p * X^n) * q = (p * q) * X^n :=
-by rw [mul_assoc, X_pow_mul, ←mul_assoc]
-
-lemma commute_X (p : SkewPolynomial R) : commute X p := X_mul
+lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a ((ofAdd n) • b)) * X^n := by
+  induction' n with n ih generalizing p 
+  · simp [sum_monomial]
+  · conv_lhs => { rw [pow_succ'] }
+    rw [mul_assoc, X_mul, ← mul_assoc, ih, mul_assoc, ←pow_succ']
+    rw [sum_sum_index]
+    · congr! with a b
+      simp [← mul_smul]
+      rw [← ofAdd_add]
+    · simp only [smul_zero, map_zero, forall_const]
+    · simp only [smul_add, map_add, forall_const]
 
 @[simp]
 lemma monomial_mul_X (n : ℕ) (r : R) : monomial n r * X = monomial (n+1) r :=
-by erw [monomial_mul_monomial, mul_one]
+by erw [monomial_mul_monomial, smul_one, mul_one]
 
 @[simp]
-lemma monomial_mul_X_pow (n : ℕ) (r : R) (k : ℕ) : monomial n r * X^k = monomial (n+k) r :=
-begin
-  induction k with k ih,
-  { simp, },
-  { simp [ih, pow_succ', ←mul_assoc, add_assoc], },
-end
+lemma monomial_mul_X_pow (n : ℕ) (r : R) (k : ℕ) : monomial n r * X^k = monomial (n+k) r := by
+  induction' k with k ih
+  · simp
+  · simp [ih, pow_succ', ←mul_assoc, add_assoc]
+
 
 @[simp]
-lemma X_mul_monomial (n : ℕ) (r : R) : X * monomial n r = monomial (n+1) r :=
-by rw [X_mul, monomial_mul_X]
+lemma X_mul_monomial (n : ℕ) (r : R) : X * monomial n r = monomial (n+1) (ofAdd 1 • r) := by
+  rw [X_mul]
+  simp only [smul_zero, map_zero, sum_monomial_index, monomial_mul_X]
 
 @[simp]
-lemma X_pow_mul_monomial (k n : ℕ) (r : R) : X^k * monomial n r = monomial (n+k) r :=
-by rw [X_pow_mul, monomial_mul_X_pow]
+lemma X_pow_mul_monomial (k n : ℕ) (r : R) : X^k * monomial n r = monomial (n+k) (ofAdd k • r) := by
+  rw [X_pow_mul] 
+  simp only [smul_zero, map_zero, sum_monomial_index, monomial_mul_X_pow]
 
 /-- coeff p n is the coefficient of X^n in p -/
-def coeff (p : SkewPolynomial R) : ℕ → R := @coe_fn (ℕ →₀ R) _ p
-
-@[simp] lemma coeff_mk (s) (f) (h) : coeff (finsupp.mk s f h : SkewPolynomial R) = f := rfl
+def coeff (p : SkewPolynomial R) : ℕ → R := fun n ↦ (p.toFinsupp (ofAdd n))
 
 lemma coeff_monomial : coeff (monomial n a) m = if n = m then a else 0 :=
-finsupp.single_apply
+SkewMonoidAlgebra.single_apply
 
 @[simp] lemma coeff_zero (n : ℕ) : coeff (0 : SkewPolynomial R) n = 0 := rfl
 
@@ -269,7 +249,7 @@ lemma coeff_X_of_ne_one {n : ℕ} (hn : n ≠ 1) : coeff (X : SkewPolynomial R) 
 by rw [coeff_X, if_neg hn.symm]
 
 lemma coeff_C : coeff (C a) n = ite (n = 0) a 0 :=
-by { convert coeff_monomial using 2, simp [eq_comm], }
+by convert coeff_monomial using 2; simp [eq_comm]
 
 @[simp] lemma coeff_C_zero : coeff (C a) 0 = a := coeff_monomial
 
