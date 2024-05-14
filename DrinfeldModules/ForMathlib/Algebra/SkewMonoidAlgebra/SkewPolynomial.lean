@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Johannes Hölzl, Scott Morrison, Jens Wagemaker
 -/
 
-import MyProject2.SKP
-
+import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic
 /-!
 # Theory of univariate polynomials
 
@@ -103,7 +102,7 @@ lemma support_add : (p + q).support ⊆ p.support ∪ q.support := sorry --suppo
 
 
 /- This section presents adapted lemmas from `SkewMonoidAlgebra`. In particular,
-these lemmas quantify/take argument over `ℕ` as oposed to `Multiplicative ℕ`. 
+these lemmas quantify/take argument over `ℕ` as oposed to `Multiplicative ℕ`.
 This make them more easely usable for the user.-/
 section SkewPolynomial
 
@@ -137,7 +136,7 @@ theorem sum_zero {N : Type*} [AddCommMonoid N] {f : SkewPolynomial R} :
     (f.sum fun (_ : ℕ) _ => (0 : N)) = 0 :=
   SkewMonoidAlgebra.sum_zero
 
-theorem sum_monomial (f : SkewPolynomial R) : 
+theorem sum_monomial (f : SkewPolynomial R) :
     f.sum (fun (a : ℕ) ↦ monomial a) = f := SkewMonoidAlgebra.sum_single _
 
 end SkewPolynomial
@@ -178,7 +177,7 @@ lemma monomial_one_one_eq_X : monomial 1 (1 : R) = X := rfl
 lemma monomial_one_right_eq_X_pow (n : ℕ) : monomial n (1 : R) = X^n := by
   induction' n with n ih
   · simp [monomial_zero_one]
-  · rw [pow_succ, ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial, add_comm, smul_one, one_mul];
+  · rw [pow_succ', ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial, add_comm, smul_one, one_mul]
 
 lemma X_mul : X * p = sum p (fun a b ↦ monomial a ((ofAdd 1) • b)) * X := by
   rw [X, mul_def, mul_def];
@@ -194,10 +193,10 @@ lemma X_mul : X * p = sum p (fun a b ↦ monomial a ((ofAdd 1) • b)) * X := by
   simp only [zero_mul, map_zero, sum_zero];
 
 lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a ((ofAdd n) • b)) * X^n := by
-  induction' n with n ih generalizing p 
+  induction' n with n ih generalizing p
   · simp [sum_monomial]
-  · conv_lhs => { rw [pow_succ'] }
-    rw [mul_assoc, X_mul, ← mul_assoc, ih, mul_assoc, ←pow_succ']
+  · conv_lhs => { rw [pow_succ] }
+    rw [mul_assoc, X_mul, ← mul_assoc, ih, mul_assoc, ←pow_succ]
     rw [sum_sum_index]
     · congr! with a b
       simp [← mul_smul]
@@ -213,7 +212,7 @@ by erw [monomial_mul_monomial, smul_one, mul_one]
 lemma monomial_mul_X_pow (n : ℕ) (r : R) (k : ℕ) : monomial n r * X^k = monomial (n+k) r := by
   induction' k with k ih
   · simp
-  · simp [ih, pow_succ', ←mul_assoc, add_assoc]
+  · simp [ih, pow_succ, ←mul_assoc, add_assoc]
 
 
 @[simp]
@@ -223,7 +222,7 @@ lemma X_mul_monomial (n : ℕ) (r : R) : X * monomial n r = monomial (n+1) (ofAd
 
 @[simp]
 lemma X_pow_mul_monomial (k n : ℕ) (r : R) : X^k * monomial n r = monomial (n+k) (ofAdd k • r) := by
-  rw [X_pow_mul] 
+  rw [X_pow_mul]
   simp only [smul_zero, map_zero, sum_monomial_index, monomial_mul_X_pow]
 
 /-- coeff p n is the coefficient of X^n in p -/
