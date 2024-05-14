@@ -16,7 +16,8 @@ set_option autoImplicit false
 
 noncomputable section
 
-open SkewMonoidAlgebra
+--MI: I opened Multiplicative
+open Multiplicative SkewMonoidAlgebra
 
 /-- `SkewPolynomial R` is the type of univariate polynomials over `R`.
 
@@ -38,21 +39,23 @@ instance addCommMonoid : AddCommMonoid (SkewPolynomial R) := SkewMonoidAlgebra.a
 instance semiring [MulSemiringAction (Multiplicative ℕ) R] : Semiring (SkewPolynomial R) :=
   SkewMonoidAlgebra.semiring
 
-instance module {S} [Semiring S] [Module S R] : Module S (SkewPolynomial R) :=
+-- MI: I think it is better not to use implicit types (like {S})
+instance module {S : Type*} [Semiring S] [Module S R] : Module S (SkewPolynomial R) :=
   SkewMonoidAlgebra.module
 
-instance smulCommClass {S₁ S₂} [Semiring S₁] [Semiring S₂] [Module S₁ R] [Module S₂ R]
+instance smulCommClass {S₁ S₂ : Type*} [Semiring S₁] [Semiring S₂] [Module S₁ R] [Module S₂ R]
     [SMulCommClass S₁ S₂ R] : SMulCommClass S₁ S₂ (SkewPolynomial R) :=
   SkewMonoidAlgebra.smulCommClass
 
-/-
-instance isScalarTower {S₁ S₂} [SMul S₁ S₂] [SMulZeroClass S₁ R] [SMulZeroClass S₂ R]
+-- MI: added
+instance smulZeroClass {S : Type*} [SMulZeroClass S R] :
+    SMulZeroClass S (SkewPolynomial R) :=
+  SkewMonoidAlgebra.smulZeroClass
+
+-- MI: added
+instance isScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ R] [SMulZeroClass S₂ R]
   [IsScalarTower S₁ S₂ R] : IsScalarTower S₁ S₂ (SkewPolynomial R) :=
   SkewMonoidAlgebra.isScalarTower
-
-instance {S₁ S₂} [has_scalar S₁ S₂] [Semiring S₁] [Semiring S₂] [Module S₁ R] [Module S₂ R]
-  [is_scalar_tower S₁ S₂ R] : is_scalar_tower S₁ S₂ (SkewPolynomial R) :=
-add_monoid_algebra.is_scalar_tower-/
 
 instance unique [Subsingleton R] : Unique (SkewPolynomial R) :=
   SkewMonoidAlgebra.unique
@@ -72,23 +75,35 @@ by simp
 
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
+--MI: added
+--TODO: add docstring.
+abbrev φ := MulSemiringAction.toRingHom (Multiplicative ℕ) R (ofAdd 1)
+
+--MI: added.
+lemma φ_iterate_apply : (φ^[n] b) = ((ofAdd n) • b) := by
+  simp only [φ]
+  rw [← MulSemiringAction.toRingHom_apply]
+  induction n with
+  | zero =>  simp only [Nat.zero_eq, Function.iterate_zero, id_eq, ofAdd_zero,
+      MulSemiringAction.toRingHom_apply, one_smul]
+  | succ n hn =>
+      rw [MulSemiringAction.toRingHom_apply] at hn
+      simp only [Function.iterate_succ', Function.comp_apply, MulSemiringAction.toRingHom_apply]
+      rw [Nat.succ_eq_add_one, ofAdd_add, mul_comm, mul_smul, hn]
+
 /-- `monomial s a` is the monomial `a * X^s` -/
-def monomial (n : ℕ) : R →ₗ[R] SkewPolynomial R := lsingle (Multiplicative.ofAdd n)
+def monomial (n : ℕ) : R →ₗ[R] SkewPolynomial R := lsingle (ofAdd n)
 
-@[simp]
-lemma monomial_zero_right (n : ℕ) :
-  monomial n (0 : R) = 0 := single_zero _
+lemma monomial_zero_right (n : ℕ) : monomial n (0 : R) = 0 := single_zero _
 
--- This is not a `simp` lemma as `monomial_zero_left` is more general.
 lemma monomial_zero_one : monomial (0 : ℕ) (1 : R) = 1 := by rfl
 
-lemma monomial_def (n : ℕ) (a : R) : monomial n a = single (Multiplicative.ofAdd n) a := rfl
+lemma monomial_def (n : ℕ) (a : R) : monomial n a = single (ofAdd n) a := rfl
 
 lemma monomial_add (n : ℕ) (r s : R) :
     monomial n (r + s) = monomial n r + monomial n s :=
   single_add _ _ _
 
-open Multiplicative
 lemma monomial_mul_monomial (n m : ℕ) (r s : R) :
     monomial n r * monomial m s = monomial (n + m) (r * ((ofAdd n) • s)) :=
   @SkewMonoidAlgebra.single_mul_single _ _ _ monoid _ _ _ _ _
@@ -97,9 +112,9 @@ lemma smul_monomial {S} [Semiring S] [Module S R] (a : S) (n : ℕ) (b : R) :
   a • monomial n b = monomial n (a • b) :=
 smul_single _ _ _
 
-/- Need SkewMonoidAlgebra.support_add -/
-lemma support_add : (p + q).support ⊆ p.support ∪ q.support := sorry --support_add
-
+--MI: added
+lemma support_add' : (p + q).support ⊆ p.support ∪ q.support := by
+  simpa only [support] using SkewMonoidAlgebra.support_add p q
 
 /- This section presents adapted lemmas from `SkewMonoidAlgebra`. In particular,
 these lemmas quantify/take argument over `ℕ` as oposed to `Multiplicative ℕ`.
@@ -108,16 +123,23 @@ section SkewPolynomial
 
 open SkewPolynomial Multiplicative
 
-theorem mul_def {f g : SkewPolynomial R} :
+-- MI: we might need to come back to this version
+/- theorem mul_def {f g : SkewPolynomial R} :
     f * g = f.sum fun (a₁ : ℕ) b₁ => g.sum fun (a₂ : ℕ) b₂ =>
     monomial (a₁ + a₂) (b₁ * ((ofAdd a₁) • b₂)) :=
+  rfl -/
+
+theorem mul_def {f g : SkewPolynomial R} : f * g =
+    f.sum fun (a₁ : ℕ) b₁ => g.sum fun (a₂ : ℕ) b₂ => monomial (a₁ + a₂) (b₁ * (φ^[a₁] b₂)) := by
+  simp_rw [φ_iterate_apply]
   rfl
 
+-- MI: We probably will not use this version
 /- Keeping also this version for now. -/
-theorem mul_def' {f g : SkewPolynomial R} :
+/- theorem mul_def' {f g : SkewPolynomial R} :
     f * g = f.sum fun a₁ b₁ => g.sum fun a₂ b₂ =>
     monomial ((toAdd a₁) + (toAdd a₂)) (b₁ * (a₁ • b₂)) :=
-  rfl
+  rfl -/
 
 @[simp]
 theorem sum_monomial_index {N} [AddCommMonoid N] {n : ℕ} {b : R} {h : ℕ → R → N}
@@ -141,12 +163,8 @@ theorem sum_monomial (f : SkewPolynomial R) :
 
 end SkewPolynomial
 
-/--
-`C a` is the constant SkewPolynomial `a`.
-`C` is provided as a ring homomorphism.
--/
-def C : R →+* SkewPolynomial R :=
-  SkewMonoidAlgebra.singleOneRingHom
+/-- `C a` is the constant SkewPolynomial `a`. `C` is provided as a ring homomorphism. -/
+def C : R →+* SkewPolynomial R := SkewMonoidAlgebra.singleOneRingHom
 
 @[simp] lemma monomial_zero_left (a : R) : monomial 0 a = C a := rfl
 
@@ -160,14 +178,11 @@ lemma C_add : C (a + b) = C a + C b := C.map_add a b
 
 lemma C_pow : C (a ^ n) = C a ^ n := C.map_pow a n
 
-@[simp]
-lemma C_eq_natCast (n : ℕ) : C (n : R) = (n : SkewPolynomial R) :=
-  map_natCast C n
+lemma C_eq_natCast (n : ℕ) : C (n : R) = (n : SkewPolynomial R) := map_natCast C n
 
 @[simp]
 lemma sum_C_index {a} {β} [AddCommMonoid β] {f : ℕ → R → β} (h : f 0 0 = 0) :
-  (C a).sum f = f 0 a :=
-sum_single_index h
+  (C a).sum f = f 0 a := sum_single_index h
 
 /-- `X` is the SkewPolynomial variable (aka indeterminate). -/
 def X : SkewPolynomial R := monomial 1 1
@@ -176,28 +191,29 @@ lemma monomial_one_one_eq_X : monomial 1 (1 : R) = X := rfl
 
 lemma monomial_one_right_eq_X_pow (n : ℕ) : monomial n (1 : R) = X^n := by
   induction' n with n ih
-  · simp [monomial_zero_one]
+  · simp only [Nat.zero_eq, monomial_zero_left, map_one, pow_zero]
   · rw [pow_succ', ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial, add_comm, smul_one, one_mul]
 
+-- TODO: rw using φ
 lemma X_mul : X * p = sum p (fun a b ↦ monomial a ((ofAdd 1) • b)) * X := by
-  rw [X, mul_def, mul_def];
-  simp only [map_zero, sum_monomial_index, smul_zero, mul_zero, smul_one, mul_one];
+  simp only [X, mul_def, φ_iterate_apply, map_zero, sum_monomial_index, smul_zero, mul_zero,
+    smul_one, mul_one]
   rw [sum_monomial_index]
-  · simp
-    rw [sum_sum_index]
-    all_goals congr
-    · simp only [map_zero, sum_monomial_index]
-      congr; funext; rw [add_comm]
-    · simp
-    · simp
-  simp only [zero_mul, map_zero, sum_zero];
+  simp only [one_mul]
+  rw [sum_sum_index]
+  all_goals congr
+  · simp only [map_zero, sum_monomial_index]
+    congr; funext; rw [add_comm]
+  · simp only [map_zero, forall_const]
+  · simp only [map_add, forall_const]
+  simp only [zero_mul, map_zero, sum_zero]
 
+-- TODO: rw using φ
 lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a ((ofAdd n) • b)) * X^n := by
   induction' n with n ih generalizing p
-  · simp [sum_monomial]
+  · simp only [Nat.zero_eq, pow_zero, one_mul, ofAdd_zero, one_smul, sum_monomial, mul_one]
   · conv_lhs => { rw [pow_succ] }
-    rw [mul_assoc, X_mul, ← mul_assoc, ih, mul_assoc, ←pow_succ]
-    rw [sum_sum_index]
+    rw [mul_assoc, X_mul, ← mul_assoc, ih, mul_assoc, ←pow_succ, sum_sum_index]
     · congr! with a b
       simp [← mul_smul]
       rw [← ofAdd_add]
@@ -205,21 +221,22 @@ lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a ((of
     · simp only [smul_add, map_add, forall_const]
 
 @[simp]
-lemma monomial_mul_X (n : ℕ) (r : R) : monomial n r * X = monomial (n+1) r :=
-by erw [monomial_mul_monomial, smul_one, mul_one]
+lemma monomial_mul_X (n : ℕ) (r : R) : monomial n r * X = monomial (n+1) r := by
+  erw [monomial_mul_monomial, smul_one, mul_one]
 
 @[simp]
 lemma monomial_mul_X_pow (n : ℕ) (r : R) (k : ℕ) : monomial n r * X^k = monomial (n+k) r := by
   induction' k with k ih
-  · simp
-  · simp [ih, pow_succ, ←mul_assoc, add_assoc]
+  · simp only [Nat.zero_eq, pow_zero, mul_one, add_zero]
+  · simp only [pow_succ, ← mul_assoc, ih, monomial_mul_X, add_assoc]
 
-
+-- TODO: rw using φ
 @[simp]
 lemma X_mul_monomial (n : ℕ) (r : R) : X * monomial n r = monomial (n+1) (ofAdd 1 • r) := by
   rw [X_mul]
   simp only [smul_zero, map_zero, sum_monomial_index, monomial_mul_X]
 
+-- TODO: rw using φ
 @[simp]
 lemma X_pow_mul_monomial (k n : ℕ) (r : R) : X^k * monomial n r = monomial (n+k) (ofAdd k • r) := by
   rw [X_pow_mul]
@@ -254,6 +271,10 @@ by convert coeff_monomial using 2; simp [eq_comm]
 
 lemma coeff_C_ne_zero (h : n ≠ 0) : (C a).coeff n = 0 :=
 by rw [coeff_C, if_neg h]
+
+--#lint
+
+#exit
 
 theorem nontrivial.of_polynomial_ne (h : p ≠ q) : nontrivial R :=
 ⟨⟨0, 1, λ h01 : 0 = 1, h $

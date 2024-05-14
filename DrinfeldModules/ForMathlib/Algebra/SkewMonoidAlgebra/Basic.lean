@@ -188,6 +188,13 @@ theorem mem_support_iff {f : SkewMonoidAlgebra k G} : ∀ {a : G}, a ∈ f.suppo
   rcases f with ⟨⟩
   simp only [support_ofFinsupp, Finsupp.mem_support_iff, ne_eq, implies_true]
 
+--MI: added
+theorem support_add [DecidableEq G] (p q : SkewMonoidAlgebra k G) :
+    (p + q).support ⊆ p.support ∪ q.support := by
+  simp only [support]
+  erw [toFinsupp_add]
+  exact Finsupp.support_add
+
 end Support
 
 section Single
