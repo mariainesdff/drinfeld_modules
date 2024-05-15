@@ -76,7 +76,9 @@ by simp
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
 --MI: added
---TODO: add docstring.
+--X: Attempt at docstring
+/-- Ring homomorphism associated to the twist of The Skew Polynomial Ring.
+The multiplication in a Skew Polynomial Ring is given by `xr = φ(r)x`.-/
 abbrev φ := MulSemiringAction.toRingHom (Multiplicative ℕ) R (ofAdd 1)
 
 --MI: added.
@@ -105,15 +107,16 @@ lemma monomial_add (n : ℕ) (r s : R) :
   single_add _ _ _
 
 lemma monomial_mul_monomial (n m : ℕ) (r s : R) :
-    monomial n r * monomial m s = monomial (n + m) (r * ((ofAdd n) • s)) :=
-  @SkewMonoidAlgebra.single_mul_single _ _ _ monoid _ _ _ _ _
+    monomial n r * monomial m s = monomial (n + m) (r * (φ^[n] s)) := by
+  rw [φ_iterate_apply]
+  exact @SkewMonoidAlgebra.single_mul_single _ _ _ monoid _ _ _ _ _
 
 lemma smul_monomial {S} [Semiring S] [Module S R] (a : S) (n : ℕ) (b : R) :
   a • monomial n b = monomial n (a • b) :=
 smul_single _ _ _
 
 --MI: added
-lemma support_add' : (p + q).support ⊆ p.support ∪ q.support := by
+lemma support_add : (p + q).support ⊆ p.support ∪ q.support := by
   simpa only [support] using SkewMonoidAlgebra.support_add p q
 
 /- This section presents adapted lemmas from `SkewMonoidAlgebra`. In particular,
@@ -192,37 +195,37 @@ lemma monomial_one_one_eq_X : monomial 1 (1 : R) = X := rfl
 lemma monomial_one_right_eq_X_pow (n : ℕ) : monomial n (1 : R) = X^n := by
   induction' n with n ih
   · simp only [Nat.zero_eq, monomial_zero_left, map_one, pow_zero]
-  · rw [pow_succ', ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial, add_comm, smul_one, one_mul]
+  · rw [pow_succ', ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial]
+    simp only [Nat.succ_eq_one_add, iterate_map_one, mul_one]
 
--- TODO: rw using φ
-lemma X_mul : X * p = sum p (fun a b ↦ monomial a ((ofAdd 1) • b)) * X := by
-  simp only [X, mul_def, φ_iterate_apply, map_zero, sum_monomial_index, smul_zero, mul_zero,
-    smul_one, mul_one]
+lemma X_mul : X * p = sum p (fun a b ↦ monomial a (φ b)) * X := by
+  simp only [X, mul_def, map_zero, sum_monomial_index, mul_zero, mul_one]
   rw [sum_monomial_index]
   simp only [one_mul]
   rw [sum_sum_index]
   all_goals congr
-  · simp only [map_zero, sum_monomial_index]
+  · simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq,
+      iterate_map_zero, mul_zero, map_zero, sum_monomial_index, iterate_map_one, mul_one]
     congr; funext; rw [add_comm]
-  · simp only [map_zero, forall_const]
-  · simp only [map_add, forall_const]
+  · simp only [zero_mul, map_zero, sum_zero, forall_const]
+  · simp only [iterate_map_zero, mul_zero, map_zero, sum_monomial_index, iterate_map_one, mul_one,
+      map_add, forall_const]
   simp only [zero_mul, map_zero, sum_zero]
 
--- TODO: rw using φ
-lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a ((ofAdd n) • b)) * X^n := by
+lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a (φ^[n] b)) * X^n := by
   induction' n with n ih generalizing p
-  · simp only [Nat.zero_eq, pow_zero, one_mul, ofAdd_zero, one_smul, sum_monomial, mul_one]
+  · simp only [Nat.zero_eq, pow_zero, one_mul, Function.iterate_zero, id_eq, sum_monomial, mul_one]
   · conv_lhs => { rw [pow_succ] }
     rw [mul_assoc, X_mul, ← mul_assoc, ih, mul_assoc, ←pow_succ, sum_sum_index]
     · congr! with a b
-      simp [← mul_smul]
-      rw [← ofAdd_add]
-    · simp only [smul_zero, map_zero, forall_const]
-    · simp only [smul_add, map_add, forall_const]
+      simp only [MulSemiringAction.toRingHom_apply, iterate_map_zero, map_zero, sum_monomial_index,
+        Function.iterate_succ, Function.comp_apply]
+    · simp only [iterate_map_zero, map_zero, forall_const]
+    · simp only [iterate_map_add, map_add, forall_const]
 
 @[simp]
 lemma monomial_mul_X (n : ℕ) (r : R) : monomial n r * X = monomial (n+1) r := by
-  erw [monomial_mul_monomial, smul_one, mul_one]
+  erw [monomial_mul_monomial, iterate_map_one, mul_one]
 
 @[simp]
 lemma monomial_mul_X_pow (n : ℕ) (r : R) (k : ℕ) : monomial n r * X^k = monomial (n+k) r := by
@@ -230,17 +233,15 @@ lemma monomial_mul_X_pow (n : ℕ) (r : R) (k : ℕ) : monomial n r * X^k = mono
   · simp only [Nat.zero_eq, pow_zero, mul_one, add_zero]
   · simp only [pow_succ, ← mul_assoc, ih, monomial_mul_X, add_assoc]
 
--- TODO: rw using φ
 @[simp]
-lemma X_mul_monomial (n : ℕ) (r : R) : X * monomial n r = monomial (n+1) (ofAdd 1 • r) := by
+lemma X_mul_monomial (n : ℕ) (r : R) : X * monomial n r = monomial (n+1) (φ r) := by
   rw [X_mul]
   simp only [smul_zero, map_zero, sum_monomial_index, monomial_mul_X]
 
--- TODO: rw using φ
 @[simp]
-lemma X_pow_mul_monomial (k n : ℕ) (r : R) : X^k * monomial n r = monomial (n+k) (ofAdd k • r) := by
+lemma X_pow_mul_monomial (k n : ℕ) (r : R) : X^k * monomial n r = monomial (n+k) (φ^[k] r) := by
   rw [X_pow_mul]
-  simp only [smul_zero, map_zero, sum_monomial_index, monomial_mul_X_pow]
+  simp only [iterate_map_zero, map_zero, sum_monomial_index, monomial_mul_X_pow]
 
 /-- coeff p n is the coefficient of X^n in p -/
 def coeff (p : SkewPolynomial R) : ℕ → R := fun n ↦ (p.toFinsupp (ofAdd n))
