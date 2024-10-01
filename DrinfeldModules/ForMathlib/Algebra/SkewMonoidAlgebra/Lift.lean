@@ -19,21 +19,26 @@ variable {k : Type u₁} {G : Type u₂} {H : Type*} {R : Type*}
 
 section lift
 
-variable [CommSemiring k] [Monoid G] [Monoid H] [MulSemiringAction G k] [MulSemiringAction H k]
+variable [CommSemiring k] [Monoid G] [Monoid H]
 variable {A : Type*} [Semiring A] [Algebra k A] {B : Type*} [Semiring B] [Algebra k B]
-variable [MulSemiringAction G A]
 
 /-- `liftNCRingHom` as an `AlgHom`, for when `f` is an `AlgHom` and
   `∀ {x y}, (f (y • x)) * g y = (g y) * (f x)`.-/
-def liftNCAlgHom (f : A →ₐ[k] B) (g : G →* B) (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x))
-    [SMulCommClass G k A] : AlgHom k (SkewMonoidAlgebra A G) B := by
+def liftNCAlgHom [MulSemiringAction G A] [SMulCommClass G k A] (f : A →ₐ[k] B) (g : G →* B)
+    (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x)) :
+    AlgHom k (SkewMonoidAlgebra A G) B := by
   use liftNCRingHom (f : A →+* B) g h_comm
   simp [liftNCRingHom]
 
-/- Hypothesis needed for `k`-algebra homomorphism from `SkewMonoidAlgebra k G`-/
-variable [SMulCommClass G k k]
+theorem mapDomain_algebraMap {F : Type*} [FunLike F G H] [MonoidHomClass F G H]
+    [MulSemiringAction G A] [MulSemiringAction H A] [SMulCommClass G k A] [SMulCommClass H k A]
+    (f : F) (r : k) : mapDomain f (algebraMap k (SkewMonoidAlgebra A G) r) =
+      algebraMap k (SkewMonoidAlgebra A H) r := by
+  simp only [coe_algebraMap, mapDomain_single, map_one, (· ∘ ·)]
 
-omit [MulSemiringAction G A]
+/- Hypotheses needed for `k`-algebra homomorphism from `SkewMonoidAlgebra k G`-/
+variable [MulSemiringAction G k] [SMulCommClass G k k]
+
 /-- A `k`-algebra homomorphism from `SkewMonoidAlgebra k G` is uniquely defined by its
 values on the functions `single a 1`. -/
 theorem algHom_ext ⦃φ₁ φ₂ : AlgHom k (SkewMonoidAlgebra k G) A⦄
@@ -97,13 +102,6 @@ theorem lift_unique (F : AlgHom k (SkewMonoidAlgebra k G) A)
   conv_lhs =>
     rw [lift_unique' F]
     simp [lift_apply]
-
-omit [MulSemiringAction G k] [MulSemiringAction H k] [SMulCommClass G k k]
-theorem mapDomain_algebraMap {F : Type*} [FunLike F G H] [MonoidHomClass F G H]
-    [MulSemiringAction G A] [MulSemiringAction H A] [SMulCommClass G k A] [SMulCommClass H k A]
-    (f : F) (r : k) : mapDomain f (algebraMap k (SkewMonoidAlgebra A G) r) =
-      algebraMap k (SkewMonoidAlgebra A H) r := by
-  simp only [coe_algebraMap, mapDomain_single, map_one, (· ∘ ·)]
 
 /-- If `f : G → H` is a multiplicative homomorphism between two monoids, then
 `mapDomain f` is an algebra homomorphism between their monoid algebras. -/

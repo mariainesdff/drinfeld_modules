@@ -587,6 +587,16 @@ theorem toFinsupp_sub (a b : SkewMonoidAlgebra k G) :
 
 end AddCommGroup
 
+theorem sum_smul_index [Semiring k] [SMul G k] {N : Type*} [AddCommMonoid N]
+    {g : SkewMonoidAlgebra k G} {b : k} {h : G → k → N} (h0 : ∀ i, h i 0 = 0) :
+    (b • g).sum h = g.sum fun i a => h i (b * a) := by
+  simp only [toFinsupp_sum, toFinsupp_smul, Finsupp.sum_smul_index h0]
+
+theorem sum_smul_index' [Semiring k] [SMul G k] [DistribSMul R k] {N : Type*}[AddCommMonoid N]
+    {g : SkewMonoidAlgebra k G} {b : R} {h : G → k → N} (h0 : ∀ i, h i 0 = 0) :
+    (b • g).sum h = g.sum fun i c => h i (b • c) := by
+  simp only [toFinsupp_sum, toFinsupp_smul, Finsupp.sum_smul_index' h0]
+
 section Mul
 
 variable [Mul G]
@@ -629,9 +639,7 @@ instance nonUnitalNonAssocSemiring [NonAssocSemiring k] [DistribSMul G k] :
     simp only [mul_def]
     exact Eq.trans (congr_arg (sum f) (funext₂ fun a₁ b₁ => sum_zero_index)) sum_zero
 
-variable [Semiring R] [Semiring k] [SMul G k]
-
-theorem liftNC_mul {g_hom : Type*} [FunLike g_hom G R]
+theorem liftNC_mul [Semiring R] [Semiring k] [SMul G k] {g_hom : Type*} [FunLike g_hom G R]
     [MulHomClass g_hom G R] (f : k →+* R) (g : g_hom) (a b : SkewMonoidAlgebra k G)
     (h_comm : ∀ {x y}, y ∈ a.support → (f (y • b.coeff x)) * g y = (g y) * (f (b.coeff x))) :
     liftNC (f : k →+ R) g (a * b) = liftNC (f : k →+ R) g a * liftNC (f : k →+ R) g b := by
@@ -641,17 +649,6 @@ theorem liftNC_mul {g_hom : Type*} [FunLike g_hom G R]
   simp only [AddMonoidHom.coe_coe, map_mul]
   rw [mul_assoc, ← mul_assoc (f (y • b.coeff x)), h_comm hy, mul_assoc, mul_assoc]
 
-omit [Mul G] [SMul G k]
-theorem sum_smul_index {N : Type*} [AddCommMonoid N]
-    {g : SkewMonoidAlgebra k G} {b : k} {h : G → k → N} (h0 : ∀ i, h i 0 = 0) :
-    (b • g).sum h = g.sum fun i a => h i (b * a) := by
-  simp only [toFinsupp_sum, toFinsupp_smul, Finsupp.sum_smul_index h0]
-
-omit [Semiring R]
-theorem sum_smul_index' {N : Type*} [DistribSMul R k] [AddCommMonoid N]
-    {g : SkewMonoidAlgebra k G} {b : R} {h : G → k → N} (h0 : ∀ i, h i 0 = 0) :
-    (b • g).sum h = g.sum fun i c => h i (b • c) := by
-  simp only [toFinsupp_sum, toFinsupp_smul, Finsupp.sum_smul_index' h0]
 
 end DistribSMul
 
@@ -661,7 +658,16 @@ end Mul
 
 section Semiring
 
-variable [Semiring k] [Monoid G] [MulSemiringAction G k]
+variable [Semiring k] [Monoid G]
+
+@[simp]
+theorem liftNC_one [NonAssocSemiring R] {g_hom : Type*} [FunLike g_hom G R] [OneHomClass g_hom G R]
+    (f : k →+* R) (g : g_hom) : liftNC (f : k →+ R) g 1 = 1 := by
+  simp only [one_def, liftNC_single, AddMonoidHom.coe_coe, map_one, mul_one]
+
+section MulSemiringAction
+
+variable [MulSemiringAction G k]
 
 open MulSemiringAction
 
@@ -697,20 +703,14 @@ instance semiring : Semiring (SkewMonoidAlgebra k G) where
   __ := SkewMonoidAlgebra.nonUnitalSemiring
   __ := SkewMonoidAlgebra.nonAssocSemiring
 
-variable [Semiring R]
-
-omit [MulSemiringAction G k]
-@[simp]
-theorem liftNC_one {g_hom : Type*} [FunLike g_hom G R] [OneHomClass g_hom G R] (f : k →+* R)
-    (g : g_hom) : liftNC (f : k →+ R) g 1 = 1 := by
-  simp only [one_def, liftNC_single, AddMonoidHom.coe_coe, map_one, mul_one]
-
 /-- `liftNC` as a `RingHom`, for when `f x` and `g y` commute -/
-def liftNCRingHom (f : k →+* R) (g : G →* R) (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x)) :
+def liftNCRingHom [Semiring R] (f : k →+* R) (g : G →* R) (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x)) :
     SkewMonoidAlgebra k G →+* R where
   __ := liftNC (f : k →+ R) g
   map_one' := liftNC_one _ _
   map_mul' := fun _a _b => liftNC_mul _ _ _ _ fun {_ _} _ => h_comm
+
+end MulSemiringAction
 
 end Semiring
 
@@ -1043,9 +1043,8 @@ end AddHom
 
 section NonUnitalNonAssocAlgebra
 
-variable [Semiring k] [Monoid G] [MulSemiringAction G k]
+variable [Semiring k]
 
-omit [Monoid G] [MulSemiringAction G k]
 theorem liftNC_smul [MulOneClass G] {R : Type*} [Semiring R] (f : k →+* R) (g : G →* R) (c : k)
     (φ : SkewMonoidAlgebra k G) :
     liftNC (f : k →+ R) g (c • φ) = f c * liftNC (f : k →+ R) g φ := by
@@ -1058,6 +1057,7 @@ theorem liftNC_smul [MulOneClass G] {R : Type*} [Semiring R] (f : k →+* R) (g 
   erw [liftNC_single, liftNC_single, AddMonoidHom.coe_coe, map_mul, mul_assoc]
 
 variable (k) (G)
+variable [Monoid G] [MulSemiringAction G k]
 
 instance isScalarTower_self [IsScalarTower k k k] :
     IsScalarTower k (SkewMonoidAlgebra k G) (SkewMonoidAlgebra k G) :=
@@ -1073,23 +1073,25 @@ end NonUnitalNonAssocAlgebra
 section DistribMulActionHom
 
 variable [Semiring R] {M N : Type*} [AddCommMonoid M] [AddCommMonoid N]
-variable [DistribMulAction R M] [DistribMulAction R N]
 
 /-- `single` as a `DistribMulActionSemiHom`.
 
 See also `lsingle` for the version as a linear map. -/
 @[simps]
-def DistribMulActionHom.single {α : Type*} (a : α) : M →+[R] SkewMonoidAlgebra M α where
+def DistribMulActionHom.single [DistribMulAction R M] {α : Type*} (a : α) :
+    M →+[R] SkewMonoidAlgebra M α where
   __ := singleAddHom a
   map_smul' := fun k m => by simp only [singleAddHom, smul_single, MonoidHom.id_apply]
 
-theorem distribMulActionHom_ext {α : Type*} {f g : SkewMonoidAlgebra M α →+[R] N}
+theorem distribMulActionHom_ext [DistribMulAction R M] [DistribMulAction R N] {α : Type*}
+    {f g : SkewMonoidAlgebra M α →+[R] N}
     (h : ∀ (a : α) (m : M), f (single a m) = g (single a m)) : f = g :=
   DistribMulActionHom.toAddMonoidHom_injective <| addHom_ext h
 
 /-- See note [partially-applied ext lemmas]. -/
 @[ext]
-theorem distribMulActionHom_ext' {α : Type*} {f g : SkewMonoidAlgebra M α →+[R] N}
+theorem distribMulActionHom_ext' [DistribMulAction R M] [DistribMulAction R N] {α : Type*}
+    {f g : SkewMonoidAlgebra M α →+[R] N}
     (h : ∀ a : α, f.comp (DistribMulActionHom.single a) = g.comp (DistribMulActionHom.single a)) :
     f = g :=
   distribMulActionHom_ext fun a => DistribMulActionHom.congr_fun (h a)
@@ -1099,7 +1101,6 @@ def lsingle {α : Type*} (a : α) [Module R M] : M →ₗ[R] (SkewMonoidAlgebra 
   __ := singleAddHom a
   map_smul' := fun _ _ => (smul_single _ _ _).symm
 
-omit [DistribMulAction R M] [DistribMulAction R N]
 /-- Two `R`-linear maps from `SkewMonoidAlgebra M α` which agree on each `single x y`
   agree everywhere. -/
 theorem lhom_ext {α : Type*} [Module R M] [Module R N] ⦃φ ψ : SkewMonoidAlgebra M α →ₗ[R] N⦄
