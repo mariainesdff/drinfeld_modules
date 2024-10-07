@@ -3,7 +3,7 @@ Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Johannes Hölzl, Scott Morrison, Jens Wagemaker
 -/
-
+import Mathlib.Algebra.Algebra.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic
 /-!
 # Theory of univariate polynomials
@@ -59,6 +59,10 @@ instance isScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ 
 
 instance unique [Subsingleton R] : Unique (SkewPolynomial R) :=
   SkewMonoidAlgebra.unique
+
+instance algebra {F : Type*} [CommSemiring F] [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
+    [Algebra F R] [SMulCommClass (Multiplicative ℕ) F R] :
+    Algebra F (SkewPolynomial R) := SkewMonoidAlgebra.algebra
 
 /--
 The set of all `n` such that `X^n` has a non-zero coefficient.
