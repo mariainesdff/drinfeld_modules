@@ -1,85 +1,46 @@
 import Mathlib.Algebra.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.CharP.ExpChar
+import Mathlib.FieldTheory.Finite.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.SkewPolynomial
 
 namespace DrinfeldModule
 
-variable {F : Type*} (K : Type*) {R : Type*}
+variable {F : Type*} [Field F] [Fintype F]
+variable (R : Type) [CommRing R] [IsDomain R] [Algebra F R]
+variable [h : Fact (Nat.Prime (ringChar R))]
 
-variable [Field F] [Fintype F]
+/- If `q = p ^ n` then this should be `n * (toAdd a)`. -/
+noncomputable instance iterateFrobenius.MulSemiringAction :
+    MulSemiringAction (Multiplicative ℕ) R where
+smul := fun a b ↦ iterateFrobenius R (ringChar R) (Multiplicative.toAdd a) b
+one_smul := fun b ↦ by aesop (add norm [HSMul.hSMul, iterateFrobenius]);
+mul_smul := fun x y b ↦ by simp [HSMul.hSMul, iterateFrobenius, ← pow_add, ← pow_mul, add_comm]
+smul_zero := fun a ↦ by aesop (add norm [HSMul.hSMul])
+smul_add := by aesop (add norm [HSMul.hSMul])
+smul_one := by aesop (add norm [HSMul.hSMul])
+smul_mul := by aesop (add norm [HSMul.hSMul])
 
---local notation "q" => Fintype.card F
+lemma iterateFrobenius_smul_def (m : Multiplicative ℕ) (b : R) :
+    m • b = iterateFrobenius R (ringChar R) (Multiplicative.toAdd m) b := rfl
 
---local notation "A" => Polynomial F
+noncomputable instance : Semiring (SkewPolynomial R) := SkewPolynomial.semiring
 
-variable [Field K] [Algebra F K]
+instance : SMulCommClass (Multiplicative ℕ) F R where
+  smul_comm := by
+    intro m a r
+    simp_all only [Algebra.smul_def, smul_mul', iterateFrobenius_smul_def, iterateFrobenius, RingHom.coe_mk,
+      powMonoidHom_apply, mul_eq_mul_right_iff, pow_eq_zero_iff', ne_eq, toAdd_eq_zero, not_and, Decidable.not_not]
+    constructor
+    · rw [← map_pow]
+      congr
+      rw [← Algebra.ringChar_eq F R]
+      convert FiniteField.pow_card_pow (Multiplicative.toAdd m) a
+      sorry
 
-/- Not necessary-/
+noncomputable instance : Algebra F (SkewPolynomial R) := SkewPolynomial.algebra
 
-/- structure AField (γ : AlgHom F A K) where
-  toField := K
-  toAlgHom := γ -/
-
-/- Need the ring of FlinPoly-/
-
-/- TODO: Replace 2 with q? -/
-
-variable (p : ℕ) [Fact (Nat.Prime p)] [ExpChar K p] -- TODO: replace by characteristic of `F`.
-
-def iterateFrobenius.smul : SMul (Multiplicative ℕ) K where
-  smul := fun a b ↦
-  iterateFrobenius K p (Multiplicative.toAdd a) b
-
---theorem smul_def (a : Multiplicative ℕ) (b : K) : a • b =
-
--- iterateFrobenius K p (Multiplicative.toAdd a) b := rfl
-
-set_option synthInstance.checkSynthOrder false in
-
-instance iterateFrobenius.MulSemiringAction : MulSemiringAction (Multiplicative ℕ) K where
-smul := fun a b ↦ iterateFrobenius K p (Multiplicative.toAdd a) b
-one_smul := by
-  intro b
-  simp [HSMul.hSMul, iterateFrobenius]
-mul_smul := by
-  intro x y b
-  simp [HSMul.hSMul, iterateFrobenius]
-  simp [← pow_add, ← pow_mul, add_comm];
-smul_zero := sorry --by intro a; simp [HSMul.hSMul, iterateFrobenius, Ne.symm (NeZero.ne' p)];
-smul_add  := sorry --by aesop (add norm [HSMul.hSMul, (NeZero.ne' p)])
-smul_one  := sorry --by aesop (add norm [HSMul.hSMul, (NeZero.ne' p)])
-smul_mul  := sorry --by aesop (add norm [HSMul.hSMul, (NeZero.ne' p)])
-
---#check iterateFrobenius.MulSemiringAction K p
-
-scoped[Polynomial] notation:9000 K "τ" => SkewPolynomial K
-
-/- I think we need to define what exactly is the action coming in from `[Algebra F K]`-/
-
-/- def SmulCommClass (p : ℕ) (hp : p ≠ 0) : SMulCommClass (Multiplicative ℕ) F K where
-
-  smul_comm := by aesop (add norm [smul_def]) -/
-
-/- instance d : Algebra F (SkewPolynomial K) := SkewPolynomial.algebra
-
-#
-
-example : algebraMap K (SkewPolynomial K) := by exact? -/
-
-noncomputable instance : Semiring (SkewPolynomial K) := SkewPolynomial.semiring
-
-#exit
-
-
-
--- TODO (in SkewPolynomial.lean)
-instance : Algebra K (SkewPolynomial K) := sorry
-
-def foo : K →+* (SkewPolynomial K) :=
-  algebraMap K (SkewPolynomial K) -- Why does this not give an error?
-
-variable (m : AlgHom F (Polynomial F) (SkewPolynomial K)) (a : Polynomial F)
+variable (m : AlgHom F (Polynomial F) (SkewPolynomial R)) (a : Polynomial F)
 
 #check m a
 
@@ -88,7 +49,7 @@ variable (m : AlgHom F (Polynomial F) (SkewPolynomial K)) (a : Polynomial F)
   - (Maybe) Turn `SkewPolynomial.coeff` into an `AlgHom`.
   -/
 
-structure DrinfeldModule' (γ : AlgHom F (Polynomial F) K) extends
-    AlgHom F (Polynomial F) (SkewPolynomial K) where
+structure DrinfeldModule' (γ : AlgHom F (Polynomial F) R) extends
+    AlgHom F (Polynomial F) (SkewPolynomial R) where
   prop1 := (fun (a : Polynomial F) ↦ SkewPolynomial.coeff (toFun a) 0) = γ.toFun
   prop2 := sorry
