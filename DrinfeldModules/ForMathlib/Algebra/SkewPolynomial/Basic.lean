@@ -16,7 +16,13 @@ set_option autoImplicit false
 
 noncomputable section
 
---MI: I opened Multiplicative
+/- TODO:
+These following lemmas are missing from SkewMonoidAlgebra :
+- Finsupp.support_single_ne_zero
+- Finsupp.support_single_subset
+- Finsupp.single_left_inj
+- Finsupp.support_neg
+-/
 open Multiplicative SkewMonoidAlgebra
 
 /-- `SkewPolynomial R` is the type of univariate polynomials over `R`.
@@ -77,10 +83,6 @@ by simp [support]
 lemma card_support_eq_zero : p.support.card = 0 ↔ p = 0 :=
 by simp
 
-
-
---MI: added
---X: Attempt at docstring
 /-- Ring homomorphism associated to the twist of The Skew Polynomial Ring.
 The multiplication in a Skew Polynomial Ring is given by `xr = φ(r)x`.-/
 abbrev φ [MulSemiringAction (Multiplicative ℕ) R] := MulSemiringAction.toRingHom (Multiplicative ℕ) R (ofAdd 1)
@@ -270,7 +272,7 @@ end Variable
 section Coefficient
 
 /-- coeff p n is the coefficient of X^n in p -/
-def coeff (p : SkewPolynomial R) : ℕ → R := fun n ↦ (p.toFinsupp (ofAdd n))
+def coeff (p : SkewPolynomial R) : ℕ → R := fun n ↦ (SkewMonoidAlgebra.coeff p (ofAdd n))
 
 lemma coeff_monomial : coeff (monomial n a) m = if n = m then a else 0 :=
 SkewMonoidAlgebra.coeff_single
@@ -302,143 +304,135 @@ convert coeff_monomial using 2; simp [eq_comm]
 lemma coeff_C_ne_zero (h : n ≠ 0) : (C a).coeff n = 0 :=
 by rw [coeff_C, if_neg h]
 
---#lint
-
-#exit
-
-theorem nontrivial.of_polynomial_ne (h : p ≠ q) : nontrivial R :=
-⟨⟨0, 1, λ h01 : 0 = 1, h $
+theorem nontrivial.of_polynomial_ne (h : p ≠ q) : Nontrivial R :=
+⟨⟨0, 1, fun h01 : 0 = 1 ↦ h <|
     by rw [← mul_one p, ← mul_one q, ← C_1, ← h01, C_0, mul_zero, mul_zero] ⟩⟩
 
 lemma single_eq_C_mul_X : ∀{n}, monomial n a = C a * X^n
-| 0     := (mul_one _).symm
-| (n+1) :=
-  calc monomial (n + 1) a = monomial n a * X : by { rw [X, monomial_mul_monomial, mul_one], }
-    ... = (C a * X^n) * X : by rw [single_eq_C_mul_X]
-    ... = C a * X^(n+1) : by simp only [pow_add, mul_assoc, pow_one]
+| 0     => (mul_one _).symm
+| (n+1) =>
+  calc monomial (n + 1) a = monomial n a * X := by rw [X, monomial_mul_monomial,
+        iterate_map_one, mul_one]
+    _ = (C a * X^n) * X := by rw [single_eq_C_mul_X]
+    _ = C a * X^(n+1) := by simp only [pow_add, mul_assoc, pow_one]
 
 @[simp] lemma C_inj : C a = C b ↔ a = b :=
-⟨λ h, coeff_C_zero.symm.trans (h.symm ▸ coeff_C_zero), congr_arg C⟩
+  ⟨fun h => coeff_C_zero.symm.trans (h.symm ▸ coeff_C_zero), congr_arg C⟩
 
 @[simp] lemma C_eq_zero : C a = 0 ↔ a = 0 :=
-calc C a = 0 ↔ C a = C 0 : by rw C_0
-         ... ↔ a = 0 : C_inj
+  calc C a = 0 ↔ C a = C 0 := by rw [C_0]
+    _ ↔ a = 0 := C_inj
+
+end Coefficient
 
 theorem ext_iff {p q : SkewPolynomial R} : p = q ↔ ∀ n, coeff p n = coeff q n :=
-finsupp.ext_iff
+  SkewMonoidAlgebra.ext_iff
 
 @[ext] lemma ext {p q : SkewPolynomial R} : (∀ n, coeff p n = coeff q n) → p = q :=
-finsupp.ext
+  SkewMonoidAlgebra.ext
 
-@[ext] lemma add_hom_ext' {M : Type*} [add_monoid M] {f g : SkewPolynomial R →+ M}
-  (h : ∀ n, f.comp (monomial n).to_add_monoid_hom = g.comp (monomial n).to_add_monoid_hom) :
-  f = g :=
-finsupp.add_hom_ext' h
+@[ext] lemma addHom_ext' {M : Type*} [AddMonoid M] {f g : SkewPolynomial R →+ M}
+  (h : ∀ n, f.comp (monomial n).toAddMonoidHom = g.comp (monomial n).toAddMonoidHom) :
+  f = g := SkewMonoidAlgebra.addHom_ext' h
 
-lemma add_hom_ext {M : Type*} [add_monoid M] {f g : SkewPolynomial R →+ M}
+lemma add_hom_ext {M : Type*} [AddMonoid M] {f g : SkewPolynomial R →+ M}
   (h : ∀ n a, f (monomial n a) = g (monomial n a)) :
-  f = g :=
-finsupp.add_hom_ext h
+  f = g := SkewMonoidAlgebra.addHom_ext h
 
-@[ext] lemma lhom_ext' {M : Type*} [add_comm_monoid M] [Module R M] {f g : SkewPolynomial R →ₗ[R] M}
+@[ext] lemma lhom_ext' {M : Type*} [AddCommMonoid M] [Module R M] {f g : SkewPolynomial R →ₗ[R] M}
   (h : ∀ n, f.comp (monomial n) = g.comp (monomial n)) :
-  f = g :=
-finsupp.lhom_ext' h
+  f = g := SkewMonoidAlgebra.lhom_ext' h
 
 -- this has the same content as the subsingleton
-lemma eq_zero_of_eq_zero (h : (0 : R) = (1 : R)) (p : SkewPolynomial R) : p = 0 :=
-by rw [←one_smul R p, ←h, zero_smul]
+lemma eq_zero_of_eq_zero (h : (0 : R) = (1 : R)) (p : SkewPolynomial R) : p = 0 := by
+  rw [←one_smul R p, ←h, zero_smul]
 
 lemma support_monomial (n) (a : R) (H : a ≠ 0) : (monomial n a).support = singleton n :=
-finsupp.support_single_ne_zero H
+  sorry -- SkewMonoidAlgebra.support_single_ne_zero H
 
 lemma support_monomial' (n) (a : R) : (monomial n a).support ⊆ singleton n :=
-finsupp.support_single_subset
+  sorry -- finsupp.support_single_subset
 
-lemma X_pow_eq_monomial (n) : X ^ n = monomial n (1:R) :=
-begin
-  induction n with n hn,
-  { refl, },
-  { rw [pow_succ', hn, X, monomial_mul_monomial, one_mul] },
-end
+lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
+    X ^ n = monomial n (1:R) := by
+  induction' n with n hn
+  · simp only [pow_zero, monomial_zero_left, map_one]
+  · rw [pow_succ', hn, X, monomial_mul_monomial]
+    simp only [add_comm, Function.iterate_one, MulSemiringAction.toRingHom_apply, smul_one, mul_one]
 
-lemma monomial_eq_smul_X {n} : monomial n (a : R) = a • X^n :=
-calc monomial n a = monomial n (a * 1) : by simp
-  ... = a • monomial n 1 : (smul_single' _ _ _).symm
-  ... = a • X^n  : by rw X_pow_eq_monomial
+lemma monomial_eq_smul_X {n} [MulSemiringAction (Multiplicative ℕ) R] :
+    monomial n (a : R) = a • X^n :=
+  calc monomial n a = monomial n (a * 1) := by simp only [mul_one]
+    _ = monomial n (a • 1) := by simp_all only [mul_one, smul_eq_mul]
+    _ = a • monomial n 1 := (SkewMonoidAlgebra.smul_single _ _ _).symm
+    _ = a • X^n  := by rw [X_pow_eq_monomial]
 
+lemma support_X_pow (H : ¬ (1:R) = 0) (n : ℕ) [MulSemiringAction (Multiplicative ℕ) R] :
+    (X^n : SkewPolynomial R).support = singleton n := by
+  convert support_monomial n 1 H
+  exact X_pow_eq_monomial n
 
-lemma support_X_pow (H : ¬ (1:R) = 0) (n : ℕ) : (X^n : SkewPolynomial R).support = singleton n :=
-begin
-  convert support_monomial n 1 H,
-  exact X_pow_eq_monomial n,
-end
+lemma support_X_empty (H : (1:R)=0) : (X : SkewPolynomial R).support = ∅ := by
+  rw [X, H, monomial_zero_right, support_zero]
 
-lemma support_X_empty (H : (1:R)=0) : (X : SkewPolynomial R).support = ∅ :=
-begin
-  rw [X, H, monomial_zero_right, support_zero],
-end
-
-lemma support_X (H : ¬ (1 : R) = 0) : (X : SkewPolynomial R).support = singleton 1 :=
-begin
-  rw [← pow_one X, support_X_pow H 1],
-end
+lemma support_X (H : ¬ (1 : R) = 0) [MulSemiringAction (Multiplicative ℕ) R] :
+    (X : SkewPolynomial R).support = singleton 1 := by
+  rw [← pow_one X, support_X_pow H 1]
 
 lemma monomial_left_inj {R : Type*} [Semiring R] {a : R} (ha : a ≠ 0) {i j : ℕ} :
-  (monomial i a) = (monomial j a) ↔ i = j :=
-finsupp.single_left_inj ha
+    (monomial i a) = (monomial j a) ↔ i = j :=
+  sorry -- finsupp.single_left_inj ha
 
-lemma nat_cast_mul {R : Type*} [Semiring R] (n : ℕ) (p : SkewPolynomial R) :
-  (n : SkewPolynomial R) * p = n • p :=
-(nsmul_eq_mul _ _).symm
+lemma nat_cast_mul {R : Type*} [Semiring R] (n : ℕ) (p : SkewPolynomial R)
+    [MulSemiringAction (Multiplicative ℕ) R] : (n : SkewPolynomial R) * p = n • p :=
+  (nsmul_eq_mul _ _).symm
 
 end Semiring
 
-section comm_Semiring
-variables [comm_Semiring R]
+section Ring
 
-instance : comm_Semiring (SkewPolynomial R) := add_monoid_algebra.comm_Semiring
+variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R]
 
-end comm_Semiring
+instance ring : Ring (SkewPolynomial R) := SkewMonoidAlgebra.ring
 
-section ring
-variables [ring R]
-
-instance : ring (SkewPolynomial R) := add_monoid_algebra.ring
-
-@[simp] lemma coeff_neg (p : SkewPolynomial R) (n : ℕ) : coeff (-p) n = -coeff p n := rfl
+@[simp] lemma coeff_neg (p : SkewPolynomial R) (n : ℕ) : coeff (-p) n = -coeff p n := by
+  simp_rw [← add_eq_zero_iff_eq_neg, coeff, ← coeff_add, neg_add_cancel,
+    SkewMonoidAlgebra.coeff_zero]
 
 @[simp]
-lemma coeff_sub (p q : SkewPolynomial R) (n : ℕ) : coeff (p - q) n = coeff p n - coeff q n := rfl
+lemma coeff_sub (p q : SkewPolynomial R) (n : ℕ) : coeff (p - q) n = coeff p n - coeff q n := by
+  simp_rw [sub_eq_add_neg, ← coeff_neg, coeff, coeff_add _]
 
-@[simp] lemma monomial_neg (n : ℕ) (a : R) : monomial n (-a) = -(monomial n a) :=
-by rw [eq_neg_iff_add_eq_zero, ←monomial_add, neg_add_self, monomial_zero_right]
+@[simp] lemma monomial_neg (n : ℕ) (a : R) : monomial n (-a) = -(monomial n a) := by
+  rw [eq_neg_iff_add_eq_zero, ←monomial_add, neg_add_cancel, monomial_zero_right]
 
-@[simp] lemma support_neg {p : SkewPolynomial R} : (-p).support = p.support :=
-by simp [support]
+@[simp] lemma support_neg {p : SkewPolynomial R} : (-p).support = p.support := by
+  sorry -- need Finsupp.support_neg. `simp [support, SkewMonoidAlgebra.support]`
 
-end ring
+end Ring
 
-instance [comm_ring R] : comm_ring (SkewPolynomial R) := add_monoid_algebra.comm_ring
+section NonzeroSemiring
 
-section nonzero_Semiring
+variable [Semiring R] [Nontrivial R]
 
-variables [Semiring R] [nontrivial R]
-instance : nontrivial (SkewPolynomial R) := add_monoid_algebra.nontrivial
+instance nontrivial : Nontrivial (SkewPolynomial R) := SkewMonoidAlgebra.nontrivial
 
 lemma X_ne_zero : (X : SkewPolynomial R) ≠ 0 :=
-mt (congr_arg (λ p, coeff p 1)) (by simp)
+  mt (congr_arg (fun p ↦ coeff p 1)) (by simp)
 
-end nonzero_Semiring
+end NonzeroSemiring
 
+/-
+X: I don't think we need this.
+------
 section repr
 variables [Semiring R]
-local attribute [instance, priority 100] classical.prop_decidable
+variable [DecidableEq (SkewPolynomial R)]
 
-instance [has_repr R] : has_repr (SkewPolynomial R) :=
-⟨λ p, if p = 0 then "0"
-  else (p.support.sort (≤)).foldr
-    (λ n a, a ++ (if a = "" then "" else " + ") ++
+instance [Repr R] : Repr (SkewPolynomial R) :=
+⟨λ p ↦ if p = 0 then "0"
+  else (p.support.sort (· ≤ · )).foldr
+    (λ n a ↦  a ++ (if a = "" then "" else " + ") ++
       if n = 0
         then "C (" ++ repr (coeff p n) ++ ")"
         else if n = 1
@@ -447,5 +441,6 @@ instance [has_repr R] : has_repr (SkewPolynomial R) :=
             else "C (" ++ repr (coeff p n) ++ ") * X ^ " ++ repr n) ""⟩
 
 end repr
+-/
 
 end SkewPolynomial
