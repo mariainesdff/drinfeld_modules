@@ -12,7 +12,7 @@ Polynomials are represented as `add_monoid_algebra R ℕ`, where `R` is a commut
 In this file, we define `SkewPolynomial`, provide basic instances, and prove an `ext` lemma.
 -/
 
-set_option autoImplicit false
+set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
 

@@ -4,6 +4,8 @@ import Mathlib.Algebra.CharP.ExpChar
 import Mathlib.FieldTheory.Finite.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 
+set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
+
 namespace DrinfeldModule
 
 variable {F : Type*} [Field F] [Fintype F]

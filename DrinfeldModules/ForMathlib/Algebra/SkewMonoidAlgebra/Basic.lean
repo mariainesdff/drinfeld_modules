@@ -9,6 +9,9 @@ import Mathlib.Data.Finsupp.Basic
 import Mathlib.LinearAlgebra.FreeModule.Basic
 import Mathlib.Logic.Function.Basic
 
+set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
+
+
 /-!
 
 This file presents a skewed version of `Mathlib.Algebra.MonoidAlgebra.Basic`.
