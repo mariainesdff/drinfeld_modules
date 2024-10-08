@@ -94,9 +94,11 @@ private irreducible_def add :
     SkewMonoidAlgebra k G → SkewMonoidAlgebra k G → SkewMonoidAlgebra k G
   | ⟨a⟩, ⟨b⟩ => ⟨a + b⟩
 
-private irreducible_def smul {S : Type*} [SMulZeroClass S k] :
+private def smul {S : Type*} [SMulZeroClass S k] :
     S → SkewMonoidAlgebra k G → SkewMonoidAlgebra k G
   | s, ⟨b⟩ => ⟨s • b⟩
+
+
 
 instance zero : Zero (SkewMonoidAlgebra k G) := ⟨⟨0⟩⟩
 
@@ -105,7 +107,7 @@ instance add' : Add (SkewMonoidAlgebra k G) := ⟨add⟩
 instance smulZeroClass {S : Type*} [SMulZeroClass S k] :
     SMulZeroClass S (SkewMonoidAlgebra k G) where
   smul s f := smul s f
-  smul_zero a := by simp only [smul_def]; exact congr_arg ofFinsupp (smul_zero a)
+  smul_zero a := by exact congr_arg ofFinsupp (smul_zero a)
 
 @[simp]
 theorem ofFinsupp_zero : (⟨0⟩ : SkewMonoidAlgebra k G) = 0 := rfl
@@ -117,7 +119,7 @@ theorem ofFinsupp_add {a b} : (⟨a + b⟩ : SkewMonoidAlgebra k G) = ⟨a⟩ + 
 @[simp]
 theorem ofFinsupp_smul {S : Type*} [SMulZeroClass S k] (a : S) (b : G →₀ k) :
     (⟨a • b⟩ : SkewMonoidAlgebra k G) = (a • ⟨b⟩ : SkewMonoidAlgebra k G) :=
-  show _ = smul _ _ by rw [smul_def]
+  show _ = smul _ _ by rfl
 
 @[simp]
 theorem toFinsupp_zero : (0 : SkewMonoidAlgebra k G).toFinsupp = 0 := rfl
@@ -765,11 +767,17 @@ instance distribSMul {S} [AddCommMonoid k] [DistribSMul S k] :
     toFinsupp_smul
   toSMulZeroClass := SkewMonoidAlgebra.smulZeroClass
 
-instance distribMulAction {S} [Monoid S] [AddCommMonoid k]  [DistribMulAction S k] :
+instance distribMulAction {S} [Monoid S] [AddCommMonoid k] [DistribMulAction S k] :
     DistribMulAction S (SkewMonoidAlgebra k G) where
   __ := toFinsupp_injective.distribMulAction ⟨⟨toFinsupp, toFinsupp_zero (k := k)⟩, toFinsupp_add⟩
       toFinsupp_smul
   toSMul := smulZeroClass.toSMul
+
+-- NOTE: If `smul` is an `irreducible_def`, this causes a diamond.
+example {S} [Monoid S] [AddCommMonoid k] [DistribMulAction S k] :
+    (Units.instDistribMulAction : DistribMulAction Sˣ (SkewMonoidAlgebra k G)) =
+    SkewMonoidAlgebra.distribMulAction := by
+  with_reducible_and_instances rfl
 
 instance module {S} [Semiring S] [AddCommMonoid k] [Module S k] :
     Module S (SkewMonoidAlgebra k G) where
