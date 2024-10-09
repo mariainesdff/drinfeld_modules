@@ -12,12 +12,14 @@ class RingFrobData (R : Type*) extends CommRing R where
   p : ℕ
   k : ℕ
 
-variable (R : Type*) [RingFrobData R]
+class RingFrobData' (R : Type*) (p k : outParam ℕ) where
+
+variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData' R p k]
 
 -- The fact that `Fq` and `F` live in `Type` is forced by Mathlib
-variable (R : Type*) [hR : RingFrobData R] [CharP R hR.p] [h : Fact (Nat.Prime hR.p)]
+variable/-  [hR : RingFrobData' R p k] -/ [CharP R p] [h : Fact (Nat.Prime p)]
   (Fq : Type) [Field Fq] [Fintype Fq] --{p k : ℕ} [h : Fact (Nat.Prime p)]
-  (h_card : Fintype.card Fq = hR.p^hR.k)
+  (h_card : Fintype.card Fq = p^k)
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
   (v : Valuation F ℤₘ₀) -- TODO: this needs to be a discrete valuation, trivial on Fq
   (A : Subring F) -- TODO: define as the subring  of elements in F regular away from v
@@ -25,9 +27,11 @@ variable (R : Type*) [hR : RingFrobData R] [CharP R hR.p] [h : Fact (Nat.Prime h
 
 -- Q: it might be worth it to define a qth power Frobenius. TODO: discuss with authors.
 
-noncomputable instance iterateFrobenius.MulSemiringAction :
+-- TODO: check whether RingHom.toMulSemiringAction exists.
+
+noncomputable instance iterateFrobenius.MulSemiringAction [RingFrobData' R p k] :
     MulSemiringAction (Multiplicative ℕ) R where
-smul      := fun a b ↦ iterateFrobenius R hR.p (hR.k * Multiplicative.toAdd a) b
+smul      := fun a b ↦ iterateFrobenius R p (k * Multiplicative.toAdd a) b
 -- To avoid using the log, it might be worth it to either give `p` and `k` such that `q=p^k`
 -- explicitly (as in `DrinfeldData` above, or to use `FiniteField.card'`.)
 one_smul  := fun b ↦ by aesop (add norm [HSMul.hSMul, iterateFrobenius]);
@@ -39,9 +43,67 @@ smul_one  := by aesop (add norm [HSMul.hSMul])
 smul_mul  := by aesop (add norm [HSMul.hSMul])
 
 lemma iterateFrobenius_smul_def (m : Multiplicative ℕ) (b : R) :
-    m • b = iterateFrobenius R hR.p (hR.k * Multiplicative.toAdd m) b := rfl
+    m • b = iterateFrobenius R p (k * Multiplicative.toAdd m) b := rfl
 
 noncomputable instance : Semiring (SkewPolynomial R) := SkewPolynomial.semiring
+
+#exit
+
+
+namespace DrinfeldModule
+
+variable {F : Type*} [Field F] [Fintype F]
+variable (R : Type) [CommRing R] [IsDomain R] [Algebra F R]
+variable [h : Fact (Nat.Prime (ringChar R))]
+
+/- If `q = p ^ k` then this should be `k * (toAdd a)`. -/
+noncomputable instance iterateFrobenius.MulSemiringAction :
+    MulSemiringAction (Multiplicative ℕ) R where
+smul := fun n r ↦ iterateFrobenius R (ringChar R) (Multiplicative.toAdd n) r
+one_smul := fun r ↦ by aesop (add norm [HSMul.hSMul, iterateFrobenius]);
+mul_smul := fun n m r ↦ by
+  simp only [HSMul.hSMul, iterateFrobenius, toAdd_mul, RingHom.coe_mk, powMonoidHom_apply, ←
+    pow_mul, ← pow_add, add_comm]
+smul_zero := fun n ↦ by aesop (add norm [HSMul.hSMul])
+smul_add := by aesop (add norm [HSMul.hSMul])
+smul_one := by aesop (add norm [HSMul.hSMul])
+smul_mul := by aesop (add norm [HSMul.hSMul])
+
+lemma iterateFrobenius_smul_def (n : Multiplicative ℕ) (r : R) :
+    n • r = iterateFrobenius R (ringChar R) (Multiplicative.toAdd n) r := rfl
+
+#check SkewPolynomial R
+
+noncomputable instance : Semiring (SkewPolynomial R) := SkewPolynomial.semiring
+
+instance : SMulCommClass (Multiplicative ℕ) F R where
+  smul_comm := by
+    intro m a r
+    simp_all only [Algebra.smul_def, smul_mul', iterateFrobenius_smul_def, iterateFrobenius, RingHom.coe_mk,
+      powMonoidHom_apply, mul_eq_mul_right_iff, pow_eq_zero_iff', ne_eq, toAdd_eq_zero, not_and, Decidable.not_not]
+    constructor
+    · rw [← map_pow]
+      congr
+      rw [← Algebra.ringChar_eq F R]
+      convert FiniteField.pow_card_pow (Multiplicative.toAdd m) a
+      sorry
+
+noncomputable instance : Algebra F (SkewPolynomial R) := SkewPolynomial.algebra
+
+variable (m : AlgHom F (Polynomial F) (SkewPolynomial R)) (a : Polynomial F)
+
+#check m a
+
+/- TODO:
+  - Replace `Polynomial F` by the ring of integers of a function field.
+  - (Maybe) Turn `SkewPolynomial.coeff` into an `AlgHom`.
+  -/
+
+structure DrinfeldModule' (γ : AlgHom F (Polynomial F) R) extends
+    AlgHom F (Polynomial F) (SkewPolynomial R) where
+  prop1 := (fun (a : Polynomial F) ↦ SkewPolynomial.coeff (toFun a) 0) = γ.toFun
+  prop2 := sorry
+
 
 #exit
 
