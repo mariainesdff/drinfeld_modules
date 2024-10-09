@@ -9,7 +9,7 @@ section MulSemiringAction
 open Multiplicative
 
 -- TODO: PR to Mathlib
-def RingHom.toMulSemiringAction  {R : Type*} [Semiring R] (φ : R →+* R) :
+def RingHom.toMulSemiringAction {R : Type*} [Semiring R] (φ : R →+* R) :
     MulSemiringAction (Multiplicative ℕ) R where
   smul      := fun n r ↦ φ^[toAdd n] r
   one_smul  := fun r ↦ rfl
