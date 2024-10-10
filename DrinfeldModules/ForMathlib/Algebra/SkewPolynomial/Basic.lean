@@ -66,6 +66,10 @@ instance isScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ 
 instance unique [Subsingleton R] : Unique (SkewPolynomial R) :=
   SkewMonoidAlgebra.unique
 
+--TODO
+instance [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R] : Algebra R (SkewPolynomial R) :=
+  sorry
+
 instance algebra {F : Type*} [CommSemiring F] [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
     [Algebra F R] [SMulCommClass (Multiplicative ℕ) F R] :
     Algebra F (SkewPolynomial R) := SkewMonoidAlgebra.algebra
