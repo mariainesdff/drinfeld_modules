@@ -15,10 +15,10 @@ def RingHom.toMulSemiringAction {R : Type*} [Semiring R] (φ : R →+* R) :
   one_smul  := fun r ↦ rfl
   mul_smul  := fun n m r ↦ by
     simp only [HSMul.hSMul, toAdd_mul, Function.iterate_add, Function.comp_apply]
-  smul_zero := fun n ↦ by simp only [HSMul.hSMul, iterate_map_zero]
-  smul_add  := fun n r s ↦ by simp only [HSMul.hSMul, iterate_map_add]
-  smul_one  := fun n ↦ by simp only [HSMul.hSMul, iterate_map_one]
-  smul_mul  := fun n r s ↦ by simp only [HSMul.hSMul, iterate_map_mul]
+  smul_zero := iterate_map_zero _
+  smul_add  := iterate_map_add _
+  smul_one  := iterate_map_one _
+  smul_mul  := iterate_map_mul _
 
 end MulSemiringAction
 
