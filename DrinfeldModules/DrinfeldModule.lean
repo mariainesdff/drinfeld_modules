@@ -1,5 +1,6 @@
 import Mathlib.Algebra.CharP.ExpChar
 import Mathlib.NumberTheory.FunctionField
+import Mathlib.FieldTheory.Finite.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.FromMathlib.DiscreteValuation
 
@@ -40,7 +41,8 @@ def coeffRing : Subring F where
     simp only [ne_eq, Set.mem_setOf_eq, _root_.map_mul] at hx hy ⊢
     exact fun w hwdis hwv ↦  mul_le_one (hx w hwdis hwv) (WithZero.zero_le _) (hy w hwdis hwv)
   one_mem'  := by simp only [ne_eq, Set.mem_setOf_eq, _root_.map_one, le_refl, implies_true]
-  add_mem'  := sorry
+  add_mem'  := fun ha hb w hw hwv ↦
+    le_trans (Valuation.map_add w _ _) (max_le (ha w hw hwv) (hb w hw hwv))
   zero_mem' := by simp only [ne_eq, Set.mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
   neg_mem'  := by simp only [ne_eq, Set.mem_setOf_eq, Valuation.map_neg, imp_self, implies_true]
 
@@ -54,10 +56,10 @@ class RingFrobData (R : Type*) (p k : outParam ℕ) where
 
 -- The fact that `Fq` and `F` live in `Type` is forced by Mathlib
 variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type) [Field Fq] [Fintype Fq] (h_card : Fintype.card Fq = p^k)
+  (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
   (v : Valuation F ℤₘ₀) [IsDiscrete v] /- (hv : ∃ r : F, v r ≠ 0 ∧ v r ≠ 1) -/
-  [Algebra (coeffRing F v) R]
+  [Algebra Fq R]
 
 -- Q: it might be worth it to define a qth power Frobenius. TODO: discuss with authors.
 
@@ -68,31 +70,37 @@ instance iterateFrobenius.MulSemiringAction [RingFrobData R p k] :
 lemma iterateFrobenius_smul_def (m : Multiplicative ℕ) (b : R) :
     m • b = (iterateFrobenius R p k)^[toAdd m] b := rfl
 
-instance : SMulCommClass (Multiplicative ℕ) (coeffRing F v) R where
-  smul_comm n x r := by sorry
+instance : SMulCommClass (Multiplicative ℕ) Fq R where
+  smul_comm m a r := by
+    simp_all only [Algebra.smul_def, smul_mul', iterateFrobenius_smul_def, RingHom.coe_mk]
+    congr
+    rw [← iterateFrobenius_mul_apply, iterateFrobenius_def, ← RingHom.map_pow]
+    congr
+    rw [pow_mul]
+    convert FiniteField.pow_card_pow (Multiplicative.toAdd m) a
+    simp [h_card.out]
 
 instance : Semiring (SkewPolynomial R) := SkewPolynomial.semiring
 
 instance : Ring (SkewPolynomial R) := SkewPolynomial.ring
 
-instance : Algebra (coeffRing F v) (SkewPolynomial R) := SkewPolynomial.algebra
+instance : Algebra Fq (SkewPolynomial R) := SkewPolynomial.algebra
 
 end SkewPolynomial
 
 section DrinfeldModule
 
+open SkewPolynomial
+
 variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type) [Field Fq] [Fintype Fq] (h_card : Fintype.card Fq = p^k)
+  (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
   (v : Valuation F ℤₘ₀) [IsDiscrete v] /- (hv : ∃ r : F, v r ≠ 0 ∧ v r ≠ 1) -/
-  [Algebra (coeffRing F v) R]
+  [Algebra Fq R]
 
-#check SkewPolynomial.C
-
-structure DrinfeldModule extends Algebra (coeffRing F v) (SkewPolynomial R) where
-  derivative := (fun a : coeffRing F v ↦ SkewPolynomial.coeff (algebraMap (coeffRing F v)
-    (SkewPolynomial R) a) 0) = (algebraMap (coeffRing F v) R) --TODO: rw in terms of SP.C
-  nontrivial := (algebraMap (coeffRing F v) (SkewPolynomial R)) ≠
-    (algebraMap R (SkewPolynomial R)).comp (algebraMap (coeffRing F v) R)
+structure DrinfeldModule (γ : (coeffRing F v) →+* R) extends
+    (coeffRing F v) →+* (SkewPolynomial R) where
+  derivative := (coeff · 0).comp toFun = γ
+  nontrivial := toFun ≠ C.comp γ
 
 end DrinfeldModule
