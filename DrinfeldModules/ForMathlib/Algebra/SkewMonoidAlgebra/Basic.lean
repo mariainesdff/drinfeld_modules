@@ -101,8 +101,6 @@ private def smul {S : Type*} [SMulZeroClass S k] :
     S → SkewMonoidAlgebra k G → SkewMonoidAlgebra k G
   | s, ⟨b⟩ => ⟨s • b⟩
 
-
-
 instance zero : Zero (SkewMonoidAlgebra k G) := ⟨⟨0⟩⟩
 
 instance add' : Add (SkewMonoidAlgebra k G) := ⟨add⟩
@@ -320,6 +318,17 @@ theorem smul_single {S} [SMulZeroClass S k] (s : S) (a : G) (b : k) :
 
 theorem single_injective (a : G) : Function.Injective (single a : k → SkewMonoidAlgebra k G) :=
   toFinsuppAddEquiv.symm.injective.comp (Finsupp.single_injective a)
+
+theorem single_left_inj {a a' : G} {b : k} (h : b ≠ 0) : single a b = single a' b ↔ a = a' := by
+  rw [← toFinsupp_inj]
+  exact Finsupp.single_left_inj h
+
+theorem support_single_ne_zero {b : k} (a : G) (h : b ≠ 0) : (single a b).support = {a} := by
+  rw [single, support, Finsupp.support_single_ne_zero _ h]
+
+theorem support_single_subset {a : G} {b : k} : (single a b).support ⊆ {a} := by
+  rw [single, support]
+  exact Finsupp.support_single_subset
 
 theorem _root_.IsSMulRegular.skewMonoidAlgebra_iff {S : Type*} [Monoid S] [DistribMulAction S k]
     {a : S} [inst : Nonempty G]: IsSMulRegular k a ↔ IsSMulRegular (SkewMonoidAlgebra k G) a := by
@@ -589,6 +598,10 @@ theorem toFinsupp_neg  (a : SkewMonoidAlgebra k G) : (-a).toFinsupp = -a.toFinsu
 theorem toFinsupp_sub (a b : SkewMonoidAlgebra k G) :
     (a - b).toFinsupp = a.toFinsupp - b.toFinsupp := by
   rw [sub_eq_add_neg, ← toFinsupp_neg, ← toFinsupp_add]; rfl
+
+theorem support_neg (p : SkewMonoidAlgebra k G) : (-p).support = p.support := by
+  rw [support, toFinsupp_neg, Finsupp.support_neg]
+  rfl
 
 end AddCommGroup
 

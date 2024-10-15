@@ -66,6 +66,7 @@ instance isScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ 
 instance unique [Subsingleton R] : Unique (SkewPolynomial R) :=
   SkewMonoidAlgebra.unique
 
+--X : Is there a way to have general hypotheses to make this work? (Need `s • r = r`.)
 --TODO
 instance [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R] : Algebra R (SkewPolynomial R) :=
   sorry
@@ -352,10 +353,10 @@ lemma eq_zero_of_eq_zero (h : (0 : R) = (1 : R)) (p : SkewPolynomial R) : p = 0 
   rw [←one_smul R p, ←h, zero_smul]
 
 lemma support_monomial (n) (a : R) (H : a ≠ 0) : (monomial n a).support = singleton n :=
-  sorry -- SkewMonoidAlgebra.support_single_ne_zero H
+  SkewMonoidAlgebra.support_single_ne_zero _ H
 
 lemma support_monomial' (n) (a : R) : (monomial n a).support ⊆ singleton n :=
-  sorry -- finsupp.support_single_subset
+  SkewMonoidAlgebra.support_single_subset
 
 lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
     X ^ n = monomial n (1:R) := by
@@ -385,7 +386,7 @@ lemma support_X (H : ¬ (1 : R) = 0) [MulSemiringAction (Multiplicative ℕ) R] 
 
 lemma monomial_left_inj {R : Type*} [Semiring R] {a : R} (ha : a ≠ 0) {i j : ℕ} :
     (monomial i a) = (monomial j a) ↔ i = j :=
-  sorry -- finsupp.single_left_inj ha
+  SkewMonoidAlgebra.single_left_inj ha
 
 lemma nat_cast_mul {R : Type*} [Semiring R] (n : ℕ) (p : SkewPolynomial R)
     [MulSemiringAction (Multiplicative ℕ) R] : (n : SkewPolynomial R) * p = n • p :=
@@ -410,8 +411,8 @@ lemma coeff_sub (p q : SkewPolynomial R) (n : ℕ) : coeff (p - q) n = coeff p n
 @[simp] lemma monomial_neg (n : ℕ) (a : R) : monomial n (-a) = -(monomial n a) := by
   rw [eq_neg_iff_add_eq_zero, ←monomial_add, neg_add_cancel, monomial_zero_right]
 
-@[simp] lemma support_neg {p : SkewPolynomial R} : (-p).support = p.support := by
-  sorry -- need Finsupp.support_neg. `simp [support, SkewMonoidAlgebra.support]`
+@[simp] lemma support_neg {p : SkewPolynomial R} : (-p).support = p.support :=
+  SkewMonoidAlgebra.support_neg p
 
 end Ring
 
