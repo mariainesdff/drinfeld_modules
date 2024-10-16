@@ -16,9 +16,8 @@ open Multiplicative
 def RingHom.toMulSemiringAction {R : Type*} [Semiring R] (φ : R →+* R) :
     MulSemiringAction (Multiplicative ℕ) R where
   smul      := fun n r ↦ φ^[toAdd n] r
-  one_smul  := fun r ↦ rfl
-  mul_smul  := fun n m r ↦ by
-    simp only [HSMul.hSMul, toAdd_mul, Function.iterate_add, Function.comp_apply]
+  one_smul  := Eq.refl
+  mul_smul  := Function.iterate_add_apply _
   smul_zero := iterate_map_zero _
   smul_add  := iterate_map_add _
   smul_one  := iterate_map_one _
