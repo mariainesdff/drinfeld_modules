@@ -3,6 +3,7 @@ import Mathlib.NumberTheory.FunctionField
 import Mathlib.FieldTheory.Finite.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.FromMathlib.DiscreteValuation
+import DrinfeldModules.ForMathlib.OstrowskiFT
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -61,7 +62,18 @@ lemma coeffRing_isCoeffRing [IsDiscrete v] : IsCoeffRing F v (coeffRing F v) whe
   univ := fun B _ _ hB ↦ by
     use RingHom.codRestrict (algebraMap B F) (coeffRing F v) hB; rfl
 
-instance [DecidableEq (RatFunc Fq)] : IsDiscrete (FunctionField.inftyValuation Fq) := sorry
+instance [DecidableEq (RatFunc Fq)] : IsDiscrete (FunctionField.inftyValuation Fq) where
+/- TODO : Can we optimize this?-/
+  surj := by
+    rw [Function.Surjective]
+    rintro (- | m)
+    · use 0
+      simp only [FunctionField.inftyValuation_apply, FunctionField.inftyValuationDef,
+      ↓reduceIte]
+      rfl
+    use (RatFunc.X^(toAdd m : ℤ) : RatFunc Fq)
+    rw [FunctionField.inftyValuation_apply, FunctionField.inftyValuation.X_pow Fq (toAdd m)]
+    rfl
 
 lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
   IsCoeffRing (RatFunc Fq) (FunctionField.inftyValuation Fq) (Polynomial Fq) where
