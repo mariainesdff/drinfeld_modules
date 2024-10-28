@@ -44,7 +44,7 @@ section DedekindDomain
 
 open Ideal Associates
 
-/- Can hx be `Irreducible`? -/
+/- Can `hx` be `Irreducible`? -/
 /--
 Variant of `UniqueFactorizationMonoid.count_normalizedFactors_eq` for associated Ideals.
 -/
