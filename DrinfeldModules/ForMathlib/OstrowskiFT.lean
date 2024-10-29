@@ -56,7 +56,7 @@ theorem ideal_count_dvd [CommRing R] [IsDedekindDomain R]  {a a₀ x : R} {n : �
   rw [le_antisymm_iff]
   contrapose! ha
   rw [← prime_pow_dvd_iff_le h] at ha
-  · have : a₀ ∈ span {x^n}  := by rw [mem_span_singleton]; aesop
+  · have : a₀ ∈ span {x^n} := by rw [mem_span_singleton]; aesop
     have : Associates.mk (Submodule.span R {x}) ^ n ≤ Associates.mk (Ideal.span {a₀}) := by
       simpa [le_singleton_iff, span_singleton_pow] using this
     specialize ha this
@@ -99,14 +99,12 @@ theorem valuation_case_gt_1_eq_leading (hpos : 1 < v RatFunc.X) (p : Polynomial 
     exact pow_pos (lt_trans zero_lt_one hpos) p.natDegree
   simp only [h _ h0, one_mul, pow_lt_pow_right₀ hpos hi]
 
-theorem valuation_case_gt_1_eq_X_pow (hpos : 1 < v RatFunc.X) (p : Polynomial F) (hp : p ≠ 0)
+theorem Polynomial.valuation_case_gt_1_eq_X_pow (hpos : 1 < v RatFunc.X) (p : Polynomial F) (hp : p ≠ 0)
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) :
     v ((algebraMap _ _) p) = v RatFunc.X ^ p.natDegree := by
   simp_all [valuation_case_gt_1_eq_leading hpos _ hp h, ← C_mul_X_pow_eq_monomial]
 
 end infinity
-
--------
 
 section prime
 
@@ -287,15 +285,15 @@ end polynomial
 
 section rationalFunction
 
-open RatFunc Valuation
-variable [DecidableEq (RatFunc F)]
+open RatFunc Valuation FunctionField
+
 
 /- Do we need this? -/
 @[simp]
 lemma FunctionField.inftyValuation.inv (Fq : Type) [Field Fq] (x : RatFunc Fq)
     (hx : x ≠ 0) [DecidableEq (RatFunc Fq)] :
-    RatFunc.intDegree (x⁻¹) = - RatFunc.intDegree (x) := by
-  rw [eq_neg_iff_add_eq_zero, ← RatFunc.intDegree_mul]
+    intDegree (x⁻¹) = - intDegree (x) := by
+  rw [eq_neg_iff_add_eq_zero, ← intDegree_mul]
   field_simp
   all_goals simp only [ne_eq, inv_ne_zero hx, hx, not_false_eq_true]
 
@@ -303,31 +301,31 @@ lemma FunctionField.inftyValuation.X_pow (Fq : Type) [Field Fq] [DecidableEq (Ra
     (m : ℤ) : FunctionField.inftyValuationDef Fq (RatFunc.X^m) = ↑(ofAdd m) := by
   rw [inftyValuationDef, if_neg]
   · rcases m with m | m <;> simp
-    · rw [RatFunc.X, ← algebraMap.coe_pow, RatFunc.intDegree_polynomial]
+    · rw [RatFunc.X, ← algebraMap.coe_pow, intDegree_polynomial]
       simp only [Polynomial.natDegree_pow, Polynomial.natDegree_X, mul_one]
-    rw [FunctionField.inftyValuation.inv _ _ (pow_ne_zero _ RatFunc.X_ne_zero)]
-    · rw [RatFunc.X, ← algebraMap.coe_pow, RatFunc.intDegree_polynomial]
+    rw [FunctionField.inftyValuation.inv _ _ (pow_ne_zero _ X_ne_zero)]
+    · rw [RatFunc.X, ← algebraMap.coe_pow, intDegree_polynomial]
       simp only [Polynomial.natDegree_pow, Polynomial.natDegree_X, mul_one, Int.reduceNeg]
       rfl
-  exact zpow_ne_zero _ RatFunc.X_ne_zero
+  exact zpow_ne_zero _ X_ne_zero
 
-theorem OstrowskiFT_infty (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
+theorem valuation_case_gt_1_eq_X_pow (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
     (hpos : v (X) > 1) (hf : f ≠ 0) : v f = v RatFunc.X ^ (f.intDegree) := by
   cases' f using RatFunc.induction_on' with p q hne0
   simp_all only [ne_eq, algebraMap_eq_C, gt_iff_lt, mk_eq_div, div_eq_mul_inv, mul_eq_zero,
     NoZeroSMulDivisors.algebraMap_eq_zero_iff, inv_eq_zero, or_false, _root_.map_mul, map_inv₀]
   rw [intDegree_mul (by aesop) (by aesop)]
   simp_all only [intDegree_polynomial, ne_eq, NoZeroSMulDivisors.algebraMap_eq_zero_iff,
-  not_false_eq_true, FunctionField.inftyValuation.inv]
-  rw_mod_cast [zpow_add₀ (by aesop), valuation_case_gt_1_eq_X_pow hpos _ hf h,
-    zpow_neg, valuation_case_gt_1_eq_X_pow hpos _ hne0 h]
+  not_false_eq_true, inftyValuation.inv]
+  rw_mod_cast [zpow_add₀ (by aesop), Polynomial.valuation_case_gt_1_eq_X_pow hpos _ hf h,
+    zpow_neg, Polynomial.valuation_case_gt_1_eq_X_pow hpos _ hne0 h]
 
 variable [vDisc : IsDiscrete v]
 
 lemma val_X (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
     (hpos : 1 < v RatFunc.X) : v RatFunc.X = (ofAdd (1 : ℤ)) := by
   obtain ⟨w, hw⟩ := vDisc.surj ((ofAdd 1) : ℤ)
-  rw_mod_cast [OstrowskiFT_infty h hpos (by aesop)] at hw
+  rw_mod_cast [valuation_case_gt_1_eq_X_pow h hpos (by aesop)] at hw
   rw [← hw]
   cases' h : (v X) with ω
   · aesop
@@ -340,35 +338,46 @@ lemma val_X (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
   · simp_all only [WithZero.coe_neg]
     contradiction
 
-theorem OstrowskiFT (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
+theorem OstrowskiFT_infty' [DecidableEq (RatFunc F)] (hpos : 1 < v (X))
+    (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
+    (hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v f ≠ 1) : v = inftyValuation F := by
+  ext f
+  simp only [inftyValuation_apply, inftyValuationDef]
+  rcases em (f = 0) with rfl | hn0
+  · simp_all only [_root_.map_zero, if_pos]
+  simp_all only [ne_eq, algebraMap_eq_C, map_eq_zero, val_X h hpos, gt_iff_lt,
+    WithZero.one_lt_coe, valuation_case_gt_1_eq_X_pow h hpos hn0, ite_false]
+  rw_mod_cast [← Int.ofAdd_mul, one_mul]
+
+theorem OstrowskiFT_regular' (hpos : v (X) ≤ 1)
+    (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
     (hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v f ≠ 1) :
-    v = FunctionField.inftyValuationDef F ∨
+     ∃ (u : IsDedekindDomain.HeightOneSpectrum (Polynomial F)), v = u.valuation := by
+  use (OstrowskiFT_primeDef hpos h hnt)
+  ext f
+  rcases em (f = 0) with rfl | hn0
+  · simp_all only [_root_.map_zero]
+  cases' f using RatFunc.induction_on' with p q
+  simp_all only [ne_eq, mk_eq_div, div_eq_zero_iff, NoZeroSMulDivisors.algebraMap_eq_zero_iff,
+    or_false, map_div₀]
+  rw [← coePolynomial, ← coePolynomial, Polynomial.OstrowskiFT_prime hpos h hnt _ hn0,
+    Polynomial.OstrowskiFT_prime hpos h hnt q (by assumption)]
+
+theorem OstrowskiFT (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
+    (hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v f ≠ 1) [DecidableEq (RatFunc F)] :
+    v = FunctionField.inftyValuation F ∨
     ∃ (u : IsDedekindDomain.HeightOneSpectrum (Polynomial F)), v = u.valuation := by
   by_cases hpos : v (X) > 1
   /- Infinity case -/
   · left
-    ext f
-    rw [FunctionField.inftyValuationDef]
-    rcases em (f = 0) with rfl | hn0
-    · simp_all only [_root_.map_zero, if_pos]
-    simp_all only [ne_eq, algebraMap_eq_C, map_eq_zero, val_X h hpos, gt_iff_lt,
-      WithZero.one_lt_coe, OstrowskiFT_infty h hpos hn0, ite_false]
-    rw_mod_cast [← Int.ofAdd_mul, one_mul]
+    exact OstrowskiFT_infty' hpos h hnt
   /- Prime case -/
   · right; push_neg at hpos
-    use (OstrowskiFT_primeDef hpos h hnt)
-    ext f
-    rcases em (f = 0) with rfl | hn0
-    · simp_all only [_root_.map_zero]
-    cases' f using RatFunc.induction_on' with p q
-    simp_all only [ne_eq, mk_eq_div, div_eq_zero_iff, NoZeroSMulDivisors.algebraMap_eq_zero_iff,
-      or_false, map_div₀]
-    rw [← coePolynomial, ← coePolynomial, Polynomial.OstrowskiFT_prime hpos h hnt _ hn0,
-      Polynomial.OstrowskiFT_prime hpos h hnt q (by assumption)]
+    exact OstrowskiFT_regular' hpos h hnt
 
 theorem OstrowskiFT_regular (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
-    (hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v f ≠ 1)
-    (hni : (v : RatFunc F → ℤₘ₀) ≠ FunctionField.inftyValuationDef F) :
+    (hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v f ≠ 1) [DecidableEq (RatFunc F)]
+    (hni : (v ) ≠ FunctionField.inftyValuation F) :
     ∃ (u : IsDedekindDomain.HeightOneSpectrum (Polynomial F)), v = u.valuation :=
   Or.resolve_left (OstrowskiFT h hnt) hni
 

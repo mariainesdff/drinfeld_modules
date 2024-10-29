@@ -78,8 +78,9 @@ instance [DecidableEq (RatFunc Fq)] : IsDiscrete (FunctionField.inftyValuation F
 lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
   IsCoeffRing (RatFunc Fq) (FunctionField.inftyValuation Fq) (Polynomial Fq) where
   reg  := fun p w hw hwv ↦ by
-    -- We will need Ostrowski for this...
-    sorry
+    obtain ⟨u, hu⟩  := OstrowskiFT_regular (vDisc := hw) sorry sorry hwv
+    rw [hu]
+    exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one u p
   univ := fun B _ _ hB ↦ by
      --TODO: extract as lemmas (again, need Ostrowski)
     have hdenom : ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := sorry
