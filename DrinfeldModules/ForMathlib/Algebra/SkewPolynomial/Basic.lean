@@ -66,11 +66,6 @@ instance isScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ 
 instance unique [Subsingleton R] : Unique (SkewPolynomial R) :=
   SkewMonoidAlgebra.unique
 
---X : Is there a way to have general hypotheses to make this work? (Need `s • r = r`.)
---TODO
-instance [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R] : Algebra R (SkewPolynomial R) :=
-  sorry
-
 instance algebra {F : Type*} [CommSemiring F] [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
     [Algebra F R] [SMulCommClass (Multiplicative ℕ) F R] :
     Algebra F (SkewPolynomial R) := SkewMonoidAlgebra.algebra
@@ -117,25 +112,18 @@ lemma monomial_add (n : ℕ) (r s : R) :
     monomial n (r + s) = monomial n r + monomial n s :=
   single_add _ _ _
 
-section MulSemiringAction
-
-variable [MulSemiringAction (Multiplicative ℕ) R]
-
-lemma monomial_mul_monomial (n m : ℕ) (r s : R) :
-    monomial n r * monomial m s = monomial (n + m) (r * (φ^[n] s)) := by
-  rw [φ_iterate_apply]
-  exact @SkewMonoidAlgebra.single_mul_single _ _ _ monoid _ _ _ _ _
-
 lemma smul_monomial {S} [Semiring S] [Module S R] (a : S) (n : ℕ) (b : R) :
   a • monomial n b = monomial n (a • b) :=
 smul_single _ _ _
 
---MI: added
 lemma support_add : (p + q).support ⊆ p.support ∪ q.support := by
   simp [support, ← support_toFinsupp]
   simp [toFinsupp_add p q, Finsupp.support_add]
 
-end MulSemiringAction
+lemma monomial_mul_monomial [MulSemiringAction (Multiplicative ℕ) R] (n m : ℕ) (r s : R) :
+    monomial n r * monomial m s = monomial (n + m) (r * (φ^[n] s)) := by
+  rw [φ_iterate_apply]
+  exact @SkewMonoidAlgebra.single_mul_single _ _ _ monoid _ _ _ _ _
 
 /- This section presents adapted lemmas from `SkewMonoidAlgebra`. In particular,
 these lemmas quantify/take argument over `ℕ` as oposed to `Multiplicative ℕ`.

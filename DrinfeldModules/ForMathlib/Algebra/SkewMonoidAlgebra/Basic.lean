@@ -976,6 +976,8 @@ theorem of_injective [Monoid G] [MulSemiringAction G k] [Nontrivial k] :
   simp_rw [of_apply, ← toFinsupp_inj] at h
   simpa using (Finsupp.single_eq_single_iff _ _ _ _).mp h
 
+variable {k} {G}
+
 theorem coeff_mul_single_aux [Monoid G] [MulSemiringAction G k] (f : SkewMonoidAlgebra k G) {r : k}
     {x y z : G} (H : ∀ a, a * x = z ↔ a = y) : (f * single x r).coeff z = f.coeff y * y • r := by
   classical

@@ -15,7 +15,8 @@ There are also two fighting coercions instances: `RatFunc.coePolynomial` and `Al
 -/
 
 noncomputable section
-open scoped Classical
+
+--open scoped Classical
 
 section valuation
 open Finset Valuation
@@ -44,11 +45,14 @@ section DedekindDomain
 
 open Ideal Associates
 
+variable [CommRing R] [IsDedekindDomain R] [DecidableEq (Associates (Ideal R))]
+  [(p : Associates (Ideal R)) → Decidable (Irreducible p)]
+
 /- Can `hx` be `Irreducible`? -/
 /--
 Variant of `UniqueFactorizationMonoid.count_normalizedFactors_eq` for associated Ideals.
 -/
-theorem ideal_count_dvd [CommRing R] [IsDedekindDomain R]  {a a₀ x : R} {n : ℕ}
+theorem ideal_count_dvd  {a a₀ x : R} {n : ℕ}
     (h : a₀ ≠ 0) (hx : Prime x) (ha : ¬x ∣ a) (heq : a₀ = x ^ n * a) :
     n = (Associates.mk (span { x })).count (Associates.mk (span {a₀})).factors := by
   replace h : Associates.mk (span {a₀}) ≠ 0 := by
@@ -196,8 +200,11 @@ def OstrowskiFT_primeDef  : IsDedekindDomain.HeightOneSpectrum F[X] where
 
 local notation "vₚ" => (OstrowskiFT_primeDef hle h hnt)
 
+variable [DecidableEq (Associates (Ideal F[X]))]
+  [(p : Associates (Ideal F[X])) → Decidable (Irreducible p)]
+
 open EuclideanDomain in
-theorem valuation_case_le_1_eq_π_pow (p : F[X]) (hp : p ≠ 0) :
+theorem valuation_case_le_1_eq_π_pow  (p : F[X]) (hp : p ≠ 0) :
     v p = v (π ^ ((Associates.mk (vₚ).asIdeal).count
       (Associates.mk (Ideal.span {p})).factors)) := by
   obtain ⟨k, q, hnq, heq⟩ := WfDvdMonoid.max_power_factor hp
@@ -275,10 +282,13 @@ open IsDedekindDomain.HeightOneSpectrum in
 theorem Polynomial.OstrowskiFT_prime (p : F[X]) (hp : p ≠ 0) [vDisc : IsDiscrete v] :
     v p = (OstrowskiFT_primeDef hle h hnt).valuation
       (↑p : RatFunc F) := by
+  --classical
   rw [valuation_case_le_1_eq_π_pow hle h hnt p hp, _root_.map_pow, π_val hle h hnt,
     RatFunc.coePolynomial, valuation_of_algebraMap, intValuation_apply, intValuationDef, if_neg hp]
   norm_cast
   simp only [Int.reduceNegSucc, ofAdd_neg, inv_pow, ← ofAdd_nsmul, nsmul_eq_mul, mul_one]
+  congr
+
 
 end prime
 end polynomial
@@ -311,6 +321,7 @@ lemma FunctionField.inftyValuation.X_pow (Fq : Type) [Field Fq] [DecidableEq (Ra
 
 theorem valuation_case_gt_1_eq_X_pow (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
     (hpos : v (X) > 1) (hf : f ≠ 0) : v f = v RatFunc.X ^ (f.intDegree) := by
+  classical
   cases' f using RatFunc.induction_on' with p q hne0
   simp_all only [ne_eq, algebraMap_eq_C, gt_iff_lt, mk_eq_div, div_eq_mul_inv, mul_eq_zero,
     NoZeroSMulDivisors.algebraMap_eq_zero_iff, inv_eq_zero, or_false, _root_.map_mul, map_inv₀]
@@ -353,6 +364,7 @@ theorem OstrowskiFT_regular' (hpos : v (X) ≤ 1)
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
     (hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v f ≠ 1) :
      ∃ (u : IsDedekindDomain.HeightOneSpectrum (Polynomial F)), v = u.valuation := by
+  classical
   use (OstrowskiFT_primeDef hpos h hnt)
   ext f
   rcases em (f = 0) with rfl | hn0

@@ -3,7 +3,7 @@ import Mathlib.NumberTheory.FunctionField
 import Mathlib.FieldTheory.Finite.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.FromMathlib.DiscreteValuation
-import DrinfeldModules.ForMathlib.OstrowskiFT
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -39,7 +39,7 @@ def coeffRing [IsDiscrete v] : Subring F where
   carrier   := {x : F | ∀ (w : Valuation F ℤₘ₀) (_ : w.IsDiscrete) (_ : w ≠ v), w x ≤ 1}
   mul_mem'  := fun hx hy ↦ by
     simp only [ne_eq, mem_setOf_eq, _root_.map_mul] at hx hy ⊢
-    exact fun w hwdis hwv ↦ mul_le_one (hx w hwdis hwv) (WithZero.zero_le _) (hy w hwdis hwv)
+    exact fun w hwdis hwv ↦ mul_le_one₀ (hx w hwdis hwv) (WithZero.zero_le _) (hy w hwdis hwv)
   one_mem'  := by simp only [ne_eq, mem_setOf_eq, _root_.map_one, le_refl, implies_true]
   add_mem'  := fun ha hb w hw hwv ↦ le_trans (map_add w _ _) (max_le (ha w hw hwv) (hb w hw hwv))
   zero_mem' := by simp only [ne_eq, mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
