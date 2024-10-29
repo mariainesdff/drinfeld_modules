@@ -44,16 +44,6 @@ open Finset Valuation
 variable {R Γ₀ ι : Type*} [Ring R] [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation R Γ₀)
   {s : Finset ι} {f : ι → R} {j : ι}
 
--- I think this one is not needed
-theorem Valuation.map_add_sum_eq_of_lt (h0 : v (f j) ≠ 0) (hf : ∀ i ∈ s, v (f i) < v (f j)) :
-    v ((f j) + ∑ i ∈ s, f i) = v (f j) :=
-  map_add_eq_of_lt_left _ (map_sum_lt v h0 hf)
-  /- sum_induction _ (fun r ↦ (v r) < v (f j) → v ((f j) + r) = v (f j))
-    (fun _ _ _ _ h ↦ map_add_eq_of_lt_left _ h)
-    (by simp)
-    (fun _ _ h ↦ map_add_eq_of_lt_left _ h)
-    (map_sum_lt _ h0 hf) -/
-
 theorem Valuation.map_sum_eq_of_lt [DecidableEq ι] (hj : j ∈ s) (h0 : v (f j) ≠ 0)
     (hf : ∀ i ∈ s \ {j}, v (f i) < v (f j)) : v (∑ i ∈ s, f i) = v (f j) := by
   rw [sum_eq_add_sum_diff_singleton hj]
@@ -70,29 +60,10 @@ variable [CommRing R] [IsDedekindDomain R] [DecidableEq (Associates (Ideal R))]
 
 open UniqueFactorizationMonoid
 
-/- Can `hx` be `Irreducible`? I think we need `Prime x`. -/
 /--
 Variant of `UniqueFactorizationMonoid.count_normalizedFactors_eq` for associated Ideals.
-
-Which version should we keep?
 -/
-theorem Ideal.count_associates_eq {a x : R} (hx : Prime x) {n : ℕ} (hle : x ^ n ∣ a)
-    (hlt : ¬x ^ (n + 1) ∣ a) :
-    (Associates.mk (span {x})).count (Associates.mk (span {a})).factors = n := by
-  have hx0 : x ≠ 0 := Prime.ne_zero hx
-  classical
-  rw [count_associates_factors_eq', UniqueFactorizationMonoid.count_normalizedFactors_eq]
-  · exact (prime_span_singleton_iff.mpr hx).irreducible
-  · exact normalize_eq _
-  · simp only [span_singleton_pow, dvd_span_singleton, mem_span_singleton, hle]
-  · simp only [span_singleton_pow, dvd_span_singleton, mem_span_singleton, hlt, not_false_eq_true]
-  · simp only [Submodule.zero_eq_bot, ne_eq, span_singleton_eq_bot]
-    intro ha
-    simp only [ha, dvd_zero, not_true_eq_false] at hlt
-  · exact (span_singleton_prime hx0).mpr hx
-  · simp only [ne_eq, span_singleton_eq_bot]; exact hx0
-
-theorem Ideal.count_associates_eq' {a a₀ x : R} {n : ℕ} (ha₀ : a₀ ≠ 0) (hx : Prime x) (ha : ¬x ∣ a)
+theorem Ideal.count_associates_eq {a a₀ x : R} {n : ℕ} (hx : Prime x) (ha : ¬x ∣ a)
     (heq : a₀ = x ^ n * a) :
     (Associates.mk (span {x})).count (Associates.mk (span {a₀})).factors = n := by
   have hx0 : x ≠ 0 := Prime.ne_zero hx
@@ -105,27 +76,24 @@ theorem Ideal.count_associates_eq' {a a₀ x : R} {n : ℕ} (ha₀ : a₀ ≠ 0)
   · simp only [span_singleton_pow, heq, dvd_span_singleton, mem_span_singleton]
     rw [pow_add, pow_one, mul_dvd_mul_iff_left (pow_ne_zero n hx0)]
     exact ha
-  · simp only [Submodule.zero_eq_bot, ne_eq, span_singleton_eq_bot, ha₀, not_false_eq_true]
+  · simp only [Submodule.zero_eq_bot, ne_eq, span_singleton_eq_bot, not_false_eq_true]
+    aesop
   · exact (span_singleton_prime hx0).mpr hx
   · simp only [ne_eq, span_singleton_eq_bot]; exact hx0
-  /- replace h : Associates.mk (span {a₀}) ≠ 0 := by
-    rw [mk_ne_zero]; simp [h]
-  rw [eq_comm, le_antisymm_iff]
-  contrapose! ha
-  rw [← prime_pow_dvd_iff_le h] at ha
-  · have : a₀ ∈ span {x^n} := by rw [mem_span_singleton]; aesop
-    have : Associates.mk (Submodule.span R {x}) ^ n ≤ Associates.mk (Ideal.span {a₀}) := by
-      simpa [le_singleton_iff, span_singleton_pow] using this
-    specialize ha this
-    replace ha : n + 1 ≤ (Associates.mk (span {x})).count (Associates.mk (span {a₀})).factors := ha
-    rw [← prime_pow_dvd_iff_le h, le_singleton_iff, span_singleton_pow, mem_span_singleton] at ha
-    · obtain ⟨q, rfl⟩ := ha
-      use q
-      simp only [pow_succ, mul_assoc (x ^ n) x q, eq_comm] at heq
-      apply IsLeftCancelMulZero.mul_left_cancel_of_ne_zero _ heq
-      simp only [ne_eq, pow_eq_zero_iff', Prime.ne_zero hx, false_and, not_false_eq_true]
-    · simp only [irreducible_iff_prime, prime_mk, prime_span_singleton_iff, hx]
-  · simp only [irreducible_iff_prime, prime_mk, prime_span_singleton_iff, hx]  -/
+
+/--
+Variant of `UniqueFactorizationMonoid.count_normalizedFactors_eq` for associated Ideals.
+-/
+theorem Ideal.count_associates_eq' {a x : R} (hx : Prime x) {n : ℕ} (hle : x ^ n ∣ a)
+    (hlt : ¬x ^ (n + 1) ∣ a) :
+    (Associates.mk (span {x})).count (Associates.mk (span {a})).factors = n := by
+  obtain ⟨q, hq⟩ := hle
+  apply Ideal.count_associates_eq hx _ hq
+  contrapose! hlt
+  obtain ⟨q', hq'⟩ := hlt
+  use q'
+  subst hq hq'
+  ring
 
 end DedekindDomain
 
@@ -139,30 +107,6 @@ open Polynomial Valuation
 
 section infinity
 
--- I would combine these two theorems (see below).
-
-/- theorem valuation_case_gt_1_eq_leading (hpos : 1 < v RatFunc.X) (p : Polynomial F) (hp : p ≠ 0)
-    (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) :
-    v ((algebraMap _ _) p) = v ((algebraMap _ _) (monomial (p.natDegree) (p.leadingCoeff))) := by
-  nth_rw 1 [Polynomial.as_sum_range p, map_sum]
-  apply map_sum_eq_of_lt _ (by simp) (by simp [hp])
-  intro i hi
-  simp only [Finset.mem_sdiff, Finset.mem_range, Finset.mem_singleton] at hi
-  replace hi : i < p.natDegree := by rw [Nat.lt_succ] at hi; exact Nat.lt_iff_le_and_ne.mpr hi
-  simp_all only [ne_eq, RatFunc.algebraMap_eq_C, ← C_mul_X_pow_eq_monomial, _root_.map_mul,
-    RatFunc.algebraMap_C, _root_.map_pow, RatFunc.algebraMap_X, coeff_natDegree,
-    leadingCoeff_eq_zero, not_false_eq_true, one_mul, gt_iff_lt]
-  by_cases h0 : (p.coeff i) = 0
-  · simp only [h0, _root_.map_zero, zero_mul, one_mul];
-    exact pow_pos (lt_trans zero_lt_one hpos) p.natDegree
-  simp only [h _ h0, one_mul, pow_lt_pow_right₀ hpos hi]
-
-theorem Polynomial.valuation_case_gt_1_eq_X_pow (hpos : 1 < v RatFunc.X) (p : Polynomial F) (hp : p ≠ 0)
-    (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) :
-    v ((algebraMap _ _) p) = v RatFunc.X ^ p.natDegree := by
-  simp_all [valuation_case_gt_1_eq_leading hpos _ hp h, ← C_mul_X_pow_eq_monomial] -/
-
--- This works for any valuation trivial on `F`.
 lemma Polynomial.valuation_monomial_eq_valuation_X_pow
     (hv : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) (n : ℕ) {a : F} (ha : a ≠ 0) :
     v ((algebraMap _ _) (monomial n a)) = (v (RatFunc.X)) ^ n := by
@@ -200,7 +144,6 @@ theorem Polynomial.valuation_le_one_of_valuation_X_le_one
   by_cases h0 : (p.coeff i) = 0
   · simp only [h0, _root_.map_zero, zero_le']
   · simp only [Polynomial.valuation_monomial_eq_valuation_X_pow h _ h0, pow_le_one' h1]
-    --simp_all [← C_mul_X_pow_eq_monomial, pow_le_one' h1 _]
 
 theorem regular_nontrivial_nonempty (hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v f ≠ 1)
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) (hle : v RatFunc.X ≤ 1) :
@@ -296,7 +239,7 @@ theorem valuation_case_le_1_eq_π_pow  (p : F[X]) (hp : p ≠ 0) :
   suffices v ((algebraMap F[X] (RatFunc F)) q) = 1 by
     simp only [this, mul_one, RatFunc.coePolynomial]
     congr
-    exact (Ideal.count_associates_eq' hp
+    exact (Ideal.count_associates_eq
       (irreducible_iff_prime.mp (irreducible_min_of_lt _ hle h)) hnq heq).symm
   rw [← mod_add_div q π, _root_.map_add]
   rw [← mod_eq_zero] at hnq
