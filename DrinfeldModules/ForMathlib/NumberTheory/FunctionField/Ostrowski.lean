@@ -43,7 +43,7 @@ open Finset Valuation
 
 variable {R Γ₀ ι : Type*} [Ring R] [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation R Γ₀)
   {s : Finset ι} {f : ι → R} {j : ι}
-
+-- X: See #18460
 theorem Valuation.map_sum_eq_of_lt [DecidableEq ι] (hj : j ∈ s) (h0 : v (f j) ≠ 0)
     (hf : ∀ i ∈ s \ {j}, v (f i) < v (f j)) : v (∑ i ∈ s, f i) = v (f j) := by
   rw [sum_eq_add_sum_diff_singleton hj]
@@ -90,9 +90,9 @@ theorem Ideal.count_associates_eq' {a x : R} (hx : Prime x) {n : ℕ} (hle : x ^
   obtain ⟨q, hq⟩ := hle
   apply Ideal.count_associates_eq hx _ hq
   contrapose! hlt
-  obtain ⟨q', hq'⟩ := hlt
+  obtain ⟨q', rfl⟩ := hlt
   use q'
-  subst hq hq'
+  subst hq
   ring
 
 end DedekindDomain
