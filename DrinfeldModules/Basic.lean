@@ -13,17 +13,6 @@ section MulSemiringAction
 
 open Multiplicative
 
--- TODO: PR to Mathlib
-def RingHom.toMulSemiringAction {R : Type*} [Semiring R] (φ : R →+* R) :
-    MulSemiringAction (Multiplicative ℕ) R where
-  smul      := fun n r ↦ φ^[toAdd n] r
-  one_smul  := Eq.refl
-  mul_smul  := Function.iterate_add_apply _
-  smul_zero := iterate_map_zero _
-  smul_add  := iterate_map_add _
-  smul_one  := iterate_map_one _
-  smul_mul  := iterate_map_mul _
-
 --#find_home! RingHom.toMulSemiringAction
 
 end MulSemiringAction
@@ -127,7 +116,7 @@ variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [
 
 instance iterateFrobenius.MulSemiringAction [RingFrobData R p k] :
     MulSemiringAction (Multiplicative ℕ) R :=
-  RingHom.toMulSemiringAction (iterateFrobenius R p k)
+  MulSemiringAction.compHom _ (powersHom _ (iterateFrobenius R p k))
 
 lemma iterateFrobenius_smul_def (m : Multiplicative ℕ) (b : R) :
     m • b = (iterateFrobenius R p k)^[toAdd m] b := rfl
