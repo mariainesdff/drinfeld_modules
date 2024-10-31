@@ -89,10 +89,10 @@ theorem Ideal.count_associates_eq' {a x : R} (hx : Prime x) {n : ℕ} (hle : x ^
     (Associates.mk (span {x})).count (Associates.mk (span {a})).factors = n := by
   obtain ⟨q, hq⟩ := hle
   apply Ideal.count_associates_eq hx _ hq
-  contrapose! hlt
-  obtain ⟨q', hq'⟩ := hlt
+  contrapose! hlt with hdvd
+  obtain ⟨q', hq'⟩ := hdvd
   use q'
-  subst hq hq'
+  rw [hq, hq']
   ring
 
 end DedekindDomain
@@ -144,6 +144,8 @@ theorem Polynomial.valuation_le_one_of_valuation_X_le_one
   by_cases h0 : (p.coeff i) = 0
   · simp only [h0, _root_.map_zero, zero_le']
   · simp only [Polynomial.valuation_monomial_eq_valuation_X_pow h _ h0, pow_le_one' h1]
+
+--TODO: review from here.
 
 theorem regular_nontrivial_nonempty (hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v f ≠ 1)
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) (hle : v RatFunc.X ≤ 1) :
