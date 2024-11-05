@@ -67,19 +67,21 @@ instance [DecidableEq (RatFunc Fq)] : IsDiscrete (FunctionField.inftyValuation F
 lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
   IsCoeffRing (RatFunc Fq) (FunctionField.inftyValuation Fq) (Polynomial Fq) where
   reg  := fun p w hw hwv ↦ by
-    obtain ⟨u, hu⟩  := OstrowskiFT_regular (vDisc := hw) sorry sorry hwv
+    obtain ⟨u, hu⟩  := OstrowskiFqT_regular hwv
     rw [hu]
     exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one u p
   univ := fun B _ _ hB ↦ by
      --TODO: extract as lemmas (again, need Ostrowski)
-    have hdenom : ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := sorry
+    have hdenom : ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
+        sorry
     have hnum : ∀ (x : B), (algebraMap B (RatFunc Fq) x).num = (algebraMap B (RatFunc Fq) x) := by
       intro x
       conv_rhs => rw [← RatFunc.num_div_denom (algebraMap B (RatFunc Fq) x)]
       simp only [hdenom, _root_.map_one, div_one]
       rfl
     have hmul : ∀ (x y : B), (algebraMap B (RatFunc Fq) (x * y)).num =
-        (algebraMap B (RatFunc Fq) x).num * (algebraMap B (RatFunc Fq) y).num := sorry
+        (algebraMap B (RatFunc Fq) x).num * (algebraMap B (RatFunc Fq) y).num := by
+          sorry
     have hadd : ∀ (x y : B), (algebraMap B (RatFunc Fq) (x + y)).num =
         (algebraMap B (RatFunc Fq) x).num + (algebraMap B (RatFunc Fq) y).num := sorry
     set f : B →+* Polynomial Fq := {

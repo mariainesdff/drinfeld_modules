@@ -1,6 +1,7 @@
 import DrinfeldModules.FromMathlib.DiscreteValuation
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Valuation.RankOne
+import Mathlib.FieldTheory.Finite.Basic
 
 /-
 TODO: General clean up
@@ -96,6 +97,8 @@ theorem Ideal.count_associates_eq' {a x : R} (hx : Prime x) {n : ℕ} (hle : x ^
   ring
 
 end DedekindDomain
+
+section field
 
 open Multiplicative Set
 
@@ -417,5 +420,48 @@ theorem OstrowskiFT_regular (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc
     ∃ (u : IsDedekindDomain.HeightOneSpectrum (Polynomial F)), v = u.valuation :=
   Or.resolve_left (OstrowskiFT h hnt) hni
 
-
 end rationalFunction
+end field
+
+section finite
+
+open Multiplicative Set
+open RatFunc FunctionField
+
+variable {Fq : Type} [Field Fq] [Fintype Fq]
+variable {v : Valuation (RatFunc Fq) ℤₘ₀} [vDisc : Valuation.IsDiscrete v]
+
+theorem OstrowskiFqT  [DecidableEq (RatFunc Fq)] :
+    v = FunctionField.inftyValuation Fq ∨
+    ∃ (u : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)), v = u.valuation := by
+  apply OstrowskiFT
+  · intro a ha
+    simp_all only [algebraMap_eq_C]
+    obtain hfo := FiniteField.pow_card_sub_one_eq_one a ha
+    let q := Fintype.card Fq
+    have : (v (C a)) ^ (q - 1) = 1 := by
+      simp only [← Valuation.map_pow, ← map_pow, hfo, map_one]
+    lift v (C a) to (Multiplicative ℤ) using (by simp_all) with m t
+    rw [pow_eq_one_iff] at this
+    · assumption
+    /- I feel like should already be in the library but I didn't find it. -/
+    · have : Fintype.card Fq ≥ 2 := by
+        refine IsPrimePow.two_le ?_
+        /- The fact that these don't exactly match feels like a bug... -/
+        obtain ⟨p, n, hp, hn⟩ := FiniteField.card' Fq
+        refine ⟨p, n, Nat.Prime.prime hp, PNat.pos n, hn.symm⟩
+      omega
+  /- X: This part should be lifted out when the review of the above theorems is finished-/
+  · obtain ⟨w, hw⟩ := vDisc.surj ((ofAdd 2) : ℤ)
+    use w;
+    simp_all only [ne_eq]
+    norm_cast
+
+theorem OstrowskiFqT_regular  [DecidableEq (RatFunc Fq)]
+    (hni : (v ) ≠ FunctionField.inftyValuation Fq) :
+    ∃ (u : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)), v = u.valuation :=
+  Or.resolve_left OstrowskiFqT hni
+
+
+
+end finite
