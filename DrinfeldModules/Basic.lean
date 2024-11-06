@@ -64,6 +64,8 @@ instance [DecidableEq (RatFunc Fq)] : IsDiscrete (FunctionField.inftyValuation F
     rw [FunctionField.inftyValuation_apply, FunctionField.inftyValuation.X_pow Fq (toAdd m)]
     rfl
 
+open Polynomial
+
 lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
   IsCoeffRing (RatFunc Fq) (FunctionField.inftyValuation Fq) (Polynomial Fq) where
   reg  := fun p w hw hwv ↦ by
@@ -73,7 +75,30 @@ lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
   univ := fun B _ _ hB ↦ by
      --TODO: extract as lemmas (again, need Ostrowski)
     have hdenom : ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
-        sorry
+        --intro x
+        revert hB
+        contrapose!
+        rintro ⟨b, hb⟩
+        have hb' : ¬ IsUnit (((algebraMap B (RatFunc Fq)) b).denom) := sorry
+        have hb0 : ((algebraMap B (RatFunc Fq)) b).denom ≠ 0 :=
+          RatFunc.denom_ne_zero ((algebraMap B (RatFunc Fq)) b)
+        use b
+        obtain ⟨p, hpi, hpdvd⟩ := WfDvdMonoid.exists_irreducible_factor hb' hb0
+        -- TODO: extract as definition (ideally in a general Dedekind domain)
+        set mp : IsDedekindDomain.HeightOneSpectrum Fq[X] := {
+          asIdeal := Ideal.span {p}
+          isPrime := sorry
+          ne_bot  := sorry
+        }
+        use mp.valuation
+        refine ⟨?_, ?_, ?_⟩
+        · sorry -- This is done in local fields, I am pretty sure
+        · sorry -- TODO: add in Ostrowski
+        · rw [← RatFunc.num_div_denom ((algebraMap B (RatFunc Fq)) b), Valuation.map_div]
+          -- span_singleton_dvd_span_singleton_iff_dvd
+          -- IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_dvd
+          -- IsDedekindDomain.HeightOneSpectrum.valuation_le_one
+          sorry
     have hnum : ∀ (x : B), (algebraMap B (RatFunc Fq) x).num = (algebraMap B (RatFunc Fq) x) := by
       intro x
       conv_rhs => rw [← RatFunc.num_div_denom (algebraMap B (RatFunc Fq) x)]

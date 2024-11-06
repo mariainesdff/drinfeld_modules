@@ -3,7 +3,9 @@ Copyright (c) 2024 María Inés de Frutos-Fernández, Filippo A. E. Nuccio. All 
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Filippo A. E. Nuccio
 -/
-import Mathlib.RingTheory.Valuation.Basic
+import Mathlib.Algebra.Order.Group.TypeTags
+import Mathlib.RingTheory.Valuation.RankOne
+
 
 /-!
 # Discrete Valuations
@@ -12,7 +14,7 @@ import Mathlib.RingTheory.Valuation.Basic
 * `IsDiscrete`: We define a valuation to be discrete if it is ℤₘ₀-valued and surjective.
 
 -/
-open Multiplicative
+open Multiplicative Valuation
 
 namespace Valuation
 
@@ -22,5 +24,12 @@ variable {A : Type*} [CommRing A]
 whose valuation is exactly `with_zero.multiplicative (- 1) : ℤₘ₀`-/
 class IsDiscrete (v : Valuation A ℤₘ₀) : Prop where
   surj : Function.Surjective v
+
+noncomputable instance rankOne {K : Type*} [Field K] (v : Valuation K ℤₘ₀) [v.IsDiscrete] :
+  RankOne v := sorry -- Done in Local Fields project
+
+-- From Local Fields project
+theorem ofAdd_zpow (a b : ℤ) : ofAdd a ^ b = ofAdd b ^ a := by
+  rw [← Int.ofAdd_mul, mul_comm, Int.ofAdd_mul]
 
 end Valuation
