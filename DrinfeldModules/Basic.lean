@@ -1,21 +1,9 @@
-import Mathlib.Algebra.CharP.ExpChar
-import Mathlib.NumberTheory.FunctionField
-import Mathlib.FieldTheory.Finite.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
-import DrinfeldModules.FromMathlib.DiscreteValuation
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
-
-section MulSemiringAction
-
-open Multiplicative
-
---#find_home! RingHom.toMulSemiringAction
-
-end MulSemiringAction
 
 open Multiplicative Set Valuation
 
@@ -57,7 +45,7 @@ lemma coeffRing_isCoeffRing [IsDiscrete v] : IsCoeffRing F v (coeffRing F v) whe
     use RingHom.codRestrict (algebraMap B F) (coeffRing F v) hB; rfl
 
 instance [DecidableEq (RatFunc Fq)] : IsDiscrete (FunctionField.inftyValuation Fq) where
-/- TODO : Can we optimize this?-/
+/- TODO : Can we optimize this?-/ -- Yes, you can use isDiscreteOfExistsUniformizer.
   surj := by
     rw [Function.Surjective]
     rintro (- | m)
@@ -209,9 +197,46 @@ variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [
   derivative := (coeff · 0).comp toFun = γ
   nontrivial := toFun ≠ C.comp γ -/
 
+variable {R} {F}
+
 structure DrinfeldModule {A : Type*} [CommRing A] [Algebra A F] [IsCoeffRing F v A]
     (γ : A →+* R) extends A →+* (SkewPolynomial R) where
   derivative := (coeff · 0).comp toFun = γ
   nontrivial := toFun ≠ C.comp γ
+
+namespace DrinfeldModule
+
+variable {A : Type*} [CommRing A] [Algebra A F] [IsCoeffRing F v A] {γ : A →+* R}
+
+section Rank
+
+-- WIP
+
+variable {p k v}
+
+-- We need API for degrees of skew polynomials.
+-- Goss, Lemma 4.5.1.
+lemma exists_nonzero_rank (ϕ : DrinfeldModule p k v γ) :
+    ∃ (r : ℤ), r ≠ 0 ∧
+      ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ r := sorry
+
+-- Goss, Proposition 4.5.3.
+lemma exists_nat_rank (ϕ : DrinfeldModule p k v γ) :
+    ∃ (r : ℕ), 0 < r ∧
+      ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ r := by
+  obtain ⟨r, hr0, hrA⟩ := exists_nonzero_rank ϕ
+  have hrpos : 0 < r := sorry -- Goss, Proposition 4.5.3.
+  use r.toNat
+  constructor
+  exact Int.lt_toNat.mpr hrpos
+  simp_rw [hrA]
+
+  sorry
+
+
+
+end Rank
+
+end DrinfeldModule
 
 end DrinfeldModule
