@@ -5,11 +5,11 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
 
-open Multiplicative Set Valuation
+open Function Multiplicative Set Valuation
 
 section CoeffRing
 
-variable (Fq : Type) [Field Fq] [Fintype Fq] (F : Type) [Field F] [Algebra (RatFunc Fq) F]
+variable (Fq : Type*) [Field Fq] [Fintype Fq] (F : Type*) [Field F] [Algebra (RatFunc Fq) F]
   [FunctionField Fq F] (v : Valuation F ℤₘ₀)
 
 def coeffRing [IsDiscrete v] : Subring F where
@@ -34,6 +34,10 @@ class IsCoeffRing [IsDiscrete v] (A : Type*) [CommRing A] [Algebra A F] : Prop w
 /-
 X: Should we ask for  `Algebra B A` instead?
 -/
+
+lemma IsCoeffRing.exists_nontrivial [IsDiscrete v] (A : Type*) [CommRing A] [Algebra A F]
+    [IsCoeffRing F v A] :
+    ∃ a : A, v (algebraMap A F a) ≠ 0 ∧ v (algebraMap A F a)  ≠ 1 := sorry
 
 
 lemma coeffRing_isCoeffRing [IsDiscrete v] : IsCoeffRing F v (coeffRing F v) where
@@ -199,43 +203,114 @@ variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [
 
 variable {R} {F}
 
+@[ext]
 structure DrinfeldModule {A : Type*} [CommRing A] [Algebra A F] [IsCoeffRing F v A]
     (γ : A →+* R) extends A →+* (SkewPolynomial R) where
-  derivative := (coeff · 0).comp toFun = γ
-  nontrivial := toFun ≠ C.comp γ
+  derivative : (coeff · 0).comp toFun = γ
+  nontrivial : toFun ≠ C.comp γ
 
 namespace DrinfeldModule
 
 variable {A : Type*} [CommRing A] [Algebra A F] [IsCoeffRing F v A] {γ : A →+* R}
 
+variable {p k v}
+
+variable (ϕ : DrinfeldModule p k v γ)
+
+instance : FunLike (DrinfeldModule p k v γ) A  (SkewPolynomial R) where
+  coe ϕ := ϕ.toFun
+  coe_injective' ϕ₁ ϕ₂ h := by ext; simp only [h]
+
 section Rank
 
 -- WIP
 
-variable {p k v}
+variable (ϕ : DrinfeldModule p k v γ)
 
 -- We need API for degrees of skew polynomials.
+-- This is a lemma about equivalence of valuations; we should postpone the proof until the
+-- refactor of `IsDiscrete` is done.
 -- Goss, Lemma 4.5.1.
-lemma exists_nonzero_rank (ϕ : DrinfeldModule p k v γ) :
+lemma exists_nonzero_rank  :
     ∃ (r : ℤ), r ≠ 0 ∧
       ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ r := sorry
 
--- Goss, Proposition 4.5.3.
-lemma exists_nat_rank (ϕ : DrinfeldModule p k v γ) :
+-- Goss, Proposition 4.5.3. This seems hard to formalize.
+lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
       ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ r := by
   obtain ⟨r, hr0, hrA⟩ := exists_nonzero_rank ϕ
   have hrpos : 0 < r := sorry -- Goss, Proposition 4.5.3.
-  use r.toNat
-  constructor
-  exact Int.lt_toNat.mpr hrpos
-  simp_rw [hrA]
+  use r.toNat, Int.lt_toNat.mpr hrpos
+  simp only [hrA, ← zpow_natCast, Int.toNat_of_nonneg (le_of_lt hrpos), implies_true]
 
-  sorry
+/-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
+  in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a)`, where `addv` denotes the additive
+  valuation associated to `v`. -/
+def rank : ℕ := (exists_nat_rank ϕ).choose
 
+lemma rank_pos : 0 < rank ϕ := (exists_nat_rank ϕ).choose_spec.1
 
+-- TODO: name?
+lemma rank_prop :
+    ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ rank ϕ :=
+  (exists_nat_rank ϕ).choose_spec.2
+
+lemma injective : Injective ϕ.toRingHom := by
+  rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero ϕ.toRingHom]
+  intro a
+  contrapose!
+  intro ha h0
+  have hne0 : ϕ.toRingHom a ≠ 0 := sorry -- Not zero because the degree is positive.
+  exact hne0 h0
 
 end Rank
+
+section Morphism
+
+variable (ϕ₁ ϕ₂ : DrinfeldModule p k v γ)
+
+/-- A morphism between two Drinfeld modules `ϕ₁` and `ϕ₂` is a skew polynomial `P` such that
+  `∀ a : A, P * ϕ₁ a = ϕ₂ a * P.`
+  Goss, Definition 4.4.3. -/
+structure Morphism where
+  poly : SkewPolynomial R
+  comm : ∀ a : A, poly * ϕ₁ a = ϕ₂ a * poly
+
+instance : Zero (Morphism ϕ₁ ϕ₂) :=
+  ⟨{poly := 0
+    comm := fun _ ↦ by simp}⟩
+
+-- I am not sure of whether this structure will be usefule
+/-- A nonzero morphism of Drinfeld modules is called an isogeny. -/
+structure Isogeny extends Morphism ϕ₁ ϕ₂ where
+  nonzero : poly ≠ 0
+
+-- Goss, Remarks. 4.5.5 - 3
+lemma rank_eq_of_nonzero_morphism {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
+    ϕ₁.rank = ϕ₂.rank := by
+  have h₁ := rank_prop ϕ₁
+  have h₂ := rank_prop ϕ₂
+  have heq : ∀ a : A, (ϕ₂.toFun a).natDegree = (ϕ₁.toFun a).natDegree := by
+    intro a
+    have h : (P.poly * ϕ₁ a).natDegree = (ϕ₂ a * P.poly).natDegree := by
+      rw [P.comm a]
+    -- Need mult. property of degree to finish.
+    sorry
+  obtain ⟨a, ha0, ha1⟩ := IsCoeffRing.exists_nontrivial F v A
+  have horder : orderOf (WithZero.unzero ha0) = 0 := by
+    rw [← ofAdd_toAdd (WithZero.unzero ha0), orderOf_ofAdd_eq_addOrderOf, addOrderOf_eq_zero_iff']
+    intros n hn
+    simp only [nsmul_eq_mul, ne_eq, mul_eq_zero, Nat.cast_eq_zero, ne_of_gt hn, toAdd_eq_zero,
+      false_or]
+    rw [← WithZero.coe_inj, WithZero.coe_one, WithZero.coe_unzero]
+    exact ha1
+  specialize h₂ a
+  rw [heq, h₁, ← WithZero.coe_unzero ha0] at h₂
+  simp only [← WithZero.coe_pow] at h₂
+  rwa [WithZero.coe_inj, pow_inj_iff_of_orderOf_eq_zero horder] at h₂
+
+end Morphism
 
 end DrinfeldModule
 
