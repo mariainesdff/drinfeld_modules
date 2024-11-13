@@ -5,6 +5,33 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
 
+/- TODO : probably PR this.-/
+section RatFunc
+
+variable {K : Type*} [Field K] {x y : RatFunc K}
+
+theorem RatFunc.mul_denom_eq_one  (hxd : x.denom = 1) (hyd : y.denom = 1) :
+    (x * y).denom = 1 := by
+  apply Polynomial.Monic.eq_one_of_isUnit (RatFunc.monic_denom _) (isUnit_of_dvd_one _)
+  convert RatFunc.denom_mul_dvd x y
+  simp only [hxd, hyd, mul_one]
+
+theorem RatFunc.mul_num_of_denom_eq_one (hxd : x.denom = 1) (hyd : y.denom = 1) :
+    (x * y).num = x.num * y.num := by
+  simpa [mul_one, hxd, hyd, RatFunc.mul_denom_eq_one hxd hyd] using RatFunc.num_denom_mul x y
+
+theorem RatFunc.add_denom_eq_one (hxd : x.denom = 1) (hyd : y.denom = 1) :
+    (x + y).denom = 1 := by
+  apply Polynomial.Monic.eq_one_of_isUnit (RatFunc.monic_denom _) (isUnit_of_dvd_one _)
+  convert RatFunc.denom_add_dvd x y
+  simp only [hxd, hyd, mul_one]
+
+theorem RatFunc.add_num_of_denom_eq_one (hxd : x.denom = 1) (hyd : y.denom = 1) :
+    (x + y).num = x.num + y.num := by
+  simpa [mul_one, hxd, hyd, RatFunc.add_denom_eq_one hxd hyd] using RatFunc.num_denom_add x y
+
+end RatFunc
+
 open Function Multiplicative Set Valuation
 
 section CoeffRing
@@ -95,41 +122,21 @@ lemma coeffRing_univ_denom (B : Type*) [CommRing B] [Algebra B (RatFunc Fq)]
 
 lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
   IsCoeffRing (RatFunc Fq) (FunctionField.inftyValuation Fq) (Polynomial Fq) where
-  reg p w hw hwv := by
-    obtain ⟨u, hu⟩ := RatFunc.OstrowskiFqT_regular _ hwv
-    rw [hu]
+  reg p w hw hwv :=
+    by
+    obtain ⟨u, rfl⟩ := RatFunc.OstrowskiFqT_regular _ hwv
     exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one u p
   univ B _ _ hB := by
     have hdenom : ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := coeffRing_univ_denom _ _ hB
     have hnum (x : B) : (algebraMap B (RatFunc Fq) x).num = (algebraMap B (RatFunc Fq) x) := by
       conv_rhs => rw [← RatFunc.num_div_denom (algebraMap B (RatFunc Fq) x)]
       simp only [hdenom, _root_.map_one, div_one, RatFunc.coePolynomial]
-    -- TODO: generalize and extract as lemmas for `RatFunc`.
-    /- These two proofs are very similar and feel inefficient. TODO : optimize-/
-    have hmul (x y : B) : (algebraMap B (RatFunc Fq) (x * y)).num =
-        (algebraMap B (RatFunc Fq) x).num * (algebraMap B (RatFunc Fq) y).num := by
-          obtain h := RatFunc.num_denom_mul ((algebraMap B (RatFunc Fq)) x) ((algebraMap B (RatFunc Fq)) y)
-          simp_all
-          suffices (((algebraMap B (RatFunc Fq)) x * (algebraMap B (RatFunc Fq)) y).denom = 1) by
-            simp [this]
-          apply Polynomial.Monic.eq_one_of_isUnit (RatFunc.monic_denom _) (isUnit_of_dvd_one _)
-          convert RatFunc.denom_mul_dvd ((algebraMap B (RatFunc Fq)) x) ((algebraMap B (RatFunc Fq)) y)
-          simp [hdenom]
-    have hadd (x y : B) : (algebraMap B (RatFunc Fq) (x + y)).num =
-        (algebraMap B (RatFunc Fq) x).num + (algebraMap B (RatFunc Fq) y).num := by
-      obtain h := RatFunc.num_denom_add ((algebraMap B (RatFunc Fq)) x) ((algebraMap B (RatFunc Fq)) y)
-      simp_all
-      suffices (((algebraMap B (RatFunc Fq)) x + (algebraMap B (RatFunc Fq)) y).denom = 1) by
-        simp [this]
-      apply Polynomial.Monic.eq_one_of_isUnit (RatFunc.monic_denom _) (isUnit_of_dvd_one _)
-      convert RatFunc.denom_add_dvd ((algebraMap B (RatFunc Fq)) x) ((algebraMap B (RatFunc Fq)) y)
-      simp [hdenom]
     set f : B →+* Polynomial Fq := {
       toFun     := fun x ↦ (algebraMap B (RatFunc Fq) x).num
       map_one'  := by simp only [_root_.map_one, RatFunc.num_one]
-      map_mul'  := fun x y ↦ by simp only [hmul]
+      map_mul'  := fun x y ↦ by simpa using RatFunc.mul_num_of_denom_eq_one (hdenom x) (hdenom y)
       map_zero' := by simp only [_root_.map_zero, RatFunc.num_zero]
-      map_add'  := fun x y ↦ by simp only [hadd]
+      map_add'  := fun x y ↦ by simpa using RatFunc.add_num_of_denom_eq_one (hdenom x) (hdenom y)
     } with hf
     use f
     ext x
