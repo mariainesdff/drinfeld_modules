@@ -104,6 +104,7 @@ lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
     have hnum (x : B) : (algebraMap B (RatFunc Fq) x).num = (algebraMap B (RatFunc Fq) x) := by
       conv_rhs => rw [← RatFunc.num_div_denom (algebraMap B (RatFunc Fq) x)]
       simp only [hdenom, _root_.map_one, div_one, RatFunc.coePolynomial]
+    -- TODO: generalize and extract as lemmas for `RatFunc`.
     /- These two proofs are very similar and feel inefficient. TODO : optimize-/
     have hmul (x y : B) : (algebraMap B (RatFunc Fq) (x * y)).num =
         (algebraMap B (RatFunc Fq) x).num * (algebraMap B (RatFunc Fq) y).num := by
@@ -222,7 +223,7 @@ variable (ϕ : DrinfeldModule p k v γ)
 -- This is a lemma about equivalence of valuations; we should postpone the proof until the
 -- refactor of `IsDiscrete` is done.
 -- Goss, Lemma 4.5.1.
-lemma exists_nonzero_rank  :
+lemma exists_nonzero_rank : -- TODO: r should be in ℚ, so we need to rephrase this.
     ∃ (r : ℤ), r ≠ 0 ∧
       ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ r := sorry
 
