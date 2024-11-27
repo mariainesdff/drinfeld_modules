@@ -5,6 +5,7 @@ Authors: Chris Hughes, Johannes Hölzl, Scott Morrison, Jens Wagemaker
 -/
 import Mathlib.Algebra.Algebra.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic
+import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Lift
 /-!
 # Theory of univariate polynomials
 
@@ -74,6 +75,12 @@ instance algebra {F : Type*} [CommSemiring F] [Semiring R] [MulSemiringAction (M
 The set of all `n` such that `X^n` has a non-zero coefficient.
 -/
 def support (p : SkewPolynomial R) : Finset ℕ := SkewMonoidAlgebra.support p
+
+/-X : Should this be our definition of support? -/
+def support2 (p : SkewPolynomial R) : Finset ℕ :=
+  (SkewMonoidAlgebra.support p).map (Multiplicative.toAdd).toEmbedding
+
+theorem support_eq_support2 : support p = support2 p := by simp [support, support2]; aesop
 
 @[simp] lemma support_zero : (0 : SkewPolynomial R).support = ∅ := rfl
 
@@ -287,6 +294,9 @@ lemma coeff_X : coeff (X : SkewPolynomial R) n = if 1 = n then 1 else 0 := coeff
 lemma coeff_X_of_ne_one {n : ℕ} (hn : n ≠ 1) : coeff (X : SkewPolynomial R) n = 0 :=
 by rw [coeff_X, if_neg hn.symm]
 
+@[simp]
+theorem mem_support_iff : n ∈ p.support ↔ p.coeff n ≠ 0 := SkewMonoidAlgebra.mem_support_iff
+
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
 lemma coeff_C : coeff (C a) n = ite (n = 0) a 0 := by
@@ -297,17 +307,20 @@ convert coeff_monomial using 2; simp [eq_comm]
 lemma coeff_C_ne_zero (h : n ≠ 0) : (C a).coeff n = 0 :=
 by rw [coeff_C, if_neg h]
 
-theorem nontrivial.of_polynomial_ne (h : p ≠ q) : Nontrivial R :=
+theorem Nontrivial.of_polynomial_ne (h : p ≠ q) : Nontrivial R :=
 ⟨⟨0, 1, fun h01 : 0 = 1 ↦ h <|
     by rw [← mul_one p, ← mul_one q, ← C_1, ← h01, C_0, mul_zero, mul_zero] ⟩⟩
 
-lemma single_eq_C_mul_X : ∀{n}, monomial n a = C a * X^n
+lemma monomial_eq_C_mul_X_pow : ∀{n}, monomial n a = C a * X ^ n
 | 0     => (mul_one _).symm
 | (n+1) =>
   calc monomial (n + 1) a = monomial n a * X := by rw [X, monomial_mul_monomial,
         iterate_map_one, mul_one]
-    _ = (C a * X^n) * X := by rw [single_eq_C_mul_X]
+    _ = (C a * X^n) * X := by rw [monomial_eq_C_mul_X_pow]
     _ = C a * X^(n+1) := by simp only [pow_add, mul_assoc, pow_one]
+
+theorem C_mul_X_pow_eq_monomial : ∀ {n : ℕ}, C a * X ^ n = monomial n a :=
+  monomial_eq_C_mul_X_pow.symm
 
 @[simp] lemma C_inj : C a = C b ↔ a = b :=
   ⟨fun h => coeff_C_zero.symm.trans (h.symm ▸ coeff_C_zero), congr_arg C⟩
@@ -402,6 +415,20 @@ lemma coeff_sub (p q : SkewPolynomial R) (n : ℕ) : coeff (p - q) n = coeff p n
 @[simp] lemma support_neg {p : SkewPolynomial R} : (-p).support = p.support :=
   SkewMonoidAlgebra.support_neg p
 
+theorem monomial_sub (n : ℕ) : monomial n (a - b) = monomial n a - monomial n b := by
+  rw [sub_eq_add_neg, monomial_add, monomial_neg, sub_eq_add_neg]
+
+theorem C_eq_intCast (n : ℤ) : C (n : R) = n := by simp
+
+@[deprecated (since := "2024-04-17")]
+alias C_eq_int_cast := C_eq_intCast
+
+theorem C_neg : C (-a) = -C a :=
+  RingHom.map_neg C a
+
+theorem C_sub : C (a - b) = C a - C b :=
+  RingHom.map_sub C a b
+
 end Ring
 
 section NonzeroSemiring
@@ -415,6 +442,88 @@ lemma X_ne_zero : (X : SkewPolynomial R) ≠ 0 :=
 
 end NonzeroSemiring
 
+section erase
+
+variable [Semiring R]
+
+/-- `erase p n` is the polynomial `p` in which the `X^n` term has been erased. -/
+def erase (n : ℕ) (p :  SkewPolynomial R) : SkewPolynomial R :=
+  SkewMonoidAlgebra.erase (ofAdd n) p
+
+@[simp]
+theorem support_erase (p : SkewPolynomial R) (n : ℕ) :
+    support (p.erase n) = (support p).erase (ofAdd n) := by
+  simp only [support, erase, SkewMonoidAlgebra.support_erase]
+
+theorem monomial_add_erase (p : SkewPolynomial R) (n : ℕ) :
+    monomial n (coeff p n) + p.erase n = p := by
+  simp only [support, coeff, monomial_def, erase, lsingle]
+  rw [SkewMonoidAlgebra.single_add_erase]
+
+theorem coeff_erase (p : SkewPolynomial R) (n i : ℕ) :
+    (p.erase n).coeff i = if i = n then 0 else p.coeff i := by
+  exact ite_congr rfl (fun _ => rfl) (fun _ => rfl)
+
+@[simp]
+theorem erase_zero (n : ℕ) : (0 : SkewPolynomial R).erase n = 0 := by
+  simp [erase]
+
+@[simp]
+theorem erase_monomial {n : ℕ} {a : R} : erase n (monomial n a) = 0 := by
+  simp [erase, monomial_def]
+
+@[simp]
+theorem erase_same (p : SkewPolynomial R) (n : ℕ) : coeff (p.erase n) n = 0 := by simp [coeff_erase]
+
+@[simp]
+theorem erase_ne (p : SkewPolynomial R) (n i : ℕ) (h : i ≠ n) : coeff (p.erase n) i = coeff p i := by
+  simp [coeff_erase, h]
+
+end erase
+
+section update
+
+variable [Semiring R]
+
+/-- Replace the coefficient of a `p : SkewPolynomial R` at a given degree `n : ℕ`
+by a given value `a : R`. If `a = 0`, this is equal to `p.erase n`
+If `p.natDegree < n` and `a ≠ 0`, this increases the degree to `n`. -/
+def update (p : SkewPolynomial R) (n : ℕ) (a : R) : SkewPolynomial R :=
+  SkewMonoidAlgebra.update p (ofAdd n) a
+
+theorem coeff_update (p : SkewPolynomial R) (n : ℕ) (a : R) :
+    (p.update n a).coeff = Function.update p.coeff (ofAdd n) a :=
+  SkewMonoidAlgebra.coeff_update _ _ _
+
+theorem coeff_update_apply (p : SkewPolynomial R) (n : ℕ) (a : R) (i : ℕ) :
+    (p.update n a).coeff i = if i = n then a else p.coeff i :=
+  SkewMonoidAlgebra.coeff_update_apply _ _ _ _
+
+@[simp]
+theorem coeff_update_same (p : SkewPolynomial R) (n : ℕ) (a : R) : (p.update n a).coeff n = a := by
+  rw [p.coeff_update_apply, if_pos rfl]
+
+theorem coeff_update_ne (p : SkewPolynomial R) {n : ℕ} (a : R) {i : ℕ} (h : i ≠ n) :
+    (p.update n a).coeff i = p.coeff i := by rw [p.coeff_update_apply, if_neg h]
+
+@[simp]
+theorem update_zero_eq_erase (p : SkewPolynomial R) (n : ℕ) : p.update n 0 = p.erase n := by
+  ext
+  rw [coeff_update_apply, coeff_erase]
+
+theorem support_update (p : SkewPolynomial R) (n : ℕ) (a : R) [DecidableEq R] :
+    support (p.update n a) = if a = 0 then p.support.erase n else insert n p.support :=
+  SkewMonoidAlgebra.support_update _ _ _
+
+theorem support_update_zero (p : SkewPolynomial R) (n : ℕ) :
+    support (p.update n 0) = p.support.erase (ofAdd n) := by
+  simp
+
+theorem support_update_ne_zero (p : SkewPolynomial R) (n : ℕ) {a : R} (ha : a ≠ 0) :
+    support (p.update n a) = insert n p.support := by classical rw [support_update, if_neg ha]
+
+
+end update
 /-
 X: I don't think we need this.
 ------

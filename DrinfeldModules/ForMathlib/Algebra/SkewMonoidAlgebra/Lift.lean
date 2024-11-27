@@ -233,13 +233,13 @@ end domCongr
 
 section erase
 
-variable {M α : Type*}
+variable {M α : Type*} [AddCommMonoid M]
 
 /--
 `erase a f` is the finitely supported function equal to `f` except at `a` where it is equal to `0`.
 If `a` is not in the support of `f` then `erase a f = f`.
 -/
-def erase [AddCommMonoid M] (a : α) (f : SkewMonoidAlgebra M α) : SkewMonoidAlgebra M α where
+def erase (a : α) (f : SkewMonoidAlgebra M α) : SkewMonoidAlgebra M α where
   toFinsupp :=
     ⟨ haveI := Classical.decEq α
       f.support.erase a,
@@ -253,24 +253,55 @@ def erase [AddCommMonoid M] (a : α) (f : SkewMonoidAlgebra M α) : SkewMonoidAl
       · exact and_iff_right h⟩
 
 @[simp]
-theorem toFinsupp_erase [AddCommMonoid M] (f : SkewMonoidAlgebra M α) (a : α) :
+theorem toFinsupp_erase (f : SkewMonoidAlgebra M α) (a : α) :
     (f.erase a).toFinsupp = f.toFinsupp.erase a := rfl
 
 @[simp]
-theorem support_erase [AddCommMonoid M] [DecidableEq α] {a : α} {f : SkewMonoidAlgebra M α} :
+theorem support_erase [DecidableEq α] {a : α} {f : SkewMonoidAlgebra M α} :
     (f.erase a).support = f.support.erase a := by
   rcases f with ⟨⟩
   ext
   simp only [support, erase, Finsupp.support_erase, Finset.mem_erase, Finsupp.mem_support_iff]
 
-theorem single_add_erase [AddCommMonoid M] (a : α) (f : SkewMonoidAlgebra M α) :
+@[simp]
+theorem erase_same [DecidableEq α] {f : SkewMonoidAlgebra M α} :
+    (f.erase a).coeff a = 0 := by
+  rcases f with ⟨⟩
+  simp [erase, toFinsupp_erase]
+
+@[simp]
+theorem erase_ne {a a' : α} [DecidableEq α]
+    {f : SkewMonoidAlgebra M α} (h : a' ≠ a) : (f.erase a).coeff a' = f.coeff a' := by
+  rcases f with ⟨⟩
+  simp [erase, toFinsupp_erase, h]
+
+@[simp]
+theorem erase_single [DecidableEq α] {a : α} {b : M} :
+    erase a (single a b) = 0 := by
+  ext s; by_cases hs : s = a
+  · rw [hs, erase_same]
+    rfl
+  · rw [erase_ne hs]
+    simp_all [eq_comm, coeff_single]
+
+@[simp]
+theorem coeff_erase [DecidableEq α] (f : SkewMonoidAlgebra M α) (a a' : α) :
+    (f.erase a).coeff a' = if a' = a then 0 else f.coeff a' := by
+  exact ite_congr rfl (fun _ => rfl) (fun _ => rfl)
+
+@[simp]
+theorem erase_zero [DecidableEq α] {a : α} :
+    erase a (0 : SkewMonoidAlgebra M α) = 0 := by
+  classical rw [← support_eq_empty, support_erase, support_zero, Finset.erase_empty]
+
+theorem single_add_erase (a : α) (f : SkewMonoidAlgebra M α) :
     single a (f.coeff a) + f.erase a = f := by
   apply toFinsupp_injective
   simp only [single, ← toFinsupp_apply, toFinsupp_add, toFinsupp_erase]
   rw [Finsupp.single_add_erase]
 
 @[elab_as_elim]
-theorem induction [AddCommMonoid M] {p : SkewMonoidAlgebra M α → Prop}
+theorem induction {p : SkewMonoidAlgebra M α → Prop}
     (f : SkewMonoidAlgebra M α) (h0 : p 0)
     (ha : ∀ (a b) (f : SkewMonoidAlgebra M α), a ∉ f.support → b ≠ 0 → p f → p (single a b + f)) :
     p f :=
@@ -312,6 +343,87 @@ theorem equivariantOfLinearOfComm_apply [SMulCommClass G k k] (v : V) :
   rfl
 
 end erase
+
+section update
+/- Note: this is needed for the [DecidableEq], is there a better way? -/
+--open scoped Classical
+
+variable {M α : Type*} [AddCommMonoid M]
+
+/-- Replace the value of a `α →₀ M` at a given point `a : α` by a given value `b : M`.
+If `b = 0`, this amounts to removing `a` from the `Finsupp.support`.
+Otherwise, if `a` was not in the `Finsupp.support`, it is added to it.
+
+This is the finitely-supported version of `Function.update`. -/
+def update (f : SkewMonoidAlgebra M α) (a : α) (b : M) : SkewMonoidAlgebra M α where
+  toFinsupp :=
+  ⟨by
+      haveI := Classical.decEq α; haveI := Classical.decEq M
+      exact if b = 0 then f.support.erase a else insert a f.support,
+      haveI := Classical.decEq α
+      Function.update f.toFinsupp a b, by
+      classical
+      intro a1
+      rw [Function.update]
+      simp only [eq_rec_constant, dite_eq_ite, ne_eq]
+      split_ifs with hb ha ha <;>
+        try simp only [*, not_false_iff, iff_true, not_true, iff_false]
+      · rw [Finset.mem_erase]
+        simp
+      · rw [Finset.mem_erase]
+        aesop
+      · rw [Finset.mem_insert]
+        simp [ha]
+      · rw [Finset.mem_insert]
+        aesop⟩
+
+@[simp]
+theorem toFinsupp_update (f : SkewMonoidAlgebra M α) (a : α) (b : M) :
+    (f.update a b).toFinsupp = f.toFinsupp.update a b := rfl
+
+@[simp]
+theorem update_self (f : SkewMonoidAlgebra M α) (a : α) : f.update a (f.coeff a) = f := by
+  rcases f with ⟨f⟩
+  apply toFinsupp_injective
+  simp
+
+@[simp]
+theorem zero_update (a : α) (b : M) : update 0 a b = single a b := by
+  apply toFinsupp_injective
+  simp
+
+theorem support_update [DecidableEq α] [DecidableEq M] (f : SkewMonoidAlgebra M α) (a : α) (b : M) :
+    support (f.update a b) = if b = 0 then f.support.erase a else insert a f.support := by
+  classical
+  dsimp only [update]
+  simp only [support_ofFinsupp]
+  congr!
+
+theorem coeff_update [DecidableEq α] (f : SkewMonoidAlgebra M α) (a : α) (b : M) :
+    (f.update a b).coeff = Function.update f.coeff a b := by
+  simp [coeff, update, Function.update_apply]
+  congr!
+
+theorem coeff_update_apply [DecidableEq α] (f : SkewMonoidAlgebra M α) (a a' : α) (b : M) :
+    (f.update a b).coeff a' = if a' = a then b else f.coeff a' := by
+  rw [coeff_update, Function.update_apply]
+
+@[simp]
+theorem coeff_update_same [DecidableEq α] (f : SkewMonoidAlgebra M α) (a : α) (b : M) :
+     (f.update a b).coeff a = b := by
+  rw [f.coeff_update_apply, if_pos rfl]
+
+theorem coeff_update_ne [DecidableEq α] (f : SkewMonoidAlgebra M α)
+    (a a' : α) (b : M) (h : a' ≠ a) :
+    (f.update a b).coeff a' = f.coeff a' := by rw [f.coeff_update_apply, if_neg h]
+
+@[simp]
+theorem update_zero_eq_erase [DecidableEq α] (f : SkewMonoidAlgebra M α) (a : α) :
+    f.update a 0 = f.erase a := by
+  ext
+  simp [coeff_update_apply, coeff_erase]
+
+end update
 
 section Submodule
 

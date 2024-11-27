@@ -8,6 +8,8 @@ import Mathlib.Algebra.Algebra.NonUnitalHom
 import Mathlib.Data.Finsupp.Basic
 import Mathlib.LinearAlgebra.FreeModule.Basic
 import Mathlib.Logic.Function.Basic
+import Mathlib.Algebra.Group.Pointwise.Finset.Basic -- Note: this is needed for the support
+
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -491,6 +493,12 @@ theorem sum_congr {f : SkewMonoidAlgebra k G} {M : Type*} [AddCommMonoid M] {g1 
     f.sum g1 = f.sum g2 :=
   Finset.sum_congr rfl h
 
+theorem support_sum {k' G' : Type*} [DecidableEq G'] [AddCommMonoid k'] {f : SkewMonoidAlgebra k G}
+    {g : G → k → SkewMonoidAlgebra k' G'} :
+    (f.sum g).support ⊆ f.support.biUnion fun a => (g a (f.coeff a)).support := by
+  simp_rw [support, toFinsupp_sum']
+  apply Finsupp.support_sum
+
 end sum
 
 section mapDomain
@@ -887,6 +895,23 @@ theorem coeff_mul [DecidableEq G] [Monoid G] [MulSemiringAction G k] (f g : Skew
   rw [coeff_sum]; congr; ext
   exact coeff_single
 
+/-Note : This might need to be moved to a `support` file like for `MonoidAlgebra`-/
+section support_mul
+
+variable [Monoid G] [MulSemiringAction G k]
+
+open scoped Pointwise
+
+open Finset Finsupp in
+theorem support_mul [DecidableEq G] (a b : SkewMonoidAlgebra k G) :
+    (a * b).support ⊆ a.support * b.support := by
+  rw [mul_def]
+  exact support_sum.trans <| biUnion_subset.2 fun _x hx ↦
+    support_sum.trans <| biUnion_subset.2 fun _y hy ↦
+      support_single_subset.trans <| singleton_subset_iff.2 <| mem_image₂_of_mem hx hy
+
+end support_mul
+
 open BigOperators
 
 theorem coeff_mul_antidiagonal [Monoid G] (f g : SkewMonoidAlgebra k G) [MulSemiringAction G k]
@@ -964,8 +989,7 @@ def of [Monoid G] [MulSemiringAction G k] : G →* SkewMonoidAlgebra k G where
 
 
 @[simp]
-lemma of_apply [inst : Monoid G]
-    [inst : MulSemiringAction G k] (a : G) : (of k G) a = single a 1 := by
+lemma of_apply [Monoid G] [MulSemiringAction G k] (a : G) : (of k G) a = single a 1 := by
   simp only [of, MonoidHom.coe_mk, OneHom.coe_mk]
 
 theorem smul_of [Monoid G] [MulSemiringAction G k] (g : G) (r : k) : r • of k G g = single g r := by
