@@ -292,8 +292,9 @@ theorem valuation_case_le_1_eq_π_pow  (p : F[X]) (hp : p ≠ 0) :
       exact antisymm (Polynomial.valuation_le_one_of_valuation_X_le_one h hle _) hnπ
     contradiction
   simp_rw [_root_.map_mul]; nth_rw 3 [← one_mul 1]; rw [mul_comm]
-  exact mul_lt_mul_of_lt_of_le₀ (Polynomial.valuation_le_one_of_valuation_X_le_one h hle _)
-    one_ne_zero hπ.1
+  exact mul_lt_mul_of_le_of_lt_of_nonneg_of_pos
+    (Polynomial.valuation_le_one_of_valuation_X_le_one h hle _) hπ.1 (WithZero.zero_le _)
+    zero_lt_one
 
 /- The `generalize` can be removed; they are only there to make the proof state readable. -/
 theorem π_val [vDisc : IsDiscrete v] :
@@ -360,13 +361,13 @@ open RatFunc Valuation FunctionField
 
 /- Renamed. It can be PR'd to Mathlib.FieldTheory.RatFunc.Degree -/
 @[simp]
-lemma Ratfunc.intDegree_inv {Fq : Type*} [Field Fq] {x : RatFunc Fq} (hx : x ≠ 0) :
+lemma RatFunc.intDegree_inv {Fq : Type*} [Field Fq] {x : RatFunc Fq} (hx : x ≠ 0) :
     intDegree (x⁻¹) = - intDegree (x) := by
   rw [eq_neg_iff_add_eq_zero, ← intDegree_mul]
   field_simp
   all_goals simp only [ne_eq, inv_ne_zero hx, hx, not_false_eq_true]
 
-theorem FunctionField.inftyValuation_ne_adic {Fq : Type*} [Field Fq] [DecidableEq (RatFunc Fq)]
+theorem RatFunc.inftyValuation_ne_adic {Fq : Type*} [Field Fq] [DecidableEq (RatFunc Fq)]
     (v : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)) :
     v.valuation ≠ inftyValuation Fq := by
   simp only [ne_eq, Valuation.ext_iff]
@@ -375,6 +376,12 @@ theorem FunctionField.inftyValuation_ne_adic {Fq : Type*} [Field Fq] [DecidableE
   apply ne_of_lt
   apply lt_of_le_of_lt (IsDedekindDomain.HeightOneSpectrum.valuation_le_one v Polynomial.X)
   simp [← ofAdd_zero]
+
+-- TODO
+theorem RatFunc.adicValuation_not_isEquiv_infty_valuation {Fq : Type*} [Field Fq]
+    [DecidableEq (RatFunc Fq)] (v : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)) :
+    ¬ v.valuation.IsEquiv (inftyValuation Fq) := by
+  sorry
 
 lemma FunctionField.inftyValuation.X_pow (Fq : Type*) [Field Fq] [DecidableEq (RatFunc Fq)]
     (m : ℤ) : FunctionField.inftyValuationDef Fq (RatFunc.X^m) = ↑(ofAdd m) := by
@@ -401,7 +408,7 @@ theorem valuation_case_gt_1_eq_X_pow (h : ∀ a : F, a ≠ 0 → v (algebraMap F
     NoZeroSMulDivisors.algebraMap_eq_zero_iff, inv_eq_zero, or_false, _root_.map_mul, map_inv₀]
   rw [intDegree_mul (by aesop) (by aesop)]
   simp_all only [intDegree_polynomial, ne_eq, NoZeroSMulDivisors.algebraMap_eq_zero_iff,
-  not_false_eq_true, Ratfunc.intDegree_inv]
+  not_false_eq_true, RatFunc.intDegree_inv]
   rw_mod_cast [zpow_add₀ (by aesop), Polynomial.valuation_eq_valuation_X_pow_natDegree hpos h hf,
     zpow_neg, Polynomial.valuation_eq_valuation_X_pow_natDegree hpos h hne0]
 

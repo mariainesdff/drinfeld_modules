@@ -1,5 +1,7 @@
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
+import Mathlib.Algebra.Order.GroupWithZero.Unbundled
+import Mathlib.NumberTheory.ClassNumber.Finite
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -8,7 +10,7 @@ noncomputable section
 /- TODO : probably PR this.-/
 section RatFunc
 
-variable {K : Type*} [Field K] {x y : RatFunc K}
+variable {K : Type} [Field K] {x y : RatFunc K}
 
 theorem RatFunc.mul_denom_eq_one  (hxd : x.denom = 1) (hyd : y.denom = 1) :
     (x * y).denom = 1 := by
@@ -36,37 +38,40 @@ open Function Multiplicative Set Valuation
 
 section CoeffRing
 
-variable (Fq : Type*) [Field Fq] [Fintype Fq] (F : Type*) [Field F] [Algebra (RatFunc Fq) F]
+variable (Fq : Type) [Field Fq] [Fintype Fq] (F : Type) [Field F] [Algebra (RatFunc Fq) F]
   [FunctionField Fq F] (v : Valuation F ℤₘ₀)
 
-def coeffRing [IsDiscrete v] : Subring F where
-  carrier   := {x : F | ∀ (w : Valuation F ℤₘ₀) (_ : w.IsDiscrete) (_ : w ≠ v), w x ≤ 1}
+def coeffRing : Subring F where
+  carrier   := {x : F | ∀ (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w x ≤ 1}
   mul_mem'  := fun hx hy ↦ by
     simp only [ne_eq, mem_setOf_eq, _root_.map_mul] at hx hy ⊢
-    exact fun w hwdis hwv ↦ mul_le_one₀ (hx w hwdis hwv) (WithZero.zero_le _) (hy w hwdis hwv)
+    sorry 
+    --exact fun w hwdis hwv ↦ mul_le_one₀ (hx w hwdis hwv) (WithZero.zero_le _) (hy w hwdis hwv)
   one_mem'  := by simp only [ne_eq, mem_setOf_eq, _root_.map_one, le_refl, implies_true]
-  add_mem'  := fun ha hb w hw hwv ↦ le_trans (map_add w _ _) (max_le (ha w hw hwv) (hb w hw hwv))
+  add_mem'  := sorry
+    --fun ha hb w hw hwv ↦ le_trans (map_add w _ _) (max_le (ha w hw hwv) (hb w hw hwv))
   zero_mem' := by simp only [ne_eq, mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
   neg_mem'  := by simp only [ne_eq, mem_setOf_eq, Valuation.map_neg, imp_self, implies_true]
 
 -- Q : Is this the right universal property?
-class IsCoeffRing [IsDiscrete v] (A : Type*) [CommRing A] [Algebra A F] : Prop where
+class IsCoeffRing (A : Type) [CommRing A] [Algebra A F] : Prop where
   /- Regularity condition. -/
-  reg : ∀ (x : A) (w : Valuation F ℤₘ₀) (_ : w.IsDiscrete) (_ : w ≠ v), w (algebraMap A F x) ≤ 1
+  reg : ∀ (x : A) (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w (algebraMap A F x) ≤ 1
   /- Universal condition. -/
-  univ : ∀ (B : Type*) [CommRing B] [Algebra B F],
-    (∀ (x : B) (w : Valuation F ℤₘ₀) (_ : w.IsDiscrete) (_ : w ≠ v), w (algebraMap B F x) ≤ 1) →
+  univ : ∀ (B : Type) [CommRing B] [Algebra B F],
+    (∀ (x : B) (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w (algebraMap B F x) ≤ 1) →
     ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
+
 
 /-
 X: Should we ask for  `Algebra B A` instead?
 -/
 
-lemma IsCoeffRing.exists_nontrivial [IsDiscrete v] (A : Type*) [CommRing A] [Algebra A F]
+lemma IsCoeffRing.exists_nontrivial [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F]
     [IsCoeffRing F v A] :
     ∃ a : A, v (algebraMap A F a) ≠ 0 ∧ v (algebraMap A F a) ≠ 1 := sorry
 
-lemma coeffRing_isCoeffRing [IsDiscrete v] : IsCoeffRing F v (coeffRing F v) where
+lemma coeffRing_isCoeffRing : IsCoeffRing F v (coeffRing F v) where
   reg  := by
     rintro ⟨x, hx⟩ w hw hwv
     simp only [coeffRing, ne_eq, ← Subring.mem_carrier, mem_setOf_eq] at hx
@@ -74,6 +79,109 @@ lemma coeffRing_isCoeffRing [IsDiscrete v] : IsCoeffRing F v (coeffRing F v) whe
   univ := fun B _ _ hB ↦ by
     use RingHom.codRestrict (algebraMap B F) (coeffRing F v) hB; rfl
 
+
+section ClassGroup
+
+variable {F}
+
+def foo' [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [hA : IsCoeffRing F v A] : 
+    A →+* (coeffRing F v) := 
+  RingHom.codRestrict (algebraMap A F) (coeffRing F v) hA.1
+
+def foo [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [IsCoeffRing F v A] : 
+    A ≃+* (coeffRing F v) := by
+  refine RingEquiv.ofBijective (foo' v A) ?_
+  rw [Bijective]
+  constructor
+  · rw [RingHom.injective_iff_ker_eq_bot]
+    rw [RingHom.ker_eq_bot_iff_eq_zero (foo' v A)]
+    intro a ha
+    simp only [foo'] at ha
+    sorry
+  · sorry
+
+
+def w : Valuation (RatFunc Fq) ℤₘ₀ where
+  toFun := fun f ↦ v (algebraMap (RatFunc Fq) F f)
+  map_zero'       := sorry
+  map_one'        := sorry
+  map_mul'        := sorry
+  map_add_le_max' := sorry
+
+omit [Fintype Fq] [FunctionField Fq F] in
+lemma w_def (f : RatFunc Fq) : w Fq v f = v (algebraMap (RatFunc Fq) F f) := rfl
+
+-- This is isomorphic to Fq[t]
+def R_aux : Subring (RatFunc Fq) := coeffRing (RatFunc Fq) (w Fq v)
+
+
+instance : IsDomain (coeffRing F v) := sorry
+
+open Classical
+
+-- NOTE: I have changed `Type*` to `Type` because of problems with universes (TODO: revert)
+
+--attribute [-instance] SubsemiringClass.toCommSemiring Subring.toCommRing
+
+-- Get inspiration from `Polynomial.instEuclideanDomain`
+instance : EuclideanDomain ↥(R_aux Fq v) := 
+{(inferInstance : CommRing ↥(R_aux Fq v)) with
+  quotient := sorry
+  remainder := sorry
+  quotient_zero := sorry
+  quotient_mul_add_remainder_eq := sorry
+  r := sorry
+  r_wellFounded := sorry
+  remainder_lt := sorry
+  mul_left_not_lt := sorry}
+
+instance inst_algebra : Algebra (R_aux Fq v) (coeffRing F v) := by
+  apply RingHom.toAlgebra
+  refine RingHom.codRestrict ((algebraMap (RatFunc Fq) F).comp (Subring.subtype (R_aux Fq v)))
+   (coeffRing F v) ?_
+  intro x v' hv'
+  have hn : ¬(w Fq v').IsEquiv (w Fq v) := by
+    -- by uniqueness of valuation extensions
+    sorry --TODO
+  exact (coeffRing_isCoeffRing (RatFunc Fq) (w Fq v)).1 x (w Fq v') hn
+
+instance : Infinite ↥(R_aux Fq v) := sorry
+
+--instance : IsPrincipalIdealRing (R_aux Fq v) := sorry
+
+instance : IsDedekindDomain ↥(coeffRing F v) := sorry
+
+instance inst : Algebra.IsAlgebraic (R_aux Fq v) (coeffRing F v) := sorry
+
+def classGroup_equiv_of_ringEquiv {R S : Type} [CommRing R] [IsDomain R] [CommRing S] 
+    [IsDomain S] :
+    ClassGroup R ≃* ClassGroup S := 
+  sorry
+
+-- w' is an AbsoluteValue version of w
+-- Need to find how to define the basis.
+def fintype_classGroup' {ι : Type*} [DecidableEq ι] [Fintype ι] 
+  (bS : Basis ι (R_aux Fq v) (coeffRing F v))
+  (w' : AbsoluteValue ↥(R_aux Fq v) ℤ) :
+    Fintype (ClassGroup (coeffRing F v)) := by
+  classical
+  have hw' : AbsoluteValue.IsAdmissible w' := sorry 
+  -- I am not sure how hard this will be.
+  exact ClassGroup.fintypeOfAdmissibleOfAlgebraic  bS hw'
+
+--TODO: add `[IsDomain A]` everywhere.
+-- This should be immediate from the two previous defs.
+def fintype_classGroup [IsDiscrete v] (A : Type) [CommRing A] [IsDomain A]
+    [Algebra A F] [IsCoeffRing F v A] :
+  Fintype (ClassGroup A) := sorry
+
+  
+
+--  {A : Type} [CommRing A] [Algebra A F] [IsCoeffRing F v A]
+
+end ClassGroup
+
+--TODO: move
 instance [DecidableEq (RatFunc Fq)] : IsDiscrete (FunctionField.inftyValuation Fq) where
 /- TODO : Can we optimize this?-/ -- Yes, you can use isDiscreteOfExistsUniformizer.
   surj := by
@@ -91,10 +199,10 @@ open Polynomial
 
 /- TODO: Think about name -/
 open IsDedekindDomain.HeightOneSpectrum in
-lemma coeffRing_univ_denom (B : Type*) [CommRing B] [Algebra B (RatFunc Fq)]
+lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc Fq)]
     [DecidableEq (RatFunc Fq)]
-    (hB : ∀ (x : B) (w : Valuation (RatFunc Fq) ℤₘ₀) (_ : w.IsDiscrete)
-      (_ : w ≠ FunctionField.inftyValuation Fq), w (algebraMap B (RatFunc Fq) x) ≤ 1) :
+    (hB : ∀ (x : B) (w : Valuation (RatFunc Fq) ℤₘ₀) 
+      (_ : ¬ w.IsEquiv (FunctionField.inftyValuation Fq)), w (algebraMap B (RatFunc Fq) x) ≤ 1) :
     ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
   revert hB
   contrapose!
@@ -106,7 +214,8 @@ lemma coeffRing_univ_denom (B : Type*) [CommRing B] [Algebra B (RatFunc Fq)]
     (mt (fun hb ↦ (Monic.eq_one_of_isUnit (RatFunc.monic_denom _) hb)) hb) hb0
   set mp := of_irreducible hpi
   use mp.valuation
-  refine ⟨?_, FunctionField.inftyValuation_ne_adic mp, ?_⟩
+  sorry
+  /- refine ⟨?_, FunctionField.inftyValuation_ne_adic mp, ?_⟩
   · sorry -- This is done in local fields, I am pretty sure
   · rw [← RatFunc.num_div_denom ((algebraMap B (RatFunc Fq)) b), Valuation.map_div,
       div_eq_mul_inv]
@@ -118,14 +227,13 @@ lemma coeffRing_univ_denom (B : Type*) [CommRing B] [Algebra B (RatFunc Fq)]
     rw [eq_of_le_of_le (valuation_le_one mp _) this, one_mul,
       one_lt_inv₀ (by simp [Valuation.pos_iff, hb0]), valuation_lt_one_iff_dvd,
       of_irreducible_asIdeal, span_singleton_dvd_span_singleton_iff_dvd]
-    exact hpdvd
+    exact hpdvd -/
 
 lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
-  IsCoeffRing (RatFunc Fq) (FunctionField.inftyValuation Fq) (Polynomial Fq) where
-  reg p w hw hwv :=
-    by
-    obtain ⟨u, rfl⟩ := RatFunc.OstrowskiFqT_regular _ hwv
-    exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one u p
+    IsCoeffRing (RatFunc Fq) (FunctionField.inftyValuation Fq) (Polynomial Fq) where
+  reg p w hw hwv := by
+   sorry/-  obtain ⟨u, rfl⟩ := RatFunc.OstrowskiFqT_regular _ hwv
+    exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one u p -/
   univ B _ _ hB := by
     have hdenom : ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := coeffRing_univ_denom _ _ hB
     have hnum (x : B) : (algebraMap B (RatFunc Fq) x).num = (algebraMap B (RatFunc Fq) x) := by
@@ -150,10 +258,10 @@ section SkewPolynomial
 
 open Multiplicative Valuation
 
-class RingFrobData (R : Type*) (p k : outParam ℕ) where
+class RingFrobData (R : Type) (p k : outParam ℕ) where
 
 -- The fact that `Fq` and `F` live in `Type` is forced by Mathlib
-variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
+variable (R : Type) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
   (v : Valuation F ℤₘ₀) [IsDiscrete v] /- (hv : ∃ r : F, v r ≠ 0 ∧ v r ≠ 1) -/
@@ -190,7 +298,7 @@ section DrinfeldModule
 
 open SkewPolynomial
 
-variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
+variable (R : Type) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
   (v : Valuation F ℤₘ₀) [IsDiscrete v] [Algebra Fq R]
@@ -203,14 +311,14 @@ variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [
 variable {R} {F}
 
 @[ext]
-structure DrinfeldModule {A : Type*} [CommRing A] [Algebra A F] [IsCoeffRing F v A]
+structure DrinfeldModule {A : Type} [CommRing A] [Algebra A F] [IsCoeffRing F v A]
     (γ : A →+* R) extends A →+* (SkewPolynomial R) where
   derivative : (coeff · 0).comp toFun = γ
   nontrivial : toFun ≠ C.comp γ
 
 namespace DrinfeldModule
 
-variable {A : Type*} [CommRing A] [Algebra A F] [IsCoeffRing F v A] {γ : A →+* R}
+variable {A : Type} [CommRing A] [Algebra A F] [IsCoeffRing F v A] {γ : A →+* R}
 
 variable {p k v}
 
@@ -226,22 +334,76 @@ section Rank
 
 variable (ϕ : DrinfeldModule p k v γ)
 
+-- Should we have this?
+/- def _root_.SkewPolynomial.valuation [Nontrivial R] [DecidableEq (SkewPolynomial R)] : 
+  Valuation (SkewPolynomial R) ℤₘ₀ where
+  toFun := fun P ↦ if P = 0 then 0 else ((ofAdd (- P.natDegree : ℤ) : Multiplicative ℤ) : ℤₘ₀)
+  map_zero' := by simp only [↓reduceIte]
+  map_one'  := by 
+    simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
+    sorry -- Finish when properties of degree are available
+  map_mul'  := sorry
+  map_add_le_max' := sorry -/
+
+-- I am not sure that using `Valuation.IsEquiv` is the best strategy; we would need to define
+-- these...
+variable (A)
+
+def deg_tau_valuation [Nontrivial A] [DecidableEq A] : 
+    Valuation A ℤₘ₀ where
+  toFun := fun a ↦ if a = 0 then 0 else 
+    ((ofAdd (- (ϕ.toFun a).natDegree : ℤ) : Multiplicative ℤ) : ℤₘ₀)
+  map_zero' := by simp only [↓reduceIte]
+  map_one'  := by 
+    simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
+    sorry -- Finish when properties of degree are available
+  map_mul'  := sorry
+  map_add_le_max' := sorry
+
+variable (v)
+def deg_valuation [Nontrivial A] [DecidableEq A] : 
+    Valuation A ℤₘ₀ where
+  toFun := fun a ↦ v (algebraMap A F a)
+  map_zero' := by simp only [_root_.map_zero]
+  map_one'  := by simp only [_root_.map_one]
+  map_mul'  := by simp only [_root_.map_mul, implies_true]
+  map_add_le_max' := by simp only [_root_.map_add, le_sup_iff, map_add', implies_true]
+
+lemma deg_tau_valuation_equiv_deg_valuation [Nontrivial A] [DecidableEq A] :
+  (deg_tau_valuation A ϕ).IsEquiv (deg_valuation v A) := sorry
+
+lemma _root_.Valuation.IsEquiv_iff (v w : Valuation R ℤₘ₀) :
+    v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧ ∀ (r : R), v r^d = w r ^ n := by
+  rw [Valuation.IsEquiv]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · sorry -- TODO
+  · obtain ⟨n, d, hn0, hd0, h⟩ := h
+    intro r s
+    have hv : v r ≤ v s ↔ (v r)^d ≤ (v s)^d := by
+      rw [pow_le_pow_iff_left₀ (WithZero.zero_le _) (WithZero.zero_le _) hd0]  
+    have hw : w r ≤ w s ↔ (w r)^n ≤ (w s)^n := sorry
+    rw [hv, hw, h r, h s]
+
+variable {A v}
+
 -- We need API for degrees of skew polynomials.
 -- This is a lemma about equivalence of valuations; we should postpone the proof until the
 -- refactor of `IsDiscrete` is done.
 -- Goss, Lemma 4.5.1.
 lemma exists_nonzero_rank : -- TODO: r should be in ℚ, so we need to rephrase this.
-    ∃ (r : ℤ), r ≠ 0 ∧
-      ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ r := sorry
+    ∃ (n : ℤ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧ 
+      ∀ (a : A), (ofAdd (- (ϕ.toFun a).natDegree : ℤ))^d = v (algebraMap A F a) ^ n := sorry
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
       ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ r := by
-  obtain ⟨r, hr0, hrA⟩ := exists_nonzero_rank ϕ
-  have hrpos : 0 < r := sorry -- Goss, Proposition 4.5.3.
-  use r.toNat, Int.lt_toNat.mpr hrpos
-  simp only [hrA, ← zpow_natCast, Int.toNat_of_nonneg (le_of_lt hrpos), implies_true]
+  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank ϕ
+  have hd1 : d = 1 := sorry -- Goss, Proposition 4.5.3.
+  have hnpos : 0 < n  := sorry -- Goss, Proposition 4.5.3.
+  use n.toNat, Int.lt_toNat.mpr hnpos
+  simp only [hd1, pow_one] at hndA
+  simp only [hndA, ← zpow_natCast, Int.toNat_of_nonneg (le_of_lt hnpos), implies_true]
 
 /-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
   in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a)`, where `addv` denotes the additive
