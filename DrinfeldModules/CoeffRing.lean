@@ -183,17 +183,16 @@ lemma exists_pole : ∃ (x : F), x ∈ coeffRing F v ∧ v x > 1 := sorry
 
 open IntermediateField
 
--- This is isomorphic to Fq[t]
-def R_aux : Subalgebra (RatFunc Fq) F := Algebra.adjoin (RatFunc Fq) {(exists_pole v).choose}
+variable [Algebra Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
+-- This is isomorphic to Fq[t]
+def R_aux : Subalgebra Fq F := Algebra.adjoin Fq {(exists_pole v).choose}
+
+-- TODO: move
 def RingEquiv.ofInjective {R S : Type*} [Ring R] [Ring S]
     {f : R →+* S} (hf : Function.Injective f) :
     R ≃+* ↥f.range :=
   RingEquiv.ofLeftInverse (hf.hasLeftInverse.choose_spec)
-
-lemma val_le_one_of_not_isEquiv (x : (R_aux Fq v)) {v' : Valuation F ℤₘ₀} (hv' : ¬v'.IsEquiv v) :
-    v' ((R_aux Fq v).val.toRingHom x) ≤ 1 :=
-  sorry
 
 def Polynomial.ringEquiv_adjoinSingleton (R : Type*) {A : Type*} [CommRing R] [Ring A]
     [Algebra R A](hinj : Injective (algebraMap R A)) (x : A) :
@@ -214,10 +213,24 @@ def Polynomial.ringEquiv_adjoinSingleton' (R : Type*) {A : Type*} [CommRing R] [
   sorry -/
   sorry
 
+lemma val_le_one_of_not_isEquiv (x : (R_aux Fq v)) {v' : Valuation F ℤₘ₀} (hv' : ¬v'.IsEquiv v) :
+    v' ((R_aux Fq v).val.toRingHom x) ≤ 1 := by
+  have hx : x.val ∈ (R_aux Fq v) := x.2
+  simp only [R_aux, Algebra.adjoin_singleton_eq_range_aeval, AlgHom.mem_range] at hx
+  obtain ⟨p, hp⟩ := hx
+  have heq : ((R_aux Fq v).val.toRingHom x) = (x : F) := rfl
+  rw [heq, ← hp]
+  simp only [Polynomial.aeval_def, Polynomial.eval₂_def]
+  apply Valuation.map_sum_le
+  intro n hn
+  rw [Valuation.map_mul, Valuation.map_pow]
+  have h1 : v' ((algebraMap Fq F) (p.coeff n)) = 1 := sorry
+  rw [h1, one_mul]
+  apply pow_le_one₀ (WithZero.zero_le _) ((exists_pole v).choose_spec.1 v' hv')
+
 def R_aux_ringEquiv_polynomial : (R_aux Fq v) ≃+* (Polynomial Fq)  := sorry
 
 instance : IsDomain (coeffRing F v) := sorry
-
 
 open Classical
 
