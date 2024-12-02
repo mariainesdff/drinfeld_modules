@@ -2,6 +2,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import Mathlib.Algebra.Order.GroupWithZero.Unbundled
 import Mathlib.NumberTheory.ClassNumber.Finite
+import Mathlib.FieldTheory.Adjoin
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -163,13 +164,12 @@ def foo [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [IsCoeffRing F v A]
     sorry
   · sorry
 
-
-def w : Valuation (RatFunc Fq) ℤₘ₀ where
+/- def w : Valuation (RatFunc Fq) ℤₘ₀ where
   toFun := fun f ↦ v (algebraMap (RatFunc Fq) F f)
-  map_zero'       := sorry
-  map_one'        := sorry
-  map_mul'        := sorry
-  map_add_le_max' := sorry
+  map_zero'       := by simp only [_root_.map_zero]
+  map_one'        := by simp only [_root_.map_one]
+  map_mul'        := by simp only [_root_.map_mul, implies_true]
+  map_add_le_max' := by simp only [_root_.map_add, le_sup_iff, map_add', implies_true]
 
 omit [Fintype Fq] [FunctionField Fq F] in
 lemma w_def (f : RatFunc Fq) : w Fq v f = v (algebraMap (RatFunc Fq) F f) := rfl
@@ -177,7 +177,44 @@ lemma w_def (f : RatFunc Fq) : w Fq v f = v (algebraMap (RatFunc Fq) F f) := rfl
 -- This is isomorphic to Fq[t]
 def R_aux : Subring (RatFunc Fq) := coeffRing (RatFunc Fq) (w Fq v)
 
-def R_aux_ringEquiv_polynomial : (R_aux Fq v) ≃+* (Polynomial Fq) := sorry
+def R_aux_ringEquiv_polynomial : (R_aux Fq v) ≃+* (Polynomial Fq) := sorry -/
+
+lemma exists_pole : ∃ (x : F), x ∈ coeffRing F v ∧ v x > 1 := sorry
+
+open IntermediateField
+
+-- This is isomorphic to Fq[t]
+def R_aux : Subalgebra (RatFunc Fq) F := Algebra.adjoin (RatFunc Fq) {(exists_pole v).choose}
+
+def RingEquiv.ofInjective {R S : Type*} [Ring R] [Ring S]
+    {f : R →+* S} (hf : Function.Injective f) :
+    R ≃+* ↥f.range :=
+  RingEquiv.ofLeftInverse (hf.hasLeftInverse.choose_spec)
+
+lemma val_le_one_of_not_isEquiv (x : (R_aux Fq v)) {v' : Valuation F ℤₘ₀} (hv' : ¬v'.IsEquiv v) :
+    v' ((R_aux Fq v).val.toRingHom x) ≤ 1 :=
+  sorry
+
+def Polynomial.ringEquiv_adjoinSingleton (R : Type*) {A : Type*} [CommRing R] [Ring A]
+    [Algebra R A](hinj : Injective (algebraMap R A)) (x : A) :
+    Polynomial R ≃+* (Polynomial.aeval (R := R) x).range := by
+  haveI hf : Injective (aeval (R := R) x).toRingHom := by
+    rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
+    intro p hp
+    simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_def, eval₂_def] at hp
+    sorry
+  exact RingEquiv.ofInjective (f := (Polynomial.aeval (R := R) x).toRingHom) hf
+
+def Polynomial.ringEquiv_adjoinSingleton' (R : Type*) {A : Type*} [CommRing R] [Ring A]
+    [Algebra R A] (x : A) : Polynomial R ≃+* Algebra.adjoin R {x} := by
+  /- --erw [_root_.Algebra.adjoin_singleton_eq_range_aeval]
+  haveI hf : Injective (aeval (R := R) x).toRingHom := sorry
+  convert RingEquiv.ofInjective (f := (Polynomial.aeval (R := R) x).toRingHom) hf
+  rw [_root_.Algebra.adjoin_singleton_eq_range_aeval]; rfl
+  sorry -/
+  sorry
+
+def R_aux_ringEquiv_polynomial : (R_aux Fq v) ≃+* (Polynomial Fq)  := sorry
 
 instance : IsDomain (coeffRing F v) := sorry
 
@@ -219,15 +256,16 @@ def Equiv.EuclideanDomain {R S : Type*} [EuclideanDomain S] [Nontrivial R] [Comm
 instance : EuclideanDomain ↥(R_aux Fq v) :=
   Equiv.EuclideanDomain (R_aux_ringEquiv_polynomial Fq v)
 
--- This is likely false
 instance inst_algebra : Algebra (R_aux Fq v) (coeffRing F v) := by
   apply RingHom.toAlgebra
-  refine RingHom.codRestrict ((algebraMap (RatFunc Fq) F).comp (Subring.subtype (R_aux Fq v)))
-   (coeffRing F v) ?_
+  refine RingHom.codRestrict (Subalgebra.val (R_aux Fq v)).toRingHom (coeffRing F v) ?_
   intro x v' hv'
-  have hn : ¬(w Fq v').IsEquiv (w Fq v) := by
+  have hx := x.2
+
+  sorry
+  /- have hn : ¬(w Fq v').IsEquiv (w Fq v) := by
     sorry --TODO
-  exact (coeffRing_isCoeffRing (RatFunc Fq) (w Fq v)).1 x (w Fq v') hn
+  exact (coeffRing_isCoeffRing (RatFunc Fq) (w Fq v)).1 x (w Fq v') hn -/
 
 instance : Infinite ↥(R_aux Fq v) := sorry
 
