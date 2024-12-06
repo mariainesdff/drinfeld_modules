@@ -194,18 +194,35 @@ def RingEquiv.ofInjective {R S : Type*} [Ring R] [Ring S]
     R ≃+* ↥f.range :=
   RingEquiv.ofLeftInverse (hf.hasLeftInverse.choose_spec)
 
-def Polynomial.ringEquiv_adjoinSingleton (R : Type*) {A : Type*} [CommRing R] [Ring A]
-    [Algebra R A](hinj : Injective (algebraMap R A)) (x : A) :
-    Polynomial R ≃+* (Polynomial.aeval (R := R) x).range := by
-  haveI hf : Injective (aeval (R := R) x).toRingHom := by
+def Polynomial.ringEquiv_adjoinSingleton :
+    Polynomial Fq ≃+* (Polynomial.aeval (R := Fq) (exists_pole v).choose).range := by
+  set x := (exists_pole v).choose with hx_def
+  haveI hf : Injective (aeval (R := Fq) x).toRingHom := by
     rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
     intro p hp
-    simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_def, eval₂_def] at hp
-    sorry
-  exact RingEquiv.ofInjective (f := (Polynomial.aeval (R := R) x).toRingHom) hf
+    by_cases hd : p.natDegree = 0
+    · rw [eq_C_of_natDegree_eq_zero hd] at hp ⊢
+      simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_C, _root_.map_eq_zero] at hp
+      rwa [C_eq_zero]
+    · by_contra hp0
+      have hp_val : v ((aeval x).toRingHom p) = 0 := by
+        rw [hp, Valuation.map_zero]
+      have hp_val' : v ((aeval x).toRingHom p) =
+          v ((algebraMap Fq F) p.leadingCoeff * x ^ p.natDegree) := by
+        simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_def, eval₂_def]
+        apply map_sum_eq_of_lt _ (natDegree_mem_support_of_nonzero hp0)
+        sorry
+        intro d hd
+        sorry
+      have h1 : v ((algebraMap Fq F) p.leadingCoeff) = 1 := sorry -- Do we have this somewhere?
+      simp only [h1, Valuation.map_mul, one_mul, Valuation.map_pow] at hp_val'
+      rw [hp_val', pow_eq_zero_iff hd] at hp_val
+      have hp0 : v x ≠ 0 := ne_of_gt (lt_trans zero_lt_one (exists_pole v).choose_spec.2)
+      exact absurd hp_val hp0
+  exact RingEquiv.ofInjective (f := (Polynomial.aeval (R := Fq) x).toRingHom) hf
 
 def Polynomial.ringEquiv_adjoinSingleton' (R : Type*) {A : Type*} [CommRing R] [Ring A]
-    [Algebra R A] (x : A) : Polynomial R ≃+* Algebra.adjoin R {x} := by
+    [Algebra R A] (x : A) : Polynomial Fq ≃+* Algebra.adjoin Fq {(exists_pole v).choose} := by
   /- --erw [_root_.Algebra.adjoin_singleton_eq_range_aeval]
   haveI hf : Injective (aeval (R := R) x).toRingHom := sorry
   convert RingEquiv.ofInjective (f := (Polynomial.aeval (R := R) x).toRingHom) hf
