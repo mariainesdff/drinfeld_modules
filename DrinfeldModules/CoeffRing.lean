@@ -186,7 +186,7 @@ open IntermediateField
 variable [Algebra Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 -- This is isomorphic to Fq[t]
-def R_aux : Subalgebra Fq F := Algebra.adjoin Fq {(exists_pole v).choose}
+abbrev R_aux : Subalgebra Fq F := Algebra.adjoin Fq {(exists_pole v).choose}
 
 -- TODO: move
 def RingEquiv.ofInjective {R S : Type*} [Ring R] [Ring S]
@@ -194,42 +194,71 @@ def RingEquiv.ofInjective {R S : Type*} [Ring R] [Ring S]
     R ≃+* ↥f.range :=
   RingEquiv.ofLeftInverse (hf.hasLeftInverse.choose_spec)
 
-def Polynomial.ringEquiv_adjoinSingleton :
-    Polynomial Fq ≃+* (Polynomial.aeval (R := Fq) (exists_pole v).choose).range := by
+--TODO: reorganize file
+omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] in
+lemma Polynomial.aeval_pole_injective :
+    Injective (aeval (R := Fq) (exists_pole v).choose).toRingHom:= by
   set x := (exists_pole v).choose with hx_def
-  haveI hf : Injective (aeval (R := Fq) x).toRingHom := by
-    rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
-    intro p hp
-    by_cases hd : p.natDegree = 0
-    · rw [eq_C_of_natDegree_eq_zero hd] at hp ⊢
-      simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_C, _root_.map_eq_zero] at hp
-      rwa [C_eq_zero]
-    · by_contra hp0
-      have hp_val : v ((aeval x).toRingHom p) = 0 := by
-        rw [hp, Valuation.map_zero]
-      have hp_val' : v ((aeval x).toRingHom p) =
-          v ((algebraMap Fq F) p.leadingCoeff * x ^ p.natDegree) := by
-        simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_def, eval₂_def]
-        apply map_sum_eq_of_lt _ (natDegree_mem_support_of_nonzero hp0)
-        sorry
-        intro d hd
-        sorry
-      have h1 : v ((algebraMap Fq F) p.leadingCoeff) = 1 := sorry -- Do we have this somewhere?
-      simp only [h1, Valuation.map_mul, one_mul, Valuation.map_pow] at hp_val'
-      rw [hp_val', pow_eq_zero_iff hd] at hp_val
-      have hp0 : v x ≠ 0 := ne_of_gt (lt_trans zero_lt_one (exists_pole v).choose_spec.2)
-      exact absurd hp_val hp0
-  exact RingEquiv.ofInjective (f := (Polynomial.aeval (R := Fq) x).toRingHom) hf
+  rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
+  intro p hp
+  by_cases hd : p.natDegree = 0
+  · rw [eq_C_of_natDegree_eq_zero hd] at hp ⊢
+    simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_C, _root_.map_eq_zero] at hp
+    rwa [C_eq_zero]
+  · by_contra hp0
+    have hp_val : v ((aeval x).toRingHom p) = 0 := by
+      rw [hp, Valuation.map_zero]
+    have h1 : v ((algebraMap Fq F) p.leadingCoeff) = 1 :=
+      valuation_algebraMap_eq_zero _ (leadingCoeff_ne_zero.mpr hp0)
+    have hpv0 : v x ≠ 0 := ne_of_gt (lt_trans zero_lt_one (exists_pole v).choose_spec.2)
+    have hvd : ∀ {d : ℕ} (hd : d ∈ p.support),
+        v ((algebraMap Fq F) (p.coeff d) * x ^ d) = v x ^ d := by
+      intro d hd
+      rw [Valuation.map_mul, _root_.map_pow, valuation_algebraMap_eq_zero _
+        (mem_support_iff.mp hd), one_mul]
+    have hlc : v ((algebraMap Fq F) (p.coeff p.natDegree) * x ^ p.natDegree) =
+        (v x) ^ p.natDegree := hvd (natDegree_mem_support_of_nonzero hp0)
+    have hp_val' : v ((aeval x).toRingHom p) =
+        v ((algebraMap Fq F) p.leadingCoeff * x ^ p.natDegree) := by
+      simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_def, eval₂_def]
+      apply map_sum_eq_of_lt _ (natDegree_mem_support_of_nonzero hp0)
+      · simp only [hlc, ne_eq, mul_eq_zero, not_or, one_ne_zero, not_false_eq_true,
+          pow_eq_zero_iff', true_and, not_and_of_not_left _ hpv0]
+      · intro d hd
+        have hd' : d ∈ p.support := by
+          rw [← Finset.mem_coe] at hd ⊢
+          exact mem_of_subset_of_mem (by simp only [Finset.coe_sdiff, diff_subset]) hd
+        rw [hvd hd', hlc, pow_lt_pow_iff_right₀ ((exists_pole v).choose_spec.2)]
+        simp only [Finset.mem_sdiff, mem_support_iff, ne_eq, Finset.mem_singleton] at hd
+        exact lt_of_le_of_ne (le_natDegree_of_mem_supp d hd') hd.2
+    simp only [h1, Valuation.map_mul, one_mul, Valuation.map_pow] at hp_val'
+    rw [hp_val', pow_eq_zero_iff hd] at hp_val
+    exact absurd hp_val hpv0
 
-def Polynomial.ringEquiv_adjoinSingleton' (R : Type*) {A : Type*} [CommRing R] [Ring A]
-    [Algebra R A] (x : A) : Polynomial Fq ≃+* Algebra.adjoin Fq {(exists_pole v).choose} := by
-  /- --erw [_root_.Algebra.adjoin_singleton_eq_range_aeval]
-  haveI hf : Injective (aeval (R := R) x).toRingHom := sorry
-  convert RingEquiv.ofInjective (f := (Polynomial.aeval (R := R) x).toRingHom) hf
-  rw [_root_.Algebra.adjoin_singleton_eq_range_aeval]; rfl
-  sorry -/
-  sorry
+def Polynomial.ringEquiv_aeval_range :
+    Polynomial Fq ≃+* (Polynomial.aeval (R := Fq) (exists_pole v).choose).range :=
+  RingEquiv.ofInjective (Polynomial.aeval_pole_injective Fq v)
 
+def Polynomial.aeval_range_ringEquiv_adjoinSingleton :
+    (Polynomial.aeval (R := Fq) (exists_pole v).choose).range ≃+*
+      Algebra.adjoin Fq {(exists_pole v).choose} where
+  toFun     := fun r ↦ ⟨r.1, by rw [Algebra.adjoin_singleton_eq_range_aeval]; exact r.2⟩
+  invFun    := fun r ↦ ⟨r.1, by rw [← Algebra.adjoin_singleton_eq_range_aeval]; exact r.2⟩
+  left_inv  := fun r ↦ by simp only [Subtype.coe_eta]
+  right_inv := fun r ↦ by simp only [Subtype.coe_eta]
+  map_mul'  := fun r s ↦ by simp only [MulMemClass.coe_mul, MulMemClass.mk_mul_mk]
+  map_add'  := fun r s ↦ by simp only [AddMemClass.coe_add, AddMemClass.mk_add_mk]
+
+--TODO: we might want to delete R_aux and just use adjoin instead.
+def Polynomial.ringEquiv_adjoinSingleton :
+    Polynomial Fq ≃+* Algebra.adjoin Fq {(exists_pole v).choose} :=
+  (ringEquiv_aeval_range Fq v).trans (aeval_range_ringEquiv_adjoinSingleton Fq v)
+
+def R_aux_ringEquiv_polynomial : (R_aux Fq v) ≃+* (Polynomial Fq) :=
+  (Polynomial.ringEquiv_adjoinSingleton Fq v).symm
+
+-- TODO: reorganize file
+omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] in
 lemma val_le_one_of_not_isEquiv (x : (R_aux Fq v)) {v' : Valuation F ℤₘ₀} (hv' : ¬v'.IsEquiv v) :
     v' ((R_aux Fq v).val.toRingHom x) ≤ 1 := by
   have hx : x.val ∈ (R_aux Fq v) := x.2
@@ -241,27 +270,26 @@ lemma val_le_one_of_not_isEquiv (x : (R_aux Fq v)) {v' : Valuation F ℤₘ₀} 
   apply Valuation.map_sum_le
   intro n hn
   rw [Valuation.map_mul, Valuation.map_pow]
-  have h1 : v' ((algebraMap Fq F) (p.coeff n)) = 1 := sorry
+  have h1 : v' ((algebraMap Fq F) (p.coeff n)) = 1 :=
+    valuation_algebraMap_eq_zero _ (Polynomial.mem_support_iff.mp hn)
   rw [h1, one_mul]
-  apply pow_le_one₀ (WithZero.zero_le _) ((exists_pole v).choose_spec.1 v' hv')
+  exact pow_le_one₀ (WithZero.zero_le _) ((exists_pole v).choose_spec.1 v' hv')
 
-def R_aux_ringEquiv_polynomial : (R_aux Fq v) ≃+* (Polynomial Fq)  := sorry
 
 instance : IsDomain (coeffRing F v) := sorry
 
-open Classical
+--open Classical
 
 open EuclideanDomain
 
 --TODO: move
 def Equiv.EuclideanDomain {R S : Type*} [EuclideanDomain S] [Nontrivial R] [CommRing R]
     (f : R ≃+* S) : EuclideanDomain R := by
-  refine
-    EuclideanDomain.mk ?quotient ?quotient_zero ?remainder ?quotient_mul_add_remainder_eq ?r
+  refine EuclideanDomain.mk (fun s s' ↦ f.symm (EuclideanDomain.quotient (f s) (f s')))
+    (fun _ ↦ by simp only [_root_.map_zero, EmbeddingLike.map_eq_zero_iff,
+      EuclideanDomain.quotient_zero])
+    (fun s s' ↦ f.symm (EuclideanDomain.remainder (f s) (f s'))) ?quotient_mul_add_remainder_eq ?r
       ?r_wellFounded ?remainder_lt ?mul_left_not_lt
-  · exact fun s s' ↦ f.symm (EuclideanDomain.quotient (f s) (f s'))
-  · exact fun _ ↦ by simp only [_root_.map_zero, EmbeddingLike.map_eq_zero_iff, EuclideanDomain.quotient_zero]
-  · exact fun s s' ↦ f.symm (EuclideanDomain.remainder (f s) (f s'))
   · intro s s'
     have hs : s = f.symm (f s) := EquivLike.inv_apply_eq_iff_eq_apply.mp rfl
     have hs' : s' = f.symm (f s') := EquivLike.inv_apply_eq_iff_eq_apply.mp rfl
@@ -286,16 +314,19 @@ def Equiv.EuclideanDomain {R S : Type*} [EuclideanDomain S] [Nontrivial R] [Comm
 instance : EuclideanDomain ↥(R_aux Fq v) :=
   Equiv.EuclideanDomain (R_aux_ringEquiv_polynomial Fq v)
 
-instance inst_algebra : Algebra (R_aux Fq v) (coeffRing F v) := by
-  apply RingHom.toAlgebra
-  refine RingHom.codRestrict (Subalgebra.val (R_aux Fq v)).toRingHom (coeffRing F v) ?_
-  intro x v' hv'
-  have hx := x.2
+instance inst_algebra : Algebra (R_aux Fq v) (coeffRing F v) :=
+  (RingHom.codRestrict (Subalgebra.val (R_aux Fq v)).toRingHom (coeffRing F v)
+    (fun x _ hv' ↦ val_le_one_of_not_isEquiv Fq v x hv')).toAlgebra
 
-  sorry
-  /- have hn : ¬(w Fq v').IsEquiv (w Fq v) := by
-    sorry --TODO
-  exact (coeffRing_isCoeffRing (RatFunc Fq) (w Fq v)).1 x (w Fq v') hn -/
+-- I am not sure if Rosen 14.5 is the easiest proof.
+instance inst_isIntegralClosure : IsIntegralClosure (coeffRing F v) (R_aux Fq v) F where
+  algebraMap_injective' := (injective_codRestrict Subtype.property).mp fun ⦃a₁ a₂⦄ a => a
+  isIntegral_iff := by
+    intro x
+    refine ⟨fun hx ↦ ?_, fun ⟨y, hy⟩ ↦ ?_⟩
+    · sorry
+    · sorry
+
 
 instance : Infinite ↥(R_aux Fq v) := sorry
 
@@ -341,7 +372,13 @@ def fintype_classGroup' {ι : Type*} [DecidableEq ι] [Fintype ι]
     Fintype (ClassGroup (coeffRing F v)) := by
   classical
   have hw' : AbsoluteValue.IsAdmissible w' := sorry
+
+  /- haveI : Algebra (FractionRing ↥(R_aux Fq v)) F := sorry
+  haveI : FiniteDimensional (FractionRing ↥(R_aux Fq v)) F := sorry
+  haveI : Algebra.IsSeparable (FractionRing ↥(R_aux Fq v)) F := sorry
+  haveI : IsScalarTower (R_aux Fq v) (FractionRing ↥(R_aux Fq v)) F  := sorry -/
   -- I am not sure how hard this will be.
+  --exact ClassGroup.fintypeOfAdmissibleOfFinite (FractionRing (R_aux Fq v)) F hw'
   exact ClassGroup.fintypeOfAdmissibleOfAlgebraic bS hw'
 
 --TODO: add `[IsDomain A]` where needed.

@@ -488,7 +488,7 @@ open IsDedekindDomain Multiplicative Set
 open RatFunc FunctionField
 
 variable {Fq : Type*} [Field Fq] [Fintype Fq]
-variable (v : Valuation (RatFunc Fq) ℤₘ₀) [vDisc : Valuation.IsDiscrete v]
+variable (v : Valuation (RatFunc Fq) ℤₘ₀)
 
 -- PR to `Mathlib.FieldTheory.Finite.Basic`.
 /- I feel like should already be in the library but I didn't find it. -/
@@ -499,20 +499,23 @@ lemma FiniteField.two_le_card (Fq : Type*) [Field Fq] [Fintype Fq] :
   obtain ⟨p, n, hp, hn⟩ := FiniteField.card' Fq
   exact ⟨p, n, Nat.Prime.prime hp, PNat.pos n, hn.symm⟩
 
+-- TODO: namespace?
+lemma _root_.valuation_algebraMap_eq_zero {A : Type*} [Ring A] [Algebra Fq A] (v : Valuation A ℤₘ₀)
+    {a : Fq} (ha : a ≠ 0) :
+    v ((algebraMap Fq A) a) = 1 := by
+  have hpow : (v ((algebraMap Fq A) a)) ^ (Fintype.card Fq - 1) = 1 := by
+    simp only [← Valuation.map_pow, ← map_pow, FiniteField.pow_card_sub_one_eq_one a ha, map_one]
+  rwa [pow_eq_one_iff] at hpow
+  have h2 : 2 ≤ Fintype.card Fq := FiniteField.two_le_card Fq
+  omega
+
+variable [vDisc : Valuation.IsDiscrete v]
+
 /-- Ostrowski's Theorem for `Fq(t)` with `Fq` a finite field. -/
 theorem valuation_eq_infty_or_adic_of_finite [DecidableEq (RatFunc Fq)] :
     v = FunctionField.inftyValuation Fq ∨
-      ∃ (u : HeightOneSpectrum (Polynomial Fq)), v = u.valuation := by
-  apply valuation_eq_infty_or_adic
-  · intro a ha
-    simp_all only [algebraMap_eq_C]
-    --let q := Fintype.card Fq
-    have hpow : (v (C a)) ^ (Fintype.card Fq - 1) = 1 := by
-      simp only [← Valuation.map_pow, ← map_pow, FiniteField.pow_card_sub_one_eq_one a ha, map_one]
-    --lift v (C a) to (Multiplicative ℤ) using (by simp_all) with m
-    rwa [pow_eq_one_iff] at hpow
-    have h2 : 2 ≤ Fintype.card Fq := FiniteField.two_le_card Fq
-    omega
+      ∃ (u : HeightOneSpectrum (Polynomial Fq)), v = u.valuation :=
+  valuation_eq_infty_or_adic (fun _ ha ↦ valuation_algebraMap_eq_zero v ha)
 
 theorem OstrowskiFqT_regular [DecidableEq (RatFunc Fq)] (hv : v ≠ FunctionField.inftyValuation Fq) :
     ∃ (u : HeightOneSpectrum (Polynomial Fq)), v = u.valuation :=
