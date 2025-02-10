@@ -2,7 +2,6 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import Mathlib.Algebra.Order.GroupWithZero.Unbundled
 import Mathlib.NumberTheory.ClassNumber.Finite
-import Mathlib.FieldTheory.Adjoin
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 

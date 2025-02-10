@@ -916,20 +916,20 @@ open BigOperators
 
 theorem coeff_mul_antidiagonal [Monoid G] (f g : SkewMonoidAlgebra k G) [MulSemiringAction G k]
     (x : G) (s : Finset (G × G)) (hs : ∀ {p : G × G}, p ∈ s ↔ p.1 * p.2 = x) :
-    (f * g).coeff x = ∑ p in s, f.coeff p.1 * p.1 • g.coeff p.2 := by
+    (f * g).coeff x = ∑ p ∈ s, f.coeff p.1 * p.1 • g.coeff p.2 := by
   classical
   let F : G × G → k := fun p => if p.1 * p.2 = x then f.coeff p.1 * p.1 • g.coeff p.2 else 0
   calc
-    (f * g).coeff x = ∑ a₁ in f.support, ∑ a₂ in g.support, F (a₁, a₂) := coeff_mul f g x
-    _ = ∑ p in f.support ×ˢ g.support, F p := by rw [← Finset.sum_product _ _ _]
-    _ = ∑ p in (f.support ×ˢ g.support).filter fun p : G × G =>
-        p.1 * p.2 = x, f.coeff p.1 * p.1 • g.coeff p.2 := (Finset.sum_filter _ _).symm
-    _ = ∑ p in s.filter fun p : G × G => p.1 ∈ f.support ∧ p.2 ∈ g.support,
-        f.coeff p.1 * p.1 • g.coeff p.2 :=
+    (f * g).coeff x = ∑ a₁ ∈ f.support, ∑ a₂ ∈ g.support, F (a₁, a₂) := coeff_mul f g x
+    _ = ∑ p ∈ f.support ×ˢ g.support, F p := by rw [← Finset.sum_product _ _ _]
+    _ = ∑ p ∈ (f.support ×ˢ g.support).filter fun p : G × G => p.1 * p.2 = x,
+      f.coeff p.1 * p.1 • g.coeff p.2 := (Finset.sum_filter _ _).symm
+    _ = ∑ p ∈ s.filter fun p : G × G => p.1 ∈ f.support ∧ p.2 ∈ g.support,
+      f.coeff p.1 * p.1 • g.coeff p.2 :=
       (Finset.sum_congr
         (by ext; simp only [Finset.mem_filter, Finset.mem_product, hs, and_comm])
         fun _ _ => rfl)
-    _ = ∑ p in s, f.coeff p.1 * p.1 • g.coeff p.2 :=
+    _ = ∑ p ∈ s, f.coeff p.1 * p.1 • g.coeff p.2 :=
       Finset.sum_subset (Finset.filter_subset _ _) fun p hps hp => by
         simp only [Finset.mem_filter, mem_support_iff, not_and, Classical.not_not] at hp ⊢
         by_cases h1 : f.coeff p.1 = 0
@@ -1255,7 +1255,7 @@ variable [CommSemiring k]
   This requires `SmulTrivAction G k A`. -/
 instance algebra {A : Type*} [Semiring A] [MulSemiringAction G A] [Algebra k A]
     [SMulCommClass G k A] : Algebra k (SkewMonoidAlgebra A G) where
-  __ := singleOneRingHom.comp (algebraMap k A)
+  algebraMap := singleOneRingHom.comp (algebraMap k A)
   smul_def' := fun r a => by
     simp only [RingHom.coe_comp, comp_apply]
     ext

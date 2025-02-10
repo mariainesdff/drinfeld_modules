@@ -193,7 +193,7 @@ theorem regular_nontrivial_nonempty (hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v 
       rw [this.1, this.2] at h1
       contradiction
     simp_all only [not_false_eq_true, ne_eq, _root_.map_eq_zero,
-      NoZeroSMulDivisors.algebraMap_eq_zero_iff]
+      FaithfulSMul.algebraMap_eq_zero_iff]
   suffices ∀ r : F[X], v (↑r) ≠ 1 → r ≠ 0 → {p : F[X] | v ↑p < 1 ∧ ¬p = 0}.Nonempty by
     apply Or.elim hor (fun hp ↦ this p hp h0.1) (fun hq ↦ this q hq h0.2)
   intro r hr hr0
@@ -336,7 +336,7 @@ theorem π_val [vDisc : IsDiscrete v] :
       simp only [ne_eq, h', WithZero.coe_lt_one, ← ofAdd_zero, ofAdd_lt, Int.reduceLT] at hπ
     · simp_all only [zpow_one, toAdd_inv, toAdd_ofAdd, Int.reduceNeg, true_and, WithZero.coe_inv]
   rw [RatFunc.coePolynomial, ← hpi, ne_eq, _root_.map_eq_zero,
-    NoZeroSMulDivisors.algebraMap_eq_zero_iff]
+    FaithfulSMul.algebraMap_eq_zero_iff]
   exact (Irreducible.ne_zero (irreducible_min_of_lt _ hle h))
 
 theorem Polynomial.OstrowskiFT_prime (p : F[X]) (hp : p ≠ 0) [IsDiscrete v] :
@@ -405,9 +405,9 @@ theorem valuation_case_gt_1_eq_X_pow (h : ∀ a : F, a ≠ 0 → v (algebraMap F
   classical
   cases' f using RatFunc.induction_on' with p q hne0
   simp_all only [ne_eq, algebraMap_eq_C, gt_iff_lt, mk_eq_div, div_eq_mul_inv, mul_eq_zero,
-    NoZeroSMulDivisors.algebraMap_eq_zero_iff, inv_eq_zero, or_false, _root_.map_mul, map_inv₀]
+    FaithfulSMul.algebraMap_eq_zero_iff, inv_eq_zero, or_false, _root_.map_mul, map_inv₀]
   rw [intDegree_mul (by aesop) (by aesop)]
-  simp_all only [intDegree_polynomial, ne_eq, NoZeroSMulDivisors.algebraMap_eq_zero_iff,
+  simp_all only [intDegree_polynomial, ne_eq, FaithfulSMul.algebraMap_eq_zero_iff,
   not_false_eq_true, RatFunc.intDegree_inv]
   rw_mod_cast [zpow_add₀ (by aesop), Polynomial.valuation_eq_valuation_X_pow_natDegree hpos h hf,
     zpow_neg, Polynomial.valuation_eq_valuation_X_pow_natDegree hpos h hne0]
@@ -452,7 +452,7 @@ theorem OstrowskiFT_regular' (hpos : v (X) ≤ 1)
   rcases em (f = 0) with rfl | hn0
   · simp_all only [_root_.map_zero]
   cases' f using RatFunc.induction_on' with p q
-  simp_all only [ne_eq, mk_eq_div, div_eq_zero_iff, NoZeroSMulDivisors.algebraMap_eq_zero_iff,
+  simp_all only [ne_eq, mk_eq_div, div_eq_zero_iff, FaithfulSMul.algebraMap_eq_zero_iff,
     or_false, map_div₀]
   rw [← coePolynomial, ← coePolynomial, Polynomial.OstrowskiFT_prime hpos h hnt _ hn0,
     Polynomial.OstrowskiFT_prime hpos h hnt q (by assumption)]
