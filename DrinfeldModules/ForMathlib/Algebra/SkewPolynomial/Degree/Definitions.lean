@@ -3,7 +3,10 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import Mathlib.Algebra.Order.Ring.WithTop
 import Mathlib.Data.Nat.Cast.WithTop
 
-/-TODO : Organise sections. -/
+/-
+TODO : Organise sections.
+TODO : Fix outdated lemmas
+-/
 set_option linter.unusedSectionVars false
 
 /-!
@@ -169,8 +172,8 @@ theorem degree_one_le : degree (1 : SkewPolynomial R) ≤ (0 : WithBot ℕ) := b
 theorem natDegree_C (a : R) : natDegree (C a) = 0 := by
   by_cases ha : a = 0
   · have : C a = 0 := by rw [ha, C_0]
-    rw [natDegree, degree_eq_bot.2 this, WithBot.unbot'_bot]
-  · rw [natDegree, degree_C ha, WithBot.unbot_zero']
+    rw [natDegree, degree_eq_bot.2 this]; rfl
+  · rw [natDegree, degree_C ha]; rfl
 
 @[simp]
 theorem natDegree_one : natDegree (1 : SkewPolynomial R) = 0 :=

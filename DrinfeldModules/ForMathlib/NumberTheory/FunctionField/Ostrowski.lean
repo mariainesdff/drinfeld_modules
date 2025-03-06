@@ -340,8 +340,7 @@ theorem π_val [vDisc : IsDiscrete v] :
   exact (Irreducible.ne_zero (irreducible_min_of_lt _ hle h))
 
 theorem Polynomial.OstrowskiFT_prime (p : F[X]) (hp : p ≠ 0) [IsDiscrete v] :
-    v p = (OstrowskiFT_primeDef hle h hnt).valuation
-      (↑p : RatFunc F) := by
+    v p = (OstrowskiFT_primeDef hle h hnt).valuation (RatFunc F) p := by
   --classical
   rw [valuation_case_le_1_eq_π_pow hle h hnt p hp, _root_.map_pow, π_val hle h,
     RatFunc.coePolynomial, valuation_of_algebraMap, intValuation_apply, intValuationDef, if_neg hp]
@@ -369,7 +368,7 @@ lemma RatFunc.intDegree_inv {Fq : Type*} [Field Fq] {x : RatFunc Fq} (hx : x ≠
 
 theorem RatFunc.inftyValuation_ne_adic {Fq : Type*} [Field Fq] [DecidableEq (RatFunc Fq)]
     (v : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)) :
-    v.valuation ≠ inftyValuation Fq := by
+    v.valuation _ ≠ inftyValuation Fq := by
   simp only [ne_eq, Valuation.ext_iff]
   push_neg
   use (algebraMap (Polynomial Fq) (RatFunc Fq)) Polynomial.X
@@ -380,7 +379,7 @@ theorem RatFunc.inftyValuation_ne_adic {Fq : Type*} [Field Fq] [DecidableEq (Rat
 -- TODO
 theorem RatFunc.adicValuation_not_isEquiv_infty_valuation {Fq : Type*} [Field Fq]
     [DecidableEq (RatFunc Fq)] (v : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)) :
-    ¬ v.valuation.IsEquiv (inftyValuation Fq) := by
+    ¬ (v.valuation _).IsEquiv (inftyValuation Fq) := by
   sorry
 
 lemma FunctionField.inftyValuation.X_pow (Fq : Type*) [Field Fq] [DecidableEq (RatFunc Fq)]
@@ -444,7 +443,7 @@ theorem OstrowskiFT_infty' [DecidableEq (RatFunc F)] (hpos : 1 < v (X))
 
 theorem OstrowskiFT_regular' (hpos : v (X) ≤ 1)
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) :
-    ∃ (u : HeightOneSpectrum (Polynomial F)), v = u.valuation := by
+    ∃ (u : HeightOneSpectrum (Polynomial F)), v = u.valuation _ := by
   classical
   have hnt : ∃ f : (RatFunc F), v f ≠ 0 ∧ v f ≠ 1 := Valuation.RankOne.nontrivial v
   use (OstrowskiFT_primeDef hpos h hnt)
@@ -460,7 +459,7 @@ theorem OstrowskiFT_regular' (hpos : v (X) ≤ 1)
 theorem valuation_eq_infty_or_adic [DecidableEq (RatFunc F)]
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) :
     v = FunctionField.inftyValuation F ∨
-    ∃ (u : HeightOneSpectrum (Polynomial F)), v = u.valuation := by
+    ∃ (u : HeightOneSpectrum (Polynomial F)), v = u.valuation _ := by
   by_cases hpos : 1 < v (X)
   /- Infinity case -/
   · left
@@ -472,7 +471,7 @@ theorem valuation_eq_infty_or_adic [DecidableEq (RatFunc F)]
 theorem OstrowskiFT_regular [DecidableEq (RatFunc F)]
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
     (hni : (v ) ≠ FunctionField.inftyValuation F) :
-    ∃ (u : HeightOneSpectrum (Polynomial F)), v = u.valuation :=
+    ∃ (u : HeightOneSpectrum (Polynomial F)), v = u.valuation _ :=
   Or.resolve_left (valuation_eq_infty_or_adic h) hni
 
 end RatFunc
@@ -514,11 +513,11 @@ variable [vDisc : Valuation.IsDiscrete v]
 /-- Ostrowski's Theorem for `Fq(t)` with `Fq` a finite field. -/
 theorem valuation_eq_infty_or_adic_of_finite [DecidableEq (RatFunc Fq)] :
     v = FunctionField.inftyValuation Fq ∨
-      ∃ (u : HeightOneSpectrum (Polynomial Fq)), v = u.valuation :=
+      ∃ (u : HeightOneSpectrum (Polynomial Fq)), v = u.valuation _ :=
   valuation_eq_infty_or_adic (fun _ ha ↦ valuation_algebraMap_eq_zero v ha)
 
 theorem OstrowskiFqT_regular [DecidableEq (RatFunc Fq)] (hv : v ≠ FunctionField.inftyValuation Fq) :
-    ∃ (u : HeightOneSpectrum (Polynomial Fq)), v = u.valuation :=
+    ∃ (u : HeightOneSpectrum (Polynomial Fq)), v = u.valuation _ :=
   Or.resolve_left (valuation_eq_infty_or_adic_of_finite v) hv
 
 end RatFunc

@@ -45,7 +45,7 @@ def coeffRing : Subring F where
   carrier   := {x : F | ∀ (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w x ≤ 1}
   mul_mem'  := fun hx hy ↦ by
     simp only [ne_eq, mem_setOf_eq, _root_.map_mul] at hx hy ⊢
-    sorry 
+    sorry
     --exact fun w hwdis hwv ↦ mul_le_one₀ (hx w hwdis hwv) (WithZero.zero_le _) (hy w hwdis hwv)
   one_mem'  := by simp only [ne_eq, mem_setOf_eq, _root_.map_one, le_refl, implies_true]
   add_mem'  := sorry
@@ -84,11 +84,11 @@ section ClassGroup
 
 variable {F}
 
-def foo' [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [hA : IsCoeffRing F v A] : 
-    A →+* (coeffRing F v) := 
+def foo' [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [hA : IsCoeffRing F v A] :
+    A →+* (coeffRing F v) :=
   RingHom.codRestrict (algebraMap A F) (coeffRing F v) hA.1
 
-def foo [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [IsCoeffRing F v A] : 
+def foo [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [IsCoeffRing F v A] :
     A ≃+* (coeffRing F v) := by
   refine RingEquiv.ofBijective (foo' v A) ?_
   rw [Bijective]
@@ -124,7 +124,7 @@ open Classical
 --attribute [-instance] SubsemiringClass.toCommSemiring Subring.toCommRing
 
 -- Get inspiration from `Polynomial.instEuclideanDomain`
-instance : EuclideanDomain ↥(R_aux Fq v) := 
+instance : EuclideanDomain ↥(R_aux Fq v) :=
 {(inferInstance : CommRing ↥(R_aux Fq v)) with
   quotient := sorry
   remainder := sorry
@@ -153,19 +153,19 @@ instance : IsDedekindDomain ↥(coeffRing F v) := sorry
 
 instance inst : Algebra.IsAlgebraic (R_aux Fq v) (coeffRing F v) := sorry
 
-def classGroup_equiv_of_ringEquiv {R S : Type} [CommRing R] [IsDomain R] [CommRing S] 
+def classGroup_equiv_of_ringEquiv {R S : Type} [CommRing R] [IsDomain R] [CommRing S]
     [IsDomain S] :
-    ClassGroup R ≃* ClassGroup S := 
+    ClassGroup R ≃* ClassGroup S :=
   sorry
 
 -- w' is an AbsoluteValue version of w
 -- Need to find how to define the basis.
-def fintype_classGroup' {ι : Type*} [DecidableEq ι] [Fintype ι] 
+def fintype_classGroup' {ι : Type*} [DecidableEq ι] [Fintype ι]
   (bS : Basis ι (R_aux Fq v) (coeffRing F v))
   (w' : AbsoluteValue ↥(R_aux Fq v) ℤ) :
     Fintype (ClassGroup (coeffRing F v)) := by
   classical
-  have hw' : AbsoluteValue.IsAdmissible w' := sorry 
+  have hw' : AbsoluteValue.IsAdmissible w' := sorry
   -- I am not sure how hard this will be.
   exact ClassGroup.fintypeOfAdmissibleOfAlgebraic  bS hw'
 
@@ -175,7 +175,7 @@ def fintype_classGroup [IsDiscrete v] (A : Type) [CommRing A] [IsDomain A]
     [Algebra A F] [IsCoeffRing F v A] :
   Fintype (ClassGroup A) := sorry
 
-  
+
 
 --  {A : Type} [CommRing A] [Algebra A F] [IsCoeffRing F v A]
 
@@ -201,7 +201,7 @@ open Polynomial
 open IsDedekindDomain.HeightOneSpectrum in
 lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc Fq)]
     [DecidableEq (RatFunc Fq)]
-    (hB : ∀ (x : B) (w : Valuation (RatFunc Fq) ℤₘ₀) 
+    (hB : ∀ (x : B) (w : Valuation (RatFunc Fq) ℤₘ₀)
       (_ : ¬ w.IsEquiv (FunctionField.inftyValuation Fq)), w (algebraMap B (RatFunc Fq) x) ≤ 1) :
     ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
   revert hB
@@ -213,7 +213,7 @@ lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc Fq)]
   obtain ⟨p, hpi, hpdvd⟩ := WfDvdMonoid.exists_irreducible_factor
     (mt (fun hb ↦ (Monic.eq_one_of_isUnit (RatFunc.monic_denom _) hb)) hb) hb0
   set mp := of_irreducible hpi
-  use mp.valuation
+  use mp.valuation _
   sorry
   /- refine ⟨?_, FunctionField.inftyValuation_ne_adic mp, ?_⟩
   · sorry -- This is done in local fields, I am pretty sure
@@ -335,11 +335,11 @@ section Rank
 variable (ϕ : DrinfeldModule p k v γ)
 
 -- Should we have this?
-/- def _root_.SkewPolynomial.valuation [Nontrivial R] [DecidableEq (SkewPolynomial R)] : 
+/- def _root_.SkewPolynomial.valuation [Nontrivial R] [DecidableEq (SkewPolynomial R)] :
   Valuation (SkewPolynomial R) ℤₘ₀ where
   toFun := fun P ↦ if P = 0 then 0 else ((ofAdd (- P.natDegree : ℤ) : Multiplicative ℤ) : ℤₘ₀)
   map_zero' := by simp only [↓reduceIte]
-  map_one'  := by 
+  map_one'  := by
     simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
     sorry -- Finish when properties of degree are available
   map_mul'  := sorry
@@ -349,19 +349,19 @@ variable (ϕ : DrinfeldModule p k v γ)
 -- these...
 variable (A)
 
-def deg_tau_valuation [Nontrivial A] [DecidableEq A] : 
+def deg_tau_valuation [Nontrivial A] [DecidableEq A] :
     Valuation A ℤₘ₀ where
-  toFun := fun a ↦ if a = 0 then 0 else 
+  toFun := fun a ↦ if a = 0 then 0 else
     ((ofAdd (- (ϕ.toFun a).natDegree : ℤ) : Multiplicative ℤ) : ℤₘ₀)
   map_zero' := by simp only [↓reduceIte]
-  map_one'  := by 
+  map_one'  := by
     simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
     sorry -- Finish when properties of degree are available
   map_mul'  := sorry
   map_add_le_max' := sorry
 
 variable (v)
-def deg_valuation [Nontrivial A] [DecidableEq A] : 
+def deg_valuation [Nontrivial A] [DecidableEq A] :
     Valuation A ℤₘ₀ where
   toFun := fun a ↦ v (algebraMap A F a)
   map_zero' := by simp only [_root_.map_zero]
@@ -380,7 +380,7 @@ lemma _root_.Valuation.IsEquiv_iff (v w : Valuation R ℤₘ₀) :
   · obtain ⟨n, d, hn0, hd0, h⟩ := h
     intro r s
     have hv : v r ≤ v s ↔ (v r)^d ≤ (v s)^d := by
-      rw [pow_le_pow_iff_left₀ (WithZero.zero_le _) (WithZero.zero_le _) hd0]  
+      rw [pow_le_pow_iff_left₀ (WithZero.zero_le _) (WithZero.zero_le _) hd0]
     have hw : w r ≤ w s ↔ (w r)^n ≤ (w s)^n := sorry
     rw [hv, hw, h r, h s]
 
@@ -391,7 +391,7 @@ variable {A v}
 -- refactor of `IsDiscrete` is done.
 -- Goss, Lemma 4.5.1.
 lemma exists_nonzero_rank : -- TODO: r should be in ℚ, so we need to rephrase this.
-    ∃ (n : ℤ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧ 
+    ∃ (n : ℤ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧
       ∀ (a : A), (ofAdd (- (ϕ.toFun a).natDegree : ℤ))^d = v (algebraMap A F a) ^ n := sorry
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
