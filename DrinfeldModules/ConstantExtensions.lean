@@ -249,7 +249,7 @@ end Finite
 
 section algebraic
 
-variable (Fq F : Type*) [Field Fq] [Field F] [Algebra (RatFunc Fq) F]
+variable (Fq F : Type*) [Field Fq] [Field F] [Algebra Fq F] [Algebra (RatFunc Fq) F]
 variable [FunctionField Fq F] (y : F)
 
 open Polynomial
