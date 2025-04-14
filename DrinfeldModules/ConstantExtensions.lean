@@ -26,6 +26,7 @@ instance RatFunc.isScalarTower_liftAlgebra [IsDomain R] [Field K] [Algebra R[X] 
   exact IsScalarTower.of_algebraMap_eq fun x =>
     (IsFractionRing.lift_algebraMap (FaithfulSMul.algebraMap_injective R[X] K) x).symm
 
+
 variable (k : Type*) [Field k] [Field K] [Algebra k K] [FaithfulSMul k K]
 attribute [local instance] Polynomial.algebra
 instance FaithfulSMul_specRatFunc : FaithfulSMul k[X] (RatFunc K) :=
@@ -73,9 +74,13 @@ instance : Algebra E[X] F :=
 theorem inj_def :
     algebraMap E[X] F = Polynomial.aeval (R := E) (algebraMap (RatFunc Fq) F RatFunc.X) := rfl
 
+--instance : NoZeroSMulDivisors Fq[X] (RatFunc Fq) := inferInstance
+
 set_option synthInstance.maxHeartbeats 2000000 in
-set_option maxHeartbeats 2000000 in
-instance : FaithfulSMul Fq[X] (RatFunc Fq) := inferInstance
+--set_option maxHeartbeats 2000000 in
+--set_option profiler true in -- typeclass inference of FaithfulSMul took 1.19s
+set_option profiler true in
+instance : FaithfulSMul Fq[X] (RatFunc Fq) := NoZeroSMulDivisors.instFaithfulSMulOfNontrivial
 
 variable [Algebra.IsAlgebraic Fq E]
 
@@ -183,6 +188,15 @@ attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra
 
 variable [Field k] [Field K] [IsDomain K] [Algebra k K] [Algebra.IsAlgebraic k K]
 
+instance : FaithfulSMul k[X] (RatFunc K) := by exact FaithfulSMul_specRatFunc K k
+
+instance : Algebra (RatFunc k) (RatFunc K) := by exact RatFunc.liftAlgebra (RatFunc K) k
+
+/- typeclass inference of FaithfulSMul took 154ms
+typeclass inference of Module took 110ms
+typeclass inference of LinearMap.CompatibleSMul took 136ms
+typeclass inference of Module.Free took 150ms-/
+set_option profiler true in
 theorem ratFunc_rank_eq  : Module.rank (RatFunc k) (RatFunc K) = Module.rank k K := by
   have := IsLocalization.linearMap_compatibleSMul k[X]⁰ (RatFunc k)
   letI := RingHom.toAlgebra ((algebraMap k[X] (RatFunc k)).comp (algebraMap k k[X]));
@@ -200,7 +214,19 @@ variable (E : IntermediateField Fq F) [Algebra.IsAlgebraic Fq E]
 attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra
 
 
-
+/-
+typeclass inference of Algebra took 505ms
+typeclass inference of Algebra took 330ms
+typeclass inference of AddCommMonoid took 167ms
+typeclass inference of Module took 366ms
+typeclass inference of Module.Free took 348ms
+typeclass inference of Module took 431ms
+typeclass inference of Module took 370ms
+typeclass inference of Module took 430ms
+typeclass inference of Module.Free took 181ms-/
+set_option synthInstance.maxHeartbeats 2000000 in
+--set_option maxHeartbeats 2000000 in
+set_option profiler true in
 theorem FunctionField.Finite_of_isAlgebraic_over_constants : Module.Finite Fq E := by
   obtain this2 := Module.Finite.equiv (AlgEquiv.ofInjectiveField
     (IsScalarTower.toAlgHom (RatFunc Fq) (RatFunc E) F)).toLinearEquiv.symm
