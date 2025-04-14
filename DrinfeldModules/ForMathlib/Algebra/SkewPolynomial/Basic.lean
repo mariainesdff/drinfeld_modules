@@ -1,23 +1,61 @@
 /-
-Copyright (c) 2018 Chris Hughes. All rights reserved.
+Copyright (c) 2025 Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Chris Hughes, Johannes Hölzl, Scott Morrison, Jens Wagemaker
+Authors: Xavier Généreux, María Inés de Frutos Fernández
 -/
 import Mathlib.Algebra.Algebra.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Lift
 /-!
-# Theory of univariate polynomials
+# Univariate skew polynomials
 
-Polynomials are represented as `add_monoid_algebra R ℕ`, where `R` is a commutative Semiring.
+Given a ring `R` and an action of `Multiplicative ℕ` on `R` the skew polynomials over `R`
+are $$\sum_{i= 0}^n a_iX^n, n\geq 0, a_i\in R$$.
+
+The addition is the usual addition of polynomials
+$$\sum_{i= 0}^n a_iX^n + \sum_{i= 0}^n b_iX^n= \sum_{i= 0}^n (a_i + b_i)X^n.$$
+
+Finally, given $1 \in \mathbb{Nat}$, we introduce special notation so that
+$(\text{ofAdd} 1) \cdot a = \varphi(a)$. The multiplication is determined by
+$$Xa = \varphi (a)X$$
+by extending it to all polynomials in the obvious way.
+
+
+Skew polynomials are represented as `SkewMonoidAlgebra R (Multiplicative ℕ)`,
+where `R` is usually at least a Semiring.
 In this file, we define `SkewPolynomial`, provide basic instances, and prove an `ext` lemma.
+
+## Notation
+
+We introduce the notation `φ` to denote the action of `1` on `R`. With this notation
+`φ^[n](a) = (ofAdd n) • a`, see `φ_iterate_apply`.
+
+## Implementation notes
+
+The implementation uses `Muliplicative ℕ` instead of `ℕ` and some notion of `AddSkewMonoidAlgebra`
+like the current implementation of `Polynomials` in Mathlib.
+This decision was made for two reasons:
+  (1) To not have to create two essentially equivalent notions of skew monoid algebras -
+  one additive and one multiplicative
+  (2) Because we use the type class `MulSemiringAction` to specify the properties the action
+  needs to respects for associativity. There are no version of this that uses an acting
+  `AddMonoid M` and so we need to use `Multiplicative ℕ` for the action anyways.
+
+For associativity to hold, there should be an instance of `MulSemiringAction (Multiplicative ℕ) R`
+present in the context. For example, in the context of $\mathbb{F}_q$-linear polynomials,
+this can be the $q$-th Frobenius endomorphism - so $\varphi(a) = a^q$.
+
+
+## Reference
+
+The definition is inspired of [Add Papikian ref in `docs/references.bib`].
 -/
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
 
-/- TODO:
+/- WIP:
 These following lemmas are missing from SkewMonoidAlgebra :
 - Finsupp.support_single_ne_zero
 - Finsupp.support_single_subset
@@ -26,7 +64,7 @@ These following lemmas are missing from SkewMonoidAlgebra :
 -/
 open Multiplicative SkewMonoidAlgebra
 
-/-- `SkewPolynomial R` is the type of univariate polynomials over `R`.
+/-- `SkewPolynomial R` is the type of univariate skew polynomials over `R`.
 
 Polynomials should be seen as (semi-)rings with the additional constructor `X`.
 The embedding from `R` is called `C`. -/

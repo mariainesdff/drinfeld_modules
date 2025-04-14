@@ -62,11 +62,11 @@ lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc K)]
   obtain ⟨p, hpi, hpdvd⟩ := WfDvdMonoid.exists_irreducible_factor
     (mt (fun hb ↦ (Monic.eq_one_of_isUnit (RatFunc.monic_denom _) hb)) hb) hb0
   set mp := of_irreducible hpi
-  use mp.valuation
+  use mp.valuation _
   refine ⟨RatFunc.adicValuation_not_isEquiv_infty_valuation mp, ?_⟩
   rw [← RatFunc.num_div_denom ((algebraMap B (RatFunc K)) b), Valuation.map_div,
     div_eq_mul_inv]
-  have : 1 ≤ mp.valuation ((algebraMap _ (RatFunc K)) ((algebraMap B (RatFunc K)) b).num) := by
+  have : 1 ≤ mp.valuation _ ((algebraMap _ (RatFunc K)) ((algebraMap B (RatFunc K)) b).num) := by
     rw [← not_lt, valuation_lt_one_iff_dvd, of_irreducible_asIdeal,
         span_singleton_dvd_span_singleton_iff_dvd]
     exact fun this ↦ Irreducible.not_unit hpi

@@ -1,8 +1,6 @@
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Localization.BaseChange
 
-import Mathlib.Algebra.Module.FinitePresentation
-
 noncomputable section
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
@@ -100,7 +98,7 @@ instance : SMul (RatFunc Fq) (RatFunc E) := Algebra.toSMul
 
 instance IsScalarTower.liftRatFunc  :
     IsScalarTower (RatFunc Fq) (RatFunc E) F := by
-  apply IsScalarTower.of_algebraMap_eq (R := RatFunc Fq) (S :=RatFunc ↥E) (A := F)
+  apply IsScalarTower.of_algebraMap_eq (R := RatFunc Fq) (S := RatFunc ↥E) (A := F)
   intro a
   induction' a using RatFunc.induction_on with p q hq
   simp only [ne_eq, map_div₀, square_apply]
@@ -251,14 +249,22 @@ end Finite
 
 section algebraic
 
-variable (Fq F : Type*) [Field Fq] [Field F] [Algebra Fq F] [Algebra Fq[X] F] [Algebra (RatFunc Fq) F]
-  [IsScalarTower Fq[X] (RatFunc Fq) F] -- see `FunctionField` files in Mathlib.
+variable (Fq F : Type*) [Field Fq] [Field F] [Algebra (RatFunc Fq) F]
 variable [FunctionField Fq F] (y : F)
 
 open Polynomial
 
-/- instance : Algebra Fq[X] F :=
-  ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq[X] (RatFunc Fq))).toAlgebra -/
+#synth IsFractionRing Fq[X] (RatFunc Fq)
+
+
+#synth Algebra Fq[X] (RatFunc Fq)
+
+#check RatFunc.instIsFractionRingPolynomial Fq
+
+instance : Algebra Fq[X] F :=
+  ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq[X] (RatFunc Fq))).toAlgebra
+
+#check Polynomial.aeval
 
 open IntermediateField
 
@@ -268,9 +274,19 @@ open IntermediateField
 local notation "x" => algebraMap Fq[X] F X
 
 example (h : IsAlgebraic Fq[X] y):
-  IsAlgebraic (adjoin Fq {y}) x := by
+  IsAlgebraic (Algebra.adjoin Fq {y}) ((algebraMap Fq[X] F) X) := by
   obtain ⟨f,hnezero,halg⟩ := h
+  unfold IsAlgebraic
+  /-
+  f : Fq[X][X]
+  eval' f y : Adjoin Fq[X] {y}
+  need : (Adjoin Fq {y}) [X]
 
+  Fq[X][Y] = Fq[Y][X]
+  -/
+
+
+  --let g := Polynomial.aeval_Algebra y f
   --use f
   sorry
 
@@ -288,3 +304,13 @@ example (h : IsAlgebraic (MvPolynomial.aeval (R := Fq)
   obtain ⟨f,hnezero,halg⟩ := h
   --use f
   sorry
+
+
+variable (R : Type*) [Ring R]
+
+def PolynomialPolynomial.swap : R[X][X] → R[X][X] := by
+  intro p
+  induction p using Polynomial.recOnHorner with
+  | M0 => exact 0
+  | MC p C hC hCnezero ha => sorry
+  | MX => sorry
