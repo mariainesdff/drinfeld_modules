@@ -147,7 +147,7 @@ section LinearOrderedCommMonoidWithZero
 variable {Γ : Type*} [LinearOrderedCommMonoidWithZero Γ] {v : Valuation (RatFunc F) Γ}
 
 section infinity
-
+/- TODO : PR this?-/
 lemma Polynomial.valuation_monomial_eq_valuation_X_pow
     (hv : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) (n : ℕ) {a : F} (ha : a ≠ 0) :
     v ((algebraMap _ _) (monomial n a)) = (v (RatFunc.X)) ^ n := by

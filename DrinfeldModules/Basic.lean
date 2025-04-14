@@ -212,6 +212,7 @@ lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc Fq)]
   use b
   obtain ⟨p, hpi, hpdvd⟩ := WfDvdMonoid.exists_irreducible_factor
     (mt (fun hb ↦ (Monic.eq_one_of_isUnit (RatFunc.monic_denom _) hb)) hb) hb0
+  set mp' := ofPrime (.span {p}) (by aesop (add safe Irreducible.prime)) --X: Maybe use this
   set mp := ofIrreducible_element hpi
   use mp.valuation _
   sorry
