@@ -1,61 +1,56 @@
-import Mathlib
+import Mathlib.NumberTheory.FunctionField
+import Mathlib.RingTheory.Localization.BaseChange
+
+import Mathlib.Algebra.Module.FinitePresentation
 
 noncomputable section
-section instances
+
+set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
+
+namespace Polynomial
+
+variable (R L : Type*) [CommRing R] [Field L] [IsDomain R] [Algebra R[X] L] [FaithfulSMul R[X] L]
+
+scoped instance (priority := high) liftAlgebra : Algebra (RatFunc R) L :=
+  RingHom.toAlgebra (IsFractionRing.lift (FaithfulSMul.algebraMap_injective R[X] _))
+
+scoped instance isScalarTower_liftAlgebra :
+    IsScalarTower R[X] (RatFunc R) L :=
+  IsScalarTower.of_algebraMap_eq fun x =>
+    (IsFractionRing.lift_algebraMap (FaithfulSMul.algebraMap_injective R[X] L) x).symm
+
+attribute [local instance] Polynomial.algebra
+
+scoped instance faithfulSMul' (K E : Type*) [Field K] [Field E] [Algebra K E]
+    [FaithfulSMul K E] : FaithfulSMul K[X] (RatFunc E) :=
+  (faithfulSMul_iff_algebraMap_injective ..).mpr <|
+    (IsFractionRing.injective E[X] _).comp
+      (Polynomial.map_injective _ <| FaithfulSMul.algebraMap_injective K E)
+
+end Polynomial
 
 open Polynomial
-variable (K : Type*)
-variable (R : Type*) [CommRing R]
-variable (L : Type*) [Field L] [Algebra R L] [IsFractionRing R L]
-
-noncomputable abbrev IsFractionRing.liftAlgebra
-    [IsDomain R] [Field K] [Algebra R K]
-    [FaithfulSMul R K] : Algebra L K :=
-  RingHom.toAlgebra (IsFractionRing.lift (FaithfulSMul.algebraMap_injective R _))
-
-noncomputable abbrev RatFunc.liftAlgebra
-    [IsDomain R] [Field K] [Algebra R[X] K]
-    [FaithfulSMul R[X] K] : Algebra (RatFunc R) K :=
-      IsFractionRing.liftAlgebra K R[X] (RatFunc R)
-
-instance RatFunc.isScalarTower_liftAlgebra [IsDomain R] [Field K] [Algebra R[X] K]
-    [FaithfulSMul R[X] K] :
-    by letI := IsFractionRing.liftAlgebra (K := K) R[X] (RatFunc R);
-        exact IsScalarTower R[X] (RatFunc R) K := by
-  letI := IsFractionRing.liftAlgebra (K := K) R[X] (RatFunc R)
-  exact IsScalarTower.of_algebraMap_eq fun x =>
-    (IsFractionRing.lift_algebraMap (FaithfulSMul.algebraMap_injective R[X] K) x).symm
-
-
-variable (k : Type*) [Field k] [Field K] [Algebra k K] [FaithfulSMul k K]
-attribute [local instance] Polynomial.algebra
-instance FaithfulSMul_specRatFunc : FaithfulSMul k[X] (RatFunc K) :=
-  (faithfulSMul_iff_algebraMap_injective ..).mpr <|
-    (IsFractionRing.injective K[X] _).comp (map_injective _ <| FaithfulSMul.algebraMap_injective ..)
-
-end instances
 
 section injection
-open Polynomial
-open scoped algebraMap
 
-variable (Fq F : Type*) [Field Fq] [Field F] [Algebra (RatFunc Fq) F]
-
-instance : Algebra Fq F := ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq (RatFunc Fq))).toAlgebra
-
-instance : IsScalarTower Fq (RatFunc Fq) F := by exact IsScalarTower.of_algebraMap_eq (congrFun rfl)
+variable (Fq F : Type*) [Field Fq] [Field F] [Algebra Fq F]
 
 variable (E : IntermediateField Fq F)
-attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra
+
+attribute [local instance] Polynomial.algebra
+
+instance : Algebra (RatFunc Fq) (RatFunc ↥E) := liftAlgebra Fq (RatFunc ↥E)
+
+-- To speed up the next instance
+instance : SMul (RatFunc Fq) (RatFunc ↥E) := Algebra.toSMul
+
+instance : IsScalarTower Fq[X] (RatFunc Fq) (RatFunc ↥E) :=
+  isScalarTower_liftAlgebra Fq (RatFunc ↥E)
 
 theorem square_apply (a : Fq[X]) :
     (algebraMap (RatFunc Fq) (RatFunc E)) ((algebraMap Fq[X] (RatFunc Fq)) a) =
     (algebraMap E[X] (RatFunc E)) ((algebraMap Fq[X] E[X]) a) := by
   simp only [← IsScalarTower.algebraMap_apply]
-
-instance : Algebra E E[X] := Polynomial.algebraOfAlgebra
-instance : SMul E E[X] := Algebra.toSMul
-instance : IsScalarTower Fq E E[X] := by exact IsScalarTower.of_algebraMap_eq (congrFun rfl)
 
 theorem square_apply' (p : Fq[X]) (n : Nat) :
   (algebraMap Fq[X] (↥E)[X]) (C (p.coeff n)) =
@@ -64,9 +59,17 @@ theorem square_apply' (p : Fq[X]) (n : Nat) :
   rw [← IsScalarTower.algebraMap_apply Fq _ E[X]]
   rw [← IsScalarTower.algebraMap_apply Fq _ E[X]]
 
-theorem lift_X : ((algebraMap Fq[X] (↥E)[X]) X) = X := by
-  rw [show algebraMap Fq[X] E[X] = mapRingHom _ by rfl]
-  simp
+
+-- TODO: remove after updating mathlib
+@[simp]
+theorem Polynomial.algebraMap_def  (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A] :
+  algebraMap R[X] A[X] = mapRingHom (algebraMap R A) := rfl
+
+-- Now this should not be needed
+/- theorem lift_X : algebraMap Fq[X] E[X] X = X := by
+  simp -/
+
+variable [Algebra (RatFunc Fq) F]-- [IsScalarTower Fq (RatFunc Fq) F]
 
 instance : Algebra E[X] F :=
   RingHom.toAlgebra (Polynomial.aeval (R := E) (algebraMap (RatFunc Fq) F RatFunc.X))
@@ -74,15 +77,11 @@ instance : Algebra E[X] F :=
 theorem inj_def :
     algebraMap E[X] F = Polynomial.aeval (R := E) (algebraMap (RatFunc Fq) F RatFunc.X) := rfl
 
---instance : NoZeroSMulDivisors Fq[X] (RatFunc Fq) := inferInstance
+instance : FaithfulSMul Fq[X] (RatFunc Fq) :=
+  (faithfulSMul_iff_algebraMap_injective ..).mpr
+    ((IsFractionRing.injective Fq[X] _).comp Function.injective_id)
 
-set_option synthInstance.maxHeartbeats 2000000 in
---set_option maxHeartbeats 2000000 in
---set_option profiler true in -- typeclass inference of FaithfulSMul took 1.19s
-set_option profiler true in
-instance : FaithfulSMul Fq[X] (RatFunc Fq) := NoZeroSMulDivisors.instFaithfulSMulOfNontrivial
-
-variable [Algebra.IsAlgebraic Fq E]
+variable [Algebra.IsAlgebraic Fq E] [IsScalarTower Fq (RatFunc Fq) F]
 
 theorem injective_extend_aeval_to_ratfunc_x :
     Function.Injective (algebraMap E[X] F) := by
@@ -99,7 +98,7 @@ instance : FaithfulSMul E[X] F := (faithfulSMul_iff_algebraMap_injective E[X] F)
 
 instance : SMul (RatFunc Fq) (RatFunc E) := Algebra.toSMul
 
-instance IsScalarTower.liftRatFunc :
+instance IsScalarTower.liftRatFunc  :
     IsScalarTower (RatFunc Fq) (RatFunc E) F := by
   apply IsScalarTower.of_algebraMap_eq (R := RatFunc Fq) (S :=RatFunc ↥E) (A := F)
   intro a
@@ -119,8 +118,10 @@ instance IsScalarTower.liftRatFunc :
     simp only [← RatFunc.algebraMap_eq_C, square_apply', RingHom.coe_coe, aeval_C,
       IntermediateField.algebraMap_apply, IntermediateField.coe_algebraMap_apply,
       ← IsScalarTower.algebraMap_apply]
-  · rw [inj_def Fq F E]
-    simp [lift_X]
+    sorry
+/-   · rw [inj_def Fq F E]
+    --simp [lift_X]
+    sorry -/
 
 end injection
 
@@ -166,8 +167,10 @@ def ratFuncLinearEquiv [Algebra k[X] L] [IsScalarTower k[X] K[X] L] :
     (IsScalarTower.toAlgHom k[X] K[X] <| L).toLinearMap
 
 instance : Algebra k[X] (FractionRing k[X] ⊗[k] K) := Algebra.TensorProduct.leftAlgebra
-instance [Algebra k l] [SMulCommClass k k[X] l] : Algebra k[X] (l ⊗[k] K) := Algebra.TensorProduct.leftAlgebra
+instance [Algebra k l] [SMulCommClass k k[X] l] : Algebra k[X] (l ⊗[k] K) :=
+  Algebra.TensorProduct.leftAlgebra
 
+set_option profiler true in
 instance IsFractionRing.scalarTower:
 by letI := RingHom.toAlgebra ((algebraMap k[X] l).comp (algebraMap k k[X]));
     exact IsScalarTower k k[X] l :=
@@ -184,102 +187,102 @@ def ratFuncLinearEquiv' [Algebra k[X] L] [IsScalarTower k[X] K[X] L] :
 
 end
 
-attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra
+open scoped RatFunc
+
+attribute [local instance] Polynomial.algebra
 
 variable [Field k] [Field K] [IsDomain K] [Algebra k K] [Algebra.IsAlgebraic k K]
 
-instance : FaithfulSMul k[X] (RatFunc K) := by exact FaithfulSMul_specRatFunc K k
+instance : Algebra (RatFunc k) (RatFunc K) := liftAlgebra k (RatFunc K)
 
-instance : Algebra (RatFunc k) (RatFunc K) := by exact RatFunc.liftAlgebra (RatFunc K) k
-
-/- typeclass inference of FaithfulSMul took 154ms
-typeclass inference of Module took 110ms
-typeclass inference of LinearMap.CompatibleSMul took 136ms
-typeclass inference of Module.Free took 150ms-/
-set_option profiler true in
-theorem ratFunc_rank_eq  : Module.rank (RatFunc k) (RatFunc K) = Module.rank k K := by
+theorem ratFunc_rank_eq : Module.rank (RatFunc k) (RatFunc K) = Module.rank k K := by
   have := IsLocalization.linearMap_compatibleSMul k[X]⁰ (RatFunc k)
   letI := RingHom.toAlgebra ((algebraMap k[X] (RatFunc k)).comp (algebraMap k k[X]));
-  letI : IsScalarTower k[X] K[X] (RatFunc K) := IsScalarTower.of_algebraMap_eq (congrFun rfl)
-  have eq := (ratFuncLinearEquiv' k K (RatFunc k) (RatFunc K)).restrictScalars (RatFunc k)|>.symm.lift_rank_eq
+  have eq := (ratFuncLinearEquiv' k K (RatFunc k) (RatFunc K)).restrictScalars
+    (RatFunc k)|>.symm.lift_rank_eq
   simpa [Module.rank_baseChange] using eq
+
+-- TODO: golf
+theorem ratFunc_finrank_eq : Module.finrank (RatFunc k) (RatFunc K) = Module.finrank k K := by
+  by_cases hf : Module.Finite (RatFunc k) (RatFunc K)
+  · have hrank := ratFunc_rank_eq k K
+    rw [← Module.finrank_eq_rank] at hrank
+    exact (Module.finrank_eq_of_rank_eq hrank.symm).symm
+  · have hf' : ¬ Module.Finite k K := by
+      rwa [← Module.rank_lt_aleph0_iff, ← ratFunc_rank_eq, Module.rank_lt_aleph0_iff]
+    rw [Module.finrank_of_not_finite hf, Module.finrank_of_not_finite hf']
 
 end Zulip
 
 section Finite
 
-variable (Fq F : Type*) [Field Fq] [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+
+
+variable {Fq F : Type*} [Field Fq] [Field F] [Algebra Fq F] [Algebra Fq[X] F]
+  [Algebra (RatFunc Fq) F] [FunctionField Fq F]
 variable (E : IntermediateField Fq F) [Algebra.IsAlgebraic Fq E]
 
-attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra
+attribute [local instance] Polynomial.algebra Polynomial.liftAlgebra
 
+/-scoped instance (priority := high) liftAlgebra : Algebra (RatFunc R) L :=
+  RingHom.toAlgebra (IsFractionRing.lift (FaithfulSMul.algebraMap_injective R[X] _))
 
-/-
-typeclass inference of Algebra took 505ms
-typeclass inference of Algebra took 330ms
-typeclass inference of AddCommMonoid took 167ms
-typeclass inference of Module took 366ms
-typeclass inference of Module.Free took 348ms
-typeclass inference of Module took 431ms
-typeclass inference of Module took 370ms
-typeclass inference of Module took 430ms
-typeclass inference of Module.Free took 181ms-/
-set_option synthInstance.maxHeartbeats 2000000 in
---set_option maxHeartbeats 2000000 in
-set_option profiler true in
-theorem FunctionField.Finite_of_isAlgebraic_over_constants : Module.Finite Fq E := by
-  obtain this2 := Module.Finite.equiv (AlgEquiv.ofInjectiveField
+scoped instance isScalarTower_liftAlgebra :
+    IsScalarTower R[X] (RatFunc R) L :=
+  IsScalarTower.of_algebraMap_eq fun x =>
+    (IsFractionRing.lift_algebraMap (FaithfulSMul.algebraMap_injective R[X] L) x).symm-/
+
+instance : Algebra (RatFunc ↥E) F := by
+  --apply RingHom.toAlgebra (IsFractionRing.lift (A := E[X]) (FunctionField.algebraMap_injective _ _))
+  --apply Polynomial.liftAlgebra
+  sorry
+instance : IsScalarTower (RatFunc Fq) (RatFunc ↥E) F := sorry --by apply?
+
+instance : Module.Finite (RatFunc Fq) (RatFunc ↥E) :=
+  Module.Finite.equiv (AlgEquiv.ofInjectiveField
     (IsScalarTower.toAlgHom (RatFunc Fq) (RatFunc E) F)).toLinearEquiv.symm
-  letI : Module Fq E := Algebra.toModule
-  rwa [← Module.rank_lt_aleph0_iff, ← ratFunc_rank_eq Fq E, Module.rank_lt_aleph0_iff]
 
-
-theorem FunctionField.Finite_of_algebraicClosure :
-    Module.Finite Fq (algebraicClosure Fq F) :=
-  FunctionField.Finite_of_isAlgebraic_over_constants _ _ _
+theorem FunctionField.finite_intermediateField_of_isAlgebraic' : Module.Finite Fq E := by
+  apply Module.finite_of_finrank_pos
+  rw [← ratFunc_finrank_eq Fq E]
+  exact Module.finrank_pos
 
 end Finite
 
 section algebraic
 
-variable (Fq F : Type*) [Field Fq] [Field F] [Algebra (RatFunc Fq) F]
+variable (Fq F : Type*) [Field Fq] [Field F] [Algebra Fq F] [Algebra Fq[X] F] [Algebra (RatFunc Fq) F]
+  [IsScalarTower Fq[X] (RatFunc Fq) F] -- see `FunctionField` files in Mathlib.
 variable [FunctionField Fq F] (y : F)
 
 open Polynomial
 
-#synth IsFractionRing Fq[X] (RatFunc Fq)
-
-
-#synth Algebra Fq[X] (RatFunc Fq)
-
-#check RatFunc.instIsFractionRingPolynomial Fq
-
-instance : Algebra Fq[X] F :=
-  ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq[X] (RatFunc Fq))).toAlgebra
-
-#check Polynomial.aeval
+/- instance : Algebra Fq[X] F :=
+  ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq[X] (RatFunc Fq))).toAlgebra -/
 
 open IntermediateField
 
-example : y ∈ adjoin Fq {y} := by sorry
+--example : y ∈ adjoin Fq {y} := by exact mem_adjoin_simple_self Fq y
+
+-- The image of `X` under `algebraMap Fq[X] F`.
+local notation "x" => algebraMap Fq[X] F X
 
 example (h : IsAlgebraic Fq[X] y):
-  IsAlgebraic (adjoin Fq {y}) ((algebraMap Fq[X] F) X) := by
+  IsAlgebraic (adjoin Fq {y}) x := by
   obtain ⟨f,hnezero,halg⟩ := h
+
   --use f
   sorry
 
-#check (MvPolynomial.aeval (R := Fq) (fun _ : Fin 1 ↦ y)).range
-
 
 example (h : IsAlgebraic (Polynomial.aeval (R := Fq) ((algebraMap Fq[X] F) X)).range y):
-  IsAlgebraic ((Polynomial.aeval (R := Fq) y).range)
-    ((algebraMap Fq[X] F) X) := by
+  IsAlgebraic ((Polynomial.aeval (R := Fq) y).range) x := by
   obtain ⟨f,hnezero,halg⟩ := h
   sorry --use f
 
 
-example (h : IsAlgebraic (MvPolynomial.aeval (R := Fq) (fun _ : Fin 1 ↦ ((algebraMap Fq[X] F) X))).range y):
+example (h : IsAlgebraic (MvPolynomial.aeval (R := Fq)
+  (fun _ : Fin 1 ↦ ((algebraMap Fq[X] F) X))).range y):
   IsAlgebraic ((MvPolynomial.aeval (R := Fq) (fun _ : Fin 1 ↦ y)).range)
     ((algebraMap Fq[X] F) X) := by
   obtain ⟨f,hnezero,halg⟩ := h
