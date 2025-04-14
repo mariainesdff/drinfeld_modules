@@ -73,8 +73,7 @@ instance : Algebra E[X] F :=
 theorem inj_def :
     algebraMap E[X] F = Polynomial.aeval (R := E) (algebraMap (RatFunc Fq) F RatFunc.X) := rfl
 
-set_option synthInstance.maxHeartbeats 2000000 in
-set_option maxHeartbeats 2000000 in
+set_option synthInstance.maxHeartbeats 100000 in
 instance : FaithfulSMul Fq[X] (RatFunc Fq) := inferInstance
 
 variable [Algebra.IsAlgebraic Fq E]
@@ -96,7 +95,7 @@ instance : SMul (RatFunc Fq) (RatFunc E) := Algebra.toSMul
 
 instance IsScalarTower.liftRatFunc :
     IsScalarTower (RatFunc Fq) (RatFunc E) F := by
-  apply IsScalarTower.of_algebraMap_eq (R := RatFunc Fq) (S :=RatFunc ↥E) (A := F)
+  apply IsScalarTower.of_algebraMap_eq (R := RatFunc Fq) (S := RatFunc ↥E) (A := F)
   intro a
   induction' a using RatFunc.induction_on with p q hq
   simp only [ne_eq, map_div₀, square_apply]
@@ -216,6 +215,26 @@ end Finite
 
 section algebraic
 
+section RestrictedAeval
+open IntermediateField Polynomial
+
+variable (R : Type*) {A B : Type*} [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
+
+def Polynomial.aeval_Algebra (x : B) :=
+  AlgHom.codRestrict (Polynomial.aeval (R := R) x) (Algebra.adjoin R {x}) (by
+  intro x_1
+  simp_all only [aeval_mem_adjoin_singleton])
+
+theorem Polynomial.aeval_Algebra_surjective (x : B) :
+    Function.Surjective (Polynomial.aeval_Algebra R x) := by
+  rw [Function.Surjective]
+  rintro ⟨a, hb⟩
+  rw [Algebra.adjoin_singleton_eq_range_aeval] at hb
+  rcases hb with ⟨p, hp⟩
+  use p; ext; exact hp
+
+end RestrictedAeval
+
 variable (Fq F : Type*) [Field Fq] [Field F] [Algebra (RatFunc Fq) F]
 variable [FunctionField Fq F] (y : F)
 
@@ -233,13 +252,93 @@ instance : Algebra Fq[X] F :=
 
 #check Polynomial.aeval
 
-open IntermediateField
+open Algebra
 
-example : y ∈ adjoin Fq {y} := by sorry
+#check (adjoin Fq {y})[X]
+#check (adjoin Fq[X] {y})
+
+
+/-
+Maybe there is something to be done with coeff inj.
+-/
+-- def PartialEval' (i : Fin 2) (b : F) (p : MvPolynomial (Fin 2) Fq) :
+--     (adjoin Fq {b})[X] := by
+
+
+
+def PartialEval (i : Fin 2) (b : F) (p : MvPolynomial (Fin 2) Fq) :
+    (adjoin Fq {b})[X] :=
+  MvPolynomial.eval₂ (algebraMap Fq (adjoin Fq {b})[X]) (fun (j : Fin 2) ↦
+    if j = i then
+      letI : Algebra (adjoin Fq {b}) (adjoin Fq {b})[X] := by exact algebraOfAlgebra
+      algebraMap (adjoin Fq {b}) (adjoin Fq {b})[X]
+        (⟨b, self_mem_adjoin_singleton _ _⟩ : (adjoin Fq {b})) else X) p
+
+theorem PartialEval_def (i : Fin 2) (b : F) :
+  (PartialEval Fq F i b) = MvPolynomial.eval₂ (algebraMap Fq (adjoin Fq {b})[X]) (fun (j : Fin 2) ↦
+    if j = i then
+      letI : Algebra (adjoin Fq {b}) (adjoin Fq {b})[X] := by exact algebraOfAlgebra
+      algebraMap (adjoin Fq {b}) (adjoin Fq {b})[X]
+        (⟨b, self_mem_adjoin_singleton _ _⟩ : (adjoin Fq {b})) else X) := rfl
+
+theorem PartialEval_injective (i : Fin 2) (b : F) : Function.Injective (PartialEval Fq F i b) := by
+  rw [Function.Injective, PartialEval_def]
+  aesop
+  match i with
+  | 0 =>
+    simp [MvPolynomial.eval₂_eq'] at a
+    ext inj
+    sorry
+
+  | 1 => simp [MvPolynomial.eval₂_eq'] at a
+         sorry
+
+/-
+In this example, we try to pass through Fq(x,y). However this does not work because the maps
+are not injective.
+
+f ∈ Fq(x)[Y] want to see it as Fq(x)[Y] → Fq[X][Y] → Fq[Y][X] → Fq(y)[X]
+-/
+example (h : IsAlgebraic (Algebra.adjoin Fq {(algebraMap Fq[X] F) X}) y):
+  IsAlgebraic (Algebra.adjoin Fq {y}) ((algebraMap Fq[X] F) X) := by
+  obtain ⟨f,hnezero,halg⟩ := h
+  unfold IsAlgebraic
+  let g := aeval_Algebra _ y f
+  let g' : Subalgebra.restrictScalars Fq (Algebra.adjoin ↥(Algebra.adjoin Fq {(algebraMap Fq[X] F) X}) {y}) :=
+    ⟨g, by simp only [SetLike.coe_mem]⟩
+  rw [← Algebra.adjoin_union_eq_adjoin_adjoin, Set.union_comm,
+    Algebra.adjoin_union_eq_adjoin_adjoin] at g'
+  let g'' : (Algebra.adjoin ↥(Algebra.adjoin Fq {y}) {(algebraMap Fq[X] F) X}) :=
+    ⟨g', by simp only [SetLike.coe_mem]⟩
+  have hpnezero : ∃ p ≠ 0, (Polynomial.aeval_Algebra (Algebra.adjoin Fq {y})
+    ((algebraMap Fq[X] F) X) p = 0) := by
+    by_contra!
+    sorry
+  obtain ⟨p, hpnezero, hp⟩ := hpnezero
+  use p
+  constructor
+  · exact hpnezero
+  · have hp' : (aeval_Algebra (↥(Algebra.adjoin Fq {y}))
+      ((algebraMap Fq[X] F) X)) p = (0 : F) := by
+      norm_num; exact hp
+    rw [← hp']
+    rfl
+
 
 example (h : IsAlgebraic Fq[X] y):
-  IsAlgebraic (adjoin Fq {y}) ((algebraMap Fq[X] F) X) := by
+  IsAlgebraic (Algebra.adjoin Fq {y}) ((algebraMap Fq[X] F) X) := by
   obtain ⟨f,hnezero,halg⟩ := h
+  unfold IsAlgebraic
+  /-
+  f : Fq[X][X]
+  eval' f y : Adjoin Fq[X] {y}
+  need : (Adjoin Fq {y}) [X]
+
+  Fq[X][Y] = Fq[Y][X]
+  -/
+
+
+  --let g := Polynomial.aeval_Algebra y f
   --use f
   sorry
 
@@ -259,3 +358,13 @@ example (h : IsAlgebraic (MvPolynomial.aeval (R := Fq) (fun _ : Fin 1 ↦ ((alge
   obtain ⟨f,hnezero,halg⟩ := h
   --use f
   sorry
+
+
+variable (R : Type*) [Ring R]
+
+def PolynomialPolynomial.swap : R[X][X] → R[X][X] := by
+  intro p
+  induction p using Polynomial.recOnHorner with
+  | M0 => exact 0
+  | MC p C hC hCnezero ha => sorry
+  | MX => sorry
