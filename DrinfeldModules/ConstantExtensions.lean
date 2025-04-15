@@ -5,6 +5,59 @@ noncomputable section
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
+open Polynomial TensorProduct nonZeroDivisors
+
+section Zulip
+
+section CommRing
+
+variable (k K : Type*) [CommRing k] [IsDomain k] [CommRing K] [IsDomain K] [Algebra k K]
+  [FaithfulSMul k K]
+
+attribute [local instance] Polynomial.algebra
+
+variable [Algebra.IsAlgebraic k K]
+
+variable (l L : Type*) [CommRing l] [CommRing L] [Algebra k l] [Algebra k[X] l]
+  [IsScalarTower k k[X] l] [IsFractionRing k[X] l] [Algebra k[X] L] [Algebra K[X] L]
+  [IsScalarTower k[X] K[X] L] [IsFractionRing K[X] L]
+
+instance : IsLocalization (Algebra.algebraMapSubmonoid K[X] k[X]⁰) L :=
+  (IsLocalization.iff_of_le_of_exists_dvd _ K[X]⁰
+    (map_le_nonZeroDivisors_of_injective _
+      (map_injective _ <| FaithfulSMul.algebraMap_injective ..) le_rfl) fun _p hp ↦
+        have ⟨q, ne, eq⟩ := exists_dvd_map_of_isAlgebraic k _ (ne_zero hp)
+        ⟨_, ⟨q, mem_nonZeroDivisors_of_ne_zero ne, rfl⟩, eq⟩).mpr
+    inferInstance
+
+def ratFuncLinearEquiv : l ⊗[k[X]] K[X] ≃ₗ[k[X]] L :=
+  IsLocalizedModule.linearEquiv k[X]⁰ (TensorProduct.mk _ _ _ 1)
+    (IsScalarTower.toAlgHom k[X] K[X] <| L).toLinearMap
+
+def ratFuncLinearEquiv'' :
+    l ⊗[k] K ≃ₗ[k[X]] l ⊗[k[X]] K[X] :=
+  AlgebraTensorModule.congr (TensorProduct.rid k[X] <| l).symm (.refl k K) ≪≫ₗ
+    AlgebraTensorModule.assoc .. ≪≫ₗ congr (.refl ..)
+    (Algebra.IsPushout.equiv k k[X] K K[X])
+  -- Ungolfed proof
+  /- let m1 : l ⊗[k] K ≃ₗ[k[X]] (l ⊗[k[X]] k[X]) ⊗[k] K :=
+    AlgebraTensorModule.congr (TensorProduct.rid k[X] <| l).symm (LinearEquiv.refl k K)
+  let m2 : (l ⊗[k[X]] k[X]) ⊗[k] K ≃ₗ[k[X]] l ⊗[k[X]] k[X] ⊗[k] K :=
+    AlgebraTensorModule.assoc k k[X] k[X] l k[X] K
+  let m3 : l ⊗[k[X]] k[X] ⊗[k] K ≃ₗ[k[X]] l ⊗[k[X]] K[X] :=
+    congr (.refl k[X] l) (Algebra.IsPushout.equiv k k[X] K K[X])
+  m1 ≪≫ₗ m2 ≪≫ₗ m3  -/
+
+def ratFuncLinearEquiv' :
+    l ⊗[k] K ≃ₗ[k[X]] L :=
+  AlgebraTensorModule.congr (TensorProduct.rid k[X] <| l).symm (.refl k K) ≪≫ₗ
+    AlgebraTensorModule.assoc .. ≪≫ₗ congr (.refl ..)
+    (Algebra.IsPushout.equiv k k[X] K K[X]) ≪≫ₗ ratFuncLinearEquiv k K l L
+
+end CommRing
+
+end Zulip
+
 namespace Polynomial
 
 variable (R L : Type*) [CommRing R] [Field L] [IsDomain R] [Algebra R[X] L] [FaithfulSMul R[X] L]
@@ -26,6 +79,34 @@ scoped instance faithfulSMul' (K E : Type*) [Field K] [Field E] [Algebra K E]
       (Polynomial.map_injective _ <| FaithfulSMul.algebraMap_injective K E)
 
 end Polynomial
+
+
+section Zulip
+
+section Field
+
+attribute [local instance] Polynomial.algebra
+
+variable (k K : Type*) [Field k] [Field K] [Algebra k K] [Algebra.IsAlgebraic k K]
+
+theorem ratFunc_rank_eq : Module.rank (RatFunc k) (RatFunc K) = Module.rank k K := by
+  have := IsLocalization.linearMap_compatibleSMul k[X]⁰ (RatFunc k)
+  simpa [Module.rank_baseChange] using (ratFuncLinearEquiv' k K (RatFunc k)
+    (RatFunc K)).restrictScalars (RatFunc k)|>.symm.lift_rank_eq
+
+theorem ratFunc_finrank_eq : Module.finrank (RatFunc k) (RatFunc K) = Module.finrank k K := by
+  by_cases hf : Module.Finite (RatFunc k) (RatFunc K)
+  · have hrank := ratFunc_rank_eq k K
+    rw [← Module.finrank_eq_rank] at hrank
+    exact (Module.finrank_eq_of_rank_eq hrank.symm).symm
+  · have hf' : ¬ Module.Finite k K := by
+      rwa [← Module.rank_lt_aleph0_iff, ← ratFunc_rank_eq, Module.rank_lt_aleph0_iff]
+    rw [Module.finrank_of_not_finite hf, Module.finrank_of_not_finite hf']
+
+end Field
+
+end Zulip
+
 
 open Polynomial
 
@@ -123,94 +204,7 @@ instance IsScalarTower.liftRatFunc  :
 
 end injection
 
-section Zulip
-variable (k K : Type*)
 
-open Polynomial TensorProduct nonZeroDivisors
-
-noncomputable section
-
-variable [CommRing k] [IsDomain k] [CommRing K] [IsDomain K] [Algebra k K] [FaithfulSMul k K]
-
-attribute [local instance] Polynomial.algebra
-
-instance : Algebra.IsPushout k k[X] K K[X] := .symm inferInstance
-
-variable [Algebra.IsAlgebraic k K]
-
-variable (l L : Type*) [CommRing l] [Algebra k[X] l] [IsFractionRing k[X] l]
-  [CommRing L] [Algebra K[X] L] [IsFractionRing K[X] L]
-
-instance : IsLocalization
-    (Algebra.algebraMapSubmonoid K[X] k[X]⁰) L :=
-  (IsLocalization.iff_of_le_of_exists_dvd _ K[X]⁰
-    (map_le_nonZeroDivisors_of_injective _
-      (map_injective _ <| FaithfulSMul.algebraMap_injective ..) le_rfl) fun _p hp ↦
-        have ⟨q, ne, eq⟩ := exists_dvd_map_of_isAlgebraic k _ (ne_zero hp)
-        ⟨_, ⟨q, mem_nonZeroDivisors_of_ne_zero ne, rfl⟩, eq⟩).mpr
-    inferInstance
-
-instance : IsLocalization
-    (Algebra.algebraMapSubmonoid K[X] k[X]⁰) L :=
-  (IsLocalization.iff_of_le_of_exists_dvd _ K[X]⁰
-    (map_le_nonZeroDivisors_of_injective _
-      (map_injective _ <| FaithfulSMul.algebraMap_injective ..) le_rfl) fun _p hp ↦
-        have ⟨q, ne, eq⟩ := exists_dvd_map_of_isAlgebraic k _ (ne_zero hp)
-        ⟨_, ⟨q, mem_nonZeroDivisors_of_ne_zero ne, rfl⟩, eq⟩).mpr
-    inferInstance
-
-def ratFuncLinearEquiv [Algebra k[X] L] [IsScalarTower k[X] K[X] L] :
-    l ⊗[k[X]] K[X] ≃ₗ[k[X]] L :=
-  IsLocalizedModule.linearEquiv k[X]⁰ (TensorProduct.mk _ _ _ 1)
-    (IsScalarTower.toAlgHom k[X] K[X] <| L).toLinearMap
-
-instance : Algebra k[X] (FractionRing k[X] ⊗[k] K) := Algebra.TensorProduct.leftAlgebra
-instance [Algebra k l] [SMulCommClass k k[X] l] : Algebra k[X] (l ⊗[k] K) :=
-  Algebra.TensorProduct.leftAlgebra
-
-set_option profiler true in
-instance IsFractionRing.scalarTower:
-by letI := RingHom.toAlgebra ((algebraMap k[X] l).comp (algebraMap k k[X]));
-    exact IsScalarTower k k[X] l :=
-    letI := RingHom.toAlgebra ((algebraMap k[X] l).comp (algebraMap k k[X]));
-    IsScalarTower.of_algebraMap_eq (congrFun rfl)
-
-def ratFuncLinearEquiv' [Algebra k[X] L] [IsScalarTower k[X] K[X] L] :
-  letI := RingHom.toAlgebra ((algebraMap k[X] l).comp (algebraMap k k[X]));
-  l ⊗[k] K ≃ₗ[k[X]] L :=
-  letI := RingHom.toAlgebra ((algebraMap k[X] l).comp (algebraMap k k[X]));
-  AlgebraTensorModule.congr (TensorProduct.rid k[X] <| l).symm (.refl k K) ≪≫ₗ
-    AlgebraTensorModule.assoc .. ≪≫ₗ congr (.refl ..)
-    (Algebra.IsPushout.equiv k k[X] K K[X]) ≪≫ₗ ratFuncLinearEquiv k K l L
-
-end
-
-open scoped RatFunc
-
-attribute [local instance] Polynomial.algebra
-
-variable [Field k] [Field K] [IsDomain K] [Algebra k K] [Algebra.IsAlgebraic k K]
-
-instance : Algebra (RatFunc k) (RatFunc K) := liftAlgebra k (RatFunc K)
-
-theorem ratFunc_rank_eq : Module.rank (RatFunc k) (RatFunc K) = Module.rank k K := by
-  have := IsLocalization.linearMap_compatibleSMul k[X]⁰ (RatFunc k)
-  letI := RingHom.toAlgebra ((algebraMap k[X] (RatFunc k)).comp (algebraMap k k[X]));
-  have eq := (ratFuncLinearEquiv' k K (RatFunc k) (RatFunc K)).restrictScalars
-    (RatFunc k)|>.symm.lift_rank_eq
-  simpa [Module.rank_baseChange] using eq
-
--- TODO: golf
-theorem ratFunc_finrank_eq : Module.finrank (RatFunc k) (RatFunc K) = Module.finrank k K := by
-  by_cases hf : Module.Finite (RatFunc k) (RatFunc K)
-  · have hrank := ratFunc_rank_eq k K
-    rw [← Module.finrank_eq_rank] at hrank
-    exact (Module.finrank_eq_of_rank_eq hrank.symm).symm
-  · have hf' : ¬ Module.Finite k K := by
-      rwa [← Module.rank_lt_aleph0_iff, ← ratFunc_rank_eq, Module.rank_lt_aleph0_iff]
-    rw [Module.finrank_of_not_finite hf, Module.finrank_of_not_finite hf']
-
-end Zulip
 
 section Finite
 
@@ -240,12 +234,13 @@ instance : Module.Finite (RatFunc Fq) (RatFunc ↥E) :=
   Module.Finite.equiv (AlgEquiv.ofInjectiveField
     (IsScalarTower.toAlgHom (RatFunc Fq) (RatFunc E) F)).toLinearEquiv.symm
 
-theorem FunctionField.finite_intermediateField_of_isAlgebraic' : Module.Finite Fq E := by
-  apply Module.finite_of_finrank_pos
-  rw [← ratFunc_finrank_eq Fq E]
-  exact Module.finrank_pos
+omit [Algebra Fq[X] F] in
+theorem FunctionField.finite_intermediateField_of_isAlgebraic' : Module.Finite Fq E :=
+  Module.finite_of_finrank_pos (ratFunc_finrank_eq Fq E ▸ Module.finrank_pos)
 
 end Finite
+
+#exit
 
 section algebraic
 
