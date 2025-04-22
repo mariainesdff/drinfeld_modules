@@ -128,11 +128,37 @@ def Bivariate.swap : R[X][Y] → R[X][Y] :=
 Now if `aeval x y p = 0` then we should also have that `aeval y x p.swap = 0`.
 -/
 
+lemma test (x : A) (a b) :
+    aeval x (algebraMap R[X] A[X] (monomial a b)) =
+    aeval x (monomial a (algebraMap R A b)) := by
+  --rw [Polynomial.algebraMap_def]
+  sorry
+
+attribute [-simp] coe_aeval_eq_eval
+
 theorem Bivariate.aevalAeval_swap (x y : A) (p : R[X][Y]) (h : aevalAeval x y p = 0):
     aevalAeval y x (swap p) = 0 := by
   unfold swap aevalAeval at *
-  rw [← h, Polynomial.aeval_eq_sum_range]
-  sorry
+  rw [← h]
+  clear h
+  induction' p using Polynomial.induction_on' with p q hp hq
+  · aesop
+  · aesop
+    induction' a using Polynomial.induction_on' with p q hp hq m b
+    · aesop (add norm add_mul)
+    · conv => right; left;
+      sorry--rw [aeval_algebraMap_apply]
+
+
+  -- nth_rewrite 6 [Polynomial.aeval_eq_sum_range]
+  -- simp only [map_sum]
+  -- conv => right; congr;
+  --         · skip
+  --         · ext x; rw [Polynomial.aeval_eq_sum_range]
+  -- simp
+  -- nth_rewrite 5 [Polynomial.aeval_eq_sum_range]
+  -- let n := ((aeval (C x)) ((aeval Y) ((aeval (C Y)) p))).natDegree
+  -- sorry
 
 
 end Polynomial
@@ -141,9 +167,19 @@ end WithPolynomial
 section Direct
 
 /-
-
+We can do instead
+`F(x)[Y] → F[X][Y] → F[X](y) = F(y)[X]`
+if we can prove the last equality
 -/
+open Polynomial Algebra
+variable {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R[X] A]
 
+instance : Algebra R A :=RingHom.toAlgebra (RingHom.comp (algebraMap R[X] A) C)
+
+-- This is pretty much equivalent to showing `Bivariate.aevalAeval_swap`.
+theorem Polynomial.adjoin_eq_polynomial_over_adjoin (y : A) :
+    adjoin R[X] {y} = (adjoin R {y})[X] := by
+  sorry
 
 end Direct
 
