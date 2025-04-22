@@ -61,19 +61,19 @@ lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc K)]
   use b
   obtain ⟨p, hpi, hpdvd⟩ := WfDvdMonoid.exists_irreducible_factor
     (mt (fun hb ↦ (Monic.eq_one_of_isUnit (RatFunc.monic_denom _) hb)) hb) hb0
-  set mp := of_irreducible hpi
+  set mp := IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element hpi
   use mp.valuation _
   refine ⟨RatFunc.adicValuation_not_isEquiv_infty_valuation mp, ?_⟩
   rw [← RatFunc.num_div_denom ((algebraMap B (RatFunc K)) b), Valuation.map_div,
     div_eq_mul_inv]
   have : 1 ≤ mp.valuation _ ((algebraMap _ (RatFunc K)) ((algebraMap B (RatFunc K)) b).num) := by
-    rw [← not_lt, valuation_lt_one_iff_dvd, of_irreducible_asIdeal,
+    rw [← not_lt, valuation_lt_one_iff_dvd, IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element_asIdeal,
         span_singleton_dvd_span_singleton_iff_dvd]
     exact fun this ↦ Irreducible.not_unit hpi
       (IsCoprime.isUnit_of_dvd' (RatFunc.isCoprime_num_denom _) this hpdvd)
   rw [eq_of_le_of_le (valuation_le_one mp _) this, one_mul,
     one_lt_inv₀ (by simp [Valuation.pos_iff, hb0]), valuation_lt_one_iff_dvd,
-    of_irreducible_asIdeal, span_singleton_dvd_span_singleton_iff_dvd]
+    IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element_asIdeal, span_singleton_dvd_span_singleton_iff_dvd]
   exact hpdvd
 
 end RatFunc
@@ -92,7 +92,7 @@ def coeffRing : Subring F where
     simp only [ne_eq, mem_setOf_eq, _root_.map_mul] at hx hy ⊢
     exact fun w hw ↦ mul_le_one₀ (hx w hw) (WithZero.zero_le _) (hy w hw)
   one_mem'  := by simp only [ne_eq, mem_setOf_eq, _root_.map_one, le_refl, implies_true]
-  add_mem'  := fun ha hb w hw ↦ le_trans (map_add w _ _) (max_le (ha w hw) (hb w hw))
+  add_mem'  := fun ha hb w hw ↦ le_trans (by simp) (max_le (ha w hw) (hb w hw))
   zero_mem' := by simp only [ne_eq, mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
   neg_mem'  := by simp only [ne_eq, mem_setOf_eq, Valuation.map_neg, imp_self, implies_true]
 

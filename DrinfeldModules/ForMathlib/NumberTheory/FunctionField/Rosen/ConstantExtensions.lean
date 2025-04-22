@@ -66,12 +66,6 @@ theorem square_apply' (p : Fq[X]) (n : Nat) :
   rw [← IsScalarTower.algebraMap_apply Fq _ E[X]]
   rw [← IsScalarTower.algebraMap_apply Fq _ E[X]]
 
-
--- TODO: remove after updating mathlib
-@[simp]
-theorem Polynomial.algebraMap_def  (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A] :
-  algebraMap R[X] A[X] = mapRingHom (algebraMap R A) := rfl
-
 -- Now this should not be needed
 /- theorem lift_X : algebraMap Fq[X] E[X] X = X := by
   simp -/
