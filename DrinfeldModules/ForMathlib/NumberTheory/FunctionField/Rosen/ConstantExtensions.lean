@@ -1,6 +1,15 @@
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Localization.BaseChange
 
+/-
+We formalise here the first step of the set up in
+Rosen's Number Theory in Function Field. (p.46)
+
+That is, we show that, when `E` is algebraic over `F` then
+`[E : F] = [E(x) : F(x)] ≤ [K : F(x)]`.
+
+-/
+
 noncomputable section
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
@@ -246,71 +255,3 @@ theorem FunctionField.finite_intermediateField_of_isAlgebraic' : Module.Finite F
   exact Module.finrank_pos
 
 end Finite
-
-section algebraic
-
-variable (Fq F : Type*) [Field Fq] [Field F] [Algebra (RatFunc Fq) F]
-variable [FunctionField Fq F] (y : F)
-
-open Polynomial
-
-#synth IsFractionRing Fq[X] (RatFunc Fq)
-
-
-#synth Algebra Fq[X] (RatFunc Fq)
-
-#check RatFunc.instIsFractionRingPolynomial Fq
-
-instance : Algebra Fq[X] F :=
-  ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq[X] (RatFunc Fq))).toAlgebra
-
-#check Polynomial.aeval
-
-open IntermediateField
-
---example : y ∈ adjoin Fq {y} := by exact mem_adjoin_simple_self Fq y
-
--- The image of `X` under `algebraMap Fq[X] F`.
-local notation "x" => algebraMap Fq[X] F X
-
-example (h : IsAlgebraic Fq[X] y):
-  IsAlgebraic (Algebra.adjoin Fq {y}) ((algebraMap Fq[X] F) X) := by
-  obtain ⟨f,hnezero,halg⟩ := h
-  unfold IsAlgebraic
-  /-
-  f : Fq[X][X]
-  eval' f y : Adjoin Fq[X] {y}
-  need : (Adjoin Fq {y}) [X]
-
-  Fq[X][Y] = Fq[Y][X]
-  -/
-
-
-  --let g := Polynomial.aeval_Algebra y f
-  --use f
-  sorry
-
-
-example (h : IsAlgebraic (Polynomial.aeval (R := Fq) ((algebraMap Fq[X] F) X)).range y):
-  IsAlgebraic ((Polynomial.aeval (R := Fq) y).range) x := by
-  obtain ⟨f,hnezero,halg⟩ := h
-  sorry --use f
-
-
-example (h : IsAlgebraic (MvPolynomial.aeval (R := Fq)
-  (fun _ : Fin 1 ↦ ((algebraMap Fq[X] F) X))).range y):
-  IsAlgebraic ((MvPolynomial.aeval (R := Fq) (fun _ : Fin 1 ↦ y)).range)
-    ((algebraMap Fq[X] F) X) := by
-  obtain ⟨f,hnezero,halg⟩ := h
-  --use f
-  sorry
-
-
-variable (R : Type*) [Ring R]
-
-def PolynomialPolynomial.swap : R[X][X] → R[X][X] := by
-  intro p
-  induction p using Polynomial.recOnHorner with
-  | M0 => exact 0
-  | MC p C hC hCnezero ha => sorry
-  | MX => sorry
