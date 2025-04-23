@@ -328,11 +328,10 @@ def equivariantOfLinearOfComm [SMulCommClass G k k] : V →ₗ[SkewMonoidAlgebra
   toFun         := f
   map_add'      := map_add _
   map_smul' c v := by
-    dsimp only
+    dsimp
     refine induction c ?_ ?_
     · simp only [zero_smul, map_zero]
     · intro g r c' _nm _nz w
-      dsimp only [RingHom.id_apply] at w ⊢
       simp only [add_smul, f.map_add, w, add_left_inj, single_eq_algebraMap_mul_of, ← smul_smul]
       erw [algebraMap_smul (SkewMonoidAlgebra k G) r, algebraMap_smul (SkewMonoidAlgebra k G) r,
         f.map_smul, h g v, of_apply]

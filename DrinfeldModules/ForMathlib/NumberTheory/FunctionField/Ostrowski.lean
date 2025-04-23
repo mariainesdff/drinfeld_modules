@@ -37,11 +37,7 @@ open UniqueFactorizationMonoid
     rw [Associates.prime_pow_dvd_iff_le hI hJ']
   linarith -/
 
-/-
-Xavier:
-See [Zulip](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/Placing.20a.20definition.20in.20.60DedekindDomain.2EIdeal.60/near/511647129)
-For discussion about this lemma.
--/
+--In PR #24036
 
 @[simps]
 def IsDedekindDomain.HeightOneSpectrum.ofPrime
@@ -101,6 +97,7 @@ variable [CommRing R] [IsDedekindDomain R] [DecidableEq (Associates (Ideal R))]
 
 open UniqueFactorizationMonoid
 
+-- In PR #23955
 /-- Variant of `UniqueFactorizationMonoid.count_normalizedFactors_eq` for associated Ideals. -/
 theorem Ideal.count_associates_eq {a a₀ x : R} {n : ℕ} (hx : Prime x) (ha : ¬x ∣ a)
     (heq : a₀ = x ^ n * a) :
@@ -147,20 +144,17 @@ section LinearOrderedCommMonoidWithZero
 variable {Γ : Type*} [LinearOrderedCommMonoidWithZero Γ] {v : Valuation (RatFunc F) Γ}
 
 section infinity
-/- TODO : PR this?-/
+
+-- In PR #24254
 lemma Polynomial.valuation_monomial_eq_valuation_X_pow
     (hv : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) (n : ℕ) {a : F} (ha : a ≠ 0) :
     v ((algebraMap _ _) (monomial n a)) = (v (RatFunc.X)) ^ n := by
   have h : algebraMap F[X] (RatFunc F) (C a) = algebraMap F (RatFunc F) a := rfl
-  simp only [← C_mul_X_pow_eq_monomial, _root_.map_mul,  _root_.map_pow,
+  simp only [← C_mul_X_pow_eq_monomial, _root_.map_mul, _root_.map_pow,
     RatFunc.algebraMap_X, h, hv a ha, one_mul]
 
-/-
-Xavier: Determine if using `PosMulStrictMono Γ]` and `[MulPosStrictMono Γ]` is ok.
--/
-theorem Polynomial.valuation_eq_valuation_X_pow_natDegree
-    [Nontrivial Γ] [PosMulStrictMono Γ] [MulPosStrictMono Γ]
-    (hpos : 1 < v RatFunc.X)
+theorem Polynomial.valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
+    [Nontrivial Γ] [PosMulStrictMono Γ] [MulPosStrictMono Γ] (hpos : 1 < v RatFunc.X)
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) {p : Polynomial F} (hp : p ≠ 0) :
     v ((algebraMap _ _) p) = v RatFunc.X ^ p.natDegree := by
   rw [← Polynomial.valuation_monomial_eq_valuation_X_pow h _ (leadingCoeff_ne_zero.mpr hp)]
@@ -173,7 +167,7 @@ theorem Polynomial.valuation_eq_valuation_X_pow_natDegree
     RatFunc.algebraMap_C, _root_.map_pow, RatFunc.algebraMap_X, coeff_natDegree,
     leadingCoeff_eq_zero, not_false_eq_true, one_mul, gt_iff_lt]
   by_cases h0 : (p.coeff i) = 0
-  · simp only [h0, _root_.map_zero, zero_mul, one_mul];
+  · simp only [h0, _root_.map_zero, zero_mul, one_mul]
     exact pow_pos (lt_trans zero_lt_one hpos) p.natDegree
   simp only [h _ h0, one_mul, pow_lt_pow_right₀ hpos hi]
 
@@ -187,9 +181,8 @@ theorem Polynomial.valuation_le_one_of_valuation_X_le_one
   rw [as_sum_range p, map_sum]
   apply Valuation.map_sum_le v
   intro i _
-  by_cases h0 : (p.coeff i) = 0
-  · simp only [h0, _root_.map_zero, zero_le']
-  · simp only [Polynomial.valuation_monomial_eq_valuation_X_pow h _ h0, pow_le_one' h1]
+  by_cases h0 : (p.coeff i) = 0 <;>
+    simp_all [Polynomial.valuation_monomial_eq_valuation_X_pow, pow_le_one']
 
 --TODO: review from here.
 end prime
@@ -432,8 +425,8 @@ theorem valuation_case_gt_1_eq_X_pow (h : ∀ a : F, a ≠ 0 → v (algebraMap F
   rw [intDegree_mul (by aesop) (by aesop)]
   simp_all only [intDegree_polynomial, ne_eq, FaithfulSMul.algebraMap_eq_zero_iff,
   not_false_eq_true, RatFunc.intDegree_inv]
-  rw_mod_cast [zpow_add₀ (by aesop), Polynomial.valuation_eq_valuation_X_pow_natDegree hpos h hf,
-    zpow_neg, Polynomial.valuation_eq_valuation_X_pow_natDegree hpos h hne0]
+  rw_mod_cast [zpow_add₀ (by aesop), Polynomial.valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X hpos h hf,
+    zpow_neg, Polynomial.valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X hpos h hne0]
 
 --variable [vDisc : IsDiscrete v]
 
