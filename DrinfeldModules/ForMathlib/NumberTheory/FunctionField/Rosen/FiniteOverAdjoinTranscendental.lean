@@ -41,12 +41,10 @@ def Bivariate.swapEquiv : R[X][Y] ≃ₐ[R] R[X][Y] := by
   · unfold aevalAeval'
     ext n m <;> simp
 
-lemma swap_rename : ⇑Bivariate.swapEquiv = Bivariate.swap (R := R) := rfl
+lemma swapEquiv.coe : ⇑Bivariate.swapEquiv = Bivariate.swap (R := R) := rfl
 
 /-
-Now we should have that `aeval y x p.swap = aeval x y p`.
--/
-
+Now we should have that `aeval y x p.swap = aeval x y p`. -/
 theorem Bivariate.aevalAeval_swap (x y : A) (p : R[X][Y]):
     aevalAeval x y (swap p) = aevalAeval y x p := by
   unfold swap aevalAeval at *
@@ -59,7 +57,7 @@ theorem Bivariate.aevalAeval_swap (x y : A) (p : R[X][Y]):
       · aesop
 
 attribute [local instance] Polynomial.algebra in
-theorem Bivariate.aveal_swap (x : A) (p : R[X][Y]) :
+theorem Bivariate.aveal_eq (x : A) (p : R[X][Y]) :
     aeval (C x) p = map (aeval x).toRingHom (swap p) := by
   simp only [AlgHom.toRingHom_eq_coe, swap, aevalAeval]
   induction' p using Polynomial.induction_on' with p q hp hq
@@ -70,7 +68,7 @@ theorem Bivariate.aveal_swap (x : A) (p : R[X][Y]) :
       · aesop (add norm add_mul)
       · aesop (add norm C_mul_X_pow_eq_monomial)
 
-def MyEquiv (x : A) : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
+def _root_.Algebra.adjoin_singleton_eq_range_aeval_toEquiv (x : A) : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
   rw [Algebra.adjoin_singleton_eq_range_aeval]
 
 abbrev Transcendental.Equiv (x : A) (hx : Transcendental R x) :
@@ -85,11 +83,10 @@ theorem Transcendental.Equiv_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
 
 abbrev Transcendental.Equiv' (x : A) (hx : Transcendental R x) :
     R[X] ≃ₐ[R] adjoin R {x} := by
-  apply (Equiv x hx).trans (MyEquiv x)
+  apply (Equiv x hx).trans (adjoin_singleton_eq_range_aeval_toEquiv x)
 
 @[simp]
-theorem Transcendental.Equiv'_symm_monomial (x : A) (hx : Transcendental R x)
-    (n : ℕ) (r : R) :
+theorem Transcendental.Equiv'_symm_monomial (x : A) (hx : Transcendental R x) (n : ℕ) (r : R) :
     (Transcendental.Equiv x hx).symm ⟨r • x ^ n, by use (monomial n r); simp [Algebra.smul_def]⟩
     = (monomial n r) := by
   apply transcendental_iff_injective.mp hx
@@ -112,14 +109,14 @@ abbrev Bivariate.instFirstEquiv' (x : A) (hx : Transcendental R x) :
 lemma aeval_rangeRestrict (x : A) (p : R[X]) :
     (aeval x).rangeRestrict p = (⟨aeval x p, by simp⟩ : (aeval x).range) := rfl
 
-theorem t1 (x : A) (hx : Transcendental R x) (p : R[X][Y]) :
+theorem Bivariate.instFirstEquiv'_apply (x : A) (hx : Transcendental R x) (p : R[X][Y]) :
   instFirstEquiv' x hx p = mapAlgHom ((aeval x).rangeRestrict) p := rfl
 
 attribute [local instance] Polynomial.algebra in
-theorem Bivariate.aveal_swap' (x : A) (p : R[X][Y]) (hx : Transcendental R x) :
+theorem Bivariate.instFirstEquiv'_swap'_eq_aeval (x : A) (p : R[X][Y]) (hx : Transcendental R x) :
     instFirstEquiv' x hx (swap p) = aeval (C ⟨x, by use X; simp⟩) p := by
   simp only [AlgHom.toRingHom_eq_coe, swap, aevalAeval]
-  rw [t1]
+  rw [Bivariate.instFirstEquiv'_apply]
   induction' p using Polynomial.induction_on' with p q hp hq
   · aesop
   · next n a =>
@@ -133,7 +130,7 @@ theorem Bivariate.aveal_swap' (x : A) (p : R[X][Y]) (hx : Transcendental R x) :
 variable {B : Type*} [CommRing B] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
 
 attribute [local instance] Polynomial.algebra in
-theorem Bivariate.aeval_aeval_first (x : A) (y : B)
+theorem Bivariate.aeval_aeval_eq_aeval_instFirstEquiv' (x : A) (y : B)
     (hx : Transcendental R x) (p : R[X][Y]):
     aeval (algebraMap A B x) (aeval (C (⟨y, by use X; simp⟩ : (aeval (R := R) y).range)) p) = aeval y (instFirstEquiv' x hx p) := by
   unfold instFirstEquiv'
@@ -185,8 +182,8 @@ theorem Bivariate.alg (x : A) (y : B) (hx : Transcendental R x) (hy : Transcende
   rw [← halg]
   clear hnezero halg
   unfold f' g'
-  rw [swap_rename, Bivariate.aveal_swap']
-  rw [Bivariate.aeval_aeval_first x y hx]
+  rw [swapEquiv.coe, Bivariate.instFirstEquiv'_swap'_eq_aeval]
+  rw [Bivariate.aeval_aeval_eq_aeval_instFirstEquiv' x y hx]
   unfold g
   simp
 
