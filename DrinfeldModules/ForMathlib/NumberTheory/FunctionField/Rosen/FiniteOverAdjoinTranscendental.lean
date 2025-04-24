@@ -198,13 +198,13 @@ We can do instead
 if we can prove the last equality
 -/
 open Polynomial Algebra
-variable {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R[X] A]
+variable {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R A]
 
-instance : Algebra R A := RingHom.toAlgebra (RingHom.comp (algebraMap R[X] A) C)
-
+attribute [local instance] Polynomial.algebra in
 -- I think this is pretty much equivalent to showing `Bivariate.aevalAeval_swap`.
+-- What would be interesting to show? Equality? Iso? Equality of Subalgebras?
 example (y : A) :
-    adjoin R[X] {y} = (adjoin R {y})[X] := by
+    adjoin R[X] {C y} = (adjoin R {y})[X] := by
   sorry
 
 end Direct
