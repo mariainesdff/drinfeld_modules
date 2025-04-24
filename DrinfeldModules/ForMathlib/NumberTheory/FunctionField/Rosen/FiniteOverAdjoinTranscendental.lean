@@ -5,9 +5,7 @@ We formalise here the second step of the set up in
 Rosen's Number Theory in Function Field. (p.46)
 
 That is, we show that, when `y` is transcendental over `F` then
-`K/F(y)` is a finite extension.
-
--/
+`K/F(y)` is a finite extension. -/
 
 noncomputable section
 
@@ -20,7 +18,7 @@ and the middle map is `Polynomial.evalEval Y X`
 -/
 
 namespace Polynomial
-open Polynomial.Bivariate
+open Polynomial.Bivariate Algebra
 
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
@@ -72,11 +70,6 @@ theorem Bivariate.aveal_swap (x : A) (p : R[X][Y]) :
       · aesop (add norm add_mul)
       · aesop (add norm C_mul_X_pow_eq_monomial)
 
-/-
-Maybe I should not try to use isomorphisms?
--/
-open Algebra
-
 def MyEquiv (x : A) : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
   rw [Algebra.adjoin_singleton_eq_range_aeval]
 
@@ -105,7 +98,6 @@ theorem Transcendental.Equiv'_symm_monomial (x : A) (hx : Transcendental R x)
   simp [Algebra.smul_def]
   exact hx
 
-
 abbrev Bivariate.instFirstEquiv (x : A) (hx : Transcendental R x) :
     R[X][Y] ≃ₐ[R] (adjoin R {x})[X] := by
   rw [Algebra.adjoin_singleton_eq_range_aeval]
@@ -116,7 +108,6 @@ abbrev Bivariate.instFirstEquiv' (x : A) (hx : Transcendental R x) :
     R[X][Y] ≃ₐ[R] (aeval (R := R) x).range [X] := by
   apply Polynomial.mapAlgEquiv
   exact Transcendental.Equiv x hx
-
 
 lemma aeval_rangeRestrict (x : A) (p : R[X]) :
     (aeval x).rangeRestrict p = (⟨aeval x p, by simp⟩ : (aeval x).range) := rfl
@@ -212,10 +203,10 @@ if we can prove the last equality
 open Polynomial Algebra
 variable {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R[X] A]
 
-instance : Algebra R A :=RingHom.toAlgebra (RingHom.comp (algebraMap R[X] A) C)
+instance : Algebra R A := RingHom.toAlgebra (RingHom.comp (algebraMap R[X] A) C)
 
 -- I think this is pretty much equivalent to showing `Bivariate.aevalAeval_swap`.
-theorem Polynomial.adjoin_eq_polynomial_over_adjoin (y : A) :
+example (y : A) :
     adjoin R[X] {y} = (adjoin R {y})[X] := by
   sorry
 
