@@ -10,98 +10,6 @@ That is, we show that, when `y` is transcendental over `F` then
 -/
 
 noncomputable section
-section algebraic
-
-variable (Fq F : Type*) [Field Fq] [Field F] [Algebra (RatFunc Fq) F]
-variable [FunctionField Fq F] (y : F)
-
-open Polynomial Algebra
-
-def Polynomial.toAdjoin {R : Type*} [CommSemiring R] : R[X] → R[X]
-  | p => Polynomial.aeval Polynomial.X p
-
-def Polynomial.EquivAdjoinX {R : Type*} [CommSemiring R] :
-    adjoin R {(X : R[X])} = R[X] := by
-  rw [Algebra.adjoin_singleton_eq_range_aeval]
-  have : Function.Surjective (Polynomial.aeval (R := R) (Polynomial.X : R[X])) := by
-    sorry
-  sorry
-
-
-instance : Algebra Fq F :=
-  ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq (RatFunc Fq))).toAlgebra
-
-#check Polynomial.aeval
-
-example (h : IsAlgebraic (adjoin Fq {(RatFunc.X : RatFunc Fq)}) y) :
-  IsAlgebraic (adjoin Fq {y}) ((algebraMap (RatFunc Fq) F) RatFunc.X) := by
-  obtain ⟨f,hnezero,halg⟩ := h
-  unfold IsAlgebraic
-  sorry
-
-#synth IsFractionRing Fq[X] (RatFunc Fq)
-
-
-#synth Algebra Fq[X] (RatFunc Fq)
-
-#check RatFunc.instIsFractionRingPolynomial Fq
-
-instance : Algebra Fq[X] F :=
-  ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq[X] (RatFunc Fq))).toAlgebra
-
-#check Polynomial.aeval
-
-open IntermediateField
-
---example : y ∈ adjoin Fq {y} := by exact mem_adjoin_simple_self Fq y
-
--- The image of `X` under `algebraMap Fq[X] F`.
-local notation "x" => algebraMap Fq[X] F X
-
-example (h : IsAlgebraic Fq[X] y):
-  IsAlgebraic (Algebra.adjoin Fq {y}) ((algebraMap Fq[X] F) X) := by
-  obtain ⟨f,hnezero,halg⟩ := h
-  unfold IsAlgebraic
-  /-
-  f : Fq[X][X]
-  eval' f y : Adjoin Fq[X] {y}
-  need : (Adjoin Fq {y}) [X]
-
-  Fq[X][Y] = Fq[Y][X]
-  -/
-
-
-  --let g := Polynomial.aeval_Algebra y f
-  --use f
-  sorry
-
-
-example (h : IsAlgebraic (Polynomial.aeval (R := Fq) ((algebraMap Fq[X] F) X)).range y):
-  IsAlgebraic ((Polynomial.aeval (R := Fq) y).range) x := by
-  obtain ⟨f,hnezero,halg⟩ := h
-  sorry --use f
-
-
-example (h : IsAlgebraic (MvPolynomial.aeval (R := Fq)
-  (fun _ : Fin 1 ↦ ((algebraMap Fq[X] F) X))).range y):
-  IsAlgebraic ((MvPolynomial.aeval (R := Fq) (fun _ : Fin 1 ↦ y)).range)
-    ((algebraMap Fq[X] F) X) := by
-  obtain ⟨f,hnezero,halg⟩ := h
-  --use f
-  sorry
-
-
-variable (R : Type*) [Ring R]
-
-def PolynomialPolynomial.swap : R[X][X] → R[X][X] := by
-  intro p
-  induction p using Polynomial.recOnHorner with
-  | M0 => exact 0
-  | MC p C hC hCnezero ha => sorry
-  | MX => sorry
-
-
-end algebraic
 
 section WithPolynomial
 /-
@@ -114,26 +22,36 @@ and the middle map is `Polynomial.evalEval Y X`
 namespace Polynomial
 open Polynomial.Bivariate
 
-variable {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R A]
+variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
 #check (Y : R[X][Y])
 
-attribute [local instance] Polynomial.algebra
-abbrev aevalAeval (x y : A) (p : R[X][Y]) : A := aeval x (aeval (C y) p)
+--attribute [local instance] Polynomial.algebra
+abbrev aevalAeval (x y : A) (p : R[X][Y]) : A := aeval x (letI := Polynomial.algebra; aeval (C y) p)
+
+abbrev aevalAeval' (x y : A) : R[X][Y] →ₐ[R] A :=
+  ((aeval (R := A) x).restrictScalars R).comp
+  (letI := Polynomial.algebra; (aeval (R := R[X]) (C y)).restrictScalars R)
 
 def Bivariate.swap : R[X][Y] → R[X][Y] :=
   Polynomial.aevalAeval Y (C X)
 
-/-
-Now if `aeval x y p = 0` then we should also have that `aeval y x p.swap = 0`.
--/
-attribute [-simp] coe_aeval_eq_eval
+def Bivariate.swapEquiv : R[X][Y] ≃ₐ[R] R[X][Y] := by
+  apply AlgEquiv.ofAlgHom (aevalAeval' (Y : R[X][Y]) (C X)) (aevalAeval' (Y : R[X][Y]) (C X))
+  · unfold aevalAeval'
+    ext n m <;> simp
+  · unfold aevalAeval'
+    ext n m <;> simp
 
-theorem Bivariate.aevalAeval_swap (x y : A) (p : R[X][Y]) (h : aevalAeval x y p = 0):
-    aevalAeval y x (swap p) = 0 := by
+lemma swap_rename : ⇑Bivariate.swapEquiv = Bivariate.swap (R := R) := rfl
+
+/-
+Now we should have that `aeval y x p.swap = aeval x y p`.
+-/
+
+theorem Bivariate.aevalAeval_swap (x y : A) (p : R[X][Y]):
+    aevalAeval x y (swap p) = aevalAeval y x p := by
   unfold swap aevalAeval at *
-  rw [← h]
-  clear h
   induction' p using Polynomial.induction_on' with p q hp hq
   · aesop
   · next n a =>
@@ -141,6 +59,145 @@ theorem Bivariate.aevalAeval_swap (x y : A) (p : R[X][Y]) (h : aevalAeval x y p 
       induction' a using Polynomial.induction_on' with p q hp hq m b
       · aesop (add norm add_mul)
       · aesop
+
+attribute [local instance] Polynomial.algebra in
+theorem Bivariate.aveal_swap (x : A) (p : R[X][Y]) :
+    aeval (C x) p = map (aeval x).toRingHom (swap p) := by
+  simp only [AlgHom.toRingHom_eq_coe, swap, aevalAeval]
+  induction' p using Polynomial.induction_on' with p q hp hq
+  · aesop
+  · next n a =>
+      simp_all
+      induction' a using Polynomial.induction_on' with p q hp hq m b
+      · aesop (add norm add_mul)
+      · aesop (add norm C_mul_X_pow_eq_monomial)
+
+/-
+Maybe I should not try to use isomorphisms?
+-/
+open Algebra
+
+def MyEquiv (x : A) : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
+  rw [Algebra.adjoin_singleton_eq_range_aeval]
+
+abbrev Transcendental.Equiv (x : A) (hx : Transcendental R x) :
+    R[X] ≃ₐ[R] (aeval (R := R) x).range := by
+  apply AlgEquiv.ofInjective _ <| transcendental_iff_injective.mp hx
+
+theorem Transcendental.Equiv_def (x : A) (hx : Transcendental R x) (p : R[X]) :
+    Transcendental.Equiv x hx p = aeval (R := R) x p := rfl
+
+theorem Transcendental.Equiv_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
+    Transcendental.Equiv x hx p = (⟨aeval (R := R) x p, by simp⟩: (aeval x).range) := rfl
+
+abbrev Transcendental.Equiv' (x : A) (hx : Transcendental R x) :
+    R[X] ≃ₐ[R] adjoin R {x} := by
+  apply (Equiv x hx).trans (MyEquiv x)
+
+@[simp]
+theorem Transcendental.Equiv'_symm_monomial (x : A) (hx : Transcendental R x)
+    (n : ℕ) (r : R) :
+    (Transcendental.Equiv x hx).symm ⟨r • x ^ n, by use (monomial n r); simp [Algebra.smul_def]⟩
+    = (monomial n r) := by
+  apply transcendental_iff_injective.mp hx
+  simp
+  rw [← Transcendental.Equiv_def]
+  simp [Algebra.smul_def]
+  exact hx
+
+
+abbrev Bivariate.instFirstEquiv (x : A) (hx : Transcendental R x) :
+    R[X][Y] ≃ₐ[R] (adjoin R {x})[X] := by
+  rw [Algebra.adjoin_singleton_eq_range_aeval]
+  apply Polynomial.mapAlgEquiv
+  exact Transcendental.Equiv x hx
+
+abbrev Bivariate.instFirstEquiv' (x : A) (hx : Transcendental R x) :
+    R[X][Y] ≃ₐ[R] (aeval (R := R) x).range [X] := by
+  apply Polynomial.mapAlgEquiv
+  exact Transcendental.Equiv x hx
+
+
+lemma aeval_rangeRestrict (x : A) (p : R[X]) :
+    (aeval x).rangeRestrict p = (⟨aeval x p, by simp⟩ : (aeval x).range) := rfl
+
+theorem t1 (x : A) (hx : Transcendental R x) (p : R[X][Y]) :
+  instFirstEquiv' x hx p = mapAlgHom ((aeval x).rangeRestrict) p := rfl
+
+attribute [local instance] Polynomial.algebra in
+theorem Bivariate.aveal_swap' (x : A) (p : R[X][Y]) (hx : Transcendental R x) :
+    instFirstEquiv' x hx (swap p) = aeval (C ⟨x, by use X; simp⟩) p := by
+  simp only [AlgHom.toRingHom_eq_coe, swap, aevalAeval]
+  rw [t1]
+  induction' p using Polynomial.induction_on' with p q hp hq
+  · aesop
+  · next n a =>
+      simp_all
+      induction' a using Polynomial.induction_on' with p q hp hq m b
+      · aesop (add norm add_mul)
+      · rw [aeval_rangeRestrict x X]
+        simp [aeval_rangeRestrict]
+        aesop (add norm C_mul_X_pow_eq_monomial)
+
+variable {B : Type*} [CommRing B] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
+
+attribute [local instance] Polynomial.algebra in
+theorem Bivariate.aeval_aeval_first (x : A) (y : B)
+    (hx : Transcendental R x) (p : R[X][Y]):
+    aeval (algebraMap A B x) (aeval (C (⟨y, by use X; simp⟩ : (aeval (R := R) y).range)) p) = aeval y (instFirstEquiv' x hx p) := by
+  unfold instFirstEquiv'
+  induction' p using Polynomial.induction_on' with p q hp hq
+  · aesop
+  · next n a =>
+      simp_all
+      induction' a using Polynomial.induction_on' with p q hp hq m b
+      · aesop (add norm add_mul)
+      · simp_all only [aeval_monomial]
+        congr
+        rw [Transcendental.Equiv_def']
+        simp
+        rw [Subalgebra.algebraMap_eq]
+        simp
+        congr
+        exact IsScalarTower.algebraMap_apply R A B b
+
+/-
+TODO : Ask MI about this.
+I need to transport the `CommRing` instance.
+Is the correct way to do this to say that if they are equal they are iso?
+-/
+example (x : A) (hx : Transcendental R x) (y : B) : IsAlgebraic (adjoin R {x}) y ↔
+    IsAlgebraic ((aeval (R := R) x).range) y := by
+  obtain this := Algebra.adjoin_singleton_eq_range_aeval R x
+  refine Eq.to_iff ?_
+  congr
+  · rw [this]
+  sorry
+
+
+set_option maxHeartbeats 20000000
+theorem Bivariate.alg (x : A) (y : B) (hx : Transcendental R x) (hy : Transcendental R y)
+    (h : IsAlgebraic ((aeval (R := R) x).range) y) :
+    IsAlgebraic ((aeval (R := R) y).range) (algebraMap A B x) := by
+  obtain ⟨f,hnezero,halg⟩ := h
+  unfold IsAlgebraic
+  let g := (Bivariate.instFirstEquiv' x hx).symm f
+  let g' := swapEquiv g
+  let f' := (Bivariate.instFirstEquiv' y hy) g'
+  use f'
+  constructor
+  · unfold f' g' g
+    rw [← AlgEquiv.trans_apply, ← AlgEquiv.trans_apply]
+    rw [map_ne_zero_iff]
+    · exact hnezero
+    · apply AlgEquiv.injective
+  rw [← halg]
+  clear hnezero halg
+  unfold f' g'
+  rw [swap_rename, Bivariate.aveal_swap']
+  rw [Bivariate.aeval_aeval_first x y hx]
+  unfold g
+  simp
 
 end Polynomial
 end WithPolynomial
@@ -157,66 +214,9 @@ variable {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R[X] A]
 
 instance : Algebra R A :=RingHom.toAlgebra (RingHom.comp (algebraMap R[X] A) C)
 
--- This is pretty much equivalent to showing `Bivariate.aevalAeval_swap`.
+-- I think this is pretty much equivalent to showing `Bivariate.aevalAeval_swap`.
 theorem Polynomial.adjoin_eq_polynomial_over_adjoin (y : A) :
     adjoin R[X] {y} = (adjoin R {y})[X] := by
   sorry
 
 end Direct
-
-section OldTry
-/-
-This is my first try. I keep it for reference. It does not work
-because we can not do the pass through `F(x)[Y] → F(x,y) → F(y)[X]` as it these maps
-are not isomorphisms.
--/
-
-section RestrictedAeval
-open IntermediateField Polynomial
-
-variable (R : Type*) {A B : Type*} [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
-
-def Polynomial.aeval_Algebra (x : B) :=
-  AlgHom.codRestrict (Polynomial.aeval (R := R) x) (Algebra.adjoin R {x}) (by
-  intro x_1
-  simp_all only [aeval_mem_adjoin_singleton])
-
-theorem Polynomial.aeval_Algebra_surjective (x : B) :
-    Function.Surjective (Polynomial.aeval_Algebra R x) := by
-  rw [Function.Surjective]
-  rintro ⟨a, hb⟩
-  rw [Algebra.adjoin_singleton_eq_range_aeval] at hb
-  rcases hb with ⟨p, hp⟩
-  use p; ext; exact hp
-
-end RestrictedAeval
-
-variable (Fq F : Type*) [Field Fq] [Field F] [Algebra (RatFunc Fq) F]
-variable [FunctionField Fq F] (y : F)
-
-open Polynomial
-
-example (h : IsAlgebraic (Algebra.adjoin Fq {(algebraMap Fq[X] F) X}) y):
-  IsAlgebraic (Algebra.adjoin Fq {y}) ((algebraMap Fq[X] F) X) := by
-  obtain ⟨f,hnezero,halg⟩ := h
-  unfold IsAlgebraic
-  let g := aeval_Algebra _ y f
-  let g' : Subalgebra.restrictScalars Fq (Algebra.adjoin ↥(Algebra.adjoin Fq {(algebraMap Fq[X] F) X}) {y}) :=
-    ⟨g, by simp⟩
-  rw [← Algebra.adjoin_union_eq_adjoin_adjoin, Set.union_comm,
-    Algebra.adjoin_union_eq_adjoin_adjoin] at g'
-  let g'' : (Algebra.adjoin ↥(Algebra.adjoin Fq {y}) {(algebraMap Fq[X] F) X}) :=
-    ⟨g', by simp⟩
-  have hpnezero : ∃ p ≠ 0, (Polynomial.aeval_Algebra (Algebra.adjoin Fq {y})
-    ((algebraMap Fq[X] F) X) p = 0) := by
-    by_contra!
-    sorry
-  obtain ⟨p, hpnezero, hp⟩ := hpnezero
-  use p
-  constructor
-  · exact hpnezero
-  · have hp' : (aeval_Algebra (↥(Algebra.adjoin Fq {y}))
-      ((algebraMap Fq[X] F) X)) p = (0 : F) := by
-      norm_num; exact hp
-    rw [← hp']
-    rfl
