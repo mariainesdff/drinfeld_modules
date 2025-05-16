@@ -1,4 +1,9 @@
-import Mathlib
+import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.Algebra.Polynomial.Bivariate
+import Mathlib.FieldTheory.AlgebraicClosure
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+import Mathlib.FieldTheory.RatFunc.Basic
+import Mathlib.NumberTheory.FunctionField
 
 /-
 We formalise here the second step of the set up in
@@ -156,3 +161,25 @@ theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Tra
   simp [← halg, instFirstEquiv_swap_eq_aeval, aeval_aeval_eq_aeval_instFirstEquiv x y hx]
 
 end Polynomial
+
+section FunctionField
+
+open IntermediateField RatFunc
+
+variable {Fq K : Type*} [Field Fq] [Field K] [Algebra Fq K] [Algebra (RatFunc Fq) K]
+  [IsScalarTower Fq (RatFunc Fq) K] [FunctionField Fq K]
+
+variable {y : K} (hy : y ∉ algebraicClosure Fq K)
+
+-- TODO: rename Transcendental to IsTranscendental.
+lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by sorry
+
+example : FiniteDimensional Fq⟮y⟯ K := by
+  have : Algebra (RatFunc ↥(algebraicClosure Fq K)) K := sorry
+  have : IsAlgebraic (RatFunc (algebraicClosure Fq K)) y := sorry
+  have : IsAlgebraic (RatFunc Fq) y := sorry
+  have : FiniteDimensional Fq⟮y⟯ Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ := sorry
+  have : FiniteDimensional Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ K := sorry
+  exact FiniteDimensional.trans Fq⟮y⟯ Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ K
+
+end FunctionField
