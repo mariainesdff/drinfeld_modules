@@ -4,6 +4,8 @@ import Mathlib.FieldTheory.AlgebraicClosure
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.FieldTheory.RatFunc.Basic
 import Mathlib.NumberTheory.FunctionField
+import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
 
 /-
 We formalise here the second step of the set up in
@@ -24,7 +26,7 @@ and the middle map is `Polynomial.evalEval Y X`
 
 namespace Algebra
 
-open Polynomial
+open Polynomial Algebra
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 /-
 Xavier : The following definition is simple but I can't prove
@@ -54,6 +56,8 @@ end Algebra
 namespace Polynomial
 open Polynomial.Bivariate Algebra
 
+#check Algebra.ofId
+
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
 abbrev aevalAeval (x y : A) : R[X][Y] →ₐ[R] A :=
@@ -61,7 +65,7 @@ abbrev aevalAeval (x y : A) : R[X][Y] →ₐ[R] A :=
   (letI := Polynomial.algebra; (aeval (R := R[X]) (C y)).restrictScalars R)
 
 theorem aevalAeval_eq_evalEval (x y : A) : ⇑(aevalAeval x y) = evalEval x y := by
-  ext p; simp [aevalAeval, evalEval, aeval, eval, ofId]
+  ext p; simp [aevalAeval, evalEval, aeval, eval, Algebra.ofId]
 
 def Bivariate.swap : R[X][Y] ≃ₐ[R] R[X][Y] := by
   apply AlgEquiv.ofAlgHom (aevalAeval (Y : R[X][Y]) (C X)) (aevalAeval (Y : R[X][Y]) (C X))
@@ -106,22 +110,22 @@ theorem Transcendental.EquivPolynomial_range_aeval_def' (x : A) (hx : Transcende
     EquivPolynomial_range_aeval x hx p = (⟨aeval (R := R) x p, by simp⟩: (aeval x).range) := rfl
 
 abbrev Transcendental.EquivPolynomial_adjoin (x : A) (hx : Transcendental R x) :
-    R[X] ≃ₐ[R] adjoin R {x} := by
-  apply (EquivPolynomial_range_aeval x hx).trans (Equiv_range_aeval_adjoin_singleton x)
+    R[X] ≃ₐ[R] Algebra.adjoin R {x} := by
+  apply (EquivPolynomial_range_aeval x hx).trans (Algebra.Equiv_range_aeval_adjoin_singleton x)
 
 abbrev Bivariate.instFirstEquiv (x : A) (hx : Transcendental R x) :
-    R[X][Y] ≃ₐ[R] (adjoin R {x})[X] := mapAlgEquiv (Transcendental.EquivPolynomial_adjoin x hx)
+    R[X][Y] ≃ₐ[R] (Algebra.adjoin R {x})[X] := mapAlgEquiv (Transcendental.EquivPolynomial_adjoin x hx)
 
 lemma aeval_rangeRestrict (x : A) (p : R[X]) :
     (aeval x).rangeRestrict p = (⟨aeval x p, by simp⟩ : (aeval x).range) := rfl
 
 theorem Bivariate.instFirstEquiv_apply (x : A) (hx : Transcendental R x) (p : R[X][Y]) :
   instFirstEquiv x hx p = mapAlgHom
-    ((Equiv_range_aeval_adjoin_singleton x).toAlgHom.comp (aeval x).rangeRestrict) p := rfl
+    ((Algebra.Equiv_range_aeval_adjoin_singleton x).toAlgHom.comp (aeval x).rangeRestrict) p := rfl
 
 attribute [local instance] algebra in
 theorem Bivariate.instFirstEquiv_swap_eq_aeval (x : A) (p : R[X][Y]) (hx : Transcendental R x) :
-    instFirstEquiv x hx (swap p) = aeval (C ⟨x, self_mem_adjoin_singleton R x⟩) p := by
+    instFirstEquiv x hx (swap p) = aeval (C ⟨x, Algebra.self_mem_adjoin_singleton R x⟩) p := by
   simp only [AlgHom.toRingHom_eq_coe, swap, aevalAeval, instFirstEquiv_apply]
   induction p using Polynomial.induction_on' with
   | add => aesop
@@ -137,7 +141,7 @@ variable {B : Type*} [CommRing B] [Algebra A B] [Algebra R B] [IsScalarTower R A
 attribute [local instance] Polynomial.algebra in
 theorem Bivariate.aeval_aeval_eq_aeval_instFirstEquiv (x : A) (y : B) (hx : Transcendental R x)
     (p : R[X][Y]) : aeval (algebraMap A B x)
-    (aeval (C (⟨y, self_mem_adjoin_singleton R y⟩ : adjoin R {y})) p) =
+    (aeval (C (⟨y, Algebra.self_mem_adjoin_singleton R y⟩ : Algebra.adjoin R {y})) p) =
     aeval y (instFirstEquiv x hx p) := by
   unfold instFirstEquiv
   induction p using Polynomial.induction_on' with
@@ -150,8 +154,8 @@ theorem Bivariate.aeval_aeval_eq_aeval_instFirstEquiv (x : A) (y : B) (hx : Tran
                       Subalgebra.algebraMap_eq, IsScalarTower.algebraMap_apply R A B]
 
 theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Transcendental R y)
-    (h : IsAlgebraic (adjoin R {x}) y) :
-    IsAlgebraic (adjoin R {y}) (algebraMap A B x) := by
+    (h : IsAlgebraic (Algebra.adjoin R {x}) y) :
+    IsAlgebraic (Algebra.adjoin R {y}) (algebraMap A B x) := by
   obtain ⟨f, hnezero, halg⟩ := h
   unfold IsAlgebraic
   use (instFirstEquiv y hy) (swap ((instFirstEquiv x hx).symm f))
@@ -159,6 +163,12 @@ theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Tra
   · simp_rw [← AlgEquiv.trans_apply]
     rwa [map_ne_zero_iff _ (by apply AlgEquiv.injective)]
   simp [← halg, instFirstEquiv_swap_eq_aeval, aeval_aeval_eq_aeval_instFirstEquiv x y hx]
+
+
+theorem _root_.Bivariate.alg_adjoin' (x y : A) (hx : Transcendental R x) (hy : Transcendental R y)
+    (h : IsAlgebraic (Algebra.adjoin R {x}) y) :
+    IsAlgebraic (Algebra.adjoin R {y}) (x) := by
+  apply Bivariate.alg_adjoin x y hx hy h
 
 end Polynomial
 
@@ -171,15 +181,90 @@ variable {Fq K : Type*} [Field Fq] [Field K] [Algebra Fq K] [Algebra (RatFunc Fq
 
 variable {y : K} (hy : y ∉ algebraicClosure Fq K)
 
+#check Algebra.algHom Fq (Polynomial Fq) (RatFunc Fq) 0
+
 -- TODO: rename Transcendental to IsTranscendental.
-lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by sorry
+lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by
+  rw [← RatFunc.algebraMap_X, transcendental_algebraMap_iff]
+  · exact Polynomial.transcendental_X Fq
+  · exact algebraMap_injective Fq
+
+local instance : Algebra (Polynomial (algebraicClosure Fq K)) K :=
+  RingHom.toAlgebra (Polynomial.aeval (R := (algebraicClosure Fq K)) (algebraMap (RatFunc Fq) K RatFunc.X))
+
+example : Fq⟮(RatFunc.X : RatFunc Fq)⟯ = ⊤ := by sorry
+
+
+--TODO:
+theorem FiniteDimensional.adjoin_X : FiniteDimensional (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := sorry
+
+open IntermediateField in
+theorem test1 : restrictScalars Fq Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯
+    = restrictScalars Fq Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯⟮y⟯ := by
+  apply IntermediateField.adjoin_adjoin_comm
 
 example : FiniteDimensional Fq⟮y⟯ K := by
-  have : Algebra (RatFunc ↥(algebraicClosure Fq K)) K := sorry
+  have : Algebra (RatFunc ↥(algebraicClosure Fq K)) K := by
+    letI := instFaithfulSMulPolynomialSubtypeMemIntermediateField_drinfeldModules
+      Fq K (algebraicClosure Fq K)
+    apply Polynomial.Algebra.liftAlgebra
   have : IsAlgebraic (RatFunc (algebraicClosure Fq K)) y := sorry
   have : IsAlgebraic (RatFunc Fq) y := sorry
+  /-
+  Here I need to use the fact that adjoin an algebraic element results in a FiniteDim ext.
+  -/
   have : FiniteDimensional Fq⟮y⟯ Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ := sorry
-  have : FiniteDimensional Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ K := sorry
+  /-
+  Here I need to use that K/F(x) is a finite extension so what can I say?
+  -/
+  have : FiniteDimensional Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ K := by
+    letI := FiniteDimensional.adjoin_X (Fq :=  Fq) (K := K)
+    sorry
+    --apply FiniteDimensional.right (F := Fq⟮(RatFunc.X : RatFunc Fq)⟯)
   exact FiniteDimensional.trans Fq⟮y⟯ Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ K
+
+
+theorem restrictScalars_type : ↥(restrictScalars Fq Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯)
+  = Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ := rfl
+
+#synth IsScalarTower (↥Fq⟮y⟯) (↥Fq⟮y⟯)⟮(algebraMap (RatFunc Fq) K) X⟯ K
+#check isScalarTower_mid' (↥Fq⟮y⟯)⟮(algebraMap (RatFunc Fq) K) X⟯
+
+example : FiniteDimensional Fq⟮y⟯ K := by
+  let Fqyx := restrictScalars Fq Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯
+  let Fqxy := restrictScalars Fq Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯⟮y⟯
+  have : Algebra (RatFunc ↥(algebraicClosure Fq K)) K := by
+    letI := instFaithfulSMulPolynomialSubtypeMemIntermediateField_drinfeldModules
+      Fq K (algebraicClosure Fq K)
+    apply Polynomial.Algebra.liftAlgebra
+  --have : IsAlgebraic (RatFunc (algebraicClosure Fq K)) y := sorry
+  --have : IsAlgebraic (RatFunc Fq) y := sorry
+  have : IsAlgebraic Fq⟮y⟯ (algebraMap _ K (RatFunc.X : RatFunc Fq)) := by
+    --rw [IntermediateField.isAlgebraic_adjoin_iff]
+    --apply Bivariate.alg_adjoin'
+    sorry
+  /-
+  Here I need to use the fact that adjoin an algebraic element results in a FiniteDim ext.
+  -/
+  let alg1 : Algebra Fq⟮y⟯ Fqyx :=
+    instAlgebraSubtypeMem_1 (↥Fq⟮y⟯)⟮(algebraMap (RatFunc Fq) K) X⟯
+  let alg2 : Algebra Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ Fqxy :=
+    instAlgebraSubtypeMem_1 Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯⟮y⟯
+
+
+  have : FiniteDimensional Fq⟮y⟯ Fqyx := by
+    apply IntermediateField.adjoin.finiteDimensional
+    exact isAlgebraic_iff_isIntegral.mp this
+  /-
+  Here I need to use that K/F(x) is a finite extension so what can I say?
+  -/
+  have : FiniteDimensional Fqyx K := by
+    letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
+    unfold Fqyx
+    rw [adjoin_simple_comm]
+    have : IsScalarTower (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) Fqxy K := isScalarTower_mid' (Fq⟮(algebraMap (RatFunc Fq) K) X⟯)⟮y⟯
+    apply FiniteDimensional.right (F := Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯)
+  have : IsScalarTower (↥Fq⟮y⟯) Fqyx K := isScalarTower_mid' (↥Fq⟮y⟯)⟮(algebraMap (RatFunc Fq) K) X⟯
+  exact FiniteDimensional.trans Fq⟮y⟯ Fqyx K
 
 end FunctionField
