@@ -191,6 +191,7 @@ local instance : Module.Finite (RatFunc Fq) (RatFunc ↥E) :=
     (IsScalarTower.toAlgHom (RatFunc Fq) (RatFunc E) F)).toLinearEquiv.symm
 
 local instance FunctionField.finite_intermediateField_of_isAlgebraic : Module.Finite Fq E :=
+  letI := Module.instNoZeroSMulDivisorsOfIsDomain (RatFunc Fq) (RatFunc ↥E)
   Module.finite_of_finrank_pos (ratFunc_finrank_eq Fq E ▸ Module.finrank_pos)
 
 end Finite
