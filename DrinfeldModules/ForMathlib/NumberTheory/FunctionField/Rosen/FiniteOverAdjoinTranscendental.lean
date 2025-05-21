@@ -172,6 +172,39 @@ theorem _root_.Bivariate.alg_adjoin' (x y : A) (hx : Transcendental R x) (hy : T
 
 end Polynomial
 
+section IntermediateField
+
+variable {A B C : Type*} [Field A] [Field B] [Field C] [Algebra A B] [Algebra B C] [Algebra A C]
+variable [IsScalarTower A B C] (a : B)
+
+open IntermediateField
+
+def RingHom.adjoin_algebraMap : A⟮a⟯ →+* A⟮(Algebra.ofId B C).restrictScalars A a⟯ where
+  toFun x := ⟨((Algebra.ofId B C).restrictScalars A) (IntermediateField.val A⟮a⟯ x), by
+    simp only [← Set.image_singleton]
+    rw [← IntermediateField.adjoin_map A {a}, ←  IntermediateField.mem_carrier]
+    simp
+    use x
+    simp⟩
+  map_one' := by ext; simp
+  map_mul' := by simp
+  map_zero' := by ext; simp
+  map_add' := by simp
+
+instance : Algebra A⟮a⟯ A⟮(Algebra.ofId B C).restrictScalars A a⟯ :=
+  RingHom.toAlgebra (RingHom.adjoin_algebraMap a)
+
+instance : Algebra A⟮a⟯ A⟮(algebraMap B C) a⟯ :=
+  RingHom.toAlgebra (RingHom.adjoin_algebraMap a)
+
+instance : IsScalarTower A⟮a⟯ A⟮(Algebra.ofId B C).restrictScalars A a⟯ C := by
+  apply IsScalarTower.of_algebraMap_eq' (by rfl)
+
+instance : IsScalarTower A⟮a⟯ A⟮(algebraMap B C) a⟯ C := by
+  apply IsScalarTower.of_algebraMap_eq' (by rfl)
+
+end IntermediateField
+
 section FunctionField
 
 open IntermediateField RatFunc
@@ -192,45 +225,36 @@ lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by
 local instance : Algebra (Polynomial (algebraicClosure Fq K)) K :=
   RingHom.toAlgebra (Polynomial.aeval (R := (algebraicClosure Fq K)) (algebraMap (RatFunc Fq) K RatFunc.X))
 
-example : Fq⟮(RatFunc.X : RatFunc Fq)⟯ = ⊤ := by sorry
+example : Fq⟮(X : RatFunc Fq)⟯ = ⊤ := by sorry
 
+def adjoin_X_algebra : Algebra Fq⟮(X : RatFunc Fq)⟯ K := sorry
+def FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := sorry
+def Algebra.isAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K := sorry
 
 --TODO:
-theorem FiniteDimensional.adjoin_X : FiniteDimensional (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := sorry
+theorem FiniteDimensional.adjoin_algebraMap_X :
+    FiniteDimensional (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
+letI := adjoin_X_algebra (Fq := Fq) (K := K)
+letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
+let alg : Algebra Fq⟮X⟯ (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) := by
+  exact instAlgebraSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
+have : IsScalarTower Fq⟮(RatFunc.X : RatFunc Fq)⟯ (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
+  exact instIsScalarTowerSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
+apply Module.Finite.of_restrictScalars_finite Fq⟮(X : RatFunc Fq)⟯ _ _
 
-open IntermediateField in
-theorem test1 : restrictScalars Fq Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯
-    = restrictScalars Fq Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯⟮y⟯ := by
-  apply IntermediateField.adjoin_adjoin_comm
-
-example : FiniteDimensional Fq⟮y⟯ K := by
-  have : Algebra (RatFunc ↥(algebraicClosure Fq K)) K := by
-    letI := instFaithfulSMulPolynomialSubtypeMemIntermediateField_drinfeldModules
-      Fq K (algebraicClosure Fq K)
-    apply Polynomial.Algebra.liftAlgebra
-  have : IsAlgebraic (RatFunc (algebraicClosure Fq K)) y := sorry
-  have : IsAlgebraic (RatFunc Fq) y := sorry
-  /-
-  Here I need to use the fact that adjoin an algebraic element results in a FiniteDim ext.
-  -/
-  have : FiniteDimensional Fq⟮y⟯ Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ := sorry
-  /-
-  Here I need to use that K/F(x) is a finite extension so what can I say?
-  -/
-  have : FiniteDimensional Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ K := by
-    letI := FiniteDimensional.adjoin_X (Fq :=  Fq) (K := K)
-    sorry
-    --apply FiniteDimensional.right (F := Fq⟮(RatFunc.X : RatFunc Fq)⟯)
-  exact FiniteDimensional.trans Fq⟮y⟯ Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ K
+--TODO:
+theorem Algebra.IsAlgebraic.adjoin_X  :
+    Algebra.IsAlgebraic (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
+  letI := Algebra.isAlgebraic.adjoin_X (Fq := Fq) (K := K)
+  let alg : Algebra Fq⟮X⟯ (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) := by
+    exact instAlgebraSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
+  let t : IsScalarTower Fq⟮(RatFunc.X : RatFunc Fq)⟯ (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
+    exact instIsScalarTowerSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
+  apply Algebra.IsAlgebraic.tower_top (K := Fq⟮(X : RatFunc Fq)⟯) (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯)
 
 
-theorem restrictScalars_type : ↥(restrictScalars Fq Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯)
-  = Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯ := rfl
 
-#synth IsScalarTower (↥Fq⟮y⟯) (↥Fq⟮y⟯)⟮(algebraMap (RatFunc Fq) K) X⟯ K
-#check isScalarTower_mid' (↥Fq⟮y⟯)⟮(algebraMap (RatFunc Fq) K) X⟯
-
-example : FiniteDimensional Fq⟮y⟯ K := by
+example (hy : Transcendental Fq y) : FiniteDimensional Fq⟮y⟯ K := by
   let Fqyx := restrictScalars Fq Fq⟮y⟯⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯
   let Fqxy := restrictScalars Fq Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯⟮y⟯
   have : Algebra (RatFunc ↥(algebraicClosure Fq K)) K := by
@@ -240,9 +264,15 @@ example : FiniteDimensional Fq⟮y⟯ K := by
   --have : IsAlgebraic (RatFunc (algebraicClosure Fq K)) y := sorry
   --have : IsAlgebraic (RatFunc Fq) y := sorry
   have : IsAlgebraic Fq⟮y⟯ (algebraMap _ K (RatFunc.X : RatFunc Fq)) := by
-    --rw [IntermediateField.isAlgebraic_adjoin_iff]
-    --apply Bivariate.alg_adjoin'
-    sorry
+    rw [IntermediateField.isAlgebraic_adjoin_iff]
+    apply Bivariate.alg_adjoin'
+    · rw [transcendental_algebraMap_iff]
+      · exact RatFunc.isTranscendental_X
+      · exact FaithfulSMul.algebraMap_injective (RatFunc Fq) K
+    · exact hy
+    · letI := Algebra.IsAlgebraic.adjoin_X (Fq := Fq) (K := K)
+      rw [← IntermediateField.isAlgebraic_adjoin_iff]
+      exact Algebra.IsAlgebraic.isAlgebraic y
   /-
   Here I need to use the fact that adjoin an algebraic element results in a FiniteDim ext.
   -/
@@ -259,7 +289,7 @@ example : FiniteDimensional Fq⟮y⟯ K := by
   Here I need to use that K/F(x) is a finite extension so what can I say?
   -/
   have : FiniteDimensional Fqyx K := by
-    letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
+    letI := FiniteDimensional.adjoin_algebraMap_X (Fq := Fq) (K := K)
     unfold Fqyx
     rw [adjoin_simple_comm]
     have : IsScalarTower (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) Fqxy K := isScalarTower_mid' (Fq⟮(algebraMap (RatFunc Fq) K) X⟯)⟮y⟯
