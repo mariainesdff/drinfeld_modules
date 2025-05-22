@@ -225,16 +225,41 @@ lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by
 local instance : Algebra (Polynomial (algebraicClosure Fq K)) K :=
   RingHom.toAlgebra (Polynomial.aeval (R := (algebraicClosure Fq K)) (algebraMap (RatFunc Fq) K RatFunc.X))
 
-example : Fq⟮(X : RatFunc Fq)⟯ = ⊤ := by sorry
-
-def adjoin_X_algebra : Algebra Fq⟮(X : RatFunc Fq)⟯ K := sorry
-def FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := sorry
-def Algebra.isAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K := sorry
+example : Algebra.adjoin Fq {(Polynomial.X : Polynomial Fq)} = ⊤ := by exact Polynomial.adjoin_X
+example : Polynomial Fq ≃ₐ[Fq] Algebra.adjoin Fq {(Polynomial.X : Polynomial Fq)}   := by
+  refine Polynomial.Transcendental.EquivPolynomial_adjoin Polynomial.X ?_
+  exact Polynomial.transcendental_X Fq
 
 --TODO:
+def FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
+  have : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq) := by
+    let instFin : Module.Finite Fq⟮(X : RatFunc Fq)⟯ Fq⟮(X : RatFunc Fq)⟯ := by exact Module.Finite.self _
+    apply FiniteDimensional.of_surjective (Algebra.ofId Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq)).toLinearMap
+    unfold Function.Surjective
+    simp
+    intro b; use b
+    have : b ∈ IntermediateField.adjoin Fq {(X : RatFunc Fq)} := by
+      refine (mem_adjoin_simple_iff Fq b).mpr ?_
+      induction b using RatFunc.induction_on with
+      | f a b hb =>
+        use a, b
+        simp_rw [← RatFunc.algebraMap_X]
+        have (p : Polynomial Fq) : (algebraMap (Polynomial Fq) (RatFunc Fq)) p  =
+          (Polynomial.aeval ((algebraMap (Polynomial Fq) (RatFunc Fq)) Polynomial.X)) p := by
+          induction p using Polynomial.induction_on' with
+          | add p q hp hq => simp_all
+          | monomial n a => simp [← Polynomial.C_mul_X_pow_eq_monomial]
+        simp_all
+    use this
+    rfl
+  exact Module.Finite.trans (RatFunc Fq) K
+
+def Algebra.isAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K := by
+  letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
+  apply Algebra.IsAlgebraic.of_finite
+
 theorem FiniteDimensional.adjoin_algebraMap_X :
     FiniteDimensional (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
-letI := adjoin_X_algebra (Fq := Fq) (K := K)
 letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
 let alg : Algebra Fq⟮X⟯ (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) := by
   exact instAlgebraSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
@@ -242,7 +267,6 @@ have : IsScalarTower Fq⟮(RatFunc.X : RatFunc Fq)⟯ (Fq⟮(algebraMap _ K (Rat
   exact instIsScalarTowerSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
 apply Module.Finite.of_restrictScalars_finite Fq⟮(X : RatFunc Fq)⟯ _ _
 
---TODO:
 theorem Algebra.IsAlgebraic.adjoin_X  :
     Algebra.IsAlgebraic (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
   letI := Algebra.isAlgebraic.adjoin_X (Fq := Fq) (K := K)
