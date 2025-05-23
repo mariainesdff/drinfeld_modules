@@ -209,34 +209,38 @@ variable {y : K} (hy : y ∉ algebraicClosure Fq K)
 #check Algebra.algHom Fq (Polynomial Fq) (RatFunc Fq) 0
 
 -- TODO: rename Transcendental to IsTranscendental.
+-- TODO PR
 lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by
   rw [← RatFunc.algebraMap_X, transcendental_algebraMap_iff]
   · exact Polynomial.transcendental_X Fq
   · exact algebraMap_injective Fq
+
+-- TODO PR
+@[simp]
+lemma RatFunc.algebraMap_monomial (n : ℕ) (a : Fq) :
+    (algebraMap (Polynomial Fq) (RatFunc Fq)) ((Polynomial.monomial n) a) = C a * X ^ n := by
+  simp [← Polynomial.C_mul_X_pow_eq_monomial]
+
+-- TODO PR
+lemma RatFunc.algebraMap_eq_aeval_X (p : Polynomial Fq) :
+    (algebraMap (Polynomial Fq) (RatFunc Fq)) p = (Polynomial.aeval (X : RatFunc Fq)) p := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => simp_all
+  | monomial n a => simp
 
 local instance : Algebra (Polynomial (algebraicClosure Fq K)) K :=
   RingHom.toAlgebra (Polynomial.aeval (R := (algebraicClosure Fq K)) (algebraMap (RatFunc Fq) K RatFunc.X))
 
 def FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
   have : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq) := by
-    let instFin : Module.Finite Fq⟮(X : RatFunc Fq)⟯ Fq⟮(X : RatFunc Fq)⟯ := by exact Module.Finite.self _
-    apply FiniteDimensional.of_surjective (Algebra.ofId Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq)).toLinearMap
+    let instFin : Module.Finite Fq⟮(X : RatFunc Fq)⟯ Fq⟮(X : RatFunc Fq)⟯ := Module.Finite.self _
+    apply FiniteDimensional.of_surjective
+      (Algebra.ofId Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq)).toLinearMap
     unfold Function.Surjective
-    simp
-    intro b; use b
-    have : b ∈ IntermediateField.adjoin Fq {(X : RatFunc Fq)} := by
-      refine (mem_adjoin_simple_iff Fq b).mpr ?_
+    intro b; use ⟨b, by
+      rw [mem_adjoin_simple_iff Fq b]
       induction b using RatFunc.induction_on with
-      | f a b hb =>
-        use a, b
-        simp_rw [← RatFunc.algebraMap_X]
-        have (p : Polynomial Fq) : (algebraMap (Polynomial Fq) (RatFunc Fq)) p  =
-          (Polynomial.aeval ((algebraMap (Polynomial Fq) (RatFunc Fq)) Polynomial.X)) p := by
-          induction p using Polynomial.induction_on' with
-          | add p q hp hq => simp_all
-          | monomial n a => simp [← Polynomial.C_mul_X_pow_eq_monomial]
-        simp_all
-    use this
+      | f a b hb => use a, b; simp_all [algebraMap_eq_aeval_X]⟩
     rfl
   apply Module.Finite.trans (RatFunc Fq) K
 
