@@ -56,8 +56,6 @@ end Algebra
 namespace Polynomial
 open Polynomial.Bivariate Algebra
 
-#check Algebra.ofId
-
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
 abbrev aevalAeval (x y : A) : R[X][Y] →ₐ[R] A :=
@@ -189,10 +187,10 @@ def RingHom.adjoin_algebraMap : A⟮a⟯ →+* A⟮(algebraMap B C) a⟯ := by
   map_zero' := by ext; simp
   map_add' := by simp}
 
-instance : Algebra A⟮a⟯ A⟮(algebraMap B C) a⟯ :=
+instance instAlgebraAdjoin_algebraMap : Algebra A⟮a⟯ A⟮(algebraMap B C) a⟯ :=
   RingHom.toAlgebra (RingHom.adjoin_algebraMap a)
 
-instance : IsScalarTower A⟮a⟯ A⟮(algebraMap B C) a⟯ C :=
+instance instIsScalarTowerAdjoin_algebraMap : IsScalarTower A⟮a⟯ A⟮(algebraMap B C) a⟯ C :=
   IsScalarTower.of_algebraMap_eq' (by rfl)
 
 end IntermediateField
@@ -205,8 +203,6 @@ variable {Fq K : Type*} [Field Fq] [Field K] [Algebra Fq K] [Algebra (RatFunc Fq
   [IsScalarTower Fq (RatFunc Fq) K] [FunctionField Fq K]
 
 variable {y : K} (hy : y ∉ algebraicClosure Fq K)
-
-#check Algebra.algHom Fq (Polynomial Fq) (RatFunc Fq) 0
 
 -- TODO: rename Transcendental to IsTranscendental.
 -- TODO PR
@@ -228,9 +224,6 @@ lemma RatFunc.algebraMap_eq_aeval_X (p : Polynomial Fq) :
   | add p q hp hq => simp_all
   | monomial n a => simp
 
-local instance : Algebra (Polynomial (algebraicClosure Fq K)) K :=
-  RingHom.toAlgebra (Polynomial.aeval (R := (algebraicClosure Fq K)) (algebraMap (RatFunc Fq) K RatFunc.X))
-
 def FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
   have : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq) := by
     let instFin : Module.Finite Fq⟮(X : RatFunc Fq)⟯ Fq⟮(X : RatFunc Fq)⟯ := Module.Finite.self _
@@ -244,27 +237,21 @@ def FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K :=
     rfl
   apply Module.Finite.trans (RatFunc Fq) K
 
-def Algebra.isAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K := by
+def Algebra.isAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K :=
   letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
-  apply Algebra.IsAlgebraic.of_finite
+  Algebra.IsAlgebraic.of_finite _ _
 
 theorem FiniteDimensional.adjoin_algebraMap_X :
-    FiniteDimensional (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
-letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
-let alg : Algebra Fq⟮X⟯ (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) := by
-  exact instAlgebraSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
-have : IsScalarTower Fq⟮(RatFunc.X : RatFunc Fq)⟯ (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
-  exact instIsScalarTowerSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
-apply Module.Finite.of_restrictScalars_finite Fq⟮(X : RatFunc Fq)⟯ _ _
+    FiniteDimensional (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
+  letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
+  have : IsScalarTower Fq⟮(X : RatFunc Fq)⟯ (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
+    instIsScalarTowerAdjoin_algebraMap X
+  Module.Finite.of_restrictScalars_finite Fq⟮(X : RatFunc Fq)⟯ _ _
 
 theorem Algebra.IsAlgebraic.adjoin_X  :
-    Algebra.IsAlgebraic (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
+    Algebra.IsAlgebraic (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
   letI := Algebra.isAlgebraic.adjoin_X (Fq := Fq) (K := K)
-  let alg : Algebra Fq⟮X⟯ (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) := by
-    exact instAlgebraSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
-  let t : IsScalarTower Fq⟮(RatFunc.X : RatFunc Fq)⟯ (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯) K := by
-    exact instIsScalarTowerSubtypeMemIntermediateFieldAdjoinSingletonSetCoeRingHomAlgebraMap_drinfeldModules X
-  apply Algebra.IsAlgebraic.tower_top (K := Fq⟮(X : RatFunc Fq)⟯) (Fq⟮(algebraMap _ K (RatFunc.X : RatFunc Fq))⟯)
+  Algebra.IsAlgebraic.tower_top (K := Fq⟮(X : RatFunc Fq)⟯) _
 
 -- TODO: rename Transcendental to IsTranscendental.
 theorem FunctionField.IsAlgebraic_X_over_adjoin_Transcendental (hy : Transcendental Fq y) :
@@ -277,17 +264,15 @@ theorem FunctionField.IsAlgebraic_X_over_adjoin_Transcendental (hy : Transcenden
   · rw [transcendental_algebraMap_iff (FaithfulSMul.algebraMap_injective (RatFunc Fq) K)]
     exact RatFunc.isTranscendental_X
 
-example (hy : Transcendental Fq y) : FiniteDimensional Fq⟮y⟯ K := by
+example (hy : Transcendental Fq y) : FiniteDimensional Fq⟮y⟯ K :=
   -- Local Definitions for convenience
   let x := (algebraMap _ K (X : RatFunc Fq))
   let Fqyx := restrictScalars Fq Fq⟮y⟯⟮x⟯
   let Fqxy := restrictScalars Fq Fq⟮x⟯⟮y⟯
-  let alg1 : Algebra Fq⟮y⟯ Fqyx :=
-    instAlgebraSubtypeMem_1 Fq⟮y⟯⟮x⟯
-  let alg2 : Algebra Fq⟮x⟯ Fqxy :=
-    instAlgebraSubtypeMem_1 Fq⟮x⟯⟮y⟯
+  let alg1 : Algebra Fq⟮y⟯ Fqyx := instAlgebraSubtypeMem_1 Fq⟮y⟯⟮x⟯
+  let alg2 : Algebra Fq⟮x⟯ Fqxy := instAlgebraSubtypeMem_1 Fq⟮x⟯⟮y⟯
   have : FiniteDimensional Fq⟮y⟯ Fqyx := by
-    apply IntermediateField.adjoin.finiteDimensional
+    apply adjoin.finiteDimensional
       (isAlgebraic_iff_isIntegral.mp (FunctionField.IsAlgebraic_X_over_adjoin_Transcendental hy))
   have : FiniteDimensional Fqyx K := by
     letI := FiniteDimensional.adjoin_algebraMap_X (Fq := Fq) (K := K)
@@ -296,6 +281,6 @@ example (hy : Transcendental Fq y) : FiniteDimensional Fq⟮y⟯ K := by
     have : IsScalarTower Fq⟮x⟯ Fqxy K := isScalarTower_mid' Fq⟮x⟯⟮y⟯
     apply FiniteDimensional.right (F := Fq⟮x⟯)
   have : IsScalarTower Fq⟮y⟯ Fqyx K := isScalarTower_mid' Fq⟮y⟯⟮x⟯
-  exact FiniteDimensional.trans Fq⟮y⟯ Fqyx K
+  FiniteDimensional.trans Fq⟮y⟯ Fqyx K
 
 end FunctionField
