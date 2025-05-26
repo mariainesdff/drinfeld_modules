@@ -20,7 +20,6 @@ theorem lift_LinearIndependent_family {ι : Type} (b : ι → B) (h : LinearInde
 open Basis
 /- Note : I am having trouble with `Type*` but we need this! -/
 theorem t1 [FiniteDimensional F G] : FiniteDimensional A B := by
-  have arg {ι : Type} (b : ι → B) (h : LinearIndependent A b) : ∃ b' : ι → G, LinearIndependent F b' := sorry
   obtain ⟨j, ⟨b'⟩⟩  := Basis.exists_basis A B
   have : Finite (↑j) := by
     obtain ⟨b₀, hb⟩ :=
