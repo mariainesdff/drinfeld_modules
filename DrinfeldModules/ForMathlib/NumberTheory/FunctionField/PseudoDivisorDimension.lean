@@ -95,6 +95,10 @@ instance dvr_of_nonTrivial [IsNontrivial v] :
 
 #check v.valuationSubring
 
+/-
+X: I am doing this type of map often! Is it a good idea?
+Should I generalize this? Given ringhom + proof that ring home lands in the carrier...
+-/
 def RingHom.constants_valuationSubring : Fq →+* v.valuationSubring where
   toFun a := ⟨algebraMap Fq F a, by simp; sorry /-v ((algebraMap Fq F) a) ≤ 1-/⟩
   map_one' := by ext; simp
