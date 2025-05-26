@@ -199,17 +199,13 @@ section FunctionField
 
 open IntermediateField RatFunc
 
-variable {Fq K : Type*} [Field Fq] [Field K] [Algebra Fq K] [Algebra (RatFunc Fq) K]
-  [IsScalarTower Fq (RatFunc Fq) K] [FunctionField Fq K]
-
-variable {y : K} (hy : y ∉ algebraicClosure Fq K)
+variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K][FunctionField Fq K]
 
 -- TODO: rename Transcendental to IsTranscendental.
 -- TODO PR
 lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by
-  rw [← RatFunc.algebraMap_X, transcendental_algebraMap_iff]
-  · exact Polynomial.transcendental_X Fq
-  · exact algebraMap_injective Fq
+  rw [← RatFunc.algebraMap_X, transcendental_algebraMap_iff (algebraMap_injective Fq)]
+  exact Polynomial.transcendental_X Fq
 
 -- TODO PR
 @[simp]
@@ -218,28 +214,32 @@ lemma RatFunc.algebraMap_monomial (n : ℕ) (a : Fq) :
   simp [← Polynomial.C_mul_X_pow_eq_monomial]
 
 -- TODO PR
-lemma RatFunc.algebraMap_eq_aeval_X (p : Polynomial Fq) :
+lemma RatFunc.algebraMap_eq_aeval_X_left (p : Polynomial Fq) :
     (algebraMap (Polynomial Fq) (RatFunc Fq)) p = (Polynomial.aeval (X : RatFunc Fq)) p := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simp_all
   | monomial n a => simp
 
-def FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
+-- TODO: rename the following lemmas.
+
+lemma FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
   have : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq) := by
     let instFin : Module.Finite Fq⟮(X : RatFunc Fq)⟯ Fq⟮(X : RatFunc Fq)⟯ := Module.Finite.self _
     apply FiniteDimensional.of_surjective
       (Algebra.ofId Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq)).toLinearMap
-    unfold Function.Surjective
-    intro b; use ⟨b, by
+    intro b
+    use ⟨b, by
       rw [mem_adjoin_simple_iff Fq b]
       induction b using RatFunc.induction_on with
-      | f a b hb => use a, b; simp_all [algebraMap_eq_aeval_X]⟩
+      | f a b hb => use a, b; simp_all [algebraMap_eq_aeval_X_left]⟩
     rfl
-  apply Module.Finite.trans (RatFunc Fq) K
+  exact Module.Finite.trans (RatFunc Fq) K
 
-def Algebra.isAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K :=
+lemma Algebra.isAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K :=
   letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
   Algebra.IsAlgebraic.of_finite _ _
+
+variable [Algebra Fq K] [IsScalarTower Fq (RatFunc Fq) K]
 
 theorem FiniteDimensional.adjoin_algebraMap_X :
     FiniteDimensional (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
@@ -248,23 +248,33 @@ theorem FiniteDimensional.adjoin_algebraMap_X :
     instIsScalarTowerAdjoin_algebraMap X
   Module.Finite.of_restrictScalars_finite Fq⟮(X : RatFunc Fq)⟯ _ _
 
+-- We should not have this name and also Algebra.isAlgebraic.adjoin_X.
 theorem Algebra.IsAlgebraic.adjoin_X  :
     Algebra.IsAlgebraic (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
   letI := Algebra.isAlgebraic.adjoin_X (Fq := Fq) (K := K)
   Algebra.IsAlgebraic.tower_top (K := Fq⟮(X : RatFunc Fq)⟯) _
 
+variable {y : K} (hy : y ∉ algebraicClosure Fq K)
+
 -- TODO: rename Transcendental to IsTranscendental.
 theorem FunctionField.IsAlgebraic_X_over_adjoin_Transcendental (hy : Transcendental Fq y) :
     IsAlgebraic Fq⟮y⟯ (algebraMap _ K (X : RatFunc Fq)) := by
-  rw [IntermediateField.isAlgebraic_adjoin_iff]
-  apply Bivariate.alg_adjoin' _ _ _ hy
-  · letI := Algebra.IsAlgebraic.adjoin_X (Fq := Fq) (K := K)
-    rw [← IntermediateField.isAlgebraic_adjoin_iff]
-    exact Algebra.IsAlgebraic.isAlgebraic y
-  · rw [transcendental_algebraMap_iff (FaithfulSMul.algebraMap_injective (RatFunc Fq) K)]
-    exact RatFunc.isTranscendental_X
+  letI := Algebra.IsAlgebraic.adjoin_X (Fq := Fq) (K := K)
+  exact IntermediateField.isAlgebraic_adjoin_iff.mpr <| Bivariate.alg_adjoin' _ _
+    ((transcendental_algebraMap_iff (FaithfulSMul.algebraMap_injective
+      (RatFunc Fq) K)).mpr RatFunc.isTranscendental_X) hy
+    (IntermediateField.isAlgebraic_adjoin_iff.mp (Algebra.IsAlgebraic.isAlgebraic y))
 
-example (hy : Transcendental Fq y) : FiniteDimensional Fq⟮y⟯ K :=
+/- typeclass inference of Module took 898ms
+typeclass inference of SMul took 341ms
+typeclass inference of Module took 732ms
+tactic execution of Lean.Parser.Tactic.apply took 357ms
+typeclass inference of SMul took 316ms
+typeclass inference of Module took 747ms
+elaboration took 177ms-/
+--set_option profiler true in
+lemma finiteDimensional_of_transcendental (hy : Transcendental Fq y) :
+    FiniteDimensional Fq⟮y⟯ K :=
   -- Local Definitions for convenience
   let x := (algebraMap _ K (X : RatFunc Fq))
   let Fqyx := restrictScalars Fq Fq⟮y⟯⟮x⟯
