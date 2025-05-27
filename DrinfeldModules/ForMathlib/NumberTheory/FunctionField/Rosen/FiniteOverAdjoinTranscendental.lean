@@ -177,15 +177,13 @@ variable [IsScalarTower A B C] (a : B)
 
 open IntermediateField
 
-def RingHom.adjoin_algebraMap : A⟮a⟯ →+* A⟮(algebraMap B C) a⟯ := by
-  rw [show (algebraMap B C) a = (Algebra.ofId B C).restrictScalars A a by rfl]
-  exact {
-  toFun x := ⟨((Algebra.ofId B C).restrictScalars A) (IntermediateField.val A⟮a⟯ x),
-                by rw [← Set.image_singleton, ← IntermediateField.adjoin_map A {a}]; use x; simp⟩
-  map_one' := by ext; simp
-  map_mul' := by simp
-  map_zero' := by ext; simp
-  map_add' := by simp}
+def RingHom.adjoin_algebraMap : A⟮a⟯ →+* A⟮(algebraMap B C) a⟯ :=
+  RingHom.codRestrict (((Algebra.ofId B C).restrictScalars A).comp (IntermediateField.val A⟮a⟯)) _
+   (fun x ↦ by
+    rw [show (algebraMap B C) a = (Algebra.ofId B C).restrictScalars A a by rfl,
+      ← Set.image_singleton, ← IntermediateField.adjoin_map A {a}]
+    use x
+    simp)
 
 instance instAlgebraAdjoin_algebraMap : Algebra A⟮a⟯ A⟮(algebraMap B C) a⟯ :=
   RingHom.toAlgebra (RingHom.adjoin_algebraMap a)
@@ -199,7 +197,7 @@ section FunctionField
 
 open IntermediateField RatFunc
 
-variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K][FunctionField Fq K]
+variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K] [FunctionField Fq K]
 
 -- TODO: rename Transcendental to IsTranscendental.
 -- TODO PR
@@ -254,7 +252,7 @@ theorem Algebra.IsAlgebraic.adjoin_X  :
   letI := Algebra.isAlgebraic.adjoin_X (Fq := Fq) (K := K)
   Algebra.IsAlgebraic.tower_top (K := Fq⟮(X : RatFunc Fq)⟯) _
 
-variable {y : K} --(hy : y ∉ algebraicClosure Fq K)
+variable {y : K}
 
 -- TODO: rename Transcendental to IsTranscendental.
 theorem FunctionField.IsAlgebraic_X_over_adjoin_Transcendental (hy : Transcendental Fq y) :
