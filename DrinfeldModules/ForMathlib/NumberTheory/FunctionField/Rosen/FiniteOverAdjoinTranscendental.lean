@@ -254,7 +254,7 @@ theorem Algebra.IsAlgebraic.adjoin_X  :
   letI := Algebra.isAlgebraic.adjoin_X (Fq := Fq) (K := K)
   Algebra.IsAlgebraic.tower_top (K := Fq⟮(X : RatFunc Fq)⟯) _
 
-variable {y : K} (hy : y ∉ algebraicClosure Fq K)
+variable {y : K} --(hy : y ∉ algebraicClosure Fq K)
 
 -- TODO: rename Transcendental to IsTranscendental.
 theorem FunctionField.IsAlgebraic_X_over_adjoin_Transcendental (hy : Transcendental Fq y) :

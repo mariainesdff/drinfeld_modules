@@ -10,20 +10,21 @@ noncomputable section
 
 section LinearIndependent
 
-variable {A B : Type} [Field A] [Field B] [Algebra A B]
-variable {F G : Type} [Field F] [Field G] [Algebra F G]
+variable {A B : Type*} [Field A] [Field B] [Algebra A B]
+variable {F G : Type*} [Field F] [Field G] [Algebra F G]
 
-theorem lift_LinearIndependent_family {ι : Type} (b : ι → B) (h : LinearIndependent A b) :
+theorem lift_LinearIndependent_family {ι : Type*} (b : ι → B) (h : LinearIndependent A b) :
     ∃ b' : ι → G, LinearIndependent F b' :=
   sorry
 
 open Basis
-/- Note : I am having trouble with `Type*` but we need this! -/
-theorem t1 [FiniteDimensional F G] : FiniteDimensional A B := by
+
+theorem t1 [FiniteDimensional F G] (h : ∀ {ι : Type*} (b : ι → B) (hA : LinearIndependent A b),
+    ∃ b' : ι → G, LinearIndependent F b') : FiniteDimensional A B := by
   obtain ⟨j, ⟨b'⟩⟩  := Basis.exists_basis A B
   have : Finite (↑j) := by
     obtain ⟨b₀, hb⟩ :=
-      lift_LinearIndependent_family (F := F) (G := G) (ι := (↥j)) ⇑b' (Basis.linearIndependent b')
+      lift_LinearIndependent_family (F := F) (G := G) ⇑b' (Basis.linearIndependent b')
     apply LinearIndependent.finite hb
   apply FiniteDimensional.of_fintype_basis b'
 
@@ -110,6 +111,42 @@ instance : Algebra Fq v.valuationSubring :=
 
 def _root_.Valuation.degree : ℕ := Module.finrank Fq (ResidueField v.valuationSubring)
 
+local notation "R" => (ResidueField v.valuationSubring)
+
+open IntermediateField
+#synth Membership F (Ideal F)
+#synth SetLike (Ideal F) F
+#synth Membership F (ValuationSubring F)
+#synth SetLike (ValuationSubring F) F
+#synth SetLike (Ideal ↥(v.valuationSubring)) ↥(v.valuationSubring)
+#check SetLike (Ideal ↥(v.valuationSubring)) ↥(v.valuationSubring)
+
+instance : SetLike (Ideal ↥v.valuationSubring) F where
+  coe s := by
+    obtain l := s.carrier
+    simp at l
+    exact fun a ↦ dite (v a ≤ 1) (fun h ↦ l ⟨a, h⟩) (fun h ↦ False)
+  coe_injective' := sorry
+
+
+open Ideal in
+theorem Prime.IsTranscendental_exists : ∃ y : F,
+    y ∈ IsLocalRing.maximalIdeal (v.valuationSubring) ∧ Transcendental Fq y := sorry
+
+theorem lift_LinearIndependent_family {ι : Type*} (y : F) (b : ι → R) (h : LinearIndependent Fq b) :
+    ∃ b' : ι → F, LinearIndependent Fq⟮y⟯ b' :=
+  sorry
+
+open Basis
+
+theorem t1 (y : F) [FiniteDimensional Fq⟮y⟯ F] (h : ∀ {ι : Type*} (b : ι → R) (hA : LinearIndependent Fq b),
+    ∃ b' : ι → F, LinearIndependent Fq⟮y⟯ b') : FiniteDimensional Fq R := by
+  obtain ⟨j, ⟨b'⟩⟩ := Basis.exists_basis Fq R
+  have : Finite (↑j) := by
+    obtain ⟨b₀, hb⟩ :=
+      lift_LinearIndependent_family v y (ι := ↑j) ⇑b' (Basis.linearIndependent b')
+    apply LinearIndependent.finite hb
+  apply FiniteDimensional.of_fintype_basis b'
 /-
 TODO:
 We have shown that [K : F(y)] is finite. We can use this to show the following:
