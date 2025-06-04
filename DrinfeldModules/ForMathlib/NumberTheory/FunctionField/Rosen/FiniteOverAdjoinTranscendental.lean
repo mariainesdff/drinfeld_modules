@@ -292,3 +292,21 @@ lemma finiteDimensional_of_transcendental (hy : Transcendental Fq y) :
   FiniteDimensional.trans Fq⟮y⟯ Fqyx K
 
 end FunctionField
+
+section reducehyp
+
+variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K] [FunctionField Fq K]
+
+open IntermediateField
+
+local instance : Algebra Fq K :=
+  RingHom.toAlgebra <| (algebraMap (RatFunc Fq) K).comp (algebraMap Fq (RatFunc Fq))
+
+local instance : IsScalarTower Fq (RatFunc Fq) K :=
+  IsScalarTower.of_algebraMap_eq (congrFun rfl)
+
+lemma finiteDimensional_of_transcendental' {y : K}
+    (hy : Transcendental Fq y) : FiniteDimensional Fq⟮y⟯ K :=
+  finiteDimensional_of_transcendental hy
+
+end reducehyp
