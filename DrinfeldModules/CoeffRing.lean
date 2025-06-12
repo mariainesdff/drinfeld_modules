@@ -1,6 +1,4 @@
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
-import Mathlib.Algebra.Order.GroupWithZero.Unbundled
 import Mathlib.NumberTheory.ClassNumber.Finite
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
@@ -69,7 +67,7 @@ lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc K)]
   have : 1 ≤ mp.valuation _ ((algebraMap _ (RatFunc K)) ((algebraMap B (RatFunc K)) b).num) := by
     rw [← not_lt, valuation_lt_one_iff_dvd, IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element_asIdeal,
         span_singleton_dvd_span_singleton_iff_dvd]
-    exact fun this ↦ Irreducible.not_unit hpi
+    exact fun this ↦ Irreducible.not_isUnit hpi
       (IsCoprime.isUnit_of_dvd' (RatFunc.isCoprime_num_denom _) this hpdvd)
   rw [eq_of_le_of_le (valuation_le_one mp _) this, one_mul,
     one_lt_inv₀ (by simp [Valuation.pos_iff, hb0]), valuation_lt_one_iff_dvd,
@@ -389,7 +387,6 @@ def fintype_classGroup [IsDiscrete v] (A : Type) [CommRing A] [IsDomain A]
 
 end ClassGroup
 
-
-
-
 end CoeffRing
+
+#min_imports

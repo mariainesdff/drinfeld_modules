@@ -1,6 +1,5 @@
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
-import Mathlib.Algebra.Order.GroupWithZero.Unbundled
 import Mathlib.NumberTheory.ClassNumber.Finite
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
@@ -43,25 +42,24 @@ variable (Fq : Type) [Field Fq] [Fintype Fq] (F : Type) [Field F] [Algebra (RatF
 
 def coeffRing : Subring F where
   carrier   := {x : F | ∀ (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w x ≤ 1}
-  mul_mem'  := fun hx hy ↦ by
+  mul_mem'  := fun hx hy w hw ↦ by
     simp only [ne_eq, mem_setOf_eq, _root_.map_mul] at hx hy ⊢
-    sorry
-    --exact fun w hwdis hwv ↦ mul_le_one₀ (hx w hwdis hwv) (WithZero.zero_le _) (hy w hwdis hwv)
-  one_mem'  := by simp only [ne_eq, mem_setOf_eq, _root_.map_one, le_refl, implies_true]
-  add_mem'  := sorry
-    --fun ha hb w hw hwv ↦ le_trans (map_add w _ _) (max_le (ha w hw hwv) (hb w hw hwv))
-  zero_mem' := by simp only [ne_eq, mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
-  neg_mem'  := by simp only [ne_eq, mem_setOf_eq, Valuation.map_neg, imp_self, implies_true]
+    exact mul_le_one₀ (hx w hw) (WithZero.zero_le _) (hy w hw)
+  one_mem'  := by simp [ne_eq, mem_setOf_eq, _root_.map_one, le_refl, implies_true]
+  add_mem' ha hb w hw := le_trans (w.map_add _ _) (max_le (ha w hw) (hb w hw))
+  zero_mem' := by simp [ne_eq, mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
+  neg_mem'  := by simp [ne_eq, mem_setOf_eq, Valuation.map_neg, imp_self, implies_true]
 
 -- Q : Is this the right universal property?
 class IsCoeffRing (A : Type) [CommRing A] [Algebra A F] : Prop where
+  /- Injectivity. -/
+  inj : Injective (algebraMap A F)
   /- Regularity condition. -/
   reg : ∀ (x : A) (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w (algebraMap A F x) ≤ 1
   /- Universal condition. -/
   univ : ∀ (B : Type) [CommRing B] [Algebra B F],
     (∀ (x : B) (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w (algebraMap B F x) ≤ 1) →
     ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
-
 
 /-
 X: Should we ask for  `Algebra B A` instead?
@@ -72,6 +70,7 @@ lemma IsCoeffRing.exists_nontrivial [IsDiscrete v] (A : Type) [CommRing A] [Alge
     ∃ a : A, v (algebraMap A F a) ≠ 0 ∧ v (algebraMap A F a) ≠ 1 := sorry
 
 lemma coeffRing_isCoeffRing : IsCoeffRing F v (coeffRing F v) where
+  inj := FaithfulSMul.algebraMap_injective (↥(coeffRing F v)) F
   reg  := by
     rintro ⟨x, hx⟩ w hw hwv
     simp only [coeffRing, ne_eq, ← Subring.mem_carrier, mem_setOf_eq] at hx
@@ -79,27 +78,57 @@ lemma coeffRing_isCoeffRing : IsCoeffRing F v (coeffRing F v) where
   univ := fun B _ _ hB ↦ by
     use RingHom.codRestrict (algebraMap B F) (coeffRing F v) hB; rfl
 
-
 section ClassGroup
 
 variable {F}
 
 def foo' [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [hA : IsCoeffRing F v A] :
     A →+* (coeffRing F v) :=
-  RingHom.codRestrict (algebraMap A F) (coeffRing F v) hA.1
+  RingHom.codRestrict (algebraMap A F) (coeffRing F v) hA.2
 
-def foo [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [IsCoeffRing F v A] :
+theorem Function.Injective.right_cancellable {α β γ : Sort*} [Nonempty β]
+    {f : β → γ} (hf : Injective f) {g₁ g₂ : α → β} :
+    f ∘ g₁ = f ∘ g₂ ↔ g₁ = g₂ := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h]⟩
+  ext x
+  by_contra hx
+  have h' : f ∘ g₁ ≠ f ∘ g₂ := by
+    simp only [ne_eq, funext_iff, comp_apply, not_forall]
+    exact ⟨x, fun a => hx (hf a)⟩
+  exact h' h
+
+theorem RingHom.Injective.right_cancellable {α β γ : Type*} [Ring α] [Ring β] [Ring γ]
+    {f : β →+* γ} (hf : Injective f) {g₁ g₂ : α →+* β} :
+    f.comp g₁ = f.comp g₂ ↔ g₁ = g₂ := by
+  simp only [comp, mk.injEq, MonoidHom.mk.injEq, OneHom.mk.injEq]
+  rw [Function.Injective.right_cancellable hf]
+  simp only [DFunLike.coe_fn_eq]
+
+
+def foo [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F] [hA: IsCoeffRing F v A] :
     A ≃+* (coeffRing F v) := by
   refine RingEquiv.ofBijective (foo' v A) ?_
-  rw [Bijective]
+  obtain ⟨f, hf⟩ := (coeffRing_isCoeffRing F v).3 A hA.2
+  obtain ⟨g, hg⟩ := hA.3 _ (coeffRing_isCoeffRing F v).2
+  have : foo' v A = f := by
+    simp only [foo'];
+    ext
+    simp only [hf, RingHom.codRestrict_apply, RingHom.coe_comp, comp_apply]
+    rfl
+  rw [this]
+  refine bijective_iff_has_inverse.mpr ?_
+  use g
   constructor
-  · rw [RingHom.injective_iff_ker_eq_bot]
-    rw [RingHom.ker_eq_bot_iff_eq_zero (foo' v A)]
-    intro a ha
-    simp only [foo'] at ha
+  · have : g.comp f = RingHom.id _ := by
+      rw [hg, RingHom.comp_assoc] at hf
+      nth_rewrite 1 [← RingHom.comp_id (algebraMap A F)] at hf
+      rw [eq_comm]
+      exact (RingHom.Injective.right_cancellable hA.inj).mp hf
+    rw [Function.leftInverse_iff_comp]
+    -- essentially done
     sorry
-  · sorry
-
+  · -- Same
+    sorry
 
 def w : Valuation (RatFunc Fq) ℤₘ₀ where
   toFun := fun f ↦ v (algebraMap (RatFunc Fq) F f)
@@ -175,8 +204,6 @@ def fintype_classGroup [IsDiscrete v] (A : Type) [CommRing A] [IsDomain A]
     [Algebra A F] [IsCoeffRing F v A] :
   Fintype (ClassGroup A) := sorry
 
-
-
 --  {A : Type} [CommRing A] [Algebra A F] [IsCoeffRing F v A]
 
 end ClassGroup
@@ -232,6 +259,7 @@ lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc Fq)]
 
 lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
     IsCoeffRing (RatFunc Fq) (FunctionField.inftyValuation Fq) (Polynomial Fq) where
+  inj := sorry
   reg p w hw hwv := by
    sorry/-  obtain ⟨u, rfl⟩ := RatFunc.OstrowskiFqT_regular _ hwv
     exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one u p -/
@@ -348,6 +376,7 @@ variable (ϕ : DrinfeldModule p k v γ)
 
 -- I am not sure that using `Valuation.IsEquiv` is the best strategy; we would need to define
 -- these...
+
 variable (A)
 
 def deg_tau_valuation [Nontrivial A] [DecidableEq A] :
