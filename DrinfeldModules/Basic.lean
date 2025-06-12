@@ -161,12 +161,14 @@ variable {A v}
 -- We need API for degrees of skew polynomials.
 -- This is a lemma about equivalence of valuations; we should postpone the proof until the
 -- refactor of `IsDiscrete` is done.
+-- We probably need d_∞ in the statement.
 -- Goss, Lemma 4.5.1.
 lemma exists_nonzero_rank : -- TODO: r should be in ℚ, so we need to rephrase this.
     ∃ (n : ℤ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧
       ∀ (a : A), (ofAdd (- (ϕ.toFun a).natDegree : ℤ))^d = v (algebraMap A F a) ^ n := sorry
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
+-- We probably need d_∞ in the statement.
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
       ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ r := by
