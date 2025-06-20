@@ -118,6 +118,26 @@ theorem Valuation.IsNontrivial.exist_nontrivial_integer {Γ₀ : Type*}
   · use x; order
   · use x⁻¹; simp_all
 
+open ValuationRing
+
+theorem Prime.IsTranscendental (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
+    (y : R) (h0 : y ≠ 0) (hy : y ∈ IsLocalRing.maximalIdeal R) :
+    Transcendental Fq y := by
+  rw [← ValuationSubring.coe_mem_nonunits_iff, ValuationSubring.mem_nonunits_iff] at hy
+  obtain ⟨y, property⟩ := y
+  simp_all
+  unfold Transcendental
+  contrapose! hy
+  by_contra!
+  rw [Valuation.val_lt_one_iff _ (by contrapose! h0; aesop)] at this
+  replace ha : IsAlgebraic Fq ((⟨y, property⟩ : R) : F) := IsAlgebraic.algebraMap hy
+  rw [← IsAlgebraic.inv_iff] at ha
+  obtain ⟨p, hpnt, hp⟩ := ha
+  suffices R.valuation (y⁻¹) ^ p.natDegree = 0 by
+    simp_all
+  rw [← Polynomial.valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
+    R.valuation _ (by exact_mod_cast this) hv] <;> simp_all
+
 /-
 Instead of showing that `¬ isUnit → Trans` one could show that
 every (nonzero) algebraic element is a unit.
@@ -126,7 +146,6 @@ To do this, use the relation for `w` that says that `∃p, p(w) = 0` and thus
 we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(aᵢwⁱ)` and so
 `v(w)` has to be `1`.
 -/
-open ValuationRing
 open Ideal in
 theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R F)]
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1) : ∃ y : R,
@@ -138,22 +157,10 @@ theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R 
   constructor
   · rw [← ValuationSubring.coe_mem_nonunits_iff, ValuationSubring.mem_nonunits_iff]
     aesop
-  · simp_all only [ne_eq, ValuationSubring.algebraMap_apply]
-    obtain ⟨val, property⟩ := b
+  · obtain ⟨val, property⟩ := b
     subst hb
-    unfold Transcendental
-    contrapose! ha
-    rw [show (valuation (↥R) F) = R.valuation by rfl]
-    by_contra!
-    rw [Valuation.val_lt_one_iff _ (by simp)] at this
-    replace ha : IsAlgebraic Fq ((⟨↑a, property⟩ : R) : F) := IsAlgebraic.algebraMap ha
-    rw [← IsAlgebraic.inv_iff] at ha
-    obtain ⟨p, hpnt, hp⟩ := ha
-    suffices R.valuation (↑a⁻¹) ^ p.natDegree = 0 by
-      simp_all
-    rw [← Polynomial.valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
-      R.valuation _ (by exact_mod_cast this) hv] <;> simp_all
-
+    apply Prime.IsTranscendental _ hv ⟨a, property⟩ (by rw [ne_eq, ← Subring.coe_eq_zero_iff]; simp)
+    rwa [← ValuationSubring.coe_mem_nonunits_iff, ValuationSubring.mem_nonunits_iff]
 
 variable [FunctionField Fq F]
 
@@ -185,12 +192,67 @@ theorem extr1 {y : R} (hy : y ∈ IsLocalRing.maximalIdeal R) (ht : Transcendent
     convert hx
     sorry
 
+#check (IsScalarTower.toAlgHom Fq R F)
+#check RingHom.adjoin_algebraMap
 
-set_option maxHeartbeats 1000000
+section Algebra
+
+variable {A B C : Type*} [CommRing A] [CommRing B] [CommRing C]
+variable [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C] (a : B)
+
+open Algebra
+
+def RingHom.ofAlgebra.adjoin_algebraMap : Algebra.adjoin A {a} →+* Algebra.adjoin A {(algebraMap B C) a} :=
+  RingHom.codRestrict (((Algebra.ofId B C).restrictScalars A).comp
+    (Subalgebra.val (Algebra.adjoin A {a}))) _
+    (fun x ↦ by
+    simp [← Set.image_singleton, Algebra.adjoin_algebraMap, -AlgHom.map_adjoin_singleton]
+    use x
+    simp
+    rfl)
+
+@[simp]
+theorem RingHom.ofAlgebra.adjoin_algebraMap_apply (x : Algebra.adjoin A {a}) :
+    (RingHom.ofAlgebra.adjoin_algebraMap a x (C := C) : C) = algebraMap B C x := rfl
+
+open Polynomial in
+theorem Algebra.adjoin_mem_exists_aeval (b : B) (h : b ∈ Algebra.adjoin A {a}) :
+    ∃ p : A[X], aeval a p = b := by
+  rw [Algebra.adjoin_singleton_eq_range_aeval] at h
+  simp_all
+
+open Polynomial in
+theorem Algebra.adjoin_mem_exists_aeval' (b : Algebra.adjoin A {a}) :
+    ∃ p : A[X], aeval a p = b := by
+  have : (b : B) ∈ Algebra.adjoin A {a} := by simp
+  set y := (b : B) with h
+  rw [Algebra.adjoin_singleton_eq_range_aeval] at this
+  simp_all
+
+theorem RingHom.ofAlgebra.adjoin_algebraMap_surjective :
+    Surjective (RingHom.ofAlgebra.adjoin_algebraMap (A := A) a (C := C)) := by
+  intro b
+  obtain ⟨p, hp⟩ := Algebra.adjoin_mem_exists_aeval' (A := A) ((algebraMap B C) a) b
+  rw [Algebra.adjoin_singleton_eq_range_aeval] at b
+  use ⟨p.aeval a, by exact Polynomial.aeval_mem_adjoin_singleton A a⟩
+  aesop (add safe ((Polynomial.aeval_algebraMap_apply C a p).symm))
+
+instance instAlgebraAdjoin_algebraMap :
+    Algebra (Algebra.adjoin A {a}) (Algebra.adjoin A {(algebraMap B C) a}) :=
+  RingHom.toAlgebra (RingHom.ofAlgebra.adjoin_algebraMap a)
+
+instance instIsScalarTowerAdjoin_algebraMap :
+    IsScalarTower (Algebra.adjoin A {a}) (Algebra.adjoin A {(algebraMap B C) a}) C :=
+  IsScalarTower.of_algebraMap_eq' (by rfl)
+
+end Algebra
+
+set_option maxHeartbeats 2000000
 open IntermediateField
 theorem lift_LinearIndependent_family {ι : Type*} (y : R) (hy : y ∈ IsLocalRing.maximalIdeal R)
+    (h0 : y ≠ 0) (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
     (b : ι → P) (h : LinearIndependent Fq b) : ∃ b' : ι → F, LinearIndependent Fq⟮(y : F)⟯ b' := by
-  have ht : Transcendental Fq y := sorry
+  have ht : Transcendental Fq y := Prime.IsTranscendental _ hv y h0 hy
   use Subtype.val ∘ (Quotient.out ∘ b)
   letI h1 := algebraAdjoinAdjoin.instAlgebraSubtypeMemSubalgebraAdjoinAdjoin Fq {(y : F)}
   letI h2 := algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq {(y : F)}
@@ -198,7 +260,11 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (hy : y ∈ IsLocalRi
   rw [← LinearIndependent.iff_fractionRing (Algebra.adjoin Fq {(y : F)}) Fq⟮(y : F)⟯]
   suffices LinearIndependent ((Algebra.adjoin Fq {y})) (Quotient.out ∘ b) by
     rw [show (y : F) = algebraMap R F y by rfl]
-    sorry
+    apply LinearIndependent.map_of_surjective_injective
+      this (RingHom.ofAlgebra.adjoin_algebraMap y) (Subring.subtype R.toSubring).toAddMonoidHom
+    · exact RingHom.ofAlgebra.adjoin_algebraMap_surjective y
+    · aesop
+    · aesop
   by_contra!
   simp [not_linearIndependent_iff] at this
   obtain ⟨s, f, hf, i, hi1, hi2⟩ := this
