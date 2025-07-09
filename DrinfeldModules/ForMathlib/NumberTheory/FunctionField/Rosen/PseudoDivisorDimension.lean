@@ -418,14 +418,19 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     simp only [ZeroMemClass.coe_eq_zero, not_forall, Classical.not_imp,
     exists_and_left, not_and, not_exists, not_not] at hwlog
     let y' := (⟨y, self_mem_adjoin_singleton Fq y⟩ : Algebra.adjoin Fq {y})
+    have h0' : y' ≠ 0 := by
+            unfold y'
+            contrapose! h0
+            replace h0 : (y' : R) = 0 := by unfold y'; rw [h0]; rfl
+            simp [← h0, y']
     have hf' : ∃ (n : ℕ) (f' : ι → (Algebra.adjoin Fq {y})),
         (∀ i ∈ s, f i = y'^n * f' i) ∧ ∃ j ∈ s,
         ¬ (y' ∣ f' j) := by
       have candidate (x : ι) (hx : x ∈ s) :=
-      letI : UniqueFactorizationMonoid (Algebra.adjoin Fq {y}) := by
-        apply MulEquiv.uniqueFactorizationMonoid
+      letI : UniqueFactorizationMonoid (Algebra.adjoin Fq {y}) :=
+        MulEquiv.uniqueFactorizationMonoid
           (Transcendental.EquivPolynomial_adjoin (R := Fq) y ht).toMulEquiv
-          (uniqueFactorizationMonoid (D := Fq))
+          uniqueFactorizationMonoid
       WfDvdMonoid.max_power_factor (a₀ := f x)
         (x := y')
         (hwlog_ne_zero x hx)
@@ -442,16 +447,11 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
         · dsimp [(· ∣ ·)] at ⊢ hndiv
           push_neg at ⊢ hndiv
           rw [hdiv]
-          intro x
-          specialize hndiv x
+          intro q
+          specialize hndiv q
           contrapose! hndiv
           rw [pow_succ, mul_assoc] at hndiv
-          have : y' ≠ 0 := by
-            unfold y'
-            contrapose! h0
-            replace h0 : (y' : R) = 0 := by unfold y'; rw [h0]; rfl
-            simp [← h0, y']
-          apply mul_left_cancel₀ (pow_ne_zero n this) (hndiv)
+          apply mul_left_cancel₀ (pow_ne_zero n h0') (hndiv)
         · use a
       letI : DecidablePred (fun x => x ∈ s) := Classical.decPred _
       let N (x : ι) (hx : x ∈ s) := (candidate x hx).choose
@@ -466,40 +466,27 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
           f x = y' ^ (σ.min' hσ) * a := by
         obtain ⟨A, hA2⟩ := (hN x hx).2
         use y' ^ ((N x hx) - (σ.min' hσ)) * A
-        rw [hA2]
-        ring_nf
-        rw [← pow_add]
+        rw [hA2, ← mul_assoc, ← pow_add]
         suffices (σ.min' hσ + (N x hx - σ.min' hσ)) = N x hx by
           rw [this]
-        apply Nat.add_sub_of_le
-        apply Finset.min'_le
-        unfold σ
-        simp
+        apply Nat.add_sub_of_le (Finset.min'_le ..)
+        simp [σ]
         use x, hx
-        split
-        · simp
-        · contradiction
+        rw [dif_pos hx]
       let f'_res (x : ι) (hx : x ∈ s) := (f'_exists x hx).choose
       have hf'_res (x : ι) (hx : x ∈ s) : f x = y' ^ σ.min' hσ * (f'_res x hx) :=
         (f'_exists x hx).choose_spec
       have minmem : ∃ (j : ι) (hj : j ∈ s), N j hj = σ.min' hσ := by
         obtain σmem := Finset.min'_mem σ hσ
-        unfold σ at ⊢ σmem
-        simp at σmem ⊢
+        simp [σ] at σmem ⊢
         obtain ⟨j, hj, heq⟩ := σmem
         use j, hj
-        rw [← heq]
-        split
-        · rfl
-        · contradiction
+        rw [← heq, dif_pos hj]
       have ndiv : ∃ (j : ι) (hj : j ∈ s), ¬ (y' ^ (σ.min' hσ + 1) ∣ (f j)) := by
         obtain ⟨j, hj1, hj2⟩ := minmem
         use j, hj1
         rw [← hj2]
-        by_contra!
-        obtain ⟨q, hq⟩ := this
-        apply (hN j hj1).1
-        use q
+        exact (hN j hj1).1
       have hf'2_res : ∃ (j : ι) (hj : j ∈ s), ¬ (y' ∣ f'_res j hj) := by
         by_contra!
         obtain ⟨j, hj, hjdiv⟩ := ndiv
@@ -513,42 +500,31 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
       let f' (x : ι) := if hx : x ∈ s then f'_res x hx else 0
       have hf' (x : ι) (hx : x ∈ s) : f x = y' ^ σ.min' hσ * (f' x) := by
         unfold f'
-        split
-        · rw [hf'_res x hx]
-        · contradiction
+        rw [dif_pos hx, hf'_res x hx]
       use (σ.min' hσ), f'
       constructor
       · intro x hx
         rw [hf' x hx]
       obtain ⟨j, hj, hndiv⟩ := hf'2_res
       use j, hj
-      contrapose! hndiv
-      obtain ⟨q, hq⟩ := hndiv
-      use q
-      rw [← hq]
-      unfold f'
-      split
-      · rfl
-      · contradiction
+      convert hndiv
+      simp [f', dif_pos hj]
     obtain ⟨n, f', hfdiv, hf'⟩ := hf'
-    have nozerodiv (x : ι) (hx : x ∈ s) : f x ≠ 0 → f' x ≠ 0 := by
+    have cancel_pow (x : ι) (hx : x ∈ s) : f x ≠ 0 → f' x ≠ 0 := by
       intro h
       simp [hfdiv x hx, h] at h
       exact h.2
-    have nozerodivsum : ∑ x ∈ s, f' x • Quotient.out (b x) = 0 := by
+    have cancel_pow_sum : ∑ x ∈ s, f' x • Quotient.out (b x) = 0 := by
       have : ∀ i ∈ s, f i • Quotient.out (b i) = y' ^ n • f' i • Quotient.out (b i) := by
         intro i hi
         simp [← mul_smul, hfdiv i hi]
-      rw [Finset.sum_congr rfl this, ← Finset.smul_sum] at hf
-      simp only [smul_eq_zero, pow_eq_zero_iff', ne_eq, y'] at hf
+      simp only [Finset.sum_congr rfl this, ← Finset.smul_sum,
+        smul_eq_zero, pow_eq_zero_iff', ne_eq] at hf
       obtain ⟨h, _⟩ | h := hf
-      · exfalso
-        apply h0
-        replace h : (y' : R) = 0 := by unfold y'; rw [h]; simp only [ZeroMemClass.coe_zero]
-        simp [← h, y']
+      · contradiction
       exact h
-    exact this f' (nozerodiv i hi1 hi2) nozerodivsum -- k
-      (fun x hx ↦ nozerodiv x hx (hwlog_ne_zero x hx)) hf'
+    exact this f' (cancel_pow i hi1 hi2) cancel_pow_sum
+      (fun x hx ↦ cancel_pow x hx (hwlog_ne_zero x hx)) hf'
   simp [Algebra.smul_def] at hf
   use s
   let p := Ideal.span {y}
@@ -567,9 +543,8 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     simp
     congr
     ext x
-    simp [Algebra.smul_def]
+    simp [Algebra.smul_def, mapEq]
     left
-    simp [mapEq]
     induction f x using Algebra.adjoin_singleton_induction with
     | f q =>
       rw [Subalgebra.algebraMap_apply (Algebra.adjoin Fq {y}), ← coincide_explicit_quot R q hy]
@@ -589,7 +564,7 @@ theorem FunctionField.finiteDimensional_residue_aux (y : R) (h0 : y ≠ 0)
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
     [FiniteDimensional Fq⟮(y : F)⟯ F] : FiniteDimensional Fq P := by
   obtain ⟨j, ⟨b'⟩⟩ := Basis.exists_basis Fq P
-  have : Finite (↑j) := by
+  have : Finite j := by
     obtain ⟨b₀, hb⟩ :=
       lift_LinearIndependent_family R y (ι := ↥j) h0 hy hv (⇑b') (Basis.linearIndependent b')
     apply LinearIndependent.finite hb
@@ -603,17 +578,13 @@ instance (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
       (IsLocalRing.maximalIdeal R)
   letI := finiteDimensional_of_transcendental' (Fq := Fq) (K := F) (y := y)
   have h0 : y ≠ 0 := by
-    have ne_bot := IsDiscreteValuationRing.not_a_field R
-    simp_all only [ne_eq, Ideal.submodule_span_eq, Ideal.span_singleton_eq_bot, not_false_eq_true]
+    simp only [ne_eq, ← Ideal.span_singleton_eq_bot, ← Ideal.submodule_span_eq, ← hy]
+    exact IsDiscreteValuationRing.not_a_field R
   have hyt : Transcendental Fq y :=
     Prime.IsTranscendental _ hv y h0 (by rw [hy]; exact Ideal.mem_span_singleton_self y)
   replace hyt := (by simpa [← transcendental_algebraMap_iff
                         (algebraMap_injective_of_field_isFractionRing R F F F)] using hyt)
   specialize this hyt
-  replace hyt : Transcendental Fq y := by
-    rw [show Transcendental Fq (y : F) = Transcendental Fq (algebraMap R F y) by rfl] at hyt
-    simp_rw [Transcendental] at *
-    exact fun h ↦ hyt (IsAlgebraic.algebraMap h)
   exact FunctionField.finiteDimensional_residue_aux _ y h0 hy hv
 
 #exit
