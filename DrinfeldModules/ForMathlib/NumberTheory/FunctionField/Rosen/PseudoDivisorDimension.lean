@@ -242,11 +242,12 @@ def quotientSpanXAlgEquiv :
     (by rw [← Ideal.map_id (Ideal.span {X - Polynomial.C 0})]; congr; simp)).trans
   (quotientSpanXSubCAlgEquiv (0 : A))
 
+@[simp]
 theorem quotientSpanXAlgEquiv_mk (p : A[X]) :
     quotientSpanXAlgEquiv (Ideal.Quotient.mk (Ideal.span {(X : A[X])}) p) = p.eval 0 := by
-  unfold quotientSpanXAlgEquiv Ideal.quotientEquivAlg
-  simp
+  rfl
 
+set_option profiler true in
 def quotientSpanXadjoinTranscendentalAlgEquiv {y : B} (ht : Transcendental A y) :
     (A[X] ⧸ Ideal.span {(X : A[X])}) ≃+* adjoin A {y} ⧸
     Ideal.span {(⟨y, self_mem_adjoin_singleton _ y⟩ : adjoin A {y})} :=
@@ -270,18 +271,29 @@ def _root_.Algebra.Equiv_adjoin_quotient_self {y : B} (ht : Transcendental A y) 
     adjoin A {y} ⧸ Ideal.span {(⟨y, self_mem_adjoin_singleton A y⟩ : adjoin A {y})} ≃+* A :=
   (adjoinTranscendentalquotientSpanXAlgEquiv ht).trans quotientSpanXAlgEquiv.toRingEquiv
 
+@[simp]
+theorem adjoinTranscendentalquotientSpanXAlgEquiv_apply
+    {y : B} (ht : Transcendental A y) (p : A[X]) :
+    (adjoinTranscendentalquotientSpanXAlgEquiv ht)
+    ((Ideal.Quotient.mk (Ideal.span {(⟨y, self_mem_adjoin_singleton A y⟩ : adjoin A {y})}))
+    (⟨(aeval y) p, aeval_mem_adjoin_singleton A y⟩ : adjoin A {y}))
+    = (Ideal.Quotient.mk (Ideal.span {(X : A[X])}) p) := by
+  unfold adjoinTranscendentalquotientSpanXAlgEquiv
+  simp; congr
+  apply RingEquiv.injective (Transcendental.EquivPolynomial_adjoin y ht).toRingEquiv
+  simp only [AlgEquiv.toRingEquiv_eq_coe, RingEquiv.apply_symm_apply, AlgEquiv.coe_ringEquiv,
+    Transcendental.EquivPolynomial_adjoin_def']
+
 theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
     {y : B} (ht : Transcendental A y) (p : A[X]) :
     (Equiv_adjoin_quotient_self ht)
     ((Ideal.Quotient.mk (Ideal.span {(⟨y, self_mem_adjoin_singleton A y⟩ : adjoin A {y})}))
     (⟨(aeval y) p, aeval_mem_adjoin_singleton A y⟩ : adjoin A {y}))
     = p.eval 0 := by
-  unfold Equiv_adjoin_quotient_self adjoinTranscendentalquotientSpanXAlgEquiv
-  simp
-  rw [quotientSpanXAlgEquiv_mk]
-  congr
-  apply RingEquiv.injective (Transcendental.EquivPolynomial_adjoin y ht).toRingEquiv
-  simp [AlgEquiv.toRingEquiv_eq_coe, RingEquiv.apply_symm_apply, AlgEquiv.coe_ringEquiv]
+  unfold Equiv_adjoin_quotient_self
+  rw [RingEquiv.trans_apply]
+  simp only [AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.coe_ringEquiv,
+    adjoinTranscendentalquotientSpanXAlgEquiv_apply, quotientSpanXAlgEquiv_mk]
 
 section induction
 
@@ -366,8 +378,9 @@ theorem Subalgebra.algebraMap_apply {α R A : Type*}
   (S : Subalgebra R A) (a : A) (ha : a ∈ S) :
   (algebraMap S α) (⟨a,ha⟩ : S) = (algebraMap A α) a := rfl
 
-set_option maxHeartbeats 600000
 open IntermediateField
+
+set_option maxHeartbeats 600000 in
 theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
@@ -385,27 +398,32 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
       this (RingHom.ofAlgebra.adjoin_algebraMap y) (ValuationSubring.subtype R).toAddMonoidHom
     · exact RingHom.ofAlgebra.adjoin_algebraMap_surjective y
     · intro m a
-      simp_all
+      simp_all only [ne_eq, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe,
+        ValuationSubring.subtype_apply, ZeroMemClass.coe_eq_zero]
     · intro r m
-      simp_all
+      simp_all only [ne_eq, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe,
+        ValuationSubring.subtype_apply, ValuationSubring.algebraMap_apply]
       rfl
   by_contra!
   simp [not_linearIndependent_iff] at this
   obtain ⟨s, f, hf, i, hi1, hi2⟩ := this
-  suffices ¬ LinearIndependent Fq b by simp_all
-  simp [not_linearIndependent_iff]
+  suffices ¬ LinearIndependent Fq b by simp_all only [ne_eq]
+  simp only [not_linearIndependent_iff, ne_eq]
   clear h1 h2 h3 -- wlog fails if there are `let` hyps in the goal.
+
   wlog hwlog_ne_zero : ∀ x ∈ s, f x ≠ 0 generalizing s
   · let σ : Finset ι :=
       letI : DecidablePred fun x => f x ≠ 0 := Classical.decPred _
       s.filter (fun x ↦ f x ≠ 0)
-    have hmem : ∀ x ∈ σ, f x ≠ 0 := by simp [σ]
-    have hi : i ∈ σ := by simp [σ]; exact ⟨hi1, hi2⟩
-    specialize this /- -/ σ
+    have hmem : ∀ x ∈ σ, f x ≠ 0 := by simp only [ne_eq, Finset.mem_filter, and_imp,
+      imp_self, implies_true, σ]
+    have hi : i ∈ σ := by simp only [ne_eq, Finset.mem_filter, σ]; exact ⟨hi1, hi2⟩
+    specialize this σ
       (by
-        simp [σ, Finset.sum_filter]
+        simp only [ne_eq, Finset.sum_filter, Classical.ite_not, σ]
         convert hf using 2 with x hx
-        aesop)
+        simp_all only [ne_eq, not_forall, not_not, Finset.mem_filter,
+          not_false_eq_true, implies_true, ite_eq_right_iff, zero_smul, σ])
     apply this hi hmem
   wlog hwlog : ∃ i ∈ s, ¬ (⟨(y), self_mem_adjoin_singleton Fq (y)⟩ : Algebra.adjoin Fq {(y)}) ∣ f i
     generalizing f
@@ -430,7 +448,8 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
           rw [← MulEquiv.irreducible_iff (Transcendental.EquivPolynomial_adjoin
             (R := Fq) y ht).toMulEquiv] at irr_x
           convert irr_x
-          simp [y'])
+          simp only [MulEquiv.coe_mk, AlgEquiv.toEquiv_eq_coe, EquivLike.coe_coe,
+            Transcendental.EquivPolynomial_adjoin_def', aeval_X, y'])
       replace candidate (x : ι) (hx : x ∈ s) : ∃ n, ¬y' ^ (n + 1) ∣ f x ∧ y' ^ n ∣ f x := by
         obtain ⟨n, a, hndiv, hdiv⟩ := candidate x hx
         use n
@@ -451,7 +470,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
       let σ : Finset ℕ := s.image (fun x ↦ if hx : x ∈ s then (N x hx) else 0)
       have hσ : σ.Nonempty := by
         unfold σ
-        simp
+        simp only [Finset.image_nonempty]
         use i
       have f'_exists (x : ι) (hx : x ∈ s) : ∃ (a : Algebra.adjoin Fq {(y)}),
           f x = y' ^ (σ.min' hσ) * a := by
@@ -461,7 +480,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
         suffices (σ.min' hσ + (N x hx - σ.min' hσ)) = N x hx by
           rw [this]
         apply Nat.add_sub_of_le (Finset.min'_le ..)
-        simp [σ]
+        simp only [Finset.mem_image, σ]
         use x, hx
         rw [dif_pos hx]
       let f'_res (x : ι) (hx : x ∈ s) := (f'_exists x hx).choose
@@ -469,7 +488,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
         (f'_exists x hx).choose_spec
       have minmem : ∃ (j : ι) (hj : j ∈ s), N j hj = σ.min' hσ := by
         obtain σmem := Finset.min'_mem σ hσ
-        simp [σ] at σmem ⊢
+        simp only [Finset.mem_image, σ] at σmem ⊢
         obtain ⟨j, hj, heq⟩ := σmem
         use j, hj
         rw [← heq, dif_pos hj]
@@ -499,16 +518,17 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
       obtain ⟨j, hj, hndiv⟩ := hf'2_res
       use j, hj
       convert hndiv
-      simp [f', dif_pos hj]
+      simp only [dif_pos hj, f']
     obtain ⟨n, f', hfdiv, hf'⟩ := hf'
     have cancel_pow (x : ι) (hx : x ∈ s) : f x ≠ 0 → f' x ≠ 0 := by
       intro h
-      simp [hfdiv x hx] at h
+      simp only [hfdiv x hx, ne_eq, mul_eq_zero, pow_eq_zero_iff', not_or, not_and,
+        Decidable.not_not] at h
       exact h.2
     have cancel_pow_sum : ∑ x ∈ s, f' x • Quotient.out (b x) = 0 := by
       have : ∀ i ∈ s, f i • Quotient.out (b i) = y' ^ n • f' i • Quotient.out (b i) := by
         intro i hi
-        simp [← mul_smul, hfdiv i hi]
+        simp only [hfdiv i hi, ← mul_smul]
       simp only [Finset.sum_congr rfl this, ← Finset.smul_sum,
         smul_eq_zero, pow_eq_zero_iff', ne_eq] at hf
       obtain ⟨h, _⟩ | h := hf
@@ -522,26 +542,29 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
   let yF := Ideal.comap (algebraMap (Algebra.adjoin Fq {y}) R) p
   have hIdealEq : Ideal.span {(⟨y, self_mem_adjoin_singleton Fq y⟩ : Algebra.adjoin Fq {y})}
       = Ideal.map ((RingEquiv.refl ↥(Algebra.adjoin Fq {y})) : _ →+* _) yF := by
-    simp [← comap_span_singleton_eq_span_singleton (A := Fq) y hy, Ideal.map_id, yF, p]
+    simp only [RingEquiv.coe_ringHom_refl, ← comap_span_singleton_eq_span_singleton (A := Fq) y hy,
+      Ideal.map_id, yF, p]
   let mapEq : Algebra.adjoin Fq {y} ⧸ yF ≃+* Algebra.adjoin Fq {y} ⧸
       Ideal.span {(⟨y, self_mem_adjoin_singleton Fq y⟩ : Algebra.adjoin Fq {y})} :=
     Ideal.quotientEquiv _ _ (RingEquiv.refl ↥(Algebra.adjoin Fq {y})) hIdealEq
   use (mapEq.trans (Algebra.Equiv_adjoin_quotient_self ht)) ∘
     Ideal.Quotient.mk (Ideal.comap (algebraMap ↥(Algebra.adjoin Fq {y}) ↥R) p) ∘ f
-  simp
+  simp only [RingEquiv.coe_trans, comp_apply, EmbeddingLike.map_eq_zero_iff]
   constructor
   · convert congrArg (Ideal.Quotient.mk (maximalIdeal ↥R)) hf with e
-    simp
+    simp only [map_sum, map_mul, Ideal.Quotient.mk_algebraMap, Ideal.Quotient.mk_out]
     congr
     ext x
-    simp [Algebra.smul_def, mapEq]
+    simp only [Ideal.quotientEquiv_apply, RingEquiv.coe_ringHom_refl, RingHom.toMonoidHom_eq_coe,
+      OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe, Algebra.smul_def,
+      mul_eq_mul_right_iff, mapEq]
     left
     induction f x using Algebra.adjoin_singleton_induction with
     | f q =>
       rw [Subalgebra.algebraMap_apply (Algebra.adjoin Fq {y}), ← coincide_explicit_quot R q hy]
       congr
       rw [Ideal.quotientMap_mk]
-      simp [Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self]
+      simp only [RingHom.id_apply, Quotient_mk_comp_Equiv_adjoin_quotient_self, coe_aeval_eq_eval]
   obtain ⟨w, hwmem, hw⟩ := hwlog
   use w
   constructor
