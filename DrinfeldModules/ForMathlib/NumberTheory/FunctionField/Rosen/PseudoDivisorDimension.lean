@@ -380,7 +380,7 @@ theorem Subalgebra.algebraMap_apply {α R A : Type*}
 
 open IntermediateField
 
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 400000 in
 theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
@@ -410,7 +410,6 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
   suffices ¬ LinearIndependent Fq b by simp_all only [ne_eq]
   simp only [not_linearIndependent_iff, ne_eq]
   clear h1 h2 h3 -- wlog fails if there are `let` hyps in the goal.
-
   wlog hwlog_ne_zero : ∀ x ∈ s, f x ≠ 0 generalizing s
   · let σ : Finset ι :=
       letI : DecidablePred fun x => f x ≠ 0 := Classical.decPred _
@@ -420,12 +419,13 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     have hi : i ∈ σ := by simp only [ne_eq, Finset.mem_filter, σ]; exact ⟨hi1, hi2⟩
     specialize this σ
       (by
-        simp only [ne_eq, Finset.sum_filter, Classical.ite_not, σ]
-        convert hf using 2 with x hx
-        simp_all only [ne_eq, not_forall, not_not, Finset.mem_filter,
-          not_false_eq_true, implies_true, ite_eq_right_iff, zero_smul, σ])
+        simp only [ne_eq, Finset.sum_filter, Classical.ite_not, σ, ← hf]
+        apply Finset.sum_congr rfl
+        intro x a
+        simp_all only [ne_eq, not_forall, not_not, Finset.mem_filter, not_false_eq_true,
+          implies_true,ite_eq_right_iff, zero_smul, σ])
     apply this hi hmem
-  wlog hwlog : ∃ i ∈ s, ¬ (⟨(y), self_mem_adjoin_singleton Fq (y)⟩ : Algebra.adjoin Fq {(y)}) ∣ f i
+  wlog hwlog : ∃ i ∈ s, ¬ (⟨y, self_mem_adjoin_singleton Fq y⟩ : Algebra.adjoin Fq {y}) ∣ f i
     generalizing f
   · /-
     This subproof is pretty bad. I struggled with constructing the function `f'`
@@ -447,9 +447,8 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
           obtain irr_x := irreducible_X (R := Fq)
           rw [← MulEquiv.irreducible_iff (Transcendental.EquivPolynomial_adjoin
             (R := Fq) y ht).toMulEquiv] at irr_x
-          convert irr_x
-          simp only [MulEquiv.coe_mk, AlgEquiv.toEquiv_eq_coe, EquivLike.coe_coe,
-            Transcendental.EquivPolynomial_adjoin_def', aeval_X, y'])
+          simpa [MulEquiv.coe_mk, AlgEquiv.toEquiv_eq_coe, EquivLike.coe_coe,
+            Transcendental.EquivPolynomial_adjoin_def', aeval_X, y'] using irr_x)
       replace candidate (x : ι) (hx : x ∈ s) : ∃ n, ¬y' ^ (n + 1) ∣ f x ∧ y' ^ n ∣ f x := by
         obtain ⟨n, a, hndiv, hdiv⟩ := candidate x hx
         use n
@@ -561,7 +560,8 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     left
     induction f x using Algebra.adjoin_singleton_induction with
     | f q =>
-      rw [Subalgebra.algebraMap_apply (Algebra.adjoin Fq {y}), ← coincide_explicit_quot R q hy]
+      rw [Subalgebra.algebraMap_apply (Algebra.adjoin Fq {y}),
+        ← coincide_explicit_quot R q hy]
       congr
       rw [Ideal.quotientMap_mk]
       simp only [RingHom.id_apply, Quotient_mk_comp_Equiv_adjoin_quotient_self, coe_aeval_eq_eval]
