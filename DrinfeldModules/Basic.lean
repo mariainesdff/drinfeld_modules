@@ -3,6 +3,8 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import Mathlib.NumberTheory.ClassNumber.Finite
 import DrinfeldModules.CoeffRing
 
+import Mathlib.Topology.Algebra.Valued.NormedValued
+
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
@@ -74,11 +76,6 @@ variable (R : Type) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [F
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
   (v : Valuation F ℤₘ₀) [IsDiscrete v] [Algebra Fq R]
 
-/- structure DrinfeldModule (γ : (coeffRing F v) →+* R) extends
-    (coeffRing F v) →+* (SkewPolynomial R) where
-  derivative := (coeff · 0).comp toFun = γ
-  nontrivial := toFun ≠ C.comp γ -/
-
 variable {R} {F}
 
 @[ext]
@@ -144,16 +141,20 @@ def deg_valuation [Nontrivial A] [DecidableEq A] :
 lemma deg_tau_valuation_equiv_deg_valuation [Nontrivial A] [DecidableEq A] :
   (deg_tau_valuation A ϕ).IsEquiv (deg_valuation v A) := sorry
 
-lemma _root_.Valuation.IsEquiv_iff (v w : Valuation R ℤₘ₀) :
-    v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧ ∀ (r : R), v r^d = w r ^ n := by
-  rw [Valuation.IsEquiv]
+lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤₘ₀)
+    (hv : IsDiscrete v) (hw : IsDiscrete w) :
+    v.IsEquiv w ↔ ∃ (n : ℕ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧ ∀ (r : K), v r ^ d = w r ^ n := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · sorry -- TODO
+  · rw [Valuation.isEquiv_iff_val_le_one] at h
+    -- let π_v, π_w be pseudouniformizers, v π_v = a_v, w π_w = a_w
+    -- have a_v^(-toAdd(a_w)) = a_w^(-toAdd(a_v)) -> use these exponets as n, d
+    sorry
   · obtain ⟨n, d, hn0, hd0, h⟩ := h
     intro r s
     have hv : v r ≤ v s ↔ (v r)^d ≤ (v s)^d := by
       rw [pow_le_pow_iff_left₀ (WithZero.zero_le _) (WithZero.zero_le _) hd0]
-    have hw : w r ≤ w s ↔ (w r)^n ≤ (w s)^n := sorry
+    have hw : w r ≤ w s ↔ (w r)^n ≤ (w s)^n := by
+      rw [pow_le_pow_iff_left₀ (WithZero.zero_le _) (WithZero.zero_le _) hn0]
     rw [hv, hw, h r, h s]
 
 variable {A v}
