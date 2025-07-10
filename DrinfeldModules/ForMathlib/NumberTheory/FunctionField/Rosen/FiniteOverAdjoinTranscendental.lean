@@ -124,7 +124,7 @@ theorem Bivariate.instFirstEquiv_apply (x : A) (hx : Transcendental R x) (p : R[
 attribute [local instance] algebra in
 theorem Bivariate.instFirstEquiv_swap_eq_aeval (x : A) (p : R[X][Y]) (hx : Transcendental R x) :
     instFirstEquiv x hx (swap p) = aeval (C ⟨x, Algebra.self_mem_adjoin_singleton R x⟩) p := by
-  simp only [AlgHom.toRingHom_eq_coe, swap, aevalAeval, instFirstEquiv_apply]
+  simp only [swap, aevalAeval, instFirstEquiv_apply]
   induction p using Polynomial.induction_on' with
   | add => aesop
   | monomial n a =>

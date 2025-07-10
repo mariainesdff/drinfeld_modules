@@ -14,7 +14,7 @@ import Mathlib.RingTheory.Valuation.RankOne
 * `IsDiscrete`: We define a valuation to be discrete if it is ℤₘ₀-valued and surjective.
 
 -/
-open Multiplicative Valuation
+open Multiplicative Valuation WithZero
 
 namespace Valuation
 
@@ -22,10 +22,10 @@ variable {A : Type*} [CommRing A]
 
 /-- We insist that `v` takes values in ℤₘ₀ in order to define uniformizers as the elements in `K`
 whose valuation is exactly `with_zero.multiplicative (- 1) : ℤₘ₀`-/
-class IsDiscrete (v : Valuation A ℤₘ₀) : Prop where
+class IsDiscrete (v : Valuation A ℤᵐ⁰) : Prop where
   surj : Function.Surjective v
 
-noncomputable instance rankOne {K : Type*} [Field K] (v : Valuation K ℤₘ₀) [v.IsDiscrete] :
+noncomputable instance rankOne {K : Type*} [Field K] (v : Valuation K ℤᵐ⁰) [v.IsDiscrete] :
   RankOne v := sorry -- Done in Local Fields project
 
 -- From Local Fields project

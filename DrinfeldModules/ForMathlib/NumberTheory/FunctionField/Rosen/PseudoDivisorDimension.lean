@@ -15,43 +15,43 @@ noncomputable section
 
 /-
 See PR #24254. -/
-section MathlibPR
-variable {Fq F : Type*} [Field Fq] [Field F] [Algebra Fq F]
+-- section MathlibPR
+-- variable {Fq F : Type*} [Field Fq] [Field F] [Algebra Fq F]
 
-open Polynomial in
-lemma Polynomial.valuation_aeval_monomial_eq_valuation_pow {Γ₀ : Type*}
-    [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀) (w : F) (n : ℕ) {a : Fq}
-    (hv : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1)
-    (ha : a ≠ 0) : v ((monomial n a).aeval w) = (v w) ^ n := by
-  simp [← C_mul_X_pow_eq_monomial, _root_.map_mul, _root_.map_pow,
-    RatFunc.algebraMap_X, one_mul, hv a ha]
+-- open Polynomial in
+-- lemma Polynomial.valuation_aeval_monomial_eq_valuation_pow {Γ₀ : Type*}
+--     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀) (w : F) (n : ℕ) {a : Fq}
+--     (hv : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1)
+--     (ha : a ≠ 0) : v ((monomial n a).aeval w) = (v w) ^ n := by
+--   simp [← C_mul_X_pow_eq_monomial, _root_.map_mul, _root_.map_pow,
+--     RatFunc.algebraMap_X, one_mul, hv a ha]
 
-open Valuation Polynomial in
-theorem Polynomial.valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X {Γ₀ : Type*}
-    [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀) (w : F) (hpos : 1 < v w)
-    (hv : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1) {p : Fq[X]} (hp : p ≠ 0) :
-    v (p.aeval w) = v w ^ p.natDegree := by
-  have h0 : w ≠ 0 := by rw [← v.ne_zero_iff]; aesop
-  rw [← valuation_aeval_monomial_eq_valuation_pow _ _ _ hv ((leadingCoeff_ne_zero).mpr hp)]
-  nth_rw 1 [as_sum_range p, map_sum]
-  apply map_sum_eq_of_lt _ (by simp) (by simp only [coeff_natDegree,
-    aeval_monomial, map_mul, map_pow, ne_eq, mul_eq_zero, map_eq_zero,
-    leadingCoeff_eq_zero, hp, pow_eq_zero_iff', h0, false_and, or_self,
-    not_false_eq_true];)
-  intro i hi
-  simp only [Finset.mem_sdiff, Finset.mem_range, Finset.mem_singleton, Nat.lt_add_one_iff,
-    ← lt_iff_le_and_ne] at hi
-  simp_all only [ne_eq, RatFunc.algebraMap_eq_C, ← C_mul_X_pow_eq_monomial, _root_.map_mul,
-    RatFunc.algebraMap_C, _root_.map_pow, RatFunc.algebraMap_X, coeff_natDegree,
-    leadingCoeff_eq_zero, not_false_eq_true, one_mul, gt_iff_lt]
-  by_cases h0 : (p.coeff i) = 0
-  · simp [h0, _root_.map_zero, zero_mul, one_mul, hv p.leadingCoeff ((leadingCoeff_ne_zero).mpr hp)]
-    exact pow_pos (lt_trans zero_lt_one hpos) p.natDegree
-  simp [h0, _root_.map_zero, zero_mul, one_mul, hv p.leadingCoeff ((leadingCoeff_ne_zero).mpr hp)]
-  simp [hv _ h0, one_mul, pow_lt_pow_right₀ hpos hi]
+-- open Valuation Polynomial in
+-- theorem Polynomial.valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X {Γ₀ : Type*}
+--     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀) (w : F) (hpos : 1 < v w)
+--     (hv : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1) {p : Fq[X]} (hp : p ≠ 0) :
+--     v (p.aeval w) = v w ^ p.natDegree := by
+--   have h0 : w ≠ 0 := by rw [← v.ne_zero_iff]; aesop
+--   rw [← valuation_aeval_monomial_eq_valuation_pow _ _ _ hv ((leadingCoeff_ne_zero).mpr hp)]
+--   nth_rw 1 [as_sum_range p, map_sum]
+--   apply map_sum_eq_of_lt _ (by simp) (by simp only [coeff_natDegree,
+--     aeval_monomial, map_mul, map_pow, ne_eq, mul_eq_zero, map_eq_zero,
+--     leadingCoeff_eq_zero, hp, pow_eq_zero_iff', h0, false_and, or_self,
+--     not_false_eq_true];)
+--   intro i hi
+--   simp only [Finset.mem_sdiff, Finset.mem_range, Finset.mem_singleton, Nat.lt_add_one_iff,
+--     ← lt_iff_le_and_ne] at hi
+--   simp_all only [ne_eq, RatFunc.algebraMap_eq_C, ← C_mul_X_pow_eq_monomial, _root_.map_mul,
+--     RatFunc.algebraMap_C, _root_.map_pow, RatFunc.algebraMap_X, coeff_natDegree,
+--     leadingCoeff_eq_zero, not_false_eq_true, one_mul, gt_iff_lt]
+--   by_cases h0 : (p.coeff i) = 0
+--   · simp [h0, _root_.map_zero, zero_mul, one_mul, hv p.leadingCoeff ((leadingCoeff_ne_zero).mpr hp)]
+--     exact pow_pos (lt_trans zero_lt_one hpos) p.natDegree
+--   simp [h0, _root_.map_zero, zero_mul, one_mul, hv p.leadingCoeff ((leadingCoeff_ne_zero).mpr hp)]
+--   simp [hv _ h0, one_mul, pow_lt_pow_right₀ hpos hi]
 
 
-end MathlibPR
+-- end MathlibPR
 
 section Polynomial
 
@@ -143,8 +143,8 @@ theorem Prime.IsTranscendental (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (al
   obtain ⟨p, hpnt, hp⟩ := ha
   suffices R.valuation (y⁻¹) ^ p.natDegree = 0 by
     simp_all
-  rw [← valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
-    R.valuation _ (by exact_mod_cast this) hv] <;> simp_all
+  rw [← valuation_aeval_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
+    (v := R.valuation) _ _ hv _ (by exact_mod_cast this)] <;> simp_all
 
 /-
 Instead of showing that `¬ isUnit → Trans` one could show that
@@ -250,21 +250,13 @@ def adjoinTranscendentalquotientSpanXAlgEquiv {y : B} (ht : Transcendental A y) 
       (Transcendental.EquivPolynomial_adjoin y ht).toRingEquiv]
     simp only [AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.toRingEquiv_toRingHom, Ideal.comap_coe]
     congr
-    simp [Ideal.map_span, RingHom.coe_coe, AlgEquiv.trans_apply,
+    simp [Ideal.map_span, AlgEquiv.trans_apply,
     Transcendental.EquivPolynomial_range_aeval_def',
     Equiv_range_aeval_adjoin_singleton_apply, image_singleton, aeval_X])
 
 def _root_.Algebra.Equiv_adjoin_quotient_self {y : B} (ht : Transcendental A y) :
     adjoin A {y} ⧸ Ideal.span {(⟨y, self_mem_adjoin_singleton A y⟩ : adjoin A {y})} ≃+* A :=
   (adjoinTranscendentalquotientSpanXAlgEquiv ht).trans quotientSpanXAlgEquiv.toRingEquiv
-
-omit [Algebra A B] in
-theorem myLem (e : A ≃+* B) (a : A) (b : B) : e.symm b = a ↔ e a = b := by
-  rw [Iff.comm]
-  nth_rewrite 2 [Eq.comm]
-  refine Injective.eq_iff' ?_ ?_
-  exact RingEquiv.injective e
-  simp
 
 theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
     {y : B} (ht : Transcendental A y) (p : A[X]) :
@@ -276,8 +268,9 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
   simp
   rw [quotientSpanXAlgEquiv_mk]
   congr
-  rw [← myLem, RingEquiv.symm_symm]
-  rfl
+  apply RingEquiv.injective (Transcendental.EquivPolynomial_adjoin y ht).toRingEquiv
+  simp only [AlgEquiv.toRingEquiv_eq_coe, RingEquiv.apply_symm_apply, AlgEquiv.coe_ringEquiv,
+    AlgEquiv.trans_apply]; rfl
 
 section induction
 
@@ -406,17 +399,16 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     have hi : i ∈ σ := by simp [σ]; exact ⟨hi1, hi2⟩
     specialize this /- -/ σ
       (by
-        simp [hf, σ, Finset.sum_filter]
+        simp [σ, Finset.sum_filter]
         convert hf using 2 with x hx
-        simp; intro h; rw [h]; simp only [zero_smul, σ])
+        simp; intro h; rw [h]; simp only [zero_smul])
     apply this hi hmem
   wlog hwlog : ∃ i ∈ s, ¬ (⟨(y), self_mem_adjoin_singleton Fq (y)⟩ : Algebra.adjoin Fq {(y)}) ∣ f i
     generalizing f
   · /-
     This subproof is pretty bad. I struggled with constructing the function `f'`
     since it is based on exponentials. -/
-    simp only [ZeroMemClass.coe_eq_zero, not_forall, Classical.not_imp,
-    exists_and_left, not_and, not_exists, not_not] at hwlog
+    simp only [not_and, not_exists, not_not] at hwlog
     let y' := (⟨y, self_mem_adjoin_singleton Fq y⟩ : Algebra.adjoin Fq {y})
     have h0' : y' ≠ 0 := by
             unfold y'
@@ -460,7 +452,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
       let σ : Finset ℕ := s.image (fun x ↦ if hx : x ∈ s then (N x hx) else 0)
       have hσ : σ.Nonempty := by
         unfold σ
-        simp [image_nonempty]
+        simp
         use i
       have f'_exists (x : ι) (hx : x ∈ s) : ∃ (a : Algebra.adjoin Fq {(y)}),
           f x = y' ^ (σ.min' hσ) * a := by
@@ -512,7 +504,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     obtain ⟨n, f', hfdiv, hf'⟩ := hf'
     have cancel_pow (x : ι) (hx : x ∈ s) : f x ≠ 0 → f' x ≠ 0 := by
       intro h
-      simp [hfdiv x hx, h] at h
+      simp [hfdiv x hx] at h
       exact h.2
     have cancel_pow_sum : ∑ x ∈ s, f' x • Quotient.out (b x) = 0 := by
       have : ∀ i ∈ s, f i • Quotient.out (b i) = y' ^ n • f' i • Quotient.out (b i) := by
