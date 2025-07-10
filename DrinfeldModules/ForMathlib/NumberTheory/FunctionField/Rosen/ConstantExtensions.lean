@@ -35,7 +35,7 @@ instance : IsLocalization (Algebra.algebraMapSubmonoid K[X] k[X]⁰) L :=
   (IsLocalization.iff_of_le_of_exists_dvd _ K[X]⁰
     (map_le_nonZeroDivisors_of_injective _
       (map_injective _ <| FaithfulSMul.algebraMap_injective ..) le_rfl) fun _p hp ↦
-        have ⟨q, ne, eq⟩ := exists_dvd_map_of_isAlgebraic k _ (ne_zero hp)
+        have ⟨q, ne, eq⟩ := exists_dvd_map_of_isAlgebraic (ne_zero hp)
         ⟨_, ⟨q, mem_nonZeroDivisors_of_ne_zero ne, rfl⟩, eq⟩).mpr
     inferInstance
 

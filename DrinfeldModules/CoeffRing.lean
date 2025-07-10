@@ -5,6 +5,8 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
 
+open WithZero
+
 /- TODO : probably PR this.-/
 section RatFunc
 
@@ -48,7 +50,7 @@ instance [DecidableEq (RatFunc K)] : IsDiscrete (FunctionField.inftyValuation K)
 /- TODO: Rename -/
 lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc K)]
     [DecidableEq (RatFunc K)]
-    (hB : ∀ (x : B) (w : Valuation (RatFunc K) ℤₘ₀)
+    (hB : ∀ (x : B) (w : Valuation (RatFunc K) ℤᵐ⁰)
       (_ : ¬ w.IsEquiv (FunctionField.inftyValuation K)), w (algebraMap B (RatFunc K) x) ≤ 1) :
     ∀ (x : B), (algebraMap B (RatFunc K) x).denom = 1 := by
   revert hB
@@ -82,27 +84,27 @@ section CoeffRing
 
 -- NOTE: I have changed `Type*` to `Type` because of problems with universes (TODO: revert)
 variable (Fq : Type) [Field Fq] [Fintype Fq] (F : Type) [Field F] [Algebra (RatFunc Fq) F]
-  [FunctionField Fq F] (v : Valuation F ℤₘ₀)
+  [FunctionField Fq F] (v : Valuation F ℤᵐ⁰)
 
 def coeffRing : Subring F where
-  carrier   := {x : F | ∀ (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w x ≤ 1}
+  carrier   := {x : F | ∀ (w : Valuation F ℤᵐ⁰) (_ : ¬ w.IsEquiv v), w x ≤ 1}
   mul_mem'  := fun hx hy w hw ↦ by
-    simp only [ne_eq, mem_setOf_eq, _root_.map_mul] at hx hy ⊢
+    simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
     exact mul_le_one₀ (hx w hw) (WithZero.zero_le _) (hy w hw)
-  one_mem'  := by simp [ne_eq, mem_setOf_eq, _root_.map_one, le_refl, implies_true]
+  one_mem'  := by simp [mem_setOf_eq, _root_.map_one, le_refl, implies_true]
   add_mem' ha hb w hw := le_trans (w.map_add _ _) (max_le (ha w hw) (hb w hw))
-  zero_mem' := by simp [ne_eq, mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
-  neg_mem'  := by simp [ne_eq, mem_setOf_eq, Valuation.map_neg, imp_self, implies_true]
+  zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
+  neg_mem'  := by simp [mem_setOf_eq, Valuation.map_neg, imp_self, implies_true]
 
 -- Q : Is this the right universal property?
 class IsCoeffRing (A : Type) [CommRing A] [Algebra A F] : Prop where
   /- Injectivity. -/
   inj : Injective (algebraMap A F)
   /- Regularity condition. -/
-  reg : ∀ (x : A) (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w (algebraMap A F x) ≤ 1
+  reg : ∀ (x : A) (w : Valuation F ℤᵐ⁰) (_ : ¬ w.IsEquiv v), w (algebraMap A F x) ≤ 1
   /- Universal condition. -/
   univ : ∀ (B : Type) [CommRing B] [Algebra B F],
-    (∀ (x : B) (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w (algebraMap B F x) ≤ 1) →
+    (∀ (x : B) (w : Valuation F ℤᵐ⁰) (_ : ¬ w.IsEquiv v), w (algebraMap B F x) ≤ 1) →
     ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
 lemma IsCoeffRing.exists_nontrivial
@@ -115,7 +117,7 @@ lemma coeffRing_isCoeffRing : IsCoeffRing F v (coeffRing F v) where
   inj := FaithfulSMul.algebraMap_injective (↥(coeffRing F v)) F
   reg  := by
     rintro ⟨x, hx⟩ w hw hwv
-    simp only [coeffRing, ne_eq, ← Subring.mem_carrier, mem_setOf_eq] at hx
+    simp only [coeffRing, ← Subring.mem_carrier, mem_setOf_eq] at hx
     exact hx w hw hwv
   univ := fun B _ _ hB ↦ by
     use RingHom.codRestrict (algebraMap B F) (coeffRing F v) hB; rfl
@@ -203,7 +205,7 @@ lemma isCoeffRingEquivCoeffRing_apply [IsDiscrete v] (A : Type) [CommRing A] [Al
     isCoeffRingEquivCoeffRing v A a = RingHom.codRestrict (algebraMap A F) (coeffRing F v) hA.2 a :=
   rfl
 
-def w : Valuation (RatFunc Fq) ℤₘ₀ where
+def w : Valuation (RatFunc Fq) ℤᵐ⁰ where
   toFun := fun f ↦ v (algebraMap (RatFunc Fq) F f)
   map_zero'       := by simp
   map_one'        := by simp
@@ -257,8 +259,8 @@ lemma Polynomial.aeval_pole_injective :
         v ((algebraMap Fq F) p.leadingCoeff * x ^ p.natDegree) := by
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_def, eval₂_def]
       apply map_sum_eq_of_lt _ (natDegree_mem_support_of_nonzero hp0)
-      · simp only [hlc, ne_eq, mul_eq_zero, not_or, one_ne_zero, not_false_eq_true,
-          pow_eq_zero_iff', true_and, not_and_of_not_left _ hpv0]
+      · simp only [hlc, ne_eq, not_false_eq_true,
+          pow_eq_zero_iff', not_and_of_not_left _ hpv0]
       · intro d hd
         have hd' : d ∈ p.support := by
           rw [← Finset.mem_coe] at hd ⊢
@@ -294,7 +296,7 @@ def R_aux_ringEquiv_polynomial : (R_aux Fq v) ≃+* (Polynomial Fq) :=
 
 -- TODO: reorganize file
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] in
-lemma val_le_one_of_not_isEquiv (x : (R_aux Fq v)) {v' : Valuation F ℤₘ₀} (hv' : ¬v'.IsEquiv v) :
+lemma val_le_one_of_not_isEquiv (x : (R_aux Fq v)) {v' : Valuation F ℤᵐ⁰} (hv' : ¬v'.IsEquiv v) :
     v' ((R_aux Fq v).val.toRingHom x) ≤ 1 := by
   have hx : x.val ∈ (R_aux Fq v) := x.2
   simp only [R_aux, Algebra.adjoin_singleton_eq_range_aeval, AlgHom.mem_range] at hx
@@ -320,13 +322,12 @@ open EuclideanDomain
 def Equiv.EuclideanDomain {R S : Type*} [EuclideanDomain S] [Nontrivial R] [CommRing R]
     (f : R ≃+* S) : EuclideanDomain R := by
   refine EuclideanDomain.mk (fun s s' ↦ f.symm (EuclideanDomain.quotient (f s) (f s')))
-    (fun _ ↦ by simp only [_root_.map_zero, EmbeddingLike.map_eq_zero_iff,
-      EuclideanDomain.quotient_zero])
+    (fun _ ↦ by simp only [_root_.map_zero, EuclideanDomain.quotient_zero])
     (fun s s' ↦ f.symm (EuclideanDomain.remainder (f s) (f s'))) ?quotient_mul_add_remainder_eq ?r
       ?r_wellFounded ?remainder_lt ?mul_left_not_lt
   · intro s s'
-    have hs : s = f.symm (f s) := EquivLike.inv_apply_eq_iff_eq_apply.mp rfl
-    have hs' : s' = f.symm (f s') := EquivLike.inv_apply_eq_iff_eq_apply.mp rfl
+    have hs : s = f.symm (f s) := EquivLike.inv_apply_eq.mp rfl
+    have hs' : s' = f.symm (f s') := EquivLike.inv_apply_eq.mp rfl
     nth_rewrite 1 [hs']
     nth_rewrite 3 [hs]
     simp only [← _root_.map_mul, ← _root_.map_add, EuclideanDomain.quotient_mul_add_remainder_eq]

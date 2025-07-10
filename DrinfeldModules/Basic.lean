@@ -10,7 +10,7 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 noncomputable section
 
 
-open Function Multiplicative Set Valuation
+open Function Multiplicative Set Valuation WithZero
 
 --TODO: move
 instance (Fq : Type*) [Field Fq] [DecidableEq (RatFunc Fq)] :
@@ -37,7 +37,7 @@ class RingFrobData (R : Type) (p k : outParam ℕ) where
 variable (R : Type) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-  (v : Valuation F ℤₘ₀) [IsDiscrete v] /- (hv : ∃ r : F, v r ≠ 0 ∧ v r ≠ 1) -/
+  (v : Valuation F ℤᵐ⁰) [IsDiscrete v] /- (hv : ∃ r : F, v r ≠ 0 ∧ v r ≠ 1) -/
   [Algebra Fq R]
 
 -- Q: it might be worth it to define a qth power Frobenius. TODO: discuss with authors.
@@ -51,7 +51,7 @@ lemma iterateFrobenius_smul_def (m : Multiplicative ℕ) (b : R) :
 
 instance : SMulCommClass (Multiplicative ℕ) Fq R where
   smul_comm m a r := by
-    simp_all only [Algebra.smul_def, smul_mul', iterateFrobenius_smul_def, RingHom.coe_mk]
+    simp_all only [Algebra.smul_def, smul_mul', iterateFrobenius_smul_def]
     congr
     rw [← iterateFrobenius_mul_apply, iterateFrobenius_def, ← RingHom.map_pow]
     congr
@@ -104,8 +104,8 @@ variable (ϕ : DrinfeldModule p k v γ)
 
 -- Should we have this?
 /- def _root_.SkewPolynomial.valuation [Nontrivial R] [DecidableEq (SkewPolynomial R)] :
-  Valuation (SkewPolynomial R) ℤₘ₀ where
-  toFun := fun P ↦ if P = 0 then 0 else ((ofAdd (- P.natDegree : ℤ) : Multiplicative ℤ) : ℤₘ₀)
+  Valuation (SkewPolynomial R) ℤᵐ⁰ where
+  toFun := fun P ↦ if P = 0 then 0 else ((ofAdd (- P.natDegree : ℤ) : Multiplicative ℤ) : ℤᵐ⁰)
   map_zero' := by simp only [↓reduceIte]
   map_one'  := by
     simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
@@ -119,9 +119,9 @@ variable (ϕ : DrinfeldModule p k v γ)
 variable (A)
 
 def deg_tau_valuation [Nontrivial A] [DecidableEq A] :
-    Valuation A ℤₘ₀ where
+    Valuation A ℤᵐ⁰ where
   toFun := fun a ↦ if a = 0 then 0 else
-    ((ofAdd (- (ϕ.toFun a).natDegree : ℤ) : Multiplicative ℤ) : ℤₘ₀)
+    ((ofAdd (- (ϕ.toFun a).natDegree : ℤ) : Multiplicative ℤ) : ℤᵐ⁰)
   map_zero' := by simp only [↓reduceIte]
   map_one'  := by
     simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
@@ -131,7 +131,7 @@ def deg_tau_valuation [Nontrivial A] [DecidableEq A] :
 
 variable (v)
 def deg_valuation [Nontrivial A] [DecidableEq A] :
-    Valuation A ℤₘ₀ where
+    Valuation A ℤᵐ⁰ where
   toFun := fun a ↦ v (algebraMap A F a)
   map_zero' := by simp only [_root_.map_zero]
   map_one'  := by simp only [_root_.map_one]
