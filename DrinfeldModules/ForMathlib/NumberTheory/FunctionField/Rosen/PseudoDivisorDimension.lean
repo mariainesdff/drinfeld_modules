@@ -200,10 +200,9 @@ def RingHom.ofAlgebra.adjoin_algebraMap :
   RingHom.codRestrict (((Algebra.ofId B C).restrictScalars A).comp
     (Subalgebra.val (Algebra.adjoin A {a}))) _
     (fun x ↦ by
-    simp [← Set.image_singleton, Algebra.adjoin_algebraMap, -AlgHom.map_adjoin_singleton]
-    use x
-    simp
-    rfl)
+     simp [← Set.image_singleton, Algebra.adjoin_algebraMap, -AlgHom.map_adjoin_singleton]
+     use x
+     simp [Algebra.ofId_apply]) -- This lemma should be a simp lemma
 
 @[simp]
 theorem RingHom.ofAlgebra.adjoin_algebraMap_apply (x : Algebra.adjoin A {a}) :
@@ -329,7 +328,6 @@ theorem comap_span_singleton_eq_span_singleton
       rw [IsLocalRing.mem_maximalIdeal] at hmem
       simp_all
     simp_all
-    replace h : (aeval a) p = a * w := h
     replace h : (aeval a) p ∈ Ideal.span {a} := by
       rw [Ideal.mem_span_singleton]; use w
     have : (aeval a) (p - C (p.coeff 0)) ∈ Ideal.span {a} := by
