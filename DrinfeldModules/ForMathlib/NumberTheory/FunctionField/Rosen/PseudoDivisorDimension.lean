@@ -12,7 +12,6 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdj
 
 noncomputable section
 
-
 /-
 See PR #24254. -/
 -- section MathlibPR
@@ -60,9 +59,26 @@ open Polynomial
 theorem Polynomial.aeval_sub {R : Type u} {A : Type z}
     [CommRing R] [Ring A] [Algebra R A] {p q : R[X]} (x : A) :
     (aeval x) (p - q) = (aeval x) p - (aeval x) q := by
-  exact map_sub (aeval x) p q
+  rw [map_sub]
 
 end Polynomial
+
+section Subring
+
+@[simp]
+theorem Subsemiring.mk_eq_zero {R : Type*} [Semiring R] {S : Subsemiring R} (r : R)
+    (hr : r ∈ S) :
+  (⟨r, hr⟩ : S) = 0 ↔ r = 0 := by simp [← SetLike.coe_eq_coe]
+
+@[simp]
+theorem Subsemiring.val_zero_eq {R : Type*} [Semiring R] {S : Subsemiring R} (s : S) :
+  S.subtype (s : S) = (0 : R) ↔ s = 0 := by simp
+
+@[simp]
+theorem Subring.val_zero_eq {R : Type*} [Ring R] {S : Subring R} (s : S) :
+  S.subtype (s : S) = (0 : R) ↔ s = 0 := by simp
+
+end Subring
 
 namespace PseudoDivisor
 
@@ -237,8 +253,7 @@ def quotientSpanXadjoinTranscendentalAlgEquiv {y : B} (ht : Transcendental A y) 
     Ideal.span {(⟨y, self_mem_adjoin_singleton _ y⟩ : adjoin A {y})} :=
   Ideal.quotientEquiv _ _ (Transcendental.EquivPolynomial_adjoin (R := A) y ht)
   (by simp only [AlgEquiv.toRingEquiv_toRingHom, Ideal.map_span, RingHom.coe_coe,
-    AlgEquiv.trans_apply, Transcendental.EquivPolynomial_range_aeval_def',
-    Equiv_range_aeval_adjoin_singleton_apply, image_singleton, aeval_X])
+    Transcendental.EquivPolynomial_adjoin_def', image_singleton, aeval_X])
 
 def adjoinTranscendentalquotientSpanXAlgEquiv {y : B} (ht : Transcendental A y) :
     (adjoin A {y} ⧸ Ideal.span {(⟨y, self_mem_adjoin_singleton _ y⟩ : adjoin A {y})})
@@ -250,9 +265,7 @@ def adjoinTranscendentalquotientSpanXAlgEquiv {y : B} (ht : Transcendental A y) 
       (Transcendental.EquivPolynomial_adjoin y ht).toRingEquiv]
     simp only [AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.toRingEquiv_toRingHom, Ideal.comap_coe]
     congr
-    simp [Ideal.map_span, AlgEquiv.trans_apply,
-    Transcendental.EquivPolynomial_range_aeval_def',
-    Equiv_range_aeval_adjoin_singleton_apply, image_singleton, aeval_X])
+    simp [Ideal.map_span, image_singleton, aeval_X])
 
 def _root_.Algebra.Equiv_adjoin_quotient_self {y : B} (ht : Transcendental A y) :
     adjoin A {y} ⧸ Ideal.span {(⟨y, self_mem_adjoin_singleton A y⟩ : adjoin A {y})} ≃+* A :=
@@ -269,8 +282,7 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
   rw [quotientSpanXAlgEquiv_mk]
   congr
   apply RingEquiv.injective (Transcendental.EquivPolynomial_adjoin y ht).toRingEquiv
-  simp only [AlgEquiv.toRingEquiv_eq_coe, RingEquiv.apply_symm_apply, AlgEquiv.coe_ringEquiv,
-    AlgEquiv.trans_apply]; rfl
+  simp [AlgEquiv.toRingEquiv_eq_coe, RingEquiv.apply_symm_apply, AlgEquiv.coe_ringEquiv]
 
 section induction
 
@@ -309,7 +321,7 @@ theorem comap_span_singleton_eq_span_singleton
     constructor
     · exact aeval_mem_adjoin_singleton A a
     suffices p.coeff 0 = 0 by
-      nth_rw 1 [← divX_mul_X_add p]
+      nth_rw 1 [← h, ← divX_mul_X_add p]
       simp [this]
       ac_rfl
     by_contra!
@@ -356,7 +368,7 @@ theorem Subalgebra.algebraMap_apply {α R A : Type*}
   (S : Subalgebra R A) (a : A) (ha : a ∈ S) :
   (algebraMap S α) (⟨a,ha⟩ : S) = (algebraMap A α) a := rfl
 
-set_option maxHeartbeats 500000
+set_option maxHeartbeats 600000
 open IntermediateField
 theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
@@ -372,18 +384,12 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
   suffices LinearIndependent ((Algebra.adjoin Fq {y})) (Quotient.out ∘ b) by
     rw [show (y : F) = algebraMap R F y by rfl]
     apply LinearIndependent.map_of_surjective_injective
-      this (RingHom.ofAlgebra.adjoin_algebraMap y) (Subring.subtype R.toSubring).toAddMonoidHom
+      this (RingHom.ofAlgebra.adjoin_algebraMap y) (ValuationSubring.subtype R).toAddMonoidHom
     · exact RingHom.ofAlgebra.adjoin_algebraMap_surjective y
     · intro m a
-      simp_all only [ne_eq, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe]
-      obtain ⟨val_1, property_1⟩ := m
-      subst a
-      rfl
+      simp_all
     · intro r m
-      simp_all only [ne_eq, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe,
-        ValuationSubring.algebraMap_apply]
-      obtain ⟨val, property⟩ := y
-      simp_all only
+      simp_all
       rfl
   by_contra!
   simp [not_linearIndependent_iff] at this
@@ -401,7 +407,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
       (by
         simp [σ, Finset.sum_filter]
         convert hf using 2 with x hx
-        simp; intro h; rw [h]; simp only [zero_smul])
+        aesop)
     apply this hi hmem
   wlog hwlog : ∃ i ∈ s, ¬ (⟨(y), self_mem_adjoin_singleton Fq (y)⟩ : Algebra.adjoin Fq {(y)}) ∣ f i
     generalizing f
@@ -410,14 +416,9 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     since it is based on exponentials. -/
     simp only [not_and, not_exists, not_not] at hwlog
     let y' := (⟨y, self_mem_adjoin_singleton Fq y⟩ : Algebra.adjoin Fq {y})
-    have h0' : y' ≠ 0 := by
-            unfold y'
-            contrapose! h0
-            replace h0 : (y' : R) = 0 := by unfold y'; rw [h0]; rfl
-            simp [← h0, y']
+    have h0' : y' ≠ 0 := by simp [y', Subsemiring.mk_eq_zero y, h0]
     have hf' : ∃ (n : ℕ) (f' : ι → (Algebra.adjoin Fq {y})),
-        (∀ i ∈ s, f i = y'^n * f' i) ∧ ∃ j ∈ s,
-        ¬ (y' ∣ f' j) := by
+        (∀ i ∈ s, f i = y'^n * f' i) ∧ ∃ j ∈ s, ¬ (y' ∣ f' j) := by
       have candidate (x : ι) (hx : x ∈ s) :=
       letI : UniqueFactorizationMonoid (Algebra.adjoin Fq {y}) :=
         MulEquiv.uniqueFactorizationMonoid
@@ -431,7 +432,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
           rw [← MulEquiv.irreducible_iff (Transcendental.EquivPolynomial_adjoin
             (R := Fq) y ht).toMulEquiv] at irr_x
           convert irr_x
-          simp [Transcendental.EquivPolynomial_range_aeval_def', y'])
+          simp [y'])
       replace candidate (x : ι) (hx : x ∈ s) : ∃ n, ¬y' ^ (n + 1) ∣ f x ∧ y' ^ n ∣ f x := by
         obtain ⟨n, a, hndiv, hdiv⟩ := candidate x hx
         use n

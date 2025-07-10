@@ -34,6 +34,24 @@ Xavier : The following definition is simple but I can't prove
 example (x : A) : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
   rw [Algebra.adjoin_singleton_eq_range_aeval]
 
+/-
+TODO: PR this?
+
+Which on is better?
+-/
+theorem Subalgebra.algebraMap_eq_val {S : Subalgebra R A} (s : S) :
+  algebraMap S A s = s.val := rfl
+
+@[simp]
+theorem Subalgebra.algebraMap_mk {S : Subalgebra R A} (a : A) (ha : a ∈ S) :
+  algebraMap S A (⟨a, ha⟩ : S) = a := rfl
+-- by simp only [algebraMap_eq_val]
+
+@[simp]
+theorem Subalgebra.algebraMap_mk' {B : Type*} [CommRing B] [Algebra A B]
+    {S : Subalgebra R A} (a : A) (ha : a ∈ S) :
+  algebraMap S B (⟨a, ha⟩ : S) = algebraMap A B a := rfl
+
 open Function in
 def Equiv_range_aeval_adjoin_singleton  (x : A) :
   (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} where
@@ -101,15 +119,25 @@ abbrev Transcendental.EquivPolynomial_range_aeval (x : A) (hx : Transcendental R
     R[X] ≃ₐ[R] (aeval (R := R) x).range := by
   apply AlgEquiv.ofInjective _ <| transcendental_iff_injective.mp hx
 
+@[simp]
 theorem Transcendental.EquivPolynomial_range_aeval_def (x : A) (hx : Transcendental R x) (p : R[X]) :
     EquivPolynomial_range_aeval x hx p = aeval (R := R) x p := rfl
 
+@[simp]
 theorem Transcendental.EquivPolynomial_range_aeval_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
     EquivPolynomial_range_aeval x hx p = (⟨aeval (R := R) x p, by simp⟩: (aeval x).range) := rfl
 
-abbrev Transcendental.EquivPolynomial_adjoin (x : A) (hx : Transcendental R x) :
+def Transcendental.EquivPolynomial_adjoin (x : A) (hx : Transcendental R x) :
     R[X] ≃ₐ[R] Algebra.adjoin R {x} := by
   apply (EquivPolynomial_range_aeval x hx).trans (Algebra.Equiv_range_aeval_adjoin_singleton x)
+
+@[simp]
+theorem Transcendental.EquivPolynomial_adjoin_def (x : A) (hx : Transcendental R x) (p : R[X]) :
+    EquivPolynomial_adjoin x hx p = aeval (R := R) x p := rfl
+
+@[simp]
+theorem Transcendental.EquivPolynomial_adjoin_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
+    EquivPolynomial_adjoin x hx p = (⟨aeval (R := R) x p, by simp⟩: Algebra.adjoin R {x}) := rfl
 
 abbrev Bivariate.instFirstEquiv (x : A) (hx : Transcendental R x) :
     R[X][Y] ≃ₐ[R] (Algebra.adjoin R {x})[X] := mapAlgEquiv (Transcendental.EquivPolynomial_adjoin x hx)
@@ -145,11 +173,7 @@ theorem Bivariate.aeval_aeval_eq_aeval_instFirstEquiv (x : A) (y : B) (hx : Tran
   induction p using Polynomial.induction_on' with
   | add => simp_all only [map_add]
   | monomial n a =>
-      simp_all
-      induction a using Polynomial.induction_on' with
-      | add => simp_all only [map_add, add_mul]
-      | monomial => simp [aeval_monomial, Transcendental.EquivPolynomial_range_aeval_def',
-                      Subalgebra.algebraMap_eq, IsScalarTower.algebraMap_apply R A B]
+      simp_all [aeval_algebraMap_apply]
 
 theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Transcendental R y)
     (h : IsAlgebraic (Algebra.adjoin R {x}) y) :
