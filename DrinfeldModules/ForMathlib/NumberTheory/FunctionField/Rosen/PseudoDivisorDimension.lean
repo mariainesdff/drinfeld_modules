@@ -291,6 +291,7 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
     (⟨(aeval y) p, aeval_mem_adjoin_singleton A y⟩ : adjoin A {y}))
     = p.eval 0 := by
   unfold Equiv_adjoin_quotient_self
+  -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
   rw [RingEquiv.trans_apply]
   simp only [AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.coe_ringEquiv,
     adjoinTranscendentalquotientSpanXAlgEquiv_apply, quotientSpanXAlgEquiv_mk]
