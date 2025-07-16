@@ -722,7 +722,7 @@ theorem discreteValuation_eq_zero_ae (a : F) : (fun (p : DiscreteValuationSubrin
     ↦ (Valuation.toAddValuation p.valuation) a).support.Finite := sorry
 
 /-
-Do I need `Valuation.toAddValuation`? Why is it top?
+Do I need `Valuation.toAddValuation`?
 -/
 def PrincipalDivisor (a : F) : Divisor (F := F) :=
   Finsupp.ofSupportFinite (fun p ↦ (Valuation.toAddValuation p.valuation) a)
