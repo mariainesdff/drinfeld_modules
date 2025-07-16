@@ -8,6 +8,8 @@ import Mathlib.RingTheory.Valuation.ValuationRing
 import Mathlib.Tactic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
+
 
 
 noncomputable section
@@ -574,7 +576,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     rw [← Ideal.Quotient.eq_zero_iff_dvd]
     convert hw <;> apply comap_span_singleton_eq_span_singleton y hy
 
-theorem FunctionField.finiteDimensional_residue_aux (y : R) (h0 : y ≠ 0)
+theorem FunctionField.residueField_finite_aux (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
     [FiniteDimensional Fq⟮(y : F)⟯ F] : FiniteDimensional Fq P := by
@@ -587,7 +589,7 @@ theorem FunctionField.finiteDimensional_residue_aux (y : R) (h0 : y ≠ 0)
 
 variable [FunctionField Fq F] [IsDiscreteValuationRing R]
 
-instance (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
+def FunctionField.residueField_finite (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
     : FiniteDimensional Fq P := by
   obtain ⟨y, hy⟩ := IsDiscreteValuationRing.toIsPrincipalIdealRing.principal
       (IsLocalRing.maximalIdeal R)
@@ -600,13 +602,22 @@ instance (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
   replace hyt := (by simpa [← transcendental_algebraMap_iff
                         (algebraMap_injective_of_field_isFractionRing R F F F)] using hyt)
   specialize this hyt
-  exact FunctionField.finiteDimensional_residue_aux _ y h0 hy hv
+  exact FunctionField.residueField_finite_aux _ y h0 hy hv
 
-#exit
-theorem Valuation.degree_pos : (v).degree (Fq := Fq) > 0 := by
-  apply Module.finrank_pos
+instance [Fintype Fq] : FiniteDimensional Fq P :=
+  FunctionField.residueField_finite _ (valuation_algebraMap_eq_zero (valuation R F))
 
-open Valuation
+
+-- TODO: Move what follows to another file. (And rename the current file.)
+
+
+-- theorem Valuation.degree_pos : (v).degree (Fq := Fq) > 0 := by
+--   apply Module.finrank_pos
+
+open Valuation WithZero
+
+variable (v : Valuation F ℤᵐ⁰)
+
 -- TODO : think about name
 /- We could also encode general divisors with a function `P/∼ → ℕ` that represent
 the coefficients of the divisors. -/
@@ -614,7 +625,7 @@ the coefficients of the divisors. -/
 * v (π) from it. -/
 /-- This a characterization `L(nP)` in terms of valuations-/
 def LSpace (n : ℤ) : Submodule Fq F where
-  carrier := {x : F | (∀ (w : Valuation F ℤₘ₀) (_ : ¬ w.IsEquiv v), w x ≤ 1) ∧
+  carrier := {x : F | (∀ (w : Valuation F ℤᵐ⁰) (_ : ¬ w.IsEquiv v), w x ≤ 1) ∧
     v x ≤ ofAdd n}
   add_mem' := by
     intro a b ha hb
@@ -638,4 +649,97 @@ def LSpace (n : ℤ) : Submodule Fq F where
         simpa using mul_le_mul this (le_refl _) (by simp) (by simp)
       sorry -- Proved in Ostrowski
 
-def dim (n : ℤ) := Module.rank Fq (LSpace (Fq := Fq) v n)
+/-
+What are the lemmas we want on LSpace n?
+
+Basic lemmas:
+  - l(0) = 1
+  - l((n+1)P) - l(nP) ≤ deg P
+-/
+
+/-
+I am looking at the proof and if seems like we need the notion of a principal divisor.
+Either with get rid of divisors in general - but we would need to think hard to get something equiv.
+or we figure out the definition.
+-/
+
+section DiscreteValuationSubring
+
+-- This is probably not ok, but why not?
+structure DiscreteValuationSubring.{u} (F : Type u) [Field F] extends ValuationSubring F where
+  isDiscrete : IsDiscreteValuationRing (toValuationSubring)
+
+instance : SetLike (DiscreteValuationSubring F) F where
+  coe A := A.toValuationSubring
+  coe_injective' := by
+    intro ⟨_, _⟩ ⟨_, _⟩ h
+    replace h := SetLike.coe_injective' h
+    congr
+
+variable (D : DiscreteValuationSubring F)
+
+theorem zero_mem : (0 : F) ∈ D := D.toSubring.zero_mem
+
+theorem one_mem : (1 : F) ∈ D := D.toSubring.one_mem
+
+theorem add_mem (x y : F) : x ∈ D → y ∈ D → x + y ∈ D := D.toSubring.add_mem
+
+theorem mul_mem (x y : F) : x ∈ D → y ∈ D → x * y ∈ D := D.toSubring.mul_mem
+
+theorem neg_mem (x : F) : x ∈ D → -x ∈ D := D.toSubring.neg_mem
+
+theorem mem_or_inv_mem (x : F) : x ∈ D ∨ x⁻¹ ∈ D := D.mem_or_inv_mem' _
+
+instance : SubringClass (DiscreteValuationSubring F) F where
+  zero_mem := zero_mem
+  add_mem {_} a b := add_mem _ a b
+  one_mem := one_mem
+  mul_mem {_} a b := mul_mem _ a b
+  neg_mem {_} x := neg_mem _ x
+
+variable (D : DiscreteValuationSubring F)
+
+#check D.isDiscrete
+
+instance : IsDiscreteValuationRing D := DiscreteValuationSubring.isDiscrete _
+
+#check IsDiscreteValuationRing
+
+def DiscreteValuationSubring.valuation (p : DiscreteValuationSubring F) : Valuation F ℤᵐ⁰ := sorry
+
+example : D.valuation ≍ D.toValuationSubring.valuation := by sorry
+
+#check D.valuation
+#check D.toValuationSubring.valuation
+
+open Finsupp
+#check DiscreteValuationSubring F →₀ ℤ
+#check Additive ℤᵐ⁰
+
+def Divisor := DiscreteValuationSubring F →₀ WithTop ℤ
+
+theorem discreteValuation_eq_zero_ae (a : F) : (fun (p : DiscreteValuationSubring F)
+    ↦ (Valuation.toAddValuation p.valuation) a).support.Finite := sorry
+
+/-
+Do I need `Valuation.toAddValuation`? Why is it top?
+-/
+def PrincipalDivisor (a : F) : Divisor (F := F) :=
+  Finsupp.ofSupportFinite (fun p ↦ (Valuation.toAddValuation p.valuation) a)
+  (discreteValuation_eq_zero_ae a)
+
+
+
+end DiscreteValuationSubring
+
+section IsDiscreteValuationRing
+
+structure Divisor' (F : Type u) [Field F] where
+  toFun : ValuationSubring F →₀ WithTop ℤ
+  isDiscrete (R : ValuationSubring F) (hR : ¬ IsDiscreteValuationRing R) :
+    toFun R = 0
+
+end IsDiscreteValuationRing
+
+
+--def dim (n : ℤ) := Module.rank Fq (LSpace (Fq := Fq) v n)

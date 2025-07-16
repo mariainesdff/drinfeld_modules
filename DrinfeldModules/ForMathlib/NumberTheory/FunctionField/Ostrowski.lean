@@ -514,8 +514,8 @@ lemma FiniteField.two_le_card (Fq : Type*) [Field Fq] [Fintype Fq] :
   refine IsPrimePow.two_le (FiniteField.isPrimePow_card _)
 
 -- TODO: namespace?
-lemma _root_.valuation_algebraMap_eq_zero {A : Type*} [Ring A] [Algebra Fq A] (v : Valuation A ℤᵐ⁰)
-    {a : Fq} (ha : a ≠ 0) :
+lemma _root_.valuation_algebraMap_eq_zero  {A Γ₀ : Type*} [Ring A] [Algebra Fq A]
+    [LinearOrderedCommMonoidWithZero Γ₀] (v : Valuation A Γ₀) (a : Fq) (ha : a ≠ 0) :
     v ((algebraMap Fq A) a) = 1 := by
   have hpow : (v ((algebraMap Fq A) a)) ^ (Fintype.card Fq - 1) = 1 := by
     simp only [← _root_.map_pow, FiniteField.pow_card_sub_one_eq_one a ha, _root_.map_one]
@@ -529,7 +529,7 @@ variable [vDisc : Valuation.IsDiscrete v]
 theorem valuation_eq_infty_or_adic_of_finite [DecidableEq (RatFunc Fq)] :
     v = FunctionField.inftyValuation Fq ∨
       ∃ (u : HeightOneSpectrum (Polynomial Fq)), v = u.valuation _ :=
-  valuation_eq_infty_or_adic (fun _ ha ↦ valuation_algebraMap_eq_zero v ha)
+  valuation_eq_infty_or_adic (valuation_algebraMap_eq_zero v)
 
 theorem OstrowskiFqT_regular [DecidableEq (RatFunc Fq)] (hv : v ≠ FunctionField.inftyValuation Fq) :
     ∃ (u : HeightOneSpectrum (Polynomial Fq)), v = u.valuation _ :=
