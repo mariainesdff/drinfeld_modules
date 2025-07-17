@@ -1,5 +1,4 @@
-import Mathlib.NumberTheory.FunctionField
-import Mathlib.RingTheory.Localization.BaseChange
+import Mathlib.FieldTheory.RatFunc.AsPolynomial
 
 /-
 We formalise here the first step of the set up in

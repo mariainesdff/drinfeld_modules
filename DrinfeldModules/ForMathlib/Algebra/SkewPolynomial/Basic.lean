@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xavier Généreux, María Inés de Frutos Fernández
 -/
 import Mathlib.Algebra.Algebra.Defs
-import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Lift
 /-!
 # Univariate skew polynomials
@@ -77,33 +76,33 @@ variable {R : Type u} {a b : R} {m n : ℕ}
 section Semiring
 variable [Semiring R] {p q : SkewPolynomial R}
 
-instance inhabited : Inhabited (SkewPolynomial R) := SkewMonoidAlgebra.inhabited
+instance instInhabited : Inhabited (SkewPolynomial R) := SkewMonoidAlgebra.instInhabited
 
-instance addCommMonoid : AddCommMonoid (SkewPolynomial R) := SkewMonoidAlgebra.addCommMonoid
+instance instAddCommMonoid : AddCommMonoid (SkewPolynomial R) := SkewMonoidAlgebra.instAddCommMonoid
 
-instance semiring [MulSemiringAction (Multiplicative ℕ) R] : Semiring (SkewPolynomial R) :=
-  SkewMonoidAlgebra.semiring
+instance instSemiring [MulSemiringAction (Multiplicative ℕ) R] : Semiring (SkewPolynomial R) :=
+  SkewMonoidAlgebra.instSemiring
 
 -- MI: I think it is better not to use implicit types (like {S})
-instance module {S : Type*} [Semiring S] [Module S R] : Module S (SkewPolynomial R) :=
-  SkewMonoidAlgebra.module
+instance instModule {S : Type*} [Semiring S] [Module S R] : Module S (SkewPolynomial R) :=
+  SkewMonoidAlgebra.instModule
 
-instance smulCommClass {S₁ S₂ : Type*} [Semiring S₁] [Semiring S₂] [Module S₁ R] [Module S₂ R]
+instance instSMulCommClass {S₁ S₂ : Type*} [Semiring S₁] [Semiring S₂] [Module S₁ R] [Module S₂ R]
     [SMulCommClass S₁ S₂ R] : SMulCommClass S₁ S₂ (SkewPolynomial R) :=
-  SkewMonoidAlgebra.smulCommClass
+  SkewMonoidAlgebra.instSMulCommClass
 
 -- MI: added
-instance smulZeroClass {S : Type*} [SMulZeroClass S R] :
+instance instSMulZeroClass {S : Type*} [SMulZeroClass S R] :
     SMulZeroClass S (SkewPolynomial R) :=
-  SkewMonoidAlgebra.smulZeroClass
+  SkewMonoidAlgebra.instSMulZeroClass
 
 -- MI: added
-instance isScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ R] [SMulZeroClass S₂ R]
+instance instIsScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ R] [SMulZeroClass S₂ R]
   [IsScalarTower S₁ S₂ R] : IsScalarTower S₁ S₂ (SkewPolynomial R) :=
-  SkewMonoidAlgebra.isScalarTower
+  SkewMonoidAlgebra.instIsScalarTower
 
-instance unique [Subsingleton R] : Unique (SkewPolynomial R) :=
-  SkewMonoidAlgebra.unique
+instance instUniqueOfSubsingleton [Subsingleton R] : Unique (SkewPolynomial R) :=
+  SkewMonoidAlgebra.instUniqueOfSubsingleton
 
 instance algebra {F : Type*} [CommSemiring F] [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
     [Algebra F R] [SMulCommClass (Multiplicative ℕ) F R] :
@@ -137,8 +136,8 @@ lemma φ_iterate_apply [MulSemiringAction (Multiplicative ℕ) R] : (φ^[n] b) =
   simp only [φ]
   rw [← MulSemiringAction.toRingHom_apply]
   induction n with
-  | zero =>  simp only [Nat.zero_eq, Function.iterate_zero, id_eq, ofAdd_zero,
-      MulSemiringAction.toRingHom_apply, one_smul]
+  | zero =>  simp only [Function.iterate_zero, id_eq, ofAdd_zero, MulSemiringAction.toRingHom_apply,
+    one_smul]
   | succ n hn =>
       rw [MulSemiringAction.toRingHom_apply] at hn
       simp only [Function.iterate_succ', Function.comp_apply, MulSemiringAction.toRingHom_apply]
@@ -206,7 +205,7 @@ theorem sum_sum_index {R' P : Type*} [AddCommMonoid P] [Semiring R']
     (h_zero : ∀ (a : ℕ), h a 0 = 0)
     (h_add : ∀ (a : ℕ) (b₁ b₂ : R'), h a (b₁ + b₂) = h a b₁ + h a b₂) :
     sum (sum f g) h = sum f fun (a : ℕ) (b : R) => sum (g a b) h := by
-  rw [toFinsupp_sum, toFinsupp_sum' f g, Finsupp.sum_sum_index h_zero h_add]; rfl
+  rw [sum_def, toFinsupp_sum' f g, Finsupp.sum_sum_index h_zero h_add]; rfl
 
 @[simp]
 theorem sum_zero {N : Type*} [AddCommMonoid N] {f : SkewPolynomial R} :
@@ -256,12 +255,12 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
 
 lemma monomial_one_right_eq_X_pow (n : ℕ) : monomial n (1 : R) = X^n := by
   induction' n with n ih
-  · simp only [Nat.zero_eq, monomial_zero_left, map_one, pow_zero]
+  · simp only [monomial_zero_left, map_one, pow_zero]
   · rw [pow_succ', ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial]
-    simp only [Nat.succ_eq_one_add, iterate_map_one, mul_one, add_comm]
+    simp only [iterate_map_one, mul_one, add_comm]
 
 lemma X_mul : X * p = sum p (fun a b ↦ monomial a (φ b)) * X := by
-  simp only [X, mul_def, map_zero, sum_monomial_index, mul_zero, mul_one]
+  simp only [X, mul_def]
   rw [sum_monomial_index]
   simp only [one_mul]
   rw [sum_sum_index]
@@ -276,7 +275,7 @@ lemma X_mul : X * p = sum p (fun a b ↦ monomial a (φ b)) * X := by
 
 lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a (φ^[n] b)) * X^n := by
   induction' n with n ih generalizing p
-  · simp only [Nat.zero_eq, pow_zero, one_mul, Function.iterate_zero, id_eq, sum_monomial, mul_one]
+  · simp only [pow_zero, one_mul, Function.iterate_zero, id_eq, sum_monomial, mul_one]
   · conv_lhs => { rw [pow_succ] }
     rw [mul_assoc, X_mul, ← mul_assoc, ih, mul_assoc, ←pow_succ, sum_sum_index]
     · congr! with a b
@@ -292,13 +291,13 @@ lemma monomial_mul_X (n : ℕ) (r : R) : monomial n r * X = monomial (n+1) r := 
 @[simp]
 lemma monomial_mul_X_pow (n : ℕ) (r : R) (k : ℕ) : monomial n r * X^k = monomial (n+k) r := by
   induction' k with k ih
-  · simp only [Nat.zero_eq, pow_zero, mul_one, add_zero]
+  · simp only [pow_zero, mul_one, add_zero]
   · simp only [pow_succ, ← mul_assoc, ih, monomial_mul_X, add_assoc]
 
 @[simp]
 lemma X_mul_monomial (n : ℕ) (r : R) : X * monomial n r = monomial (n+1) (φ r) := by
   rw [X_mul]
-  simp only [smul_zero, map_zero, sum_monomial_index, monomial_mul_X]
+  simp only [map_zero, sum_monomial_index, monomial_mul_X]
 
 @[simp]
 lemma X_pow_mul_monomial (k n : ℕ) (r : R) : X^k * monomial n r = monomial (n+k) (φ^[k] r) := by
@@ -313,7 +312,7 @@ section Coefficient
 def coeff (p : SkewPolynomial R) : ℕ → R := fun n ↦ (SkewMonoidAlgebra.coeff p (ofAdd n))
 
 lemma coeff_monomial : coeff (monomial n a) m = if n = m then a else 0 :=
-SkewMonoidAlgebra.coeff_single
+sorry --SkewMonoidAlgebra.coeff_single _ _
 
 @[simp] lemma coeff_zero (n : ℕ) : coeff (0 : SkewPolynomial R) n = 0 := rfl
 
@@ -437,7 +436,7 @@ section Ring
 
 variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R]
 
-instance ring : Ring (SkewPolynomial R) := SkewMonoidAlgebra.ring
+instance instRing : Ring (SkewPolynomial R) := SkewMonoidAlgebra.instRing
 
 @[simp] lemma coeff_neg (p : SkewPolynomial R) (n : ℕ) : coeff (-p) n = -coeff p n := by
   simp_rw [← add_eq_zero_iff_eq_neg, coeff, ← coeff_add, neg_add_cancel,
@@ -473,10 +472,9 @@ section NonzeroSemiring
 
 variable [Semiring R] [Nontrivial R]
 
-instance nontrivial : Nontrivial (SkewPolynomial R) := SkewMonoidAlgebra.nontrivial
+instance instNontrivial : Nontrivial (SkewPolynomial R) := SkewMonoidAlgebra.instNontrivialOfNonempty
 
-lemma X_ne_zero : (X : SkewPolynomial R) ≠ 0 :=
-  mt (congr_arg (fun p ↦ coeff p 1)) (by simp)
+lemma X_ne_zero : (X : SkewPolynomial R) ≠ 0 := mt (congr_arg (fun p ↦ coeff p 1)) (by simp)
 
 end NonzeroSemiring
 
@@ -495,7 +493,7 @@ theorem support_erase (p : SkewPolynomial R) (n : ℕ) :
 
 theorem monomial_add_erase (p : SkewPolynomial R) (n : ℕ) :
     monomial n (coeff p n) + p.erase n = p := by
-  simp only [support, coeff, monomial_def, erase, lsingle]
+  simp only [coeff, monomial_def, erase]
   rw [SkewMonoidAlgebra.single_add_erase]
 
 theorem coeff_erase (p : SkewPolynomial R) (n i : ℕ) :

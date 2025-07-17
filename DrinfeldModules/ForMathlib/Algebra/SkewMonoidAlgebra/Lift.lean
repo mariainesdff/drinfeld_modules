@@ -24,17 +24,21 @@ variable {A : Type*} [Semiring A] [Algebra k A] {B : Type*} [Semiring B] [Algebr
 
 /-- `liftNCRingHom` as an `AlgHom`, for when `f` is an `AlgHom` and
   `∀ {x y}, (f (y • x)) * g y = (g y) * (f x)`.-/
-def liftNCAlgHom [MulSemiringAction G A] [SMulCommClass G k A] (f : A →ₐ[k] B) (g : G →* B)
+def liftNCAlgHom [MulSemiringAction G k] [SMulCommClass G k k] (f : k →ₐ[k] B) (g : G →* B)
     (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x)) :
-    AlgHom k (SkewMonoidAlgebra A G) B := by
-  use liftNCRingHom (f : A →+* B) g h_comm
-  simp [liftNCRingHom]
+    AlgHom k (SkewMonoidAlgebra k G) B := by
+  use liftNCRingHom (f : k →+* B) g h_comm
+  simp only [liftNCRingHom, AlgHom.toRingHom_toAddMonoidHom, ZeroHom.toFun_eq_coe,
+    AddMonoidHom.toZeroHom_coe, RingHom.toMonoidHom_eq_coe, RingHom.coe_monoidHom_mk,
+    coe_algebraMap, Algebra.id.map_eq_id, RingHom.coe_id, Function.comp_apply, id_eq,
+    OneHom.toFun_eq_coe, OneHom.coe_mk, liftNC_single, AddMonoidHom.coe_coe, map_one, mul_one]
+  sorry
 
 theorem mapDomain_algebraMap {F : Type*} [FunLike F G H] [MonoidHomClass F G H]
     [MulSemiringAction G A] [MulSemiringAction H A] [SMulCommClass G k A] [SMulCommClass H k A]
     (f : F) (r : k) : mapDomain f (algebraMap k (SkewMonoidAlgebra A G) r) =
       algebraMap k (SkewMonoidAlgebra A H) r := by
-  simp only [coe_algebraMap, mapDomain_single, map_one, (· ∘ ·)]
+  simp [coe_algebraMap, map_one, (· ∘ ·)]
 
 /- Hypotheses needed for `k`-algebra homomorphism from `SkewMonoidAlgebra k G`-/
 variable [MulSemiringAction G k] [SMulCommClass G k k]
@@ -172,7 +176,7 @@ def domCongr [AddCommMonoid A] (e : G ≃ H) : SkewMonoidAlgebra A G ≃+ SkewMo
   invFun       := equivMapDomain e.symm
   left_inv v   := by simp only [← equivMapDomain_trans, Equiv.self_trans_symm, equivMapDomain_refl]
   right_inv v  := by simp only [← equivMapDomain_trans, Equiv.symm_trans_self, equivMapDomain_refl]
-  map_add' a b := by simp only [equivMapDomain_eq_mapDomain, mapDomain_add]
+  map_add' a b := by simp only [equivMapDomain_eq_mapDomain, map_add]
 
 /-- An equivalence of domains induces a linear equivalence of finitely supported functions.
 
@@ -261,19 +265,19 @@ theorem support_erase [DecidableEq α] {a : α} {f : SkewMonoidAlgebra M α} :
     (f.erase a).support = f.support.erase a := by
   rcases f with ⟨⟩
   ext
-  simp only [support, erase, Finsupp.support_erase, Finset.mem_erase, Finsupp.mem_support_iff]
+  simp only [support, erase, Finset.mem_erase, Finsupp.mem_support_iff]
 
 @[simp]
 theorem erase_same [DecidableEq α] {f : SkewMonoidAlgebra M α} :
     (f.erase a).coeff a = 0 := by
   rcases f with ⟨⟩
-  simp [erase, toFinsupp_erase]
+  simp [erase]
 
 @[simp]
 theorem erase_ne {a a' : α} [DecidableEq α]
     {f : SkewMonoidAlgebra M α} (h : a' ≠ a) : (f.erase a).coeff a' = f.coeff a' := by
   rcases f with ⟨⟩
-  simp [erase, toFinsupp_erase, h]
+  simp [erase, h]
 
 @[simp]
 theorem erase_single [DecidableEq α] {a : α} {b : M} :
@@ -332,7 +336,7 @@ def equivariantOfLinearOfComm [SMulCommClass G k k] : V →ₗ[SkewMonoidAlgebra
     refine induction c ?_ ?_
     · simp only [zero_smul, map_zero]
     · intro g r c' _nm _nz w
-      simp only [add_smul, f.map_add, w, add_left_inj, single_eq_algebraMap_mul_of, ← smul_smul]
+      simp only [add_smul, f.map_add, w, single_eq_algebraMap_mul_of, ← smul_smul]
       erw [algebraMap_smul (SkewMonoidAlgebra k G) r, algebraMap_smul (SkewMonoidAlgebra k G) r,
         f.map_smul, h g v, of_apply]
 
@@ -372,7 +376,7 @@ def update (f : SkewMonoidAlgebra M α) (a : α) (b : M) : SkewMonoidAlgebra M �
       · rw [Finset.mem_erase]
         aesop
       · rw [Finset.mem_insert]
-        simp [ha]
+        simp
       · rw [Finset.mem_insert]
         aesop⟩
 
@@ -400,7 +404,7 @@ theorem support_update [DecidableEq α] [DecidableEq M] (f : SkewMonoidAlgebra M
 
 theorem coeff_update [DecidableEq α] (f : SkewMonoidAlgebra M α) (a : α) (b : M) :
     (f.update a b).coeff = Function.update f.coeff a b := by
-  simp [coeff, update, Function.update_apply]
+  simp only [coeff, update, Finsupp.coe_mk]
   congr!
 
 theorem coeff_update_apply [DecidableEq α] (f : SkewMonoidAlgebra M α) (a a' : α) (b : M) :
@@ -441,7 +445,7 @@ def submoduleOfSmulMem (W : Submodule k V) (h : ∀ (g : G) (v : V), v ∈ W →
   add_mem'  := W.add_mem'
   smul_mem' := by
     intro f v hv
-    rw [← sum_single f, toFinsupp_sum, Finsupp.sum, Finset.sum_smul]
+    rw [← sum_single f, sum_def, Finsupp.sum, Finset.sum_smul]
     simp_rw [← smul_of, smul_assoc]
     exact Submodule.sum_smul_mem W _ fun g _ => h g v hv
 

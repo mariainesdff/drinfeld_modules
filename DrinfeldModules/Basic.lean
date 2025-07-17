@@ -1,14 +1,11 @@
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
-import Mathlib.NumberTheory.ClassNumber.Finite
 import DrinfeldModules.CoeffRing
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 
 import Mathlib.Topology.Algebra.Valued.NormedValued
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
-
 
 open Function Multiplicative Set Valuation WithZero
 
@@ -59,11 +56,13 @@ instance : SMulCommClass (Multiplicative ℕ) Fq R where
     convert FiniteField.pow_card_pow (Multiplicative.toAdd m) a
     simp [h_card.out]
 
-instance : Semiring (SkewPolynomial R) := SkewPolynomial.semiring
+/- Not needed, inferInstance finds these.
 
-instance : Ring (SkewPolynomial R) := SkewPolynomial.ring
+instance : Semiring (SkewPolynomial R) := inferInstance
 
-instance : Algebra Fq (SkewPolynomial R) := SkewPolynomial.algebra
+instance : Ring (SkewPolynomial R) := inferInstance
+
+instance : Algebra Fq (SkewPolynomial R) := inferInstance -/
 
 end SkewPolynomial
 
@@ -74,7 +73,7 @@ open SkewPolynomial
 variable (R : Type) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-  (v : Valuation F ℤₘ₀) [IsDiscrete v] [Algebra Fq R]
+  (v : Valuation F ℤᵐ⁰) [IsDiscrete v] [Algebra Fq R]
 
 variable {R} {F}
 
@@ -130,7 +129,7 @@ def deg_tau_valuation [Nontrivial A] [DecidableEq A] :
   map_add_le_max' := sorry
 
 variable (v)
-def deg_valuation [Nontrivial A] [DecidableEq A] :
+def deg_valuation /- [Nontrivial A] [DecidableEq A] -/ :
     Valuation A ℤᵐ⁰ where
   toFun := fun a ↦ v (algebraMap A F a)
   map_zero' := by simp only [_root_.map_zero]
@@ -141,7 +140,7 @@ def deg_valuation [Nontrivial A] [DecidableEq A] :
 lemma deg_tau_valuation_equiv_deg_valuation [Nontrivial A] [DecidableEq A] :
   (deg_tau_valuation A ϕ).IsEquiv (deg_valuation v A) := sorry
 
-lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤₘ₀)
+lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤᵐ⁰)
     (hv : IsDiscrete v) (hw : IsDiscrete w) :
     v.IsEquiv w ↔ ∃ (n : ℕ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧ ∀ (r : K), v r ^ d = w r ^ n := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩

@@ -71,7 +71,7 @@ lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc K)]
         span_singleton_dvd_span_singleton_iff_dvd]
     exact fun this ↦ Irreducible.not_isUnit hpi
       (IsCoprime.isUnit_of_dvd' (RatFunc.isCoprime_num_denom _) this hpdvd)
-  rw [eq_of_le_of_le (valuation_le_one mp _) this, one_mul,
+  rw [eq_of_le_of_ge (valuation_le_one mp _) this, one_mul,
     one_lt_inv₀ (by simp [Valuation.pos_iff, hb0]), valuation_lt_one_iff_dvd,
     IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element_asIdeal, span_singleton_dvd_span_singleton_iff_dvd]
   exact hpdvd
@@ -149,8 +149,8 @@ lemma polynomialRing_isCoeffRing [DecidableEq (RatFunc Fq)] :
 section Injective
 
 -- TODO: PR
-theorem Function.Injective.right_cancellable {α β γ : Sort*} [Nonempty β]
-    {f : β → γ} (hf : Injective f) {g₁ g₂ : α → β} :
+theorem Function.Injective.right_cancellable {α β γ : Sort*} {f : β → γ} (hf : Injective f)
+    {g₁ g₂ : α → β} :
     f ∘ g₁ = f ∘ g₂ ↔ g₁ = g₂ := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h]⟩
   ext x
@@ -175,7 +175,7 @@ section ClassGroup
 variable {F}
 
 -- NOTE: I have changed `Type*` to `Type` because of problems with universes (TODO: revert)
-def isCoeffRingEquivCoeffRing [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F]
+def isCoeffRingEquivCoeffRing /- [IsDiscrete v]  -/(A : Type) [CommRing A] [Algebra A F]
     [hA: IsCoeffRing F v A] : A ≃+* (coeffRing F v) := by
   refine RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (coeffRing F v) hA.2) ?_
   obtain ⟨f, hf⟩ := (coeffRing_isCoeffRing F v).3 A hA.2
@@ -200,7 +200,7 @@ def isCoeffRingEquivCoeffRing [IsDiscrete v] (A : Type) [CommRing A] [Algebra A 
     ext x
     simpa only [comp_apply, id_eq, SetLike.coe_eq_coe] using (this x).symm
 
-lemma isCoeffRingEquivCoeffRing_apply [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F]
+lemma isCoeffRingEquivCoeffRing_apply /- [IsDiscrete v] -/ (A : Type) [CommRing A] [Algebra A F]
     [hA: IsCoeffRing F v A] (a : A) :
     isCoeffRingEquivCoeffRing v A a = RingHom.codRestrict (algebraMap A F) (coeffRing F v) hA.2 a :=
   rfl
@@ -246,12 +246,12 @@ lemma Polynomial.aeval_pole_injective :
     have hp_val : v ((aeval x).toRingHom p) = 0 := by
       rw [hp, Valuation.map_zero]
     have h1 : v ((algebraMap Fq F) p.leadingCoeff) = 1 :=
-      valuation_algebraMap_eq_zero _ (leadingCoeff_ne_zero.mpr hp0)
+      valuation_algebraMap_eq_zero _ _ (leadingCoeff_ne_zero.mpr hp0)
     have hpv0 : v x ≠ 0 := ne_of_gt (lt_trans zero_lt_one (exists_pole v).choose_spec.2)
     have hvd : ∀ {d : ℕ} (hd : d ∈ p.support),
         v ((algebraMap Fq F) (p.coeff d) * x ^ d) = v x ^ d := by
       intro d hd
-      rw [Valuation.map_mul, _root_.map_pow, valuation_algebraMap_eq_zero _
+      rw [Valuation.map_mul, _root_.map_pow, valuation_algebraMap_eq_zero _ _
         (mem_support_iff.mp hd), one_mul]
     have hlc : v ((algebraMap Fq F) (p.coeff p.natDegree) * x ^ p.natDegree) =
         (v x) ^ p.natDegree := hvd (natDegree_mem_support_of_nonzero hp0)
@@ -308,13 +308,11 @@ lemma val_le_one_of_not_isEquiv (x : (R_aux Fq v)) {v' : Valuation F ℤᵐ⁰} 
   intro n hn
   rw [Valuation.map_mul, Valuation.map_pow]
   have h1 : v' ((algebraMap Fq F) (p.coeff n)) = 1 :=
-    valuation_algebraMap_eq_zero _ (Polynomial.mem_support_iff.mp hn)
+    valuation_algebraMap_eq_zero _ _ (Polynomial.mem_support_iff.mp hn)
   rw [h1, one_mul]
   exact pow_le_one₀ (WithZero.zero_le _) ((exists_pole v).choose_spec.1 v' hv')
 
-
 instance : IsDomain (coeffRing F v) := sorry
-
 
 open EuclideanDomain
 

@@ -1,7 +1,6 @@
 import DrinfeldModules.FromMathlib.DiscreteValuation
-import Mathlib.NumberTheory.FunctionField
-import Mathlib.RingTheory.Valuation.RankOne
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.NumberTheory.FunctionField
 
 /-
 TODO: General clean up

@@ -1,63 +1,14 @@
-import Mathlib.LinearAlgebra.Dimension.Basic
-import Mathlib.NumberTheory.FunctionField
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
-import Mathlib.FieldTheory.AlgebraicClosure
-import Mathlib.LinearAlgebra.TensorProduct.Submodule
-import Mathlib.RingTheory.Valuation.ValuationRing
-import Mathlib.Tactic
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
-
-
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
+import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.RingTheory.DiscreteValuationRing.Basic
 
 noncomputable section
-
-/-
-See PR #24254. -/
--- section MathlibPR
--- variable {Fq F : Type*} [Field Fq] [Field F] [Algebra Fq F]
-
--- open Polynomial in
--- lemma Polynomial.valuation_aeval_monomial_eq_valuation_pow {Γ₀ : Type*}
---     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀) (w : F) (n : ℕ) {a : Fq}
---     (hv : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1)
---     (ha : a ≠ 0) : v ((monomial n a).aeval w) = (v w) ^ n := by
---   simp [← C_mul_X_pow_eq_monomial, _root_.map_mul, _root_.map_pow,
---     RatFunc.algebraMap_X, one_mul, hv a ha]
-
--- open Valuation Polynomial in
--- theorem Polynomial.valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X {Γ₀ : Type*}
---     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀) (w : F) (hpos : 1 < v w)
---     (hv : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1) {p : Fq[X]} (hp : p ≠ 0) :
---     v (p.aeval w) = v w ^ p.natDegree := by
---   have h0 : w ≠ 0 := by rw [← v.ne_zero_iff]; aesop
---   rw [← valuation_aeval_monomial_eq_valuation_pow _ _ _ hv ((leadingCoeff_ne_zero).mpr hp)]
---   nth_rw 1 [as_sum_range p, map_sum]
---   apply map_sum_eq_of_lt _ (by simp) (by simp only [coeff_natDegree,
---     aeval_monomial, map_mul, map_pow, ne_eq, mul_eq_zero, map_eq_zero,
---     leadingCoeff_eq_zero, hp, pow_eq_zero_iff', h0, false_and, or_self,
---     not_false_eq_true];)
---   intro i hi
---   simp only [Finset.mem_sdiff, Finset.mem_range, Finset.mem_singleton, Nat.lt_add_one_iff,
---     ← lt_iff_le_and_ne] at hi
---   simp_all only [ne_eq, RatFunc.algebraMap_eq_C, ← C_mul_X_pow_eq_monomial, _root_.map_mul,
---     RatFunc.algebraMap_C, _root_.map_pow, RatFunc.algebraMap_X, coeff_natDegree,
---     leadingCoeff_eq_zero, not_false_eq_true, one_mul, gt_iff_lt]
---   by_cases h0 : (p.coeff i) = 0
---   · simp [h0, _root_.map_zero, zero_mul, one_mul, hv p.leadingCoeff ((leadingCoeff_ne_zero).mpr hp)]
---     exact pow_pos (lt_trans zero_lt_one hpos) p.natDegree
---   simp [h0, _root_.map_zero, zero_mul, one_mul, hv p.leadingCoeff ((leadingCoeff_ne_zero).mpr hp)]
---   simp [hv _ h0, one_mul, pow_lt_pow_right₀ hpos hi]
-
-
--- end MathlibPR
 
 section Polynomial
 
 open Polynomial
--- TODO: PR this?
+-- TODO: PR
 theorem Polynomial.aeval_sub {R : Type u} {A : Type z}
     [CommRing R] [Ring A] [Algebra R A] {p q : R[X]} (x : A) :
     (aeval x) (p - q) = (aeval x) p - (aeval x) q := by
@@ -72,13 +23,14 @@ theorem Subsemiring.mk_eq_zero {R : Type*} [Semiring R] {S : Subsemiring R} (r :
     (hr : r ∈ S) :
   (⟨r, hr⟩ : S) = 0 ↔ r = 0 := by simp [← SetLike.coe_eq_coe]
 
-@[simp]
+--@[simp] The simpNF linter complains about this
 theorem Subsemiring.val_zero_eq {R : Type*} [Semiring R] {S : Subsemiring R} (s : S) :
   S.subtype (s : S) = (0 : R) ↔ s = 0 := by simp
 
-@[simp]
+--NOTE that this is `Subring.coe_eq_zero_iff`.
+/- --@[simp] The simpNF linter complains about this
 theorem Subring.val_zero_eq {R : Type*} [Ring R] {S : Subring R} (s : S) :
-  S.subtype (s : S) = (0 : R) ↔ s = 0 := by simp
+  S.subtype (s : S) = (0 : R) ↔ s = 0 := Subring.coe_eq_zero_iff S  -/
 
 end Subring
 
@@ -589,8 +541,9 @@ theorem FunctionField.residueField_finite_aux (y : R) (h0 : y ≠ 0)
 
 variable [FunctionField Fq F] [IsDiscreteValuationRing R]
 
-def FunctionField.residueField_finite (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
-    : FiniteDimensional Fq P := by
+lemma FunctionField.residueField_finite
+    (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1) :
+    FiniteDimensional Fq P := by
   obtain ⟨y, hy⟩ := IsDiscreteValuationRing.toIsPrincipalIdealRing.principal
       (IsLocalRing.maximalIdeal R)
   letI := finiteDimensional_of_transcendental' (Fq := Fq) (K := F) (y := y)
@@ -740,6 +693,5 @@ structure Divisor' (F : Type u) [Field F] where
     toFun R = 0
 
 end IsDiscreteValuationRing
-
 
 --def dim (n : ℤ) := Module.rank Fq (LSpace (Fq := Fq) v n)

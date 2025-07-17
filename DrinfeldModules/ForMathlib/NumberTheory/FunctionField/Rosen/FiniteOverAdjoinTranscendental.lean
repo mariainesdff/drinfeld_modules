@@ -1,11 +1,7 @@
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Polynomial.Bivariate
-import Mathlib.FieldTheory.AlgebraicClosure
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.RatFunc.Basic
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
 
 /-
 We formalise here the second step of the set up in
