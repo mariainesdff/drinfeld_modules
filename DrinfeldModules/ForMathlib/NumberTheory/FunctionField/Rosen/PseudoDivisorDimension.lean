@@ -525,8 +525,11 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
   constructor
   · exact hwmem
   · contrapose! hw
-    rw [← Ideal.Quotient.eq_zero_iff_dvd]
-    convert hw <;> apply comap_span_singleton_eq_span_singleton y hy
+    /-
+    Note: the rewrite `rw [comap_span_singleton_eq_span_singleton y hy]` only
+    works in one direction. -/
+    rw [← Ideal.Quotient.eq_zero_iff_dvd, comap_span_singleton_eq_span_singleton y hy]
+    exact hw
 
 theorem FunctionField.residueField_finite_aux (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
@@ -659,8 +662,6 @@ instance : IsDiscreteValuationRing D := DiscreteValuationSubring.isDiscrete _
 #check IsDiscreteValuationRing
 
 def DiscreteValuationSubring.valuation (p : DiscreteValuationSubring F) : Valuation F ℤᵐ⁰ := sorry
-
-example : D.valuation ≍ D.toValuationSubring.valuation := by sorry
 
 #check D.valuation
 #check D.toValuationSubring.valuation
