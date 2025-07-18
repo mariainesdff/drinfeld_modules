@@ -5,6 +5,7 @@ Authors: Xavier Généreux, María Inés de Frutos Fernández
 -/
 import Mathlib.Algebra.Algebra.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Lift
+import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Support
 /-!
 # Univariate skew polynomials
 
