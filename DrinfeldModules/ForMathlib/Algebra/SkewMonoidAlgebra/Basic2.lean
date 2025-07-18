@@ -12,7 +12,6 @@ import Mathlib.Logic.Function.Basic
 import Mathlib.Algebra.Group.Pointwise.Finset.Basic -- Note: this is needed for the support
 
 
-
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 
@@ -44,75 +43,6 @@ universe u₁ u₂
 
 variable {k : Type u₁} {G : Type u₂} {H : Type*} {R : Type*}
 
-/-! #### Derived instances -/
-
-section MiscTheorems
-
-variable [Semiring k]
-
-
-
-open BigOperators
-
-
-@[simp]
-theorem single_mul_single [Monoid G] [MulSemiringAction G k] {a₁ a₂ : G} {b₁ b₂ : k} :
-    (single a₁ b₁) * (single a₂ b₂) = single (a₁ * a₂) (b₁ * a₁ • b₂) :=
-  (sum_single_index (by simp [zero_mul, single_zero, sum_zero])).trans
-    (sum_single_index (by simp [smul_zero, mul_zero, single_zero]))
-
-/-- Like `mapDomain_zero`, but for the `1` we define in this file -/
-theorem mapDomain_one {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [Monoid α] [Monoid α₂]
-    {F : Type*} [FunLike F α α₂] [MonoidHomClass F α α₂] (f : F) :
-    (mapDomain f (1 : SkewMonoidAlgebra β α) : SkewMonoidAlgebra β α₂) =
-      (1 : SkewMonoidAlgebra β α₂) := by
-  simp_rw [one_def, mapDomain_single, map_one]
-
-/- Like `mapDomain_add`, but for the skewed convolutive multiplication we define in this
-  file. This theorem holds assuming that `(hf : ∀ (a : α) (x : β), a • x = (f a) • x)`. -/
-theorem mapDomain_mul {α : Type*} {β : Type*} {α₂ : Type*} [Semiring β] [Monoid α]
-    [MulSemiringAction α β] [Monoid α₂] [MulSemiringAction α₂ β]
-    {F : Type*} [FunLike F α α₂] [MulHomClass F α α₂] {f : F} (x y : SkewMonoidAlgebra β α)
-    (hf : ∀ (a : α) (x : β), a • x = (f a) • x) :
-    mapDomain f (x * y) = mapDomain f x * mapDomain f y := by
-  rw [mul_def, map_sum]
-  have : (sum x fun a b => sum y fun a₂ b₂ => mapDomain (↑f) (single (a * a₂) (b * a • b₂))) =
-      sum (mapDomain (↑f) x) fun a₁ b₁ =>
-        sum (mapDomain (↑f) y) fun a₂ b₂ => single (a₁ * a₂) (b₁ * a₁ • b₂) := by
-    simp_rw [mapDomain_single, map_mul]
-    rw [sum_mapDomain_index (by simp) (by simp [add_mul, single_add, sum_add])]
-    congr
-    ext a b c
-    rw [sum_mapDomain_index (by simp) (by simp [smul_add, mul_add, single_add])]
-    simp_rw [hf]
-  convert this using 4
-  rw [map_sum]
-
-variable (k G)
-
-/-- The embedding of a monoid into its skew monoid algebra. -/
-def of [Monoid G] [MulSemiringAction G k] : G →* SkewMonoidAlgebra k G where
-  toFun a      := single a 1
-  map_one'     := rfl
-  map_mul' a b := by simp
-
-
-@[simp]
-lemma of_apply [Monoid G] [MulSemiringAction G k] (a : G) : (of k G) a = single a 1 := by
-  simp [of, MonoidHom.coe_mk, OneHom.coe_mk]
-
-theorem smul_of [Monoid G] [MulSemiringAction G k] (g : G) (r : k) : r • of k G g = single g r := by
-  rw [of_apply, smul_single, smul_eq_mul, mul_one]
-
-theorem of_injective [Monoid G] [MulSemiringAction G k] [Nontrivial k] :
-    Function.Injective (of k G) := fun a b h => by
-  simp_rw [of_apply, ← toFinsupp_inj] at h
-  simpa using (Finsupp.single_eq_single_iff _ _ _ _).mp h
-
-variable {k} {G}
-
-end MiscTheorems
-
 section AddHom
 
 variable [AddCommMonoid k]
@@ -133,11 +63,122 @@ theorem addHom_ext' {N : Type*} [AddZeroClass N] ⦃f g : SkewMonoidAlgebra k G 
 
 end AddHom
 
+section semiring
+
+variable [Semiring k]
+
+section singleOneRingHom
+
+variable [Monoid G] [MulSemiringAction G k]
+
+@[simp]
+theorem single_mul_single  {a₁ a₂ : G} {b₁ b₂ : k} :
+    (single a₁ b₁) * (single a₂ b₂) = single (a₁ * a₂) (b₁ * a₁ • b₂) :=
+  (sum_single_index (by simp [zero_mul, single_zero, sum_zero])).trans
+    (sum_single_index (by simp [smul_zero, mul_zero, single_zero]))
+
+/-- `single 1` as a `RingHom` -/
+def singleOneRingHom : k →+* SkewMonoidAlgebra k G where
+  __ := singleAddHom 1
+  map_one' := rfl
+  map_mul' x y := by simp [ZeroHom.toFun_eq_coe, AddMonoidHom.toZeroHom_coe, singleAddHom_apply,
+    single_mul_single, mul_one, one_smul]
+
+/-- If two ring homomorphisms from `SkewMonoidAlgebra k G` are equal on all `single a 1`
+and `single 1 b`, then they are equal. -/
+theorem ringHom_ext {f g : SkewMonoidAlgebra k G →+* k} (h₁ : ∀ b, f (single 1 b) = g (single 1 b))
+    (h_of : ∀ a, f (single a 1) = g (single a 1)) : f = g :=
+  have {a : G} {b₁ b₂ : k} : (single 1 b₁) * (single a b₂) = single a (b₁ * b₂) := by
+    simp [single_mul_single, one_mul, one_smul]
+  RingHom.coe_addMonoidHom_injective <|
+    addHom_ext fun a b => by rw [← mul_one b, ← this, AddMonoidHom.coe_coe f,
+      AddMonoidHom.coe_coe g, f.map_mul, g.map_mul, h₁, h_of]
+
+end singleOneRingHom
+
+section MapDomain
+
+variable {α α₂ β F : Type*} [Semiring β] [Monoid α] [Monoid α₂] [FunLike F α α₂]
+
+/-- Like `mapDomain_zero`, but for the `1` we define in this file -/
+theorem mapDomain_one [MonoidHomClass F α α₂] (f : F) :
+    (mapDomain f (1 : SkewMonoidAlgebra β α) : SkewMonoidAlgebra β α₂) =
+      (1 : SkewMonoidAlgebra β α₂) := by
+  simp_rw [one_def, mapDomain_single, map_one]
+
+/- Like `mapDomain_add`, but for the skewed convolutive multiplication we define in this
+  file. This theorem holds assuming that `(hf : ∀ (a : α) (x : β), a • x = (f a) • x)`. -/
+theorem mapDomain_mul [MulSemiringAction α β] [MulSemiringAction α₂ β]
+    [MulHomClass F α α₂] {f : F} (x y : SkewMonoidAlgebra β α)
+    (hf : ∀ (a : α) (x : β), a • x = (f a) • x) :
+    mapDomain f (x * y) = mapDomain f x * mapDomain f y := by
+  rw [mul_def, map_sum]
+  have : (sum x fun a b => sum y fun a₂ b₂ => mapDomain (↑f) (single (a * a₂) (b * a • b₂))) =
+      sum (mapDomain (↑f) x) fun a₁ b₁ =>
+        sum (mapDomain (↑f) y) fun a₂ b₂ => single (a₁ * a₂) (b₁ * a₁ • b₂) := by
+    simp_rw [mapDomain_single, map_mul]
+    rw [sum_mapDomain_index (by simp) (by simp [add_mul, single_add, sum_add])]
+    congr
+    ext a b c
+    rw [sum_mapDomain_index (by simp) (by simp [smul_add, mul_add, single_add])]
+    simp_rw [hf]
+  convert this using 4
+  rw [map_sum]
+
+/-- If f : G → H is a multiplicative homomorphism between two monoids and
+  `∀ (a : G) (x : k), a • x = (f a) • x`, then `mapDomain f` is a ring homomorphism
+  between their skew monoid algebras.
+
+  FunLike F α α₂[FunLike F G H]-/
+def mapDomainRingHom [MulSemiringAction α β] [MulSemiringAction α₂ β]
+    [MonoidHomClass F α α₂] {f : F} (hf : ∀ (a : α) (x : β), a • x = (f a) • x) :
+    SkewMonoidAlgebra β α →+* SkewMonoidAlgebra β α₂ where
+  __ := (mapDomain f : SkewMonoidAlgebra β α →+ SkewMonoidAlgebra β α₂)
+  map_one' := mapDomain_one f
+  map_mul' x y := mapDomain_mul x y hf
+
+end MapDomain
+
+section of
+
+variable (k G)
+
+variable [Monoid G] [MulSemiringAction G k]
+
+/-- The embedding of a monoid into its skew monoid algebra. -/
+def of : G →* SkewMonoidAlgebra k G where
+  toFun a      := single a 1
+  map_one'     := rfl
+  map_mul' a b := by simp
+
+@[simp]
+lemma of_apply (a : G) : (of k G) a = single a 1 := by
+  simp [of, MonoidHom.coe_mk, OneHom.coe_mk]
+
+theorem smul_of (g : G) (r : k) : r • of k G g = single g r := by
+  rw [of_apply, smul_single, smul_eq_mul, mul_one]
+
+theorem of_injective [Nontrivial k] :
+    Function.Injective (of k G) := fun a b h => by
+  simp_rw [of_apply, ← toFinsupp_inj] at h
+  simpa using (Finsupp.single_eq_single_iff _ _ _ _).mp h
+
+/-- If two ring homomorphisms from `SkewMonoidAlgebra k G` are equal on all `single a 1`
+and `single 1 b`, then they are equal.
+
+See note [partially-applied ext lemmas]. -/
+@[ext high]
+theorem ringHom_ext' {f g : SkewMonoidAlgebra k G →+* k}
+    (h₁ : f.comp singleOneRingHom = g.comp singleOneRingHom)
+    (h_of : (f : SkewMonoidAlgebra k G →* k).comp (of k G) =
+      (g : SkewMonoidAlgebra k G →* k).comp (of k G)) : f = g :=
+  ringHom_ext (RingHom.congr_fun h₁) (DFunLike.congr_fun h_of)
+
+end of
+
 /-! #### Non-unital, non-associative algebra structure -/
 
 section NonUnitalNonAssocAlgebra
-
-variable [Semiring k]
 
 theorem liftNC_smul [MulOneClass G] {R : Type*} [Semiring R] (f : k →+* R) (g : G →* R) (c : k)
     (φ : SkewMonoidAlgebra k G) :
@@ -150,7 +191,7 @@ theorem liftNC_smul [MulOneClass G] {R : Type*} [Semiring R] (f : k →+* R) (g 
     smul_single, smul_eq_mul, AddMonoidHom.coe_mulLeft]
   simp [liftNC_single, liftNC_single, AddMonoidHom.coe_coe, map_mul, mul_assoc]
 
-variable (k) (G) [Monoid G] [MulSemiringAction G k]
+variable (k G) [Monoid G] [MulSemiringAction G k]
 
 instance isScalarTower_self [IsScalarTower k k k] :
     IsScalarTower k (SkewMonoidAlgebra k G) (SkewMonoidAlgebra k G) :=
@@ -162,6 +203,8 @@ instance isScalarTower_self [IsScalarTower k k k] :
         zero_mul, imp_true_iff, sum_zero, single_zero]; rfl⟩
 
 end NonUnitalNonAssocAlgebra
+
+end semiring
 
 section DistribMulActionHom
 
@@ -205,7 +248,7 @@ theorem lhom_ext' {α : Type*} [Module R M] [Module R N] ⦃φ ψ : SkewMonoidAl
     (h : ∀ a, φ.comp (lsingle a) = ψ.comp (lsingle a)) : φ = ψ :=
   lhom_ext fun a => LinearMap.congr_fun (h a)
 
-variable {A : Type*} [NonUnitalNonAssocSemiring A] [Semiring k] [Monoid G] [MulSemiringAction G k]
+variable {A : Type*} [NonUnitalNonAssocSemiring A] [Monoid G] [Semiring k] [MulSemiringAction G k]
 
 /-- A non_unital `k`-algebra homomorphism from `SkewMonoidAlgebra k G` is uniquely defined by its
 values on the functions `single a 1`. -/
@@ -227,7 +270,6 @@ theorem nonUnitalAlgHom_ext' [DistribMulAction k A] {φ₁ φ₂ : SkewMonoidAlg
 
 end DistribMulActionHom
 
-
 section CommMonoid
 
 instance commSemiring [CommSemiring k] [CommMonoid G] [MulSemiringAction G k]
@@ -241,65 +283,3 @@ instance commSemiring [CommSemiring k] [CommMonoid G] [MulSemiringAction G k]
       (fun y _ ↦ by rw [mul_comm, mul_comm (a.toFinsupp y) _]))
 
 end CommMonoid
-
-/-! #### Algebra structure -/
-
-
-
-section Algebra
-
-variable [Monoid G]
-
-section Semiring
-
-variable [Semiring k] [MulSemiringAction G k]
-
-/-- `single 1` as a `RingHom` -/
-def singleOneRingHom : k →+* SkewMonoidAlgebra k G where
-  __ := singleAddHom 1
-  map_one' := rfl
-  map_mul' x y := by simp [ZeroHom.toFun_eq_coe, AddMonoidHom.toZeroHom_coe, singleAddHom_apply,
-    single_mul_single, mul_one, one_smul]
-
-/-- If f : G → H is a multiplicative homomorphism between two monoids and
-  `∀ (a : G) (x : k), a • x = (f a) • x`, then `mapDomain f` is a ring homomorphism
-  between their skew monoid algebras. -/
-def mapDomainRingHom {H F : Type*} [Monoid H] [FunLike F G H] [MonoidHomClass F G H]
-    [MulSemiringAction H k] {f : F} (hf : ∀ (a : G) (x : k), a • x = (f a) • x) :
-    SkewMonoidAlgebra k G →+* SkewMonoidAlgebra k H where
-  __ := (mapDomain f : SkewMonoidAlgebra k G →+ SkewMonoidAlgebra k H)
-  map_one' := mapDomain_one f
-  map_mul' x y := mapDomain_mul x y hf
-
-/-- If two ring homomorphisms from `SkewMonoidAlgebra k G` are equal on all `single a 1`
-and `single 1 b`, then they are equal. -/
-theorem ringHom_ext {f g : SkewMonoidAlgebra k G →+* k} (h₁ : ∀ b, f (single 1 b) = g (single 1 b))
-    (h_of : ∀ a, f (single a 1) = g (single a 1)) : f = g :=
-  have {a : G} {b₁ b₂ : k} : (single 1 b₁) * (single a b₂) = single a (b₁ * b₂) := by
-    simp [single_mul_single, one_mul, one_smul]
-  RingHom.coe_addMonoidHom_injective <|
-    addHom_ext fun a b => by rw [← mul_one b, ← this, AddMonoidHom.coe_coe f,
-      AddMonoidHom.coe_coe g, f.map_mul, g.map_mul, h₁, h_of]
-
-/-- If two ring homomorphisms from `SkewMonoidAlgebra k G` are equal on all `single a 1`
-and `single 1 b`, then they are equal.
-
-See note [partially-applied ext lemmas]. -/
-@[ext high]
-theorem ringHom_ext' {f g : SkewMonoidAlgebra k G →+* k}
-    (h₁ : f.comp singleOneRingHom = g.comp singleOneRingHom)
-    (h_of : (f : SkewMonoidAlgebra k G →* k).comp (of k G) =
-      (g : SkewMonoidAlgebra k G →* k).comp (of k G)) : f = g :=
-  ringHom_ext (RingHom.congr_fun h₁) (DFunLike.congr_fun h_of)
-
-end Semiring
-
-
-
-
-end Algebra
-
-
-end SkewMonoidAlgebra
-
-end

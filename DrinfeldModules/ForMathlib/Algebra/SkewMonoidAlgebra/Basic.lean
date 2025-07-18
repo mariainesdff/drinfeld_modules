@@ -100,9 +100,11 @@ end Single
 
 end AddCommMonoid
 
-section MiscTheorems
+section coeff_mul
 
 variable [Semiring k]
+
+section Monoid
 
 theorem coeff_mul [DecidableEq G] [Monoid G] [MulSemiringAction G k] (f g : SkewMonoidAlgebra k G)
     (x : G) : (f * g).coeff x = f.sum fun a₁ b₁ => g.sum fun a₂ b₂ =>
@@ -110,10 +112,6 @@ theorem coeff_mul [DecidableEq G] [Monoid G] [MulSemiringAction G k] (f g : Skew
   rw [mul_def, coeff_sum]; congr; ext
   rw [coeff_sum]; congr; ext
   exact coeff_single_apply
-
-/-Note : This might need to be moved to a `support` file like for `MonoidAlgebra`-/
-
-open BigOperators
 
 theorem coeff_mul_antidiagonal [Monoid G] (f g : SkewMonoidAlgebra k G) [MulSemiringAction G k]
     (x : G) (s : Finset (G × G)) (hs : ∀ {p : G × G}, p ∈ s ↔ p.1 * p.2 = x) :
@@ -135,13 +133,6 @@ theorem coeff_mul_antidiagonal [Monoid G] (f g : SkewMonoidAlgebra k G) [MulSemi
         by_cases h1 : f.coeff p.1 = 0
         · rw [h1, zero_mul]
         · rw [hp hps h1, smul_zero, mul_zero]
-
-
-
-variable (k G)
-
-
-variable {k} {G}
 
 theorem coeff_mul_single_aux [Monoid G] [MulSemiringAction G k] (f : SkewMonoidAlgebra k G) {r : k}
     {x y z : G} (H : ∀ a, a * x = z ↔ a = y) : (f * single x r).coeff z = f.coeff y * y • r := by
@@ -197,44 +188,12 @@ theorem coeff_single_mul_of_not_exists_mul [Monoid G] [MulSemiringAction G k] (r
     exact absurd ⟨_, rfl⟩ h
   · simp [zero_mul, ite_self, sum_zero]
 
-end MiscTheorems
+end Monoid
 
-
-/-! #### Non-unital, non-associative algebra structure -/
-
-section NonUnitalNonAssocAlgebra
-
-variable [Semiring k]
-
-
-
-end NonUnitalNonAssocAlgebra
-
-section DistribMulActionHom
-
-variable [Semiring R] {M N : Type*} [AddCommMonoid M] [AddCommMonoid N]
-
-
-
-
-
-
-
-end DistribMulActionHom
-
-/-! #### Algebra structure -/
-
-section Algebra
-
-variable [Monoid G]
-
-
-end Algebra
-
-section coeff_mul
+section Group
 
 -- We now prove some additional statements that hold for group algebras.
-variable [Semiring k] [Group G] [MulSemiringAction G k]
+variable [Group G] [MulSemiringAction G k]
 
 @[simp]
 theorem coeff_mul_single (f : SkewMonoidAlgebra k G) (r : k) (x y : G) :
@@ -260,8 +219,6 @@ theorem coeff_mul_right (f g : SkewMonoidAlgebra k G) (x : G) :
       rw [← coeff_sum, ← mul_sum f g, g.sum_single]
     _ = _ := by simp [coeff_mul_single]
 
+end Group
+
 end coeff_mul
-
-end SkewMonoidAlgebra
-
-end
