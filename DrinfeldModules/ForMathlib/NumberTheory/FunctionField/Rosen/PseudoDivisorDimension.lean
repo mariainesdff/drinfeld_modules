@@ -364,7 +364,6 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
   obtain ⟨s, f, hf, i, hi1, hi2⟩ := this
   suffices ¬ LinearIndependent Fq b by simp_all only [ne_eq]
   simp only [not_linearIndependent_iff, ne_eq]
-  clear h1 h2 h3 -- wlog fails if there are `let` hyps in the goal.
   wlog hwlog_ne_zero : ∀ x ∈ s, f x ≠ 0 generalizing s
   · let σ : Finset ι :=
       letI : DecidablePred fun x => f x ≠ 0 := Classical.decPred _
