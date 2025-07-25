@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic
+import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic2
 import Mathlib.Algebra.Module.BigOperators
 /-!
 # Lemmas about different kinds of "lifts" to `SkewMonoidAlgebra`.
@@ -17,22 +18,58 @@ universe u₁ u₂
 
 variable {k : Type u₁} {G : Type u₂} {H : Type*} {R : Type*}
 
+section CommSemiring
+
+variable [Monoid G] [CommSemiring k]
+
+open Function hiding Commute
+
+/-- The instance `Algebra k (SkewMonoidAlgebra A G)` whenever we have `Algebra k A`.
+  In particular this provides the instance `Algebra k (SkewMonoidAlgebra k G)`.
+  This requires `SmulTrivAction G k A`. -/
+instance algebra {A : Type*} [Semiring A] [MulSemiringAction G A] [Algebra k A]
+    [SMulCommClass G k A] : Algebra k (SkewMonoidAlgebra A G) where
+  algebraMap := singleOneRingHom.comp (algebraMap k A)
+  smul_def' r a := by
+    simp only [RingHom.coe_comp, comp_apply]
+    ext
+    simp only [coeff_smul, Algebra.smul_def, singleOneRingHom, singleAddHom, ZeroHom.toFun_eq_coe,
+      ZeroHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk, coeff_single_one_mul];
+  commutes' r f := by
+    simp only [RingHom.coe_comp, comp_apply]
+    ext
+    simp only [singleOneRingHom, singleAddHom, ZeroHom.toFun_eq_coe, ZeroHom.coe_mk, RingHom.coe_mk,
+      MonoidHom.coe_mk, OneHom.coe_mk, coeff_single_one_mul, Algebra.commutes, coeff_mul_single_one,
+      smul_algebraMap]
+
+@[simp]
+theorem coe_algebraMap {A : Type*} [Semiring A] [Algebra k A] [MulSemiringAction G A]
+    [SMulCommClass G k A] :
+    ⇑(@algebraMap k (SkewMonoidAlgebra A G) _ _ _) = single 1 ∘ algebraMap k A :=
+  rfl
+
+theorem single_eq_algebraMap_mul_of (a : G) (b : k) [MulSemiringAction G k] [SMulCommClass G k k] :
+    single a b = (@algebraMap k (SkewMonoidAlgebra k G) _ _ _) b * of k G a := by
+  simp [coe_algebraMap, Algebra.id.map_eq_id, comp_apply, of_apply, single_mul_single, one_mul,
+    smul_one, mul_one]
+
+theorem single_algebraMap_eq_algebraMap_mul_of {A : Type*} [Semiring A] [Algebra k A] (a : G)
+    (b : k) [MulSemiringAction G A] [SMulCommClass G k A] :
+    single a (algebraMap k A b) = (algebraMap k (SkewMonoidAlgebra A G)) b * of A G a := by
+  simp [coe_algebraMap, comp_apply, of_apply, single_mul_single, one_mul, smul_one, mul_one]
+
+end CommSemiring
+
 section lift
 
 variable [CommSemiring k] [Monoid G] [Monoid H]
 variable {A : Type*} [Semiring A] [Algebra k A] {B : Type*} [Semiring B] [Algebra k B]
 
-/-- `liftNCRingHom` as an `AlgHom`, for when `f` is an `AlgHom` and
-  `∀ {x y}, (f (y • x)) * g y = (g y) * (f x)`.-/
-def liftNCAlgHom [MulSemiringAction G k] [SMulCommClass G k k] (f : k →ₐ[k] B) (g : G →* B)
-    (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x)) :
-    AlgHom k (SkewMonoidAlgebra k G) B := by
-  use liftNCRingHom (f : k →+* B) g h_comm
-  simp only [liftNCRingHom, AlgHom.toRingHom_toAddMonoidHom, ZeroHom.toFun_eq_coe,
-    AddMonoidHom.toZeroHom_coe, RingHom.toMonoidHom_eq_coe, RingHom.coe_monoidHom_mk,
-    coe_algebraMap, Algebra.id.map_eq_id, RingHom.coe_id, Function.comp_apply, id_eq,
-    OneHom.toFun_eq_coe, OneHom.coe_mk, liftNC_single, AddMonoidHom.coe_coe, map_one, mul_one]
-  sorry
+def liftNCAlgHom [MulSemiringAction G A] [SMulCommClass G k A] (f : A →ₐ[k] B)
+  (g : G →* B) (h_comm : ∀ {x y}, (f (y • x)) * g y = (g y) * (f x)) :
+    SkewMonoidAlgebra A G →ₐ[k] B :=
+  { liftNCRingHom (f : A →+* B) g h_comm with
+    commutes' := by simp [liftNCRingHom] }
 
 theorem mapDomain_algebraMap {F : Type*} [FunLike F G H] [MonoidHomClass F G H]
     [MulSemiringAction G A] [MulSemiringAction H A] [SMulCommClass G k A] [SMulCommClass H k A]

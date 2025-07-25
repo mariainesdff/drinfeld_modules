@@ -5,6 +5,7 @@ Authors: Xavier Généreux, María Inés de Frutos Fernández
 -/
 import Mathlib.Algebra.Algebra.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Lift
+import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Support
 /-!
 # Univariate skew polynomials
 
@@ -312,7 +313,7 @@ section Coefficient
 def coeff (p : SkewPolynomial R) : ℕ → R := fun n ↦ (SkewMonoidAlgebra.coeff p (ofAdd n))
 
 lemma coeff_monomial : coeff (monomial n a) m = if n = m then a else 0 :=
-sorry --SkewMonoidAlgebra.coeff_single _ _
+  SkewMonoidAlgebra.coeff_single_apply
 
 @[simp] lemma coeff_zero (n : ℕ) : coeff (0 : SkewPolynomial R) n = 0 := rfl
 

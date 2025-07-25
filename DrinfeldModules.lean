@@ -1,6 +1,8 @@
 import DrinfeldModules.Basic
 import DrinfeldModules.CoeffRing
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic
+import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic2
+import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Lift
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
