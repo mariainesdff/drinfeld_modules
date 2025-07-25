@@ -49,9 +49,11 @@ lemma intDegree_inv (x : RatFunc F) : intDegree (x⁻¹) = - intDegree (x) := by
 
 end RatFunc
 
+open Classical
+
 namespace FunctionField
 
-variable (Fq : Type*) [Field Fq] [DecidableEq (RatFunc Fq)]
+variable (Fq : Type*) [Field Fq] -- [DecidableEq (RatFunc Fq)]
 
 -- TODO: add API for exp, or use `exp` instead of `ofAdd` in `inftyValuation` lemmas.
 
@@ -94,7 +96,7 @@ theorem valuation_eq_valuation_X_zpow_intDegree_of_one_lt_valuation_X {f : RatFu
       zpow_neg, ← valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X _ h hlt hne0]
     rfl
 
-theorem valuation_isEquiv_inftyValuation_of_one_lt_valuation_X [DecidableEq (RatFunc F)]
+theorem valuation_isEquiv_inftyValuation_of_one_lt_valuation_X /- [DecidableEq (RatFunc F)] -/
     (h : ∀ a : F, a ≠ 0 → v (C a) = 1) (hlt : 1 < v X) : v.IsEquiv (inftyValuation F) := by
   rw [isEquiv_iff_val_lt_one]
   intro f
@@ -241,8 +243,8 @@ local notation "vₚ" => (OstrowskiFT_primeDef hle h)
 
 section Associates
 
-variable [DecidableEq (Associates (Ideal F[X]))]
-  [(p : Associates (Ideal F[X])) → Decidable (Irreducible p)]
+/- variable [DecidableEq (Associates (Ideal F[X]))]
+  [(p : Associates (Ideal F[X])) → Decidable (Irreducible p)] -/
 
 open EuclideanDomain in
 theorem valuation_case_le_1_eq_π_pow  (p : F[X]) (hp : p ≠ 0) :
@@ -368,18 +370,58 @@ theorem _root_.Valuation.exists_zpow_Uniformizer {K Γ₀ : Type*} [Field K]
   simp only [zpow_natCast]
   ring
 
-theorem Polynomial.OstrowskiFT_prime [IsRankOneDiscrete v] :
+theorem Polynomial.OstrowskiFT_prime --[DecidableEq (Associates (Ideal F[X]))]
+   [IsRankOneDiscrete v] :
     v.IsEquiv ((OstrowskiFT_primeDef hle h).valuation (RatFunc F)) := by
   rw [isEquiv_iff_val_le_one]
   intro f
   induction f using RatFunc.induction_on' with
   | _pq p q hne0 =>
     simp only [mk_eq_div, map_div₀]
-    set pi := π
+    have hp0 : p ≠ 0 := sorry
+    have hq0 : q ≠ 0 := sorry
+    set pi := π with hpi_def
     have hpi : v.IsUniformizer (pi : RatFunc F) := π_isUniformizer hle h
-    set w := (OstrowskiFT_primeDef hle h).valuation (RatFunc F)
+    set w := (OstrowskiFT_primeDef hle h).valuation (RatFunc F) with w_def
     have hw : w.IsRankOneDiscrete := sorry
-    have hpi' : w.IsUniformizer (pi : RatFunc F) := sorry
+    have hle' : w RatFunc.X ≤ 1 := sorry
+    have h' : ∀ a : F, a ≠ 0 → w (algebraMap F (RatFunc F) a) = 1 := sorry
+    have : IsDedekindDomain ↥w.valuationSubring := sorry
+    have hpi' : w.IsUniformizer (pi : RatFunc F) := by
+
+      rw [IsUniformizer.iff]
+      have : (algebraMap F[X] (RatFunc F)) pi = (pi : RatFunc F) := rfl
+      rw [← this, valuation_of_algebraMap, intValuation_def, if_neg]
+      have : Ideal.span {pi} = (OstrowskiFT_primeDef hle h).asIdeal := rfl
+      rw [this]
+      rw [Associates.count_self]
+      sorry
+      sorry
+      /- apply isUniformizer_of_maximalIdeal_eq_span w (r := ⟨pi, by sorry⟩)
+      /- have : IsLocalRing.maximalIdeal
+        ((OstrowskiFT_primeDef hle h).valuation (RatFunc F)).valuationSubring =
+        (OstrowskiFT_primeDef hle h).asIdeal := by -/
+      ext y
+      have hy : (algebraMap w.valuationSubring (RatFunc F)) y = (y : RatFunc F) := rfl
+      simp only [Valuation.mem_maximalIdeal_iff, Ideal.mem_span_singleton',
+        Subtype.exists, MulMemClass.mk_mul_mk, mem_valuationSubring_iff]
+      simp only [w_def, ← hy]
+      rw [valuation_of_algebraMap (OstrowskiFT_primeDef hle h) y, intValuation_def] -/
+      sorry
+    have : (algebraMap F[X] (RatFunc F)) p = (p : RatFunc F) := rfl
+    have that : (algebraMap F[X] (RatFunc F)) q = (q : RatFunc F) := rfl
+
+    simp only [w_def]
+    simp only [valuation_of_algebraMap, intValuation_def, if_neg hp0, if_neg hq0]
+    simp only [this, that]
+
+    rw [valuation_case_le_1_eq_π_pow hle h p hp0,
+      valuation_case_le_1_eq_π_pow hle h q hq0,
+     /-  valuation_case_le_1_eq_π_pow hle' h' p hp0 -/]
+
+    /- simp only [ne_eq, ← hpi_def, map_pow]
+      _root_.map_pow, π_val hle h,
+    RatFunc.coePolynomial, valuation_of_algebraMap, intValuation_apply, intValuationDef, if_neg hp] -/
     sorry
   /- ext f
   rcases em (f = 0) with rfl | hn0
@@ -397,11 +439,11 @@ section rationalFunction
 open RatFunc Valuation FunctionField
 
 theorem RatFunc.adicValuation_not_isEquiv_infty_valuation {Fq : Type*} [Field Fq]
-    [DecidableEq (RatFunc Fq)] (v : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)) :
+    /- [DecidableEq (RatFunc Fq)] -/ (v : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)) :
     ¬ (v.valuation _).IsEquiv (inftyValuation Fq) := by
   simp only [isEquiv_iff_val_lt_one, not_forall]
   use 1/X
-  simp only [not_iff, not_lt]
+  simp only [_root_.not_iff, not_lt]
   have hlt : inftyValuation Fq (1/X) < 1 := by simp [inv_lt_one_iff₀, ← ofAdd_zero]
   have hge : 1 ≤ (v.valuation (RatFunc Fq)) (1/X) := by
     simp only [one_div, map_inv₀, one_le_inv_iff₀]
@@ -409,7 +451,7 @@ theorem RatFunc.adicValuation_not_isEquiv_infty_valuation {Fq : Type*} [Field Fq
       v.valuation_le_one (Polynomial.X)⟩
   tauto
 
-theorem RatFunc.inftyValuation_ne_adic {Fq : Type*} [Field Fq] [DecidableEq (RatFunc Fq)]
+theorem RatFunc.inftyValuation_ne_adic {Fq : Type*} [Field Fq] --[DecidableEq (RatFunc Fq)]
     (v : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)) :
     v.valuation _ ≠ inftyValuation Fq := by
   by_contra h
@@ -419,12 +461,12 @@ namespace RatFunc
 
 variable [hv : IsRankOneDiscrete v]
 
-theorem OstrowskiFT_regular' (hle : v (X) ≤ 1)
+theorem OstrowskiFT_regular' (hle : v X ≤ 1)
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) :
     ∃ (u : HeightOneSpectrum (Polynomial F)), v.IsEquiv (u.valuation _) := by
   classical exact ⟨(OstrowskiFT_primeDef hle h), Polynomial.OstrowskiFT_prime hle h⟩
 
-theorem valuation_isEquiv_infty_or_adic [DecidableEq (RatFunc F)]
+theorem valuation_isEquiv_infty_or_adic --[DecidableEq (RatFunc F)]
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) :
     Xor' (v.IsEquiv (FunctionField.inftyValuation F))
       (∃! (u : HeightOneSpectrum (Polynomial F)), v.IsEquiv (u.valuation _)) := by
@@ -442,7 +484,7 @@ theorem valuation_isEquiv_infty_or_adic [DecidableEq (RatFunc F)]
     exact ⟨⟨pw, hw, fun pw' hw' ↦ eq_of_valuation_isEquiv_valuation (hw'.symm.trans hw)⟩,
       fun hv ↦ absurd (hw.symm.trans hv) (RatFunc.adicValuation_not_isEquiv_infty_valuation pw)⟩
 
-theorem OstrowskiFT_regular [DecidableEq (RatFunc F)]
+theorem OstrowskiFT_regular -- [DecidableEq (RatFunc F)]
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1)
     (hni : ¬ v.IsEquiv (FunctionField.inftyValuation F)) :
     ∃! (u : HeightOneSpectrum (Polynomial F)), v.IsEquiv (u.valuation _) :=
@@ -464,12 +506,12 @@ variable {Fq F Γ : Type*}  [Field Fq] [Fintype Fq] [LinearOrderedCommGroupWithZ
 variable [v.IsRankOneDiscrete]
 
 /-- Ostrowski's Theorem for `Fq(t)` with `Fq` a finite field. -/
-theorem valuation_isEquiv_infty_or_adic_of_fintype [DecidableEq (RatFunc Fq)] :
+theorem valuation_isEquiv_infty_or_adic_of_fintype  : --[DecidableEq (RatFunc Fq)] :
     Xor' (v.IsEquiv (FunctionField.inftyValuation Fq))
       (∃! (u : HeightOneSpectrum (Polynomial Fq)), v.IsEquiv (u.valuation _)) :=
   valuation_isEquiv_infty_or_adic (valuation_algebraMap_eq_zero v)
 
-theorem OstrowskiFqT_regular [DecidableEq (RatFunc Fq)]
+theorem OstrowskiFqT_regular --[DecidableEq (RatFunc Fq)]
     (hv : ¬ v.IsEquiv (FunctionField.inftyValuation Fq)) :
     ∃! (u : HeightOneSpectrum (Polynomial Fq)), v.IsEquiv (u.valuation _) :=
   (valuation_isEquiv_infty_or_adic_of_fintype v).or.resolve_left hv
