@@ -9,6 +9,11 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
 
+theorem pow_le_pow_iff_right_of_lt_one₀ {M₀ : Type*} [MonoidWithZero M₀]
+    [PartialOrder M₀] {a : M₀} {m n : ℕ} [ZeroLEOneClass M₀] [PosMulStrictMono M₀]
+    (ha₀ : 0 < a) (ha₁ : a < 1) : a ^ m ≤ a ^ n ↔ n ≤ m := by
+  exact (pow_right_strictAnti₀ ha₀ ha₁).le_iff_le
+
 open Multiplicative RatFunc WithZero
 
 -- TODO: namespace? rename
@@ -370,67 +375,31 @@ theorem _root_.Valuation.exists_zpow_Uniformizer {K Γ₀ : Type*} [Field K]
   simp only [zpow_natCast]
   ring
 
-theorem Polynomial.OstrowskiFT_prime --[DecidableEq (Associates (Ideal F[X]))]
-   [IsRankOneDiscrete v] :
+theorem Polynomial.OstrowskiFT_prime [IsRankOneDiscrete v] :
     v.IsEquiv ((OstrowskiFT_primeDef hle h).valuation (RatFunc F)) := by
   rw [isEquiv_iff_val_le_one]
   intro f
-  induction f using RatFunc.induction_on' with
-  | _pq p q hne0 =>
-    simp only [mk_eq_div, map_div₀]
-    have hp0 : p ≠ 0 := sorry
-    have hq0 : q ≠ 0 := sorry
-    set pi := π with hpi_def
-    have hpi : v.IsUniformizer (pi : RatFunc F) := π_isUniformizer hle h
-    set w := (OstrowskiFT_primeDef hle h).valuation (RatFunc F) with w_def
-    have hw : w.IsRankOneDiscrete := sorry
-    have hle' : w RatFunc.X ≤ 1 := sorry
-    have h' : ∀ a : F, a ≠ 0 → w (algebraMap F (RatFunc F) a) = 1 := sorry
-    have : IsDedekindDomain ↥w.valuationSubring := sorry
-    have hpi' : w.IsUniformizer (pi : RatFunc F) := by
-
-      rw [IsUniformizer.iff]
-      have : (algebraMap F[X] (RatFunc F)) pi = (pi : RatFunc F) := rfl
-      rw [← this, valuation_of_algebraMap, intValuation_def, if_neg]
-      have : Ideal.span {pi} = (OstrowskiFT_primeDef hle h).asIdeal := rfl
-      rw [this]
-      rw [Associates.count_self]
-      sorry
-      sorry
-      /- apply isUniformizer_of_maximalIdeal_eq_span w (r := ⟨pi, by sorry⟩)
-      /- have : IsLocalRing.maximalIdeal
-        ((OstrowskiFT_primeDef hle h).valuation (RatFunc F)).valuationSubring =
-        (OstrowskiFT_primeDef hle h).asIdeal := by -/
-      ext y
-      have hy : (algebraMap w.valuationSubring (RatFunc F)) y = (y : RatFunc F) := rfl
-      simp only [Valuation.mem_maximalIdeal_iff, Ideal.mem_span_singleton',
-        Subtype.exists, MulMemClass.mk_mul_mk, mem_valuationSubring_iff]
-      simp only [w_def, ← hy]
-      rw [valuation_of_algebraMap (OstrowskiFT_primeDef hle h) y, intValuation_def] -/
-      sorry
-    have : (algebraMap F[X] (RatFunc F)) p = (p : RatFunc F) := rfl
-    have that : (algebraMap F[X] (RatFunc F)) q = (q : RatFunc F) := rfl
-
-    simp only [w_def]
-    simp only [valuation_of_algebraMap, intValuation_def, if_neg hp0, if_neg hq0]
-    simp only [this, that]
-
-    rw [valuation_case_le_1_eq_π_pow hle h p hp0,
-      valuation_case_le_1_eq_π_pow hle h q hq0,
-     /-  valuation_case_le_1_eq_π_pow hle' h' p hp0 -/]
-
-    /- simp only [ne_eq, ← hpi_def, map_pow]
-      _root_.map_pow, π_val hle h,
-    RatFunc.coePolynomial, valuation_of_algebraMap, intValuation_apply, intValuationDef, if_neg hp] -/
-    sorry
-  /- ext f
-  rcases em (f = 0) with rfl | hn0
-  · simp_all only [_root_.map_zero]
-  cases' f using RatFunc.induction_on' with p q
-  simp_all only [ne_eq, mk_eq_div, _root_.div_eq_zero_iff, FaithfulSMul.algebraMap_eq_zero_iff,
-    or_false, map_div₀]
-  rw [← coePolynomial, ← coePolynomial, Polynomial.OstrowskiFT_prime hpos h hnt _ hn0,
-    Polynomial.OstrowskiFT_prime hpos h hnt q (by assumption)]  -/
+  by_cases hf0 : f = 0
+  · simp_all
+  · induction f using RatFunc.induction_on' with
+    | _pq p q hne0 =>
+      simp only [mk_eq_div, map_div₀]
+      have hp0 : p ≠ 0 := by simp_all
+      have hq0 : q ≠ 0 := by simp_all
+      set pi := π with hpi_def
+      have hpi : v.IsUniformizer (pi : RatFunc F) := π_isUniformizer hle h
+      set w := (OstrowskiFT_primeDef hle h).valuation (RatFunc F) with w_def
+      have : (algebraMap F[X] (RatFunc F)) p = (p : RatFunc F) := rfl
+      have that : (algebraMap F[X] (RatFunc F)) q = (q : RatFunc F) := rfl
+      simp only [w_def]
+      simp only [valuation_of_algebraMap, intValuation_def, if_neg hp0, if_neg hq0]
+      simp only [this, that]
+      rw [valuation_case_le_1_eq_π_pow hle h p hp0, valuation_case_le_1_eq_π_pow hle h q hq0]
+      simp_all
+      rw [div_le_one₀ (by simp_all)]
+      rw [inv_mul_le_one₀ (by simp_all)]
+      rw [pow_le_pow_iff_right_of_lt_one₀ (by simp_all) (IsRankOneDiscrete.generator_lt_one v)]
+      simp_all
 
 end Associates
 
@@ -521,3 +490,4 @@ end RatFunc
 end Fintype
 
 end Integers
+#check ZMod.cast
