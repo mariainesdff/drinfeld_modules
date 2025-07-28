@@ -295,14 +295,14 @@ theorem π_isUniformizer [vDisc : IsRankOneDiscrete v] : v.IsUniformizer (↑π)
   obtain ⟨x, hx⟩ := exists_isUniformizer_of_isCyclic_of_nontrivial v
   set y := (x : RatFunc F) with hy
   revert hx
-  induction y using RatFunc.induction_on' with
-  | _pq p q hne0 =>
+  induction y using RatFunc.induction_on with
+  | f p q hne0 =>
     intro hx
     have hp : p ≠ 0 := by
       by_contra hp0
-      simp only [hp0, mk_eq_div, map_zero, zero_div] at hx
+      simp only [hp0, map_zero, zero_div] at hx
       exact (Valuation.IsUniformizer.ne_zero hx) rfl
-    simp only [IsUniformizer, RatFunc.mk_eq_div, map_div₀] at hx
+    simp only [IsUniformizer, map_div₀] at hx
     rw [valuation_case_le_1_eq_π_pow hle h p hp,
     valuation_case_le_1_eq_π_pow hle h q hne0] at hx
     generalize hn : (Associates.mk (OstrowskiFT_primeDef hle h).asIdeal).count
