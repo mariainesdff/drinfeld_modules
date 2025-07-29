@@ -14,7 +14,7 @@ noncomputable section
 theorem RatFunc.coe_polynomial_eq_algebraMap (K : Type*) [CommRing K] [IsDomain K]
     (p : Polynomial K) : (p : RatFunc K) = algebraMap (Polynomial K) (RatFunc K) p := rfl
 
---TODO PR
+--See #27624
 theorem pow_le_pow_iff_right_of_lt_one₀ {M₀ : Type*} [MonoidWithZero M₀]
     [PartialOrder M₀] {a : M₀} {m n : ℕ} [ZeroLEOneClass M₀] [PosMulStrictMono M₀]
     (ha₀ : 0 < a) (ha₁ : a < 1) : a ^ m ≤ a ^ n ↔ n ≤ m := by
@@ -50,7 +50,7 @@ namespace RatFunc
 variable {F Γ : Type*} [Field F] [LinearOrderedCommGroupWithZero Γ]
   {v : Valuation (RatFunc F) Γ}
 
-/- TODO: Renamed. It can be PR'd to Mathlib.FieldTheory.RatFunc.Degree -/
+/- See #27625. -/
 @[simp]
 lemma intDegree_inv (x : RatFunc F) : intDegree (x⁻¹) = - intDegree (x) := by
   by_cases hx : x = 0
@@ -312,34 +312,30 @@ theorem π_isUniformizer [vDisc : IsRankOneDiscrete v] : v.IsUniformizer (↑π)
     simp_all only [ne_eq, Submodule.zero_eq_bot, Ideal.span_singleton_eq_bot, not_false_eq_true,
       Associates.factors_mk, _root_.map_pow]
     clear hn hm -- readability
-    have hpi0 : v ↑π ≠ 0 := by --TODO: lemma pi ≠ 0
+    have hpi0 : v ↑π ≠ 0 := by
       simp only [ne_eq, map_eq_zero]
       change ¬ algebraMap F[X] (RatFunc F) π = 0
-      simp
-      exact pi_ne_zero hle h
-    rw [← zpow_natCast_sub_natCast₀ hpi0] at hx
-    · simp only [← IsRankOneDiscrete.valueGroup_genLTOne_eq_generator] at hx ⊢
-      set pi' : Γˣ := Units.mk0 _ hpi0
-      have : v ↑π = pi' := by
-        rw [Units.val_mk0]
-      simp only [this, ← Units.val_zpow_eq_zpow_val, Units.val_inj] at hx ⊢
-      have h' : Subgroup.zpowers (pi' ^ ((n : ℤ) - ↑m)) = MonoidWithZeroHom.valueGroup v := by
-        rw [hx]
-        exact LinearOrderedCommGroup.Subgroup.genLTOne_zpowers_eq_top _
-      apply LinearOrderedCommGroup.Subgroup.genLTOne_unique
-      · rw  [← Units.val_lt_val, ← this, Units.val_one]
-        obtain ⟨hπ, -⟩ := WellFounded.min_mem degree_lt_wf _ (regular_nontrivial_nonempty h hle)
-        exact hπ
-      · apply le_antisymm
-        · intro g hg
-          apply MonoidWithZeroHom.mem_valueGroup
-          simp only [Subgroup.mem_zpowers_iff] at hg
-          obtain ⟨k, hk⟩ := hg
-          use ↑π ^ k
-          simp only [map_zpow₀]
-          rw [this]
-          rw [← Units.val_zpow_eq_zpow_val, hk]
-        · exact h' ▸ Subgroup.zpowers_le_of_mem (Subgroup.zpow_mem_zpowers pi' ((n : ℤ) - m))
+      simpa using pi_ne_zero hle h
+    simp only [← zpow_natCast_sub_natCast₀ hpi0,
+      ← IsRankOneDiscrete.valueGroup_genLTOne_eq_generator] at hx ⊢
+    set pi' : Γˣ := Units.mk0 _ hpi0
+    have : v ↑π = pi' := by
+      rw [Units.val_mk0]
+    simp only [this, ← Units.val_zpow_eq_zpow_val, Units.val_inj] at hx ⊢
+    apply LinearOrderedCommGroup.Subgroup.genLTOne_unique
+    · rw  [← Units.val_lt_val, ← this, Units.val_one]
+      exact (WellFounded.min_mem degree_lt_wf _ (regular_nontrivial_nonempty h hle)).1
+    · apply le_antisymm
+      · intro g hg
+        apply MonoidWithZeroHom.mem_valueGroup
+        simp only [Subgroup.mem_zpowers_iff] at hg
+        obtain ⟨k, hk⟩ := hg
+        use ↑π ^ k
+        simp only [map_zpow₀, this, ← Units.val_zpow_eq_zpow_val, hk]
+      · have h' : Subgroup.zpowers (pi' ^ ((n : ℤ) - ↑m)) = MonoidWithZeroHom.valueGroup v := by
+          rw [hx]
+          exact LinearOrderedCommGroup.Subgroup.genLTOne_zpowers_eq_top _
+        exact h' ▸ Subgroup.zpowers_le_of_mem (Subgroup.zpow_mem_zpowers pi' ((n : ℤ) - m))
 
 theorem _root_.Valuation.mem_maximalIdeal_iff' {K Γ₀ : Type*} [Field K]
     [LinearOrderedCommGroupWithZero Γ₀] {v : Valuation K Γ₀} {a : K} :
