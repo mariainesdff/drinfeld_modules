@@ -5,16 +5,15 @@ import Mathlib.RingTheory.DiscreteValuationRing.Basic
 
 noncomputable section
 
-section Polynomial
+-- section Polynomial
 
-open Polynomial
--- TODO: PR
-theorem Polynomial.aeval_sub {R : Type u} {A : Type z}
-    [CommRing R] [Ring A] [Algebra R A] {p q : R[X]} (x : A) :
-    (aeval x) (p - q) = (aeval x) p - (aeval x) q := by
-  rw [map_sub]
+-- open Polynomial
+-- -- See 27425
+-- theorem Polynomial.aeval_sub {R : Type u} {A : Type z}
+--     [CommRing R] [Ring A] [Algebra R A] {p q : R[X]} (x : A) :
+--     (aeval x) (p - q) = (aeval x) p - (aeval x) q := map_sub ..
 
-end Polynomial
+-- end Polynomial
 
 section Subring
 
@@ -23,7 +22,7 @@ theorem Subsemiring.mk_eq_zero {R : Type*} [Semiring R] {S : Subsemiring R} (r :
     (hr : r ∈ S) :
   (⟨r, hr⟩ : S) = 0 ↔ r = 0 := by simp [← SetLike.coe_eq_coe]
 
---@[simp] The simpNF linter complains about this
+--@[simp]-- The simpNF linter complains about this
 theorem Subsemiring.val_zero_eq {R : Type*} [Semiring R] {S : Subsemiring R} (s : S) :
   S.subtype (s : S) = (0 : R) ↔ s = 0 := by simp
 
@@ -238,6 +237,7 @@ theorem adjoinTranscendentalquotientSpanXAlgEquiv_apply
   simp only [AlgEquiv.toRingEquiv_eq_coe, RingEquiv.apply_symm_apply, AlgEquiv.coe_ringEquiv,
     Transcendental.EquivPolynomial_adjoin_def']
 
+set_option trace.profiler true in
 theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
     {y : B} (ht : Transcendental A y) (p : A[X]) :
     (Equiv_adjoin_quotient_self ht)
@@ -245,10 +245,10 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
     (⟨(aeval y) p, aeval_mem_adjoin_singleton A y⟩ : adjoin A {y}))
     = p.eval 0 := by
   unfold Equiv_adjoin_quotient_self
-  -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
-  rw [RingEquiv.trans_apply]
-  simp only [AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.coe_ringEquiv,
+  simp only [(RingEquiv.trans_apply), AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.coe_ringEquiv,
     adjoinTranscendentalquotientSpanXAlgEquiv_apply, quotientSpanXAlgEquiv_mk]
+  -- Update: It is now fast with both lemmas but only with `rw`! `simp` is still very slow.
+  -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
 
 section induction
 
@@ -505,7 +505,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
   simp only [RingEquiv.coe_trans, comp_apply, EmbeddingLike.map_eq_zero_iff]
   constructor
   · convert congrArg (Ideal.Quotient.mk (maximalIdeal ↥R)) hf with e
-    simp only [map_sum, map_mul, Ideal.Quotient.mk_algebraMap, Ideal.Quotient.mk_out]
+    simp [map_sum, map_mul, Ideal.Quotient.mk_out]
     congr
     ext x
     simp only [Ideal.quotientEquiv_apply, RingEquiv.coe_ringHom_refl, RingHom.toMonoidHom_eq_coe,
@@ -514,11 +514,13 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     left
     induction f x using Algebra.adjoin_singleton_induction with
     | f q =>
-      rw [Subalgebra.algebraMap_apply (Algebra.adjoin Fq {y}),
-        ← coincide_explicit_quot R q hy]
-      congr
-      rw [Ideal.quotientMap_mk]
-      simp only [RingHom.id_apply, Quotient_mk_comp_Equiv_adjoin_quotient_self, coe_aeval_eq_eval]
+      simp
+      rw [Ideal.quotientMap_mk (H := by simp [yF, hIdealEq])]
+      simp only [RingHom.id_apply, Quotient_mk_comp_Equiv_adjoin_quotient_self]
+      rw [show (Ideal.Quotient.mk (maximalIdeal ↥R)) ((aeval y) q)
+        = (algebraMap (↥R) (↥R ⧸ maximalIdeal ↥R)) ((aeval y) q) by rfl]
+      rw [← coincide_explicit_quot R q hy]
+      rfl
   obtain ⟨w, hwmem, hw⟩ := hwlog
   use w
   constructor
@@ -534,10 +536,10 @@ theorem FunctionField.residueField_finite_aux (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
     [FiniteDimensional Fq⟮(y : F)⟯ F] : FiniteDimensional Fq P := by
-  obtain ⟨j, ⟨b'⟩⟩ := Basis.exists_basis Fq P
+  obtain ⟨j, ⟨b'⟩⟩ := Module.Basis.exists_basis Fq P
   have : Finite j := by
     obtain ⟨b₀, hb⟩ :=
-      lift_LinearIndependent_family R y (ι := ↥j) h0 hy hv (⇑b') (Basis.linearIndependent b')
+      lift_LinearIndependent_family R y (ι := ↥j) h0 hy hv (⇑b') (Module.Basis.linearIndependent b')
     apply LinearIndependent.finite hb
   apply FiniteDimensional.of_fintype_basis b'
 
