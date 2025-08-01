@@ -52,6 +52,8 @@ open Polynomial TensorProduct nonZeroDivisors
 
 -- end Zulip
 
+
+-- See #27640
 namespace Polynomial.Algebra
 
 variable (R L : Type*) [CommRing R] [Field L] [IsDomain R] [Algebra R[X] L] [FaithfulSMul R[X] L]
@@ -112,10 +114,12 @@ attribute [local instance] Polynomial.algebra
 
 variable (k K : Type*) [Field k] [Field K] [Algebra k K] [Algebra.IsAlgebraic k K]
 
+-- See #27640
 theorem ratFunc_rank_eq : Module.rank (RatFunc k) (RatFunc K) = Module.rank k K := by
   rw [Algebra.IsAlgebraic.rank_of_isFractionRing k[X] (RatFunc k) K[X] (RatFunc K),
     rank_polynomial_polynomial]
 
+-- See #27640
 theorem ratFunc_finrank_eq : Module.finrank (RatFunc k) (RatFunc K) = Module.finrank k K := by
   by_cases hf : Module.Finite (RatFunc k) (RatFunc K)
   · have hrank := ratFunc_rank_eq k K
