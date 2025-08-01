@@ -35,42 +35,42 @@ TODO: Add lemmas that show `IsSMulRegular.skewMonoidAlgebra` and
 a LinearEquiv. (See #10541 for discussion)
 -/
 
-namespace Function
-namespace Injective
+-- namespace Function
+-- namespace Injective
 
-variable {M₁ : Type*} {M₂ : Type*} [Mul M₁]
+-- variable {M₁ : Type*} {M₂ : Type*} [Mul M₁]
 
-/-- A type endowed with `*` has left cancellative multiplication, if it admits
-an injective map that preserves `*` to a type with left cancellative multiplication.
-See note [reducible non-instances]. -/
-@[to_additive isLeftCancelAdd "A type endowed with `+` has left
-cancellative addition, if it admits an injective map that preserves `+` to a type with
-left cancellative addition."]
-theorem isLeftCancelMul [Mul M₂] [IsLeftCancelMul M₂]
-    (f : M₁ → M₂) (hf : Injective f) (mul : ∀ x y, f (x * y) = f x * f y) : IsLeftCancelMul M₁ :=
-  { mul_left_cancel x y z H := hf <| (mul_right_inj (f x)).1 <| by rw [← mul, ← mul, H] }
+-- /-- A type endowed with `*` has left cancellative multiplication, if it admits
+-- an injective map that preserves `*` to a type with left cancellative multiplication.
+-- See note [reducible non-instances]. -/
+-- @[to_additive isLeftCancelAdd "A type endowed with `+` has left
+-- cancellative addition, if it admits an injective map that preserves `+` to a type with
+-- left cancellative addition."]
+-- theorem isLeftCancelMul [Mul M₂] [IsLeftCancelMul M₂]
+--     (f : M₁ → M₂) (hf : Injective f) (mul : ∀ x y, f (x * y) = f x * f y) : IsLeftCancelMul M₁ :=
+--   { mul_left_cancel x y z H := hf <| (mul_right_inj (f x)).1 <| by rw [← mul, ← mul, H] }
 
-/-- A type endowed with `*` has right cancellative multiplication, if it admits
-an injective map that preserves `*` to a type with right cancellative multiplication.
-See note [reducible non-instances]. -/
-@[to_additive isRightCancelAdd "A type endowed with `+` has right
-cancellative addition, if it admits an injective map that preserves `+` to a type with
-right cancellative addition."]
-theorem isRightCancelMul [Mul M₂] [IsRightCancelMul M₂]
-    (f : M₁ → M₂) (hf : Injective f) (mul : ∀ x y, f (x * y) = f x * f y) : IsRightCancelMul M₁ :=
-  { mul_right_cancel x y z H := hf <| (mul_left_inj (f y)).1 <| by rw [← mul, ← mul, H] }
+-- /-- A type endowed with `*` has right cancellative multiplication, if it admits
+-- an injective map that preserves `*` to a type with right cancellative multiplication.
+-- See note [reducible non-instances]. -/
+-- @[to_additive isRightCancelAdd "A type endowed with `+` has right
+-- cancellative addition, if it admits an injective map that preserves `+` to a type with
+-- right cancellative addition."]
+-- theorem isRightCancelMul [Mul M₂] [IsRightCancelMul M₂]
+--     (f : M₁ → M₂) (hf : Injective f) (mul : ∀ x y, f (x * y) = f x * f y) : IsRightCancelMul M₁ :=
+--   { mul_right_cancel x y z H := hf <| (mul_left_inj (f y)).1 <| by rw [← mul, ← mul, H] }
 
-/-- A type endowed with `*` has cancellative multiplication, if it admits an injective map that
-preserves `*` to a type with cancellative multiplication. See note [reducible non-instances]. -/
-@[to_additive isCancelAdd "A type endowed with `+` has
-cancellative addition, if it admits an injective map that preserves `+` to a type with
-cancellative addition."]
-theorem isCancelMul [Mul M₂] [IsCancelMul M₂]
-    (f : M₁ → M₂) (hf : Injective f) (mul : ∀ x y, f (x * y) = f x * f y) : IsCancelMul M₁ :=
-  { hf.isLeftCancelMul f mul, hf.isRightCancelMul f mul with }
+-- /-- A type endowed with `*` has cancellative multiplication, if it admits an injective map that
+-- preserves `*` to a type with cancellative multiplication. See note [reducible non-instances]. -/
+-- @[to_additive isCancelAdd "A type endowed with `+` has
+-- cancellative addition, if it admits an injective map that preserves `+` to a type with
+-- cancellative addition."]
+-- theorem isCancelMul [Mul M₂] [IsCancelMul M₂]
+--     (f : M₁ → M₂) (hf : Injective f) (mul : ∀ x y, f (x * y) = f x * f y) : IsCancelMul M₁ :=
+--   { hf.isLeftCancelMul f mul, hf.isRightCancelMul f mul with }
 
-end Injective
-end Function
+-- end Injective
+-- end Function
 
 noncomputable section
 
@@ -86,7 +86,7 @@ section AddCommMonoid
 variable [AddCommMonoid k]
 
 instance isCancelAdd [IsCancelAdd k] : IsCancelAdd (SkewMonoidAlgebra k G) :=
-  Function.Injective.isCancelAdd toFinsupp toFinsupp_injective toFinsupp_add
+  Function.Injective.isAddCancel toFinsupp toFinsupp_injective toFinsupp_add
 
 section Single
 

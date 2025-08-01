@@ -423,7 +423,7 @@ def RingEquiv.classGroupEquiv {R S : Type*} [CommRing R] [IsDomain R] [CommRing 
 -- w' is an AbsoluteValue version of w
 -- Need to find how to define the basis.
 def fintype_classGroup' {ι : Type*} [DecidableEq ι] [Fintype ι]
-  (bS : Basis ι (R_aux Fq v) (coeffRing F v))
+  (bS : Module.Basis ι (R_aux Fq v) (coeffRing F v))
   (w' : AbsoluteValue ↥(R_aux Fq v) ℤ) :
     Fintype (ClassGroup (coeffRing F v)) := by
   classical

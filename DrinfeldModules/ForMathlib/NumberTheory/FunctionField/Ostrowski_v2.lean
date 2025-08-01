@@ -15,10 +15,10 @@ theorem RatFunc.coe_polynomial_eq_algebraMap (K : Type*) [CommRing K] [IsDomain 
     (p : Polynomial K) : (p : RatFunc K) = algebraMap (Polynomial K) (RatFunc K) p := rfl
 
 --See #27624
-theorem pow_le_pow_iff_right_of_lt_one₀ {M₀ : Type*} [MonoidWithZero M₀]
-    [PartialOrder M₀] {a : M₀} {m n : ℕ} [ZeroLEOneClass M₀] [PosMulStrictMono M₀]
-    (ha₀ : 0 < a) (ha₁ : a < 1) : a ^ m ≤ a ^ n ↔ n ≤ m := by
-  exact (pow_right_strictAnti₀ ha₀ ha₁).le_iff_le
+-- theorem pow_le_pow_iff_right_of_lt_one₀ {M₀ : Type*} [MonoidWithZero M₀]
+--     [PartialOrder M₀] {a : M₀} {m n : ℕ} [ZeroLEOneClass M₀] [PosMulStrictMono M₀]
+--     (ha₀ : 0 < a) (ha₁ : a < 1) : a ^ m ≤ a ^ n ↔ n ≤ m := by
+--   exact (pow_right_strictAnti₀ ha₀ ha₁).le_iff_le
 
 open Multiplicative RatFunc WithZero
 
@@ -51,12 +51,12 @@ variable {F Γ : Type*} [Field F] [LinearOrderedCommGroupWithZero Γ]
   {v : Valuation (RatFunc F) Γ}
 
 /- See #27625. -/
-@[simp]
-lemma intDegree_inv (x : RatFunc F) : intDegree (x⁻¹) = - intDegree (x) := by
-  by_cases hx : x = 0
-  · simp [hx]
-  · rw [eq_neg_iff_add_eq_zero, ← intDegree_mul (inv_ne_zero hx) hx,
-      inv_mul_cancel₀ hx, intDegree_one]
+-- @[simp]
+-- lemma intDegree_inv (x : RatFunc F) : intDegree (x⁻¹) = - intDegree (x) := by
+--   by_cases hx : x = 0
+--   · simp [hx]
+--   · rw [eq_neg_iff_add_eq_zero, ← intDegree_mul (inv_ne_zero hx) hx,
+--       inv_mul_cancel₀ hx, intDegree_one]
 
 end RatFunc
 

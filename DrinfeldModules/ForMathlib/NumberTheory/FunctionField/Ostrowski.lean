@@ -375,12 +375,12 @@ section rationalFunction
 open RatFunc Valuation FunctionField
 
 /- Renamed. It can be PR'd to Mathlib.FieldTheory.RatFunc.Degree -/
-@[simp]
-lemma RatFunc.intDegree_inv {Fq : Type*} [Field Fq] {x : RatFunc Fq} (hx : x ≠ 0) :
-    intDegree (x⁻¹) = - intDegree (x) := by
-  rw [eq_neg_iff_add_eq_zero, ← intDegree_mul]
-  field_simp
-  all_goals simp only [ne_eq, inv_ne_zero hx, hx, not_false_eq_true]
+-- @[simp]
+-- lemma RatFunc.intDegree_inv {Fq : Type*} [Field Fq] {x : RatFunc Fq} (hx : x ≠ 0) :
+--     intDegree (x⁻¹) = - intDegree (x) := by
+--   rw [eq_neg_iff_add_eq_zero, ← intDegree_mul]
+--   field_simp
+--   all_goals simp only [ne_eq, inv_ne_zero hx, hx, not_false_eq_true]
 
 theorem RatFunc.inftyValuation_ne_adic {Fq : Type*} [Field Fq] [DecidableEq (RatFunc Fq)]
     (v : IsDedekindDomain.HeightOneSpectrum (Polynomial Fq)) :
