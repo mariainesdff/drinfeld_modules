@@ -30,40 +30,45 @@ Xavier : The following definition is simple but I can't prove
 example (x : A) : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
   rw [Algebra.adjoin_singleton_eq_range_aeval]
 
-/-
-TODO: PR this?
 
-Which on is better?
--/
-theorem Subalgebra.algebraMap_eq_val {S : Subalgebra R A} (s : S) :
-  algebraMap S A s = s.val := rfl
-
+-- See #27637
 @[simp]
-theorem Subalgebra.algebraMap_mk {S : Subalgebra R A} (a : A) (ha : a ∈ S) :
-  algebraMap S A (⟨a, ha⟩ : S) = a := rfl
--- by simp only [algebraMap_eq_val]
-
-@[simp]
-theorem Subalgebra.algebraMap_mk' {B : Type*} [CommRing B] [Algebra A B]
+theorem Subalgebra.algebraMap_apply_mk {B : Type*} [CommRing B] [Algebra A B]
     {S : Subalgebra R A} (a : A) (ha : a ∈ S) :
   algebraMap S B (⟨a, ha⟩ : S) = algebraMap A B a := rfl
 
+-- See #27637
+@[simp]
+theorem Subalgebra.mk_algebraMap_apply {B : Type*} [CommRing B] [Algebra A B]
+    {S : Subalgebra A B} (a : A) (ha : algebraMap A B a ∈ S) :
+  ⟨(algebraMap A B) a, ha⟩ = (algebraMap A S) a := rfl
+
+-- See #27637
+theorem Subalgebra.algebraMap_def {R A B : Type*} [CommSemiring R] [CommSemiring A] [Semiring B]
+    [Algebra R A] [Algebra A B] {S : Subalgebra R A} (a : S) :
+  algebraMap S B a = algebraMap A B a := rfl
+
+-- TODO: PR this and the following apply lemmas. (Needs #27637)
 open Function in
-def Equiv_range_aeval_adjoin_singleton  (x : A) :
+def Equiv_range_aeval_adjoin_singleton (x : A) :
   (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} where
     toFun a := ⟨a.val, by simp [adjoin_singleton_eq_range_aeval _ x]⟩
-    invFun a := ⟨a.val, by rw [← adjoin_singleton_eq_range_aeval _ x]; simp⟩
-    left_inv := by unfold LeftInverse; simp
-    right_inv := by unfold RightInverse LeftInverse; simp
+    invFun a := ⟨a.val, by simp [← adjoin_singleton_eq_range_aeval _ x]⟩
+    left_inv := by simp [LeftInverse]
+    right_inv := by simp [RightInverse, LeftInverse]
     map_mul' := by simp
     map_add' := by simp
-    commutes' r := by simp; rfl
+    commutes' r := by simp
 
 @[simp]
-theorem Equiv_range_aeval_adjoin_singleton_apply (x a : A)
-    {h : a ∈ (aeval (R := R) x).range} :
-    Equiv_range_aeval_adjoin_singleton x ⟨a, h⟩ =
-      ⟨a, by rwa [adjoin_singleton_eq_range_aeval]⟩ := rfl
+theorem Equiv_range_aeval_adjoin_singleton_apply (x a : A) {h : a ∈ (aeval (R := R) x).range} :
+    Equiv_range_aeval_adjoin_singleton x ⟨a, h⟩ = ⟨a, by rwa [adjoin_singleton_eq_range_aeval]⟩ :=
+  rfl
+
+@[simp]
+theorem Equiv_range_aeval_adjoin_singleton_apply' (x : A) {s : (aeval (R := R) x).range} :
+    Equiv_range_aeval_adjoin_singleton x s = ⟨s, by simp_all [adjoin_singleton_eq_range_aeval]⟩ :=
+  rfl
 
 end Algebra
 
@@ -72,33 +77,34 @@ open Polynomial.Bivariate Algebra
 
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
+-- See #27636
 abbrev aevalAeval (x y : A) : R[X][Y] →ₐ[R] A :=
-  ((aeval (R := A) x).restrictScalars R).comp
-  (letI := Polynomial.algebra; (aeval (R := R[X]) (C y)).restrictScalars R)
+  ((aeval x).restrictScalars R).comp
+    (letI := Polynomial.algebra; (aeval (R := R[X]) (C y)).restrictScalars R)
 
+-- See #27636
 theorem aevalAeval_eq_evalEval (x y : A) : ⇑(aevalAeval x y) = evalEval x y := by
   ext p; simp [aevalAeval, evalEval, aeval, eval, Algebra.ofId]
 
+-- See #27636
 def Bivariate.swap : R[X][Y] ≃ₐ[R] R[X][Y] := by
   apply AlgEquiv.ofAlgHom (aevalAeval (Y : R[X][Y]) (C X)) (aevalAeval (Y : R[X][Y]) (C X))
-  · unfold aevalAeval
-    ext n m <;> simp
-  · unfold aevalAeval
-    ext n m <;> simp
+    <;> (ext n m <;> simp)
 
-/-
-Now we should have that `aeval y x p.swap = aeval x y p`. -/
+-- See #27636
+/--
+Evaluating `swap p` at `x`, `y` is the same as evaluating `p` at `y` `x`. -/
 theorem Bivariate.aevalAeval_swap (x y : A) (p : R[X][Y]):
     aevalAeval x y (swap p) = aevalAeval y x p := by
   unfold swap aevalAeval at *
-  induction' p using Polynomial.induction_on' with p q hp hq
-  · aesop
-  · next n a =>
-      simp_all
-      induction' a using Polynomial.induction_on' with p q hp hq m b
-      · aesop (add norm add_mul)
-      · aesop
+  induction p using Polynomial.induction_on' with
+  | add => aesop
+  | monomial n a =>
+    simp_all
+    induction a using Polynomial.induction_on'
+      <;> aesop (add norm add_mul)
 
+-- See #27636
 attribute [local instance] Polynomial.algebra in
 theorem Bivariate.aveal_eq (x : A) (p : R[X][Y]) :
     aeval (C x) p = map (aeval x).toRingHom (swap p) := by
@@ -108,8 +114,7 @@ theorem Bivariate.aveal_eq (x : A) (p : R[X][Y]) :
   · next n a =>
       simp_all
       induction' a using Polynomial.induction_on' with p q hp hq m b
-      · aesop (add norm add_mul)
-      · aesop (add norm C_mul_X_pow_eq_monomial)
+        <;> aesop (add norm [add_mul, C_mul_X_pow_eq_monomial])
 
 abbrev Transcendental.EquivPolynomial_range_aeval (x : A) (hx : Transcendental R x) :
     R[X] ≃ₐ[R] (aeval (R := R) x).range := by
@@ -197,7 +202,8 @@ variable [IsScalarTower A B C] (a : B)
 
 open IntermediateField
 
-def RingHom.adjoin_algebraMap : A⟮a⟯ →+* A⟮(algebraMap B C) a⟯ :=
+-- Xavier: How should we PR this? (Is there a more general statement that would subsume this?)
+def RingHom.adjoin_algebraMap : A⟮a⟯ →+* A⟮((algebraMap B C) a)⟯ :=
   RingHom.codRestrict (((Algebra.ofId B C).restrictScalars A).comp (IntermediateField.val A⟮a⟯)) _
    (fun x ↦ by
     rw [show (algebraMap B C) a = (Algebra.ofId B C).restrictScalars A a by rfl,
@@ -220,26 +226,26 @@ open IntermediateField RatFunc
 variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K] [FunctionField Fq K]
 
 -- TODO: rename Transcendental to IsTranscendental.
--- TODO PR
+-- See #27823
 lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by
   rw [← RatFunc.algebraMap_X, transcendental_algebraMap_iff (algebraMap_injective Fq)]
   exact Polynomial.transcendental_X Fq
 
--- TODO PR
+-- See #27822
 @[simp]
 lemma RatFunc.algebraMap_monomial (n : ℕ) (a : Fq) :
     (algebraMap (Polynomial Fq) (RatFunc Fq)) ((Polynomial.monomial n) a) = C a * X ^ n := by
   simp [← Polynomial.C_mul_X_pow_eq_monomial]
 
--- TODO PR
+-- See #27822
 lemma RatFunc.algebraMap_eq_aeval_X_left (p : Polynomial Fq) :
     (algebraMap (Polynomial Fq) (RatFunc Fq)) p = (Polynomial.aeval (X : RatFunc Fq)) p := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp_all
-  | monomial n a => simp
+  induction p using Polynomial.induction_on' <;> simp_all
 
 -- TODO: rename the following lemmas.
-
+/- Xavier: Should this be proved with `functionField_iff` by proving that
+  `Fq⟮X⟯ ≃ (RatFunc Fq)` and that we get the necessary instances
+  (`Algebra Fq[X] Fq⟮X⟯` and `IsFractionRing Fq[X] Fq⟮X⟯`) from the morphism.-/
 lemma FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
   have : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq) := by
     let instFin : Module.Finite Fq⟮(X : RatFunc Fq)⟯ Fq⟮(X : RatFunc Fq)⟯ := Module.Finite.self _
@@ -267,6 +273,7 @@ theorem FiniteDimensional.adjoin_algebraMap_X :
   Module.Finite.of_restrictScalars_finite Fq⟮(X : RatFunc Fq)⟯ _ _
 
 -- We should not have this name and also Algebra.isAlgebraic.adjoin_X.
+-- maybe `Algebra.IsAlgebraic.adjoin_algebraMap_X`?
 theorem Algebra.IsAlgebraic.adjoin_X  :
     Algebra.IsAlgebraic (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
   letI := Algebra.isAlgebraic.adjoin_X (Fq := Fq) (K := K)
