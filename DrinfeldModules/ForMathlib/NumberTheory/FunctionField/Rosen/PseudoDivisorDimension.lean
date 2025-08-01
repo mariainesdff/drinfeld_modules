@@ -20,7 +20,7 @@ section Subring
 @[simp]
 theorem Subsemiring.mk_eq_zero {R : Type*} [Semiring R] {S : Subsemiring R} (r : R)
     (hr : r ∈ S) :
-  (⟨r, hr⟩ : S) = 0 ↔ r = 0 := by simp [← SetLike.coe_eq_coe]
+  (⟨r, hr⟩ : S) = 0 ↔ r = 0 := Subtype.ext_iff
 
 --@[simp]-- The simpNF linter complains about this
 theorem Subsemiring.val_zero_eq {R : Type*} [Semiring R] {S : Subsemiring R} (s : S) :
@@ -87,13 +87,12 @@ variable [Algebra Fq R] [IsScalarTower Fq R F]
 
 def _root_.Valuation.degree : ℕ := Module.finrank Fq (ResidueField R)
 
+/-X: I don't think this is needed-/
 theorem Valuation.IsNontrivial.exist_nontrivial_integer {Γ₀ : Type*}
     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀)
     [nt : v.IsNontrivial] : ∃ y : Fˣ, v y < 1 := by
-  obtain ⟨x, hx⟩ := Valuation.isNontrivial_iff_exists_unit.mp nt
-  rcases (Valuation.val_le_one_or_val_inv_lt_one v x) with h | h
-  · use x; order
-  · use x⁻¹; simp_all
+  obtain ⟨x, hx⟩ := Valuation.IsNontrivial.exists_lt_one (v := v)
+  refine ⟨(Units.mk0 x (by aesop) : Fˣ) , hx.2⟩
 
 open ValuationRing
 
@@ -127,8 +126,8 @@ open Ideal in
 theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R F)]
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1) : ∃ y : R,
     y ∈ IsLocalRing.maximalIdeal R ∧ Transcendental Fq y := by
-  obtain ⟨a, ha⟩ := Valuation.IsNontrivial.exist_nontrivial_integer (valuation R F)
-  obtain ha2 : a.val ∈ (valuation R F).integer := by rw [Valuation.mem_integer_iff]; order
+  obtain ⟨a, ha1, ha2⟩ := Valuation.IsNontrivial.exists_lt_one (v := valuation R F)
+  obtain ha2 : a ∈ (valuation R F).integer := by rw [Valuation.mem_integer_iff]; order
   obtain ⟨b, hb⟩ := (ValuationRing.mem_integer_iff _ _ _).mp ha2
   use b
   constructor
@@ -136,7 +135,9 @@ theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R 
     aesop
   · obtain ⟨val, property⟩ := b
     subst hb
-    apply Prime.IsTranscendental _ hv ⟨a, property⟩ (by rw [ne_eq, ← Subring.coe_eq_zero_iff]; simp)
+    simp_all only [ne_eq, ValuationSubring.algebraMap_apply, map_eq_zero]
+    apply Prime.IsTranscendental _ hv ⟨val, property⟩
+      (by simp [Subsemiring.mk_eq_zero _ property, ha1])
     rwa [← ValuationSubring.coe_mem_nonunits_iff, ValuationSubring.mem_nonunits_iff]
 
 section Algebra
@@ -252,6 +253,7 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
 
 section induction
 
+@[elab_as_elim]
 theorem Algebra.adjoin_singleton_induction {M : (Algebra.adjoin A {a}) → Prop}
     (x : Algebra.adjoin A {a}) (f : ∀ (p : A[X]),
     M (⟨aeval a p, aeval_mem_adjoin_singleton A a⟩ : Algebra.adjoin A {a})) :
@@ -515,7 +517,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     induction f x using Algebra.adjoin_singleton_induction with
     | f q =>
       simp
-      rw [Ideal.quotientMap_mk (H := by simp [yF, hIdealEq])]
+      erw [Ideal.quotientMap_mk (J := yF) (H := by simp [yF, hIdealEq])]
       simp only [RingHom.id_apply, Quotient_mk_comp_Equiv_adjoin_quotient_self]
       rw [show (Ideal.Quotient.mk (maximalIdeal ↥R)) ((aeval y) q)
         = (algebraMap (↥R) (↥R ⧸ maximalIdeal ↥R)) ((aeval y) q) by rfl]
