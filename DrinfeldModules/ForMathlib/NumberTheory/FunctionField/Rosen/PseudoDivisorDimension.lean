@@ -17,19 +17,11 @@ noncomputable section
 
 section Subring
 
+-- See #27826
 @[simp]
 theorem Subsemiring.mk_eq_zero {R : Type*} [Semiring R] {S : Subsemiring R} (r : R)
     (hr : r ∈ S) :
   (⟨r, hr⟩ : S) = 0 ↔ r = 0 := Subtype.ext_iff
-
---@[simp]-- The simpNF linter complains about this
-theorem Subsemiring.val_zero_eq {R : Type*} [Semiring R] {S : Subsemiring R} (s : S) :
-  S.subtype (s : S) = (0 : R) ↔ s = 0 := by simp
-
---NOTE that this is `Subring.coe_eq_zero_iff`.
-/- --@[simp] The simpNF linter complains about this
-theorem Subring.val_zero_eq {R : Type*} [Ring R] {S : Subring R} (s : S) :
-  S.subtype (s : S) = (0 : R) ↔ s = 0 := Subring.coe_eq_zero_iff S  -/
 
 end Subring
 
@@ -51,6 +43,7 @@ the `FunctionField` instance.
 Question : Is this ok to have as an instance? Does it create diamonds? -/
 instance : Algebra Fq F := ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq (RatFunc Fq))).toAlgebra
 
+-- Xavier: This is never used
 open RatFunc in
 def FunctionField.IntermediateField_RatFunc : IntermediateField Fq F where
     carrier := (Set.range (algebraMap (RatFunc Fq) F))
@@ -73,13 +66,6 @@ def FunctionField.IntermediateField_RatFunc : IntermediateField Fq F where
       use (w⁻¹)
       simp_all
 
-/-
-TODO :
-- [F : Fq(x)] is finite given by functionField_iff.
-- The valuation ring is constant across the equivalence class of a valuation.
-- So R would simply be v.
--/
-
 open Polynomial
 
 variable (R : ValuationSubring F)
@@ -87,7 +73,7 @@ variable [Algebra Fq R] [IsScalarTower Fq R F]
 
 def _root_.Valuation.degree : ℕ := Module.finrank Fq (ResidueField R)
 
-/-X: I don't think this is needed-/
+/- Xavier: I don't think this is needed (`Valuation.IsNontrivial.exists_lt_one` is enough.)-/
 theorem Valuation.IsNontrivial.exist_nontrivial_integer {Γ₀ : Type*}
     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀)
     [nt : v.IsNontrivial] : ∃ y : Fˣ, v y < 1 := by
@@ -162,11 +148,13 @@ def RingHom.ofAlgebra.adjoin_algebraMap :
 theorem RingHom.ofAlgebra.adjoin_algebraMap_apply (x : Algebra.adjoin A {a}) :
     (RingHom.ofAlgebra.adjoin_algebraMap a x (C := C) : C) = algebraMap B C x := rfl
 
+-- See #27828
 theorem Algebra.adjoin_mem_exists_aeval (b : B) (h : b ∈ Algebra.adjoin A {a}) :
     ∃ p : A[X], aeval a p = b := by
   rw [Algebra.adjoin_singleton_eq_range_aeval] at h
   simp_all
 
+-- See #27828
 theorem Algebra.adjoin_mem_exists_aeval' (b : Algebra.adjoin A {a}) :
     ∃ p : A[X], aeval a p = b := by
   have : (b : B) ∈ Algebra.adjoin A {a} := by simp
@@ -182,6 +170,8 @@ theorem RingHom.ofAlgebra.adjoin_algebraMap_surjective :
   use ⟨p.aeval a, by exact aeval_mem_adjoin_singleton A a⟩
   aesop (add safe ((aeval_algebraMap_apply C a p).symm))
 
+/-  Xavier: Similar to the `IntermediateField` case. Does this instance make sense or should
+    it be create by something more general. -/
 instance instAlgebraAdjoin_algebraMap :
     Algebra (Algebra.adjoin A {a}) (Algebra.adjoin A {(algebraMap B C) a}) :=
   RingHom.toAlgebra (RingHom.ofAlgebra.adjoin_algebraMap a)
@@ -248,9 +238,14 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
   unfold Equiv_adjoin_quotient_self
   simp only [(RingEquiv.trans_apply), AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.coe_ringEquiv,
     adjoinTranscendentalquotientSpanXAlgEquiv_apply, quotientSpanXAlgEquiv_mk]
-  -- Update: It is now fast with both lemmas but only with `rw`! `simp` is still very slow.
+  -- Update: It is now fast with both lemmas but only with `rw`!
+  /- Update2: In Oxford we figured out this is due to the fact that the DiscTree key that
+    `simp` creates is different for `(name)` vs `name` as one is an `Expr` and the other
+    is an identifier. However, I don't know why the key that comes from the identifier
+    creates such a slowdown.-/
   -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
 
+-- See #27828
 section induction
 
 @[elab_as_elim]
