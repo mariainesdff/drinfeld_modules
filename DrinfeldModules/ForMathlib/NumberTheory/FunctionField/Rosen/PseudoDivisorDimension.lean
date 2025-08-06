@@ -44,7 +44,8 @@ Question : Is this ok to have as an instance? Does it create diamonds? -/
 instance : Algebra Fq F := ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq (RatFunc Fq))).toAlgebra
 
 -- Xavier: This is never used
-open RatFunc in
+-- MI: In that case, I think it is safe to delete it.
+/- open RatFunc in
 def FunctionField.IntermediateField_RatFunc : IntermediateField Fq F where
     carrier := (Set.range (algebraMap (RatFunc Fq) F))
     mul_mem' ha hb := by
@@ -64,7 +65,7 @@ def FunctionField.IntermediateField_RatFunc : IntermediateField Fq F where
       simp_all
       intro w
       use (w⁻¹)
-      simp_all
+      simp_all -/
 
 open Polynomial
 
@@ -73,12 +74,14 @@ variable [Algebra Fq R] [IsScalarTower Fq R F]
 
 def _root_.Valuation.degree : ℕ := Module.finrank Fq (ResidueField R)
 
-/- Xavier: I don't think this is needed (`Valuation.IsNontrivial.exists_lt_one` is enough.)-/
-theorem Valuation.IsNontrivial.exist_nontrivial_integer {Γ₀ : Type*}
+/- Xavier: I don't think this is needed (`Valuation.IsNontrivial.exists_lt_one` is enough.)
+  MI: I renamed this. It is equivalent to `Valuation.IsNontrivial.exists_lt_one ` (for fields),
+  but perhaps this version is sometimes useful. -/
+theorem Valuation.IsNontrivial.exists_unit_valuation_lt_one {Γ₀ : Type*}
     [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀)
     [nt : v.IsNontrivial] : ∃ y : Fˣ, v y < 1 := by
   obtain ⟨x, hx⟩ := Valuation.IsNontrivial.exists_lt_one (v := v)
-  refine ⟨(Units.mk0 x (by aesop) : Fˣ) , hx.2⟩
+  exact ⟨(Units.mk0 x (by aesop) : Fˣ) , hx.2⟩
 
 open ValuationRing
 
