@@ -1,9 +1,6 @@
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Valuation.Discrete.Basic
-import Mathlib.Algebra.GroupWithZero.Int
-
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -72,11 +69,13 @@ variable (Fq : Type*) [Field Fq]
 -- TODO: remove `inftyValuation_apply` from the simp set, and make
 -- `inftyValuation.X`, `inftyValuation.C` stop using `inftyValuationDef`.
 
+-- [Mathlib.NumberTheory.FunctionField] (?)
 lemma inftyValuation.X_zpow (m : ℤ) : inftyValuation Fq (RatFunc.X^m) = ↑(ofAdd m) := by
   have : ((ofAdd (1 : ℤ)) ^ m : Multiplicative ℤ) = (WithZero.exp (1 : ℤ))^ m := rfl
   rw [map_zpow₀, inftyValuation_apply, inftyValuation.X, ← WithZero.coe_zpow, this,
     ← exp_zsmul, Int.zsmul_eq_mul, mul_one, exp]
 
+-- [Mathlib.NumberTheory.FunctionField]
 theorem inftyValuation.X_inv :
     inftyValuation Fq (1/RatFunc.X) = Multiplicative.ofAdd (-(1 : ℤ)) := by
   rw [one_div, ← zpow_neg_one, inftyValuation.X_zpow]
@@ -86,15 +85,12 @@ end FunctionField
 variable {Fq Γ : Type*} [Field Fq] [LinearOrderedCommGroupWithZero Γ]
   {v : Valuation (RatFunc Fq) Γ}
 
-section Infinity
-
 namespace RatFunc
+
+section Infinity
 
 open FunctionField Polynomial Valuation
 
-/-
-Note to eliminate the rfl PR to use algMap in Mathlib for
-`valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X`. -/
 theorem valuation_eq_valuation_X_zpow_intDegree_of_one_lt_valuation_X {f : RatFunc Fq}
     (h : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq (RatFunc Fq) a) = 1)
     (hlt : 1 < v X) (hf : f ≠ 0) : v f = v RatFunc.X ^ (f.intDegree) := by
@@ -107,38 +103,29 @@ theorem valuation_eq_valuation_X_zpow_intDegree_of_one_lt_valuation_X {f : RatFu
     rw_mod_cast [zpow_add₀ (by aesop),
       ← valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X _ h hlt hf,
       zpow_neg, ← valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X _ h hlt hne0]
-    rfl
+    rw [RatFunc.coe_polynomial_eq_algebraMap, RatFunc.coe_polynomial_eq_algebraMap]
 
-theorem valuation_isEquiv_inftyValuation_of_one_lt_valuation_X /- [DecidableEq (RatFunc Fq)] -/
+theorem valuation_isEquiv_inftyValuation_of_one_lt_valuation_X
     (h : ∀ a : Fq, a ≠ 0 → v (C a) = 1) (hlt : 1 < v X) : v.IsEquiv (inftyValuation Fq) := by
   rw [isEquiv_iff_val_lt_one]
   intro f
   by_cases hf : f = 0
-  · simp_all [-inftyValuation_apply] --[map_zero]
+  · simp_all [-inftyValuation_apply]
   · have hlt' : 1 < inftyValuation Fq X := by simp [← ofAdd_zero]
     rw [valuation_eq_valuation_X_zpow_intDegree_of_one_lt_valuation_X h hlt hf,
       valuation_eq_valuation_X_zpow_intDegree_of_one_lt_valuation_X
         (fun _ ha ↦ by simp [inftyValuation.C _ ha]) hlt' hf,
       ← not_iff_not, not_lt, not_lt, one_le_zpow_iff_right₀ hlt, one_le_zpow_iff_right₀ hlt']
 
-end RatFunc
-
 end Infinity
-
-
 
 open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum Multiplicative Set
 
-
-
-section polynomial
+open RatFunc Valuation FunctionField
 
 open Polynomial Valuation WithZero
 
-section LinearOrderedCommGroupWithZero
-
--- TODO: rename
-theorem regular_nontrivial_nonempty [v.IsNontrivial]
+theorem setOf_polynomial_valuation_lt_one_and_ne_zero_nonempty [v.IsNontrivial]
     (h : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq (RatFunc Fq) a) = 1) (hle : v RatFunc.X ≤ 1) :
     {p : Fq[X] | v p < 1 ∧ p ≠ 0}.Nonempty := by
   obtain ⟨w , h0, h1⟩ := IsNontrivial.exists_lt_one (v := v)
@@ -153,107 +140,106 @@ theorem regular_nontrivial_nonempty [v.IsNontrivial]
     exact fun r hr hr0 ↦ ⟨r, lt_iff_le_and_ne.mpr
       ⟨Polynomial.valuation_le_one_of_valuation_X_le_one _ h hle r, hr⟩, hr0⟩
 
-/- TODO: optimize proof. -/
-theorem Polynomial.irreducible_min_of_lt (hne : {p : Fq[X] | v p < 1 ∧ p ≠ 0}.Nonempty)
-    (hpos : v RatFunc.X ≤ 1) (h : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq (RatFunc Fq) a) = 1) :
+private lemma one_le_valuation_factor (hne : {p : Fq[X] | v p < 1 ∧ p ≠ 0}.Nonempty) {a b : Fq[X]}
+    (hab : v ↑(a * b) < 1 ∧ a ≠ 0 ∧ b ≠ 0) (hπᵥ : (WellFounded.min degree_lt_wf _ hne) = a * b)
+    (hb : ¬IsUnit b) : 1 ≤ v ↑a := by
+  set πᵥ := (WellFounded.min degree_lt_wf _ hne)
+  have hda : a.degree < πᵥ.degree := by
+    obtain hbpos := degree_pos_of_ne_zero_of_nonunit hab.2.2 hb
+    simp_rw [hπᵥ, degree_mul, degree_eq_natDegree hab.2.1, degree_eq_natDegree hab.2.2] at hbpos ⊢
+    norm_cast
+    simpa using hbpos
+  obtain hlea := imp_not_comm.mp (WellFounded.not_lt_min degree_lt_wf _ hne) hda
+  simp_all only [ne_eq, mem_setOf_eq, not_and, not_not, degree_mul, imp_false, not_lt]
+
+theorem irreducible_min_polynomial_valuation_lt_one_and_ne_zero
+    (hne : {p : Fq[X] | v p < 1 ∧ p ≠ 0}.Nonempty)
+    (hle : v RatFunc.X ≤ 1) (h : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq (RatFunc Fq) a) = 1) :
     Irreducible (WellFounded.min degree_lt_wf {p : Fq[X] | v p < 1 ∧ p ≠ 0} hne) := by
-  let π := (WellFounded.min degree_lt_wf _ hne)
-  obtain hπ := WellFounded.min_mem degree_lt_wf _ hne
-  simp only [ne_eq, mem_setOf_eq] at hπ
-  replace hπ : v π < 1 ∧ π ≠ 0 := hπ
+  set πᵥ := (WellFounded.min degree_lt_wf _ hne)
+  have hπᵥ : v πᵥ < 1 ∧ πᵥ ≠ 0 := WellFounded.min_mem degree_lt_wf _ hne
   rw [irreducible_iff]
   constructor
-  · rw [isUnit_iff]
-    push_neg
-    intro a hua ha
-    specialize h a (IsUnit.ne_zero hua)
-    suffices v π = v ((algebraMap Fq (RatFunc Fq)) a) by
-      absurd hπ.1
-      simp only [this, h, lt_self_iff_false, not_false_eq_true]
-    rw [RatFunc.coePolynomial, RatFunc.algebraMap_eq_C, ← RatFunc.algebraMap_comp_C,
-      RingHom.coe_comp, Function.comp_apply, ha]
-  by_contra!
-  rcases this with ⟨a, b, hab, hua, hub⟩
-  replace hab : π = a * b := hab
-  rw [hab, mul_ne_zero_iff] at hπ
-  suffices v a = 1 ∧ v b = 1 by
-    simp_all [RatFunc.coePolynomial]
-  refine ⟨antisymm (Polynomial.valuation_le_one_of_valuation_X_le_one _ h hpos _) ?_,
-    antisymm (Polynomial.valuation_le_one_of_valuation_X_le_one _ h hpos _) ?_⟩
-  -- Is there a better way to do this? I would like to exploit the symmetry of the two goals.
-  swap; swap_var a b; swap_var hua hub
-  simp only [And.comm (a := b ≠ 0)] at hπ hab
-  all_goals
-    { have hda : a.degree < π.degree := by
-        obtain hbpos := degree_pos_of_ne_zero_of_nonunit hπ.2.2 hub
-        simp_rw [hab, degree_mul, degree_eq_natDegree hπ.2.1, degree_eq_natDegree hπ.2.2] at hbpos ⊢
-        norm_cast
-        simpa using hbpos
-      obtain hlea := imp_not_comm.mp (WellFounded.not_lt_min degree_lt_wf _ hne) hda
-      simp_all only [ne_eq, mem_setOf_eq, not_and, not_not, degree_mul, imp_false, not_lt]
-    }
+  · simp only [Polynomial.isUnit_iff, isUnit_iff_ne_zero, ne_eq, not_exists, not_and]
+    intro a ha0 ha
+    absurd hπᵥ.1
+    rw [RatFunc.coePolynomial, ← ha, algebraMap_C, ← RatFunc.algebraMap_eq_C, h a ha0]
+    exact lt_irrefl 1
+  · by_contra!
+    obtain ⟨a, b, hab, hua, hub⟩ := this
+    rw [hab, mul_ne_zero_iff] at hπᵥ
+    suffices v a = 1 ∧ v b = 1 by simp_all [RatFunc.coePolynomial]
+    refine ⟨antisymm (Polynomial.valuation_le_one_of_valuation_X_le_one _ h hle _)
+        (one_le_valuation_factor hne hπᵥ hab hub),
+      antisymm (Polynomial.valuation_le_one_of_valuation_X_le_one _ h hle _) ?_⟩
+    simp only [mul_comm a b, And.comm (a := a ≠ 0)] at hπᵥ hab
+    exact one_le_valuation_factor hne hπᵥ hab hua
 
-end LinearOrderedCommGroupWithZero
-
-section Integers
+section valuation_X_le_one
 
 variable (hle : v RatFunc.X ≤ 1) (h : ∀ (a : Fq), a ≠ 0 → v ((algebraMap Fq (RatFunc Fq)) a) = 1)
    [v.IsNontrivial]
 
-local notation "π" => (WellFounded.min degree_lt_wf _ (regular_nontrivial_nonempty h hle))
+/-- uniformizingPolynomial -/
+local notation "πᵥ" =>
+  WellFounded.min degree_lt_wf _ (setOf_polynomial_valuation_lt_one_and_ne_zero_nonempty h hle)
 
-lemma pi_ne_zero : ¬ π = 0 := by
-  obtain hπ := WellFounded.min_mem degree_lt_wf _ ((regular_nontrivial_nonempty h hle))
+lemma uniformizingPolynomial_ne_zero : ¬ πᵥ = 0 := by
+  obtain hπᵥ := WellFounded.min_mem degree_lt_wf _
+    ((setOf_polynomial_valuation_lt_one_and_ne_zero_nonempty h hle))
   simp_all only [coe_polynomial_eq_algebraMap, ne_eq, mem_setOf_eq, not_false_eq_true]
 
 open Ideal in
-def OstrowskiFT_primeDef : HeightOneSpectrum Fq[X] where
-  asIdeal := Submodule.span Fq[X] {π}
+def heightOneSpectrumOfUniformizingPolynomial : HeightOneSpectrum Fq[X] where
+  asIdeal := Submodule.span Fq[X] {πᵥ}
   isPrime := IsMaximal.isPrime (PrincipalIdealRing.isMaximal_of_irreducible
-    (irreducible_min_of_lt (regular_nontrivial_nonempty h hle) hle h))
-  ne_bot := by simp; exact pi_ne_zero hle h
+    (irreducible_min_polynomial_valuation_lt_one_and_ne_zero
+      (setOf_polynomial_valuation_lt_one_and_ne_zero_nonempty h hle) hle h))
+  ne_bot := by simp; exact uniformizingPolynomial_ne_zero hle h
 
-local notation "vₚ" => (OstrowskiFT_primeDef hle h)
+local notation "Pᵥ" => RatFunc.heightOneSpectrumOfUniformizingPolynomial hle h
 
 section Associates
 
 open EuclideanDomain in
-theorem valuation_case_le_1_eq_π_pow  (p : Fq[X]) (hp : p ≠ 0) :
-    v (algebraMap Fq[X] (RatFunc Fq) p) = v (π ^ ((Associates.mk (vₚ).asIdeal).count
+theorem valuation_case_le_1_eq_πᵥ_pow  (p : Fq[X]) (hp : p ≠ 0) :
+    v (algebraMap Fq[X] (RatFunc Fq) p) = v (πᵥ ^ ((Associates.mk (Pᵥ).asIdeal).count
       (Associates.mk (Ideal.span {p})).factors)) := by
   obtain ⟨k, q, hnq, heq⟩ := WfDvdMonoid.max_power_factor hp
-    (irreducible_min_of_lt _ hle h)
-  obtain hπ := WellFounded.min_mem degree_lt_wf _ (regular_nontrivial_nonempty h hle)
-  simp only [ne_eq, mem_setOf_eq] at hπ
+    (irreducible_min_polynomial_valuation_lt_one_and_ne_zero _ hle h)
+  obtain hπᵥ := WellFounded.min_mem degree_lt_wf _
+    (setOf_polynomial_valuation_lt_one_and_ne_zero_nonempty h hle)
+  simp only [ne_eq, mem_setOf_eq] at hπᵥ
   nth_rw 1 [heq]
   simp only [ne_eq, _root_.map_mul, _root_.map_pow]
   suffices v ((algebraMap Fq[X] (RatFunc Fq)) q) = 1 by
     simp only [this, mul_one]
     congr
-    exact (Ideal.count_associates_eq
-      (irreducible_iff_prime.mp (irreducible_min_of_lt _ hle h)) hnq heq).symm
-  rw [← mod_add_div q π, _root_.map_add]
+    exact (Ideal.count_associates_eq (irreducible_iff_prime.mp
+      (irreducible_min_polynomial_valuation_lt_one_and_ne_zero _ hle h)) hnq heq).symm
+  rw [← mod_add_div q πᵥ, _root_.map_add]
   rw [← mod_eq_zero] at hnq
-  suffices v ((algebraMap Fq[X] (RatFunc Fq)) (q % π)) = 1 ∧
-    v ((algebraMap Fq[X] (RatFunc Fq)) (π * (q / π))) < 1 by
+  suffices v ((algebraMap Fq[X] (RatFunc Fq)) (q % πᵥ)) = 1 ∧
+    v ((algebraMap Fq[X] (RatFunc Fq)) (πᵥ * (q / πᵥ))) < 1 by
       nth_rw 4 [← this.1]; nth_rw 5 [← this.1] at this
       apply Valuation.map_add_eq_of_lt_left _ this.2
   constructor
-  · obtain hnπ := imp_not_comm.mp (WellFounded.not_lt_min degree_lt_wf _
-      (regular_nontrivial_nonempty h hle)) (EuclideanDomain.remainder_lt q (hπ.2))
-    simp only [ne_eq, mem_setOf_eq, not_and_or, not_not] at hnπ
-    rcases hnπ with hnπ | hnπ
-    · simp_rw [not_lt] at hnπ
-      exact antisymm (Polynomial.valuation_le_one_of_valuation_X_le_one _ h hle _) hnπ
+  · obtain hnπᵥ := imp_not_comm.mp (WellFounded.not_lt_min degree_lt_wf _
+      (setOf_polynomial_valuation_lt_one_and_ne_zero_nonempty h hle))
+        (EuclideanDomain.remainder_lt q (hπᵥ.2))
+    simp only [ne_eq, mem_setOf_eq, not_and_or, not_not] at hnπᵥ
+    rcases hnπᵥ with hnπᵥ | hnπᵥ
+    · simp_rw [not_lt] at hnπᵥ
+      exact antisymm (Polynomial.valuation_le_one_of_valuation_X_le_one _ h hle _) hnπᵥ
     contradiction
   simp_rw [_root_.map_mul]; nth_rw 3 [← one_mul 1]; rw [mul_comm]
   exact mul_lt_mul_of_le_of_lt_of_nonneg_of_pos
-    (Polynomial.valuation_le_one_of_valuation_X_le_one _ h hle _) hπ.1 zero_le' zero_lt_one
+    (Polynomial.valuation_le_one_of_valuation_X_le_one _ h hle _) hπᵥ.1 zero_le' zero_lt_one
 
 -- Done up to some cleaning
 /- The `generalize` can be removed; they are only there to make the proof state readable. -/
-theorem π_isUniformizer [vDisc : IsRankOneDiscrete v] : v.IsUniformizer (↑π) := by
-  --set pi := π
+theorem uniformizingPolynomial_isUniformizer [vDisc : IsRankOneDiscrete v] :
+    v.IsUniformizer (↑πᵥ) := by
   simp only [IsUniformizer]
   obtain ⟨x, hx⟩ := exists_isUniformizer_of_isCyclic_of_nontrivial v
   set y := (x : RatFunc Fq) with hy
@@ -266,34 +252,35 @@ theorem π_isUniformizer [vDisc : IsRankOneDiscrete v] : v.IsUniformizer (↑π)
       simp only [hp0, map_zero, zero_div] at hx
       exact (Valuation.IsUniformizer.ne_zero hx) rfl
     simp only [IsUniformizer, map_div₀] at hx
-    rw [valuation_case_le_1_eq_π_pow hle h p hp,
-    valuation_case_le_1_eq_π_pow hle h q hne0] at hx
-    generalize hn : (Associates.mk (OstrowskiFT_primeDef hle h).asIdeal).count
+    rw [valuation_case_le_1_eq_πᵥ_pow hle h p hp,
+    valuation_case_le_1_eq_πᵥ_pow hle h q hne0] at hx
+    generalize hn : (Associates.mk (Pᵥ).asIdeal).count
       (Associates.mk (Ideal.span {p})).factors = n
-    generalize hm : (Associates.mk (OstrowskiFT_primeDef hle h).asIdeal).count
+    generalize hm : (Associates.mk (Pᵥ).asIdeal).count
       (Associates.mk (Ideal.span {q})).factors = m
     simp_all only [ne_eq, Submodule.zero_eq_bot, Ideal.span_singleton_eq_bot, not_false_eq_true,
       Associates.factors_mk, _root_.map_pow]
     clear hn hm -- readability
-    have hpi0 : v ↑π ≠ 0 := by
+    have hpi0 : v ↑πᵥ ≠ 0 := by
       simp only [ne_eq, map_eq_zero]
-      change ¬ algebraMap Fq[X] (RatFunc Fq) π = 0
-      simpa using pi_ne_zero hle h
+      change ¬ algebraMap Fq[X] (RatFunc Fq) πᵥ = 0
+      simpa using uniformizingPolynomial_ne_zero hle h
     simp only [← zpow_natCast_sub_natCast₀ hpi0,
       ← IsRankOneDiscrete.valueGroup_genLTOne_eq_generator] at hx ⊢
     set pi' : Γˣ := Units.mk0 _ hpi0
-    have : v ↑π = pi' := by
+    have : v ↑πᵥ = pi' := by
       rw [Units.val_mk0]
     simp only [this, ← Units.val_zpow_eq_zpow_val, Units.val_inj] at hx ⊢
     apply LinearOrderedCommGroup.Subgroup.genLTOne_unique
     · rw  [← Units.val_lt_val, ← this, Units.val_one]
-      exact (WellFounded.min_mem degree_lt_wf _ (regular_nontrivial_nonempty h hle)).1
+      exact (WellFounded.min_mem degree_lt_wf _
+        (setOf_polynomial_valuation_lt_one_and_ne_zero_nonempty h hle)).1
     · apply le_antisymm
       · intro g hg
         apply MonoidWithZeroHom.mem_valueGroup
         simp only [Subgroup.mem_zpowers_iff] at hg
         obtain ⟨k, hk⟩ := hg
-        use ↑π ^ k
+        use ↑πᵥ ^ k
         simp only [map_zpow₀, this, ← Units.val_zpow_eq_zpow_val, hk]
       · have h' : Subgroup.zpowers (pi' ^ ((n : ℤ) - ↑m)) = MonoidWithZeroHom.valueGroup v := by
           rw [hx]
@@ -301,7 +288,7 @@ theorem π_isUniformizer [vDisc : IsRankOneDiscrete v] : v.IsUniformizer (↑π)
         exact h' ▸ Subgroup.zpowers_le_of_mem (Subgroup.zpow_mem_zpowers pi' ((n : ℤ) - m))
 
 theorem Polynomial.OstrowskiFT_prime [IsRankOneDiscrete v] :
-    v.IsEquiv ((OstrowskiFT_primeDef hle h).valuation (RatFunc Fq)) := by
+    v.IsEquiv ((Pᵥ).valuation (RatFunc Fq)) := by
   rw [isEquiv_iff_val_le_one]
   intro f
   by_cases hf0 : f = 0
@@ -310,18 +297,17 @@ theorem Polynomial.OstrowskiFT_prime [IsRankOneDiscrete v] :
     | f p q hne0 =>
       have hp0 : p ≠ 0 := by simp_all
       have hq0 : q ≠ 0 := by simp_all
-      set pi := π with hpi_def
-      have hpi : v.IsUniformizer (pi : RatFunc Fq) := π_isUniformizer hle h
+      set pi := πᵥ with hpi_def
+      have hpi : v.IsUniformizer (pi : RatFunc Fq) := uniformizingPolynomial_isUniformizer hle h
       simp only [map_div₀, valuation_of_algebraMap, intValuation_def, ofAdd_neg, coe_inv,
         if_neg hp0, if_neg hq0, div_inv_eq_mul]
-      rw [valuation_case_le_1_eq_π_pow hle h p hp0, valuation_case_le_1_eq_π_pow hle h q hq0]
+      rw [valuation_case_le_1_eq_πᵥ_pow hle h p hp0, valuation_case_le_1_eq_πᵥ_pow hle h q hq0]
       simp_all [div_le_one₀, inv_mul_le_one₀,
         (pow_le_pow_iff_right_of_lt_one₀ (by simp_all) (IsRankOneDiscrete.generator_lt_one v))]
 
 end Associates
 
-open RatFunc Valuation FunctionField
-namespace RatFunc
+end valuation_X_le_one
 
 theorem adicValuation_not_isEquiv_infty_valuation (p : IsDedekindDomain.HeightOneSpectrum Fq[X]) :
     ¬ (p.valuation (RatFunc Fq)).IsEquiv (inftyValuation Fq) := by
@@ -347,7 +333,7 @@ variable [IsRankOneDiscrete v]
 theorem valuation_isEquiv_adic_of_valuation_X_le_one (hle : v X ≤ 1)
     (h : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq (RatFunc Fq) a) = 1) :
     ∃ (u : HeightOneSpectrum Fq[X]), v.IsEquiv (u.valuation _) := by
-  classical exact ⟨(OstrowskiFT_primeDef hle h), Polynomial.OstrowskiFT_prime hle h⟩
+  classical exact ⟨RatFunc.heightOneSpectrumOfUniformizingPolynomial hle h, Polynomial.OstrowskiFT_prime hle h⟩
 
 theorem valuation_isEquiv_infty_or_adic
     (h : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq (RatFunc Fq) a) = 1) :
@@ -394,9 +380,6 @@ end Fintype
 end Discrete
 
 end RatFunc
-
-end Integers
-
 
 -- In #27624
 -- theorem pow_le_pow_iff_right_of_lt_one₀ {M₀ : Type*} [MonoidWithZero M₀]
