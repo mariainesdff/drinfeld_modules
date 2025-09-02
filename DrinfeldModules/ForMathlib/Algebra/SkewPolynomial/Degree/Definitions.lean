@@ -53,7 +53,7 @@ instance : WellFoundedRelation (SkewPolynomial R) :=
 
 /-- `natDegree p` forces `degree p` to ℕ, by defining `natDegree 0 = 0`. -/
 def natDegree (p : SkewPolynomial R) : ℕ :=
-  (degree p).unbot' 0
+  (degree p).unbotD 0
 
 /-- `leadingCoeff p` gives the coefficient of the highest power of `X` in `p`-/
 def leadingCoeff (p : SkewPolynomial R) : R :=
@@ -119,7 +119,7 @@ theorem degree_ne_of_natDegree_ne {n : ℕ} : p.natDegree ≠ n → degree p ≠
 
 @[simp]
 theorem degree_le_natDegree : degree p ≤ natDegree p :=
-  WithBot.giUnbot'Bot.gc.le_u_l _
+  WithBot.giUnbotDBot.gc.le_u_l _
 
 theorem natDegree_eq_of_degree_eq [Semiring S] {q : SkewPolynomial S} (h : degree p = degree q) :
     natDegree p = natDegree q := by unfold natDegree; rw [h]
@@ -139,16 +139,16 @@ theorem degree_le_degree (h : coeff q (natDegree p) ≠ 0) : degree p ≤ degree
     exact le_degree_of_ne_zero h
 
 theorem natDegree_le_iff_degree_le {n : ℕ} : natDegree p ≤ n ↔ degree p ≤ n :=
-  WithBot.unbot'_le_iff (fun _ ↦ bot_le)
+  WithBot.unbotD_le_iff (fun _ ↦ bot_le)
 
 theorem natDegree_lt_iff_degree_lt (hp : p ≠ 0) : p.natDegree < n ↔ p.degree < ↑n :=
-  WithBot.unbot'_lt_iff (absurd · (degree_eq_bot.not.mpr hp))
+  WithBot.unbotD_lt_iff (absurd · (degree_eq_bot.not.mpr hp))
 
 alias ⟨degree_le_of_natDegree_le, natDegree_le_of_degree_le⟩ := natDegree_le_iff_degree_le
 
 theorem natDegree_le_natDegree [Semiring S] {q : SkewPolynomial S} (hpq : p.degree ≤ q.degree) :
     p.natDegree ≤ q.natDegree :=
-  WithBot.giUnbot'Bot.gc.monotone_l hpq
+  WithBot.giUnbotDBot.gc.monotone_l hpq
 
 /-X: This is needed because we currently have `C` as a mul hom. Do we want to generalise?-/
 variable [MulSemiringAction (Multiplicative ℕ) R]
@@ -394,7 +394,7 @@ theorem natDegree_C_mul_X_pow_le (a : R) (n : ℕ) : natDegree (C a * X ^ n) ≤
 
 
 theorem degree_erase_le (p : SkewPolynomial R) (n : ℕ) : degree (p.erase n) ≤ degree p := by
-  simp only [erase, degree, coeff, support]
+  simp only [erase, degree, support]
   apply sup_mono
   rw [SkewMonoidAlgebra.support_erase]
   apply Finset.erase_subset
@@ -402,7 +402,7 @@ theorem degree_erase_le (p : SkewPolynomial R) (n : ℕ) : degree (p.erase n) �
 theorem degree_erase_lt (hp : p ≠ 0) : degree (p.erase (natDegree p)) < degree p := by
   apply lt_of_le_of_ne (degree_erase_le _ _)
   rw [degree_eq_natDegree hp, degree, support_erase]
-  exact fun h => not_mem_erase _ _ (mem_of_max h)
+  exact fun h => notMem_erase _ _ (mem_of_max h)
 
 theorem degree_update_le (p : SkewPolynomial R) (n : ℕ) (a : R) :
     degree (p.update n a) ≤ max (degree p) n := by
@@ -426,7 +426,7 @@ theorem degree_sum_le (s : Finset ι) (f : ι → SkewPolynomial R) :
 theorem degree_mul_le (p q : SkewPolynomial R) : degree (p * q) ≤ degree p + degree q := by
   rw [degree, support]
   apply le_trans (max_mono (SkewMonoidAlgebra.support_mul p q)) _
-  simp_all only [max_eq_sup_coe, sup_mul_le, max_le_iff, Multiplicative.forall]
+  simp_all only [max_eq_sup_coe, sup_mul_le, Multiplicative.forall]
   intro n hn m hm
   simp only [← ofAdd_add]
   rw [show (WithBot.some (Multiplicative.ofAdd (n + m))) ≤

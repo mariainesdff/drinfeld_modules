@@ -3,9 +3,9 @@ Copyright (c) 2024 María Inés de Frutos Fernández. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic2
+import Mathlib.Algebra.SkewMonoidAlgebra.Basic
 import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Algebra.Algebra.Equiv
 /-!
 # Lemmas about different kinds of "lifts" to `SkewMonoidAlgebra`.
 -/
@@ -50,7 +50,7 @@ theorem coe_algebraMap {A : Type*} [Semiring A] [Algebra k A] [MulSemiringAction
 
 theorem single_eq_algebraMap_mul_of (a : G) (b : k) [MulSemiringAction G k] [SMulCommClass G k k] :
     single a b = (@algebraMap k (SkewMonoidAlgebra k G) _ _ _) b * of k G a := by
-  simp [coe_algebraMap, Algebra.id.map_eq_id, comp_apply, of_apply, single_mul_single, one_mul,
+  simp [coe_algebraMap, comp_apply, of_apply, single_mul_single, one_mul,
     smul_one, mul_one]
 
 theorem single_algebraMap_eq_algebraMap_mul_of {A : Type*} [Semiring A] [Algebra k A] (a : G)

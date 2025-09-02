@@ -38,13 +38,13 @@ open UniqueFactorizationMonoid
 
 --In PR #24036
 
-@[simps]
-def IsDedekindDomain.HeightOneSpectrum.ofPrime
-    (p : Ideal R) (hp : Prime p) :
-    HeightOneSpectrum R where
-  asIdeal := p
-  isPrime := Ideal.isPrime_of_prime hp
-  ne_bot := hp.ne_zero
+-- @[simps]
+-- def IsDedekindDomain.HeightOneSpectrum.ofPrime
+--     (p : Ideal R) (hp : Prime p) :
+--     HeightOneSpectrum R where
+--   asIdeal := p
+--   isPrime := Ideal.isPrime_of_prime hp
+--   ne_bot := hp.ne_zero
 
 
 open Polynomial Ideal in
@@ -61,12 +61,12 @@ def IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element [DecompositionMonoi
 This is the suggested version from Zulip but the @[simps] lemma is not as nice?
 What is better, add the lemma manually or use the other def?
 -/
-@[simps!]
-def IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element' [DecompositionMonoid R]
-    {p : R} (hp : Irreducible p) : IsDedekindDomain.HeightOneSpectrum R :=
-  .ofPrime (.span {p}) (by simpa using hp.prime)
+-- @[simps!]
+-- def IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element' [DecompositionMonoid R]
+--     {p : R} (hp : Irreducible p) : IsDedekindDomain.HeightOneSpectrum R :=
+--   .ofPrime _ (.span {p}) (by simpa using hp.prime)
 
-#check IsDedekindDomain.HeightOneSpectrum.coe_ofIrreducible_element'_asIdeal
+-- #check IsDedekindDomain.HeightOneSpectrum.coe_ofIrreducible_element'_asIdeal
 
 
 
@@ -390,7 +390,7 @@ theorem RatFunc.inftyValuation_ne_adic {Fq : Type*} [Field Fq] [DecidableEq (Rat
   use (algebraMap (Polynomial Fq) (RatFunc Fq)) Polynomial.X
   apply ne_of_lt
   apply lt_of_le_of_lt (IsDedekindDomain.HeightOneSpectrum.valuation_le_one v Polynomial.X)
-  simp [← ofAdd_zero]
+  simp [← ofAdd_zero, exp]
 
 -- TODO
 theorem RatFunc.adicValuation_not_isEquiv_infty_valuation {Fq : Type*} [Field Fq]
@@ -401,8 +401,9 @@ theorem RatFunc.adicValuation_not_isEquiv_infty_valuation {Fq : Type*} [Field Fq
 lemma FunctionField.inftyValuation.X_pow (Fq : Type*) [Field Fq] [DecidableEq (RatFunc Fq)]
     (m : ℤ) : FunctionField.inftyValuationDef Fq (RatFunc.X^m) = ↑(ofAdd m) := by
   letI := FunctionField.inftyValuedFqt Fq
-  rw [← FunctionField.inftyValuedFqt.def, map_zpow₀, FunctionField.inftyValuedFqt.def,
-    FunctionField.inftyValuation.X, ← WithZero.coe_zpow, ofAdd_zpow, zpow_one]
+  sorry
+  -- rw [← FunctionField.inftyValuedFqt.def, map_zpow₀, FunctionField.inftyValuedFqt.def,
+  --   FunctionField.inftyValuation.X, ← WithZero.coe_zpow, ofAdd_zpow, zpow_one]
   /- rw [inftyValuationDef, if_neg]
   · rcases m with m | m <;> simp
     · rw [RatFunc.X, ← algebraMap.coe_pow, intDegree_polynomial]
@@ -457,7 +458,8 @@ theorem OstrowskiFT_infty' [DecidableEq (RatFunc F)] (hpos : 1 < v (X))
   · simp_all only [_root_.map_zero, if_pos]
   simp_all only [ne_eq, algebraMap_eq_C, val_X h hpos,
     WithZero.one_lt_coe, valuation_case_gt_1_eq_X_pow h hpos hn0, ite_false]
-  rw_mod_cast [← Int.ofAdd_mul, one_mul]
+  rw_mod_cast [← Int.ofAdd_mul, one_mul,]
+  simp [exp]
 
 theorem OstrowskiFT_regular' (hpos : v (X) ≤ 1)
     (h : ∀ a : F, a ≠ 0 → v (algebraMap F (RatFunc F) a) = 1) :

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xavier Généreux, María Inés de Frutos Fernández
 -/
 import Mathlib.Algebra.Algebra.Defs
+import Mathlib.Algebra.SkewMonoidAlgebra.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Lift
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Support
 /-!
@@ -424,8 +425,9 @@ lemma support_X (H : ¬ (1 : R) = 0) [MulSemiringAction (Multiplicative ℕ) R] 
   rw [← pow_one X, support_X_pow H 1]
 
 lemma monomial_left_inj {R : Type*} [Semiring R] {a : R} (ha : a ≠ 0) {i j : ℕ} :
-    (monomial i a) = (monomial j a) ↔ i = j :=
-  SkewMonoidAlgebra.single_left_inj ha
+    (monomial i a) = (monomial j a) ↔ i = j := by
+  sorry
+  --SkewMonoidAlgebra.single_left_inj ha
 
 lemma nat_cast_mul {R : Type*} [Semiring R] (n : ℕ) (p : SkewPolynomial R)
     [MulSemiringAction (Multiplicative ℕ) R] : (n : SkewPolynomial R) * p = n • p :=

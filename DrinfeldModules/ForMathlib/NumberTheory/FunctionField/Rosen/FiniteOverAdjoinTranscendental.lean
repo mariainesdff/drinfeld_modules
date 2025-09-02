@@ -77,44 +77,44 @@ open Polynomial.Bivariate Algebra
 
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
--- See #27636
-abbrev aevalAeval (x y : A) : R[X][Y] →ₐ[R] A :=
-  ((aeval x).restrictScalars R).comp
-    (letI := Polynomial.algebra; (aeval (R := R[X]) (C y)).restrictScalars R)
+-- -- See #27636
+-- abbrev aevalAeval (x y : A) : R[X][Y] →ₐ[R] A :=
+--   ((aeval x).restrictScalars R).comp
+--     (letI := Polynomial.algebra; (aeval (R := R[X]) (C y)).restrictScalars R)
 
--- See #27636
-theorem aevalAeval_eq_evalEval (x y : A) : ⇑(aevalAeval x y) = evalEval x y := by
-  ext p; simp [aevalAeval, evalEval, aeval, eval, Algebra.ofId]
+-- -- See #27636
+-- theorem aevalAeval_eq_evalEval (x y : A) : ⇑(aevalAeval x y) = evalEval x y := by
+--   ext p; simp [aevalAeval, evalEval, aeval, eval, Algebra.ofId]
 
--- See #27636
-def Bivariate.swap : R[X][Y] ≃ₐ[R] R[X][Y] := by
-  apply AlgEquiv.ofAlgHom (aevalAeval (Y : R[X][Y]) (C X)) (aevalAeval (Y : R[X][Y]) (C X))
-    <;> (ext n m <;> simp)
+-- -- See #27636
+-- def Bivariate.swap : R[X][Y] ≃ₐ[R] R[X][Y] := by
+--   apply AlgEquiv.ofAlgHom (aevalAeval (Y : R[X][Y]) (C X)) (aevalAeval (Y : R[X][Y]) (C X))
+--     <;> (ext n m <;> simp)
 
--- See #27636
-/--
-Evaluating `swap p` at `x`, `y` is the same as evaluating `p` at `y` `x`. -/
-theorem Bivariate.aevalAeval_swap (x y : A) (p : R[X][Y]):
-    aevalAeval x y (swap p) = aevalAeval y x p := by
-  unfold swap aevalAeval at *
-  induction p using Polynomial.induction_on' with
-  | add => aesop
-  | monomial n a =>
-    simp_all
-    induction a using Polynomial.induction_on'
-      <;> aesop (add norm add_mul)
+-- -- See #27636
+-- /--
+-- Evaluating `swap p` at `x`, `y` is the same as evaluating `p` at `y` `x`. -/
+-- theorem Bivariate.aevalAeval_swap (x y : A) (p : R[X][Y]):
+--     aevalAeval x y (swap p) = aevalAeval y x p := by
+--   unfold swap aevalAeval at *
+--   induction p using Polynomial.induction_on' with
+--   | add => aesop
+--   | monomial n a =>
+--     simp_all
+--     induction a using Polynomial.induction_on'
+--       <;> aesop (add norm add_mul)
 
--- See #27636
-attribute [local instance] Polynomial.algebra in
-theorem Bivariate.aveal_eq (x : A) (p : R[X][Y]) :
-    aeval (C x) p = map (aeval x).toRingHom (swap p) := by
-  simp only [AlgHom.toRingHom_eq_coe, swap, aevalAeval]
-  induction' p using Polynomial.induction_on' with p q hp hq
-  · aesop
-  · next n a =>
-      simp_all
-      induction' a using Polynomial.induction_on' with p q hp hq m b
-        <;> aesop (add norm [add_mul, C_mul_X_pow_eq_monomial])
+-- -- See #27636
+-- attribute [local instance] Polynomial.algebra in
+-- theorem Bivariate.aveal_eq (x : A) (p : R[X][Y]) :
+--     aeval (C x) p = map (aeval x).toRingHom (swap p) := by
+--   simp only [AlgHom.toRingHom_eq_coe, swap, aevalAeval]
+--   induction' p using Polynomial.induction_on' with p q hp hq
+--   · aesop
+--   · next n a =>
+--       simp_all
+--       induction' a using Polynomial.induction_on' with p q hp hq m b
+--         <;> aesop (add norm [add_mul, C_mul_X_pow_eq_monomial])
 
 abbrev Transcendental.EquivPolynomial_range_aeval (x : A) (hx : Transcendental R x) :
     R[X] ≃ₐ[R] (aeval (R := R) x).range := by
@@ -185,7 +185,8 @@ theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Tra
   constructor
   · simp_rw [← AlgEquiv.trans_apply]
     rwa [map_ne_zero_iff _ (by apply AlgEquiv.injective)]
-  simp [← halg, instFirstEquiv_swap_eq_aeval, aeval_aeval_eq_aeval_instFirstEquiv x y hx]
+  sorry
+  --simp [← halg, instFirstEquiv_swap_eq_aeval, aeval_aeval_eq_aeval_instFirstEquiv x y hx]
 
 
 theorem _root_.Bivariate.alg_adjoin' (x y : A) (hx : Transcendental R x) (hy : Transcendental R y)
@@ -226,21 +227,21 @@ open IntermediateField RatFunc
 variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K] [FunctionField Fq K]
 
 -- TODO: rename Transcendental to IsTranscendental.
--- See #27823
-lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by
-  rw [← RatFunc.algebraMap_X, transcendental_algebraMap_iff (algebraMap_injective Fq)]
-  exact Polynomial.transcendental_X Fq
+-- See #27823 (transcendental_X)
+-- lemma RatFunc.isTranscendental_X : Transcendental Fq (X : RatFunc Fq) := by
+--   rw [← RatFunc.algebraMap_X, transcendental_algebraMap_iff (algebraMap_injective Fq)]
+--   exact Polynomial.transcendental_X Fq
 
--- See #27822
-@[simp]
-lemma RatFunc.algebraMap_monomial (n : ℕ) (a : Fq) :
-    (algebraMap (Polynomial Fq) (RatFunc Fq)) ((Polynomial.monomial n) a) = C a * X ^ n := by
-  simp [← Polynomial.C_mul_X_pow_eq_monomial]
+-- -- See #27822
+-- @[simp]
+-- lemma RatFunc.algebraMap_monomial (n : ℕ) (a : Fq) :
+--     (algebraMap (Polynomial Fq) (RatFunc Fq)) ((Polynomial.monomial n) a) = C a * X ^ n := by
+--   simp [← Polynomial.C_mul_X_pow_eq_monomial]
 
--- See #27822
-lemma RatFunc.algebraMap_eq_aeval_X_left (p : Polynomial Fq) :
-    (algebraMap (Polynomial Fq) (RatFunc Fq)) p = (Polynomial.aeval (X : RatFunc Fq)) p := by
-  induction p using Polynomial.induction_on' <;> simp_all
+-- -- See #27822 (aeval_X_left_eq_algebraMap)
+-- lemma RatFunc.algebraMap_eq_aeval_X_left (p : Polynomial Fq) :
+--     (algebraMap (Polynomial Fq) (RatFunc Fq)) p = (Polynomial.aeval (X : RatFunc Fq)) p := by
+--   induction p using Polynomial.induction_on' <;> simp_all
 
 -- TODO: rename the following lemmas.
 /- Xavier: Should this be proved with `functionField_iff` by proving that
@@ -255,7 +256,7 @@ lemma FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K 
     use ⟨b, by
       rw [mem_adjoin_simple_iff Fq b]
       induction b using RatFunc.induction_on with
-      | f a b hb => use a, b; simp_all [algebraMap_eq_aeval_X_left]⟩
+      | f a b hb => use a, b; simp_all [aeval_X_left_eq_algebraMap]⟩
     rfl
   exact Module.Finite.trans (RatFunc Fq) K
 
@@ -287,7 +288,7 @@ theorem FunctionField.IsAlgebraic_X_over_adjoin_Transcendental (hy : Transcenden
   letI := Algebra.IsAlgebraic.adjoin_X (Fq := Fq) (K := K)
   exact IntermediateField.isAlgebraic_adjoin_iff.mpr <| Bivariate.alg_adjoin' _ _
     ((transcendental_algebraMap_iff (FaithfulSMul.algebraMap_injective
-      (RatFunc Fq) K)).mpr RatFunc.isTranscendental_X) hy
+      (RatFunc Fq) K)).mpr transcendental_X) hy
     (IntermediateField.isAlgebraic_adjoin_iff.mp (Algebra.IsAlgebraic.isAlgebraic y))
 
 /- typeclass inference of Module took 898ms

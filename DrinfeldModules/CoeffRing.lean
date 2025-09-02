@@ -378,7 +378,7 @@ instance inst_algebra : Algebra (R_aux Fq v) (coeffRing F v) := by
 
 -- I am not sure if Rosen 14.5 is the easiest proof.
 instance inst_isIntegralClosure : IsIntegralClosure (coeffRing F v) (R_aux Fq v) F where
-  algebraMap_injective' := (injective_codRestrict Subtype.property).mp fun ⦃a₁ a₂⦄ a => a
+  algebraMap_injective := (injective_codRestrict Subtype.property).mp fun ⦃a₁ a₂⦄ a => a
   isIntegral_iff := by
     intro x
     refine ⟨fun hx ↦ ?_, fun ⟨y, hy⟩ ↦ ?_⟩

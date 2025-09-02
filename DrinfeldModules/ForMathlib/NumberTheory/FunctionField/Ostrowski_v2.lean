@@ -70,15 +70,15 @@ variable (Fq : Type*) [Field Fq]
 -- `inftyValuation.X`, `inftyValuation.C` stop using `inftyValuationDef`.
 
 -- [Mathlib.NumberTheory.FunctionField] (?)
-lemma inftyValuation.X_zpow (m : ℤ) : inftyValuation Fq (RatFunc.X^m) = ↑(ofAdd m) := by
-  have : ((ofAdd (1 : ℤ)) ^ m : Multiplicative ℤ) = (WithZero.exp (1 : ℤ))^ m := rfl
-  rw [map_zpow₀, inftyValuation_apply, inftyValuation.X, ← WithZero.coe_zpow, this,
-    ← exp_zsmul, Int.zsmul_eq_mul, mul_one, exp]
+-- lemma inftyValuation.X_zpow (m : ℤ) : inftyValuation Fq (RatFunc.X^m) = ↑(ofAdd m) := by
+--   have : ((ofAdd (1 : ℤ)) ^ m : Multiplicative ℤ) = (WithZero.exp (1 : ℤ))^ m := rfl
+--   rw [map_zpow₀, inftyValuation_apply, inftyValuation.X, ← WithZero.coe_zpow, this,
+--     ← exp_zsmul, Int.zsmul_eq_mul, mul_one, exp]
 
--- [Mathlib.NumberTheory.FunctionField]
-theorem inftyValuation.X_inv :
-    inftyValuation Fq (1/RatFunc.X) = Multiplicative.ofAdd (-(1 : ℤ)) := by
-  rw [one_div, ← zpow_neg_one, inftyValuation.X_zpow]
+-- -- [Mathlib.NumberTheory.FunctionField]
+-- theorem inftyValuation.X_inv :
+--     inftyValuation Fq (1/RatFunc.X) = Multiplicative.ofAdd (-(1 : ℤ)) := by
+--   rw [one_div, ← zpow_neg_one, inftyValuation.X_zpow]
 
 end FunctionField
 
@@ -110,8 +110,8 @@ theorem valuation_isEquiv_inftyValuation_of_one_lt_valuation_X
   rw [isEquiv_iff_val_lt_one]
   intro f
   by_cases hf : f = 0
-  · simp_all [-inftyValuation_apply]
-  · have hlt' : 1 < inftyValuation Fq X := by simp [← ofAdd_zero]
+  · simp_all
+  · have hlt' : 1 < inftyValuation Fq X := by simp [← ofAdd_zero, exp]
     rw [valuation_eq_valuation_X_zpow_intDegree_of_one_lt_valuation_X h hlt hf,
       valuation_eq_valuation_X_zpow_intDegree_of_one_lt_valuation_X
         (fun _ ha ↦ by simp [inftyValuation.C _ ha]) hlt' hf,
@@ -314,7 +314,7 @@ theorem adicValuation_not_isEquiv_infty_valuation (p : IsDedekindDomain.HeightOn
   simp only [isEquiv_iff_val_lt_one, not_forall]
   use 1/X
   simp only [_root_.not_iff, not_lt]
-  have hlt : inftyValuation Fq (1/X) < 1 := by simp [inv_lt_one_iff₀, ← ofAdd_zero]
+  have hlt : inftyValuation Fq (1/X) < 1 := by simp [inv_lt_one_iff₀, ← ofAdd_zero, exp]
   have hge : 1 ≤ (p.valuation (RatFunc Fq)) (1/X) := by
     simp only [one_div, map_inv₀, one_le_inv_iff₀]
     exact ⟨lt_of_le_of_ne zero_le' (Ne.symm ((p.valuation _).ne_zero_iff.mpr X_ne_zero)),
