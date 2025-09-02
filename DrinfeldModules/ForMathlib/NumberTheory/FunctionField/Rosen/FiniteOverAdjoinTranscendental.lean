@@ -185,9 +185,8 @@ theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Tra
   constructor
   · simp_rw [← AlgEquiv.trans_apply]
     rwa [map_ne_zero_iff _ (by apply AlgEquiv.injective)]
-  sorry
-  --simp [← halg, instFirstEquiv_swap_eq_aeval, aeval_aeval_eq_aeval_instFirstEquiv x y hx]
-
+  rw [instFirstEquiv_swap_eq_aeval y]
+  simp [← halg, aeval_aeval_eq_aeval_instFirstEquiv x y hx]
 
 theorem _root_.Bivariate.alg_adjoin' (x y : A) (hx : Transcendental R x) (hy : Transcendental R y)
     (h : IsAlgebraic (Algebra.adjoin R {x}) y) :
