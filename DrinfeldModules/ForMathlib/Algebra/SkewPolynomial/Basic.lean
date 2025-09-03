@@ -173,7 +173,7 @@ lemma monomial_mul_monomial [MulSemiringAction (Multiplicative ℕ) R] (n m : �
 
 /- This section presents adapted lemmas from `SkewMonoidAlgebra`. In particular,
 these lemmas quantify/take argument over `ℕ` as oposed to `Multiplicative ℕ`.
-This make them more easely usable for the user.-/
+This make them more easily usable for the user.-/
 section SkewPolynomial
 
 open SkewPolynomial Multiplicative

@@ -45,17 +45,17 @@ instance algebra {A : Type*} [Semiring A] [MulSemiringAction G A] [Algebra k A]
 @[simp]
 theorem coe_algebraMap {A : Type*} [Semiring A] [Algebra k A] [MulSemiringAction G A]
     [SMulCommClass G k A] :
-    ⇑(@algebraMap k (SkewMonoidAlgebra A G) _ _ _) = single 1 ∘ algebraMap k A :=
+    ⇑(algebraMap k (SkewMonoidAlgebra A G)) = single 1 ∘ algebraMap k A :=
   rfl
 
 theorem single_eq_algebraMap_mul_of (a : G) (b : k) [MulSemiringAction G k] [SMulCommClass G k k] :
-    single a b = (@algebraMap k (SkewMonoidAlgebra k G) _ _ _) b * of k G a := by
+    single a b = algebraMap k (SkewMonoidAlgebra k G) b * of k G a := by
   simp [coe_algebraMap, comp_apply, of_apply, single_mul_single, one_mul,
     smul_one, mul_one]
 
 theorem single_algebraMap_eq_algebraMap_mul_of {A : Type*} [Semiring A] [Algebra k A] (a : G)
     (b : k) [MulSemiringAction G A] [SMulCommClass G k A] :
-    single a (algebraMap k A b) = (algebraMap k (SkewMonoidAlgebra A G)) b * of A G a := by
+    single a (algebraMap k A b) = algebraMap k (SkewMonoidAlgebra A G) b * of A G a := by
   simp [coe_algebraMap, comp_apply, of_apply, single_mul_single, one_mul, smul_one, mul_one]
 
 end CommSemiring
