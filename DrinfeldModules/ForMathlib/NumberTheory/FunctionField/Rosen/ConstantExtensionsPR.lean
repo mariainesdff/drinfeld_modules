@@ -1,4 +1,5 @@
 import Mathlib.FieldTheory.RatFunc.AsPolynomial
+import Mathlib.FieldTheory.RatFunc.Basic
 import Mathlib.RingTheory.Algebraic.Integral
 
 /-
@@ -54,27 +55,27 @@ open Polynomial TensorProduct nonZeroDivisors
 
 
 -- See #27640
-namespace Polynomial.Algebra
+-- namespace Polynomial.Algebra
 
-variable (R L : Type*) [CommRing R] [Field L] [IsDomain R] [Algebra R[X] L] [FaithfulSMul R[X] L]
+-- variable (R L : Type*) [CommRing R] [Field L] [IsDomain R] [Algebra R[X] L] [FaithfulSMul R[X] L]
 
-scoped instance (priority := low) liftAlgebra : Algebra (RatFunc R) L :=
-  RingHom.toAlgebra (IsFractionRing.lift (FaithfulSMul.algebraMap_injective R[X] _))
+-- scoped instance (priority := low) liftAlgebra : Algebra (RatFunc R) L :=
+--   RingHom.toAlgebra (IsFractionRing.lift (FaithfulSMul.algebraMap_injective R[X] _))
 
-scoped instance isScalarTower_liftAlgebra :
-    IsScalarTower R[X] (RatFunc R) L :=
-  IsScalarTower.of_algebraMap_eq fun x =>
-    (IsFractionRing.lift_algebraMap (FaithfulSMul.algebraMap_injective R[X] L) x).symm
+-- scoped instance isScalarTower_liftAlgebra :
+--     IsScalarTower R[X] (RatFunc R) L :=
+--   IsScalarTower.of_algebraMap_eq fun x =>
+--     (IsFractionRing.lift_algebraMap (FaithfulSMul.algebraMap_injective R[X] L) x).symm
 
-attribute [local instance] Polynomial.algebra
+-- attribute [local instance] Polynomial.algebra
 
-scoped instance faithfulSMul' (K E : Type*) [Field K] [Field E] [Algebra K E]
-    [FaithfulSMul K E] : FaithfulSMul K[X] (RatFunc E) :=
-  (faithfulSMul_iff_algebraMap_injective ..).mpr <|
-    (IsFractionRing.injective E[X] _).comp
-      (Polynomial.map_injective _ <| FaithfulSMul.algebraMap_injective K E)
+-- scoped instance faithfulSMul' (K E : Type*) [Field K] [Field E] [Algebra K E]
+--     [FaithfulSMul K E] : FaithfulSMul K[X] (RatFunc E) :=
+--   (faithfulSMul_iff_algebraMap_injective ..).mpr <|
+--     (IsFractionRing.injective E[X] _).comp
+--       (Polynomial.map_injective _ <| FaithfulSMul.algebraMap_injective K E)
 
-end Polynomial.Algebra
+-- end Polynomial.Algebra
 
 -- section Zulip
 
@@ -104,36 +105,36 @@ end Polynomial.Algebra
 
 -- end Zulip
 
-section new
+-- section new
 
-open Polynomial.Algebra
+-- open RatFunc
 
-open Algebra.IsAlgebraic
+-- open Algebra.IsAlgebraic
 
-attribute [local instance] Polynomial.algebra
+-- attribute [local instance] Polynomial.algebra
 
-variable (k K : Type*) [Field k] [Field K] [Algebra k K] [Algebra.IsAlgebraic k K]
+-- variable (k K : Type*) [Field k] [Field K] [Algebra k K] [Algebra.IsAlgebraic k K]
 
--- See #27640
-theorem ratFunc_rank_eq : Module.rank (RatFunc k) (RatFunc K) = Module.rank k K := by
-  rw [Algebra.IsAlgebraic.rank_of_isFractionRing k[X] (RatFunc k) K[X] (RatFunc K),
-    rank_polynomial_polynomial]
+-- -- See #27640
+-- theorem ratFunc_rank_eq : Module.rank (RatFunc k) (RatFunc K) = Module.rank k K := by
+--   rw [Algebra.IsAlgebraic.rank_of_isFractionRing k[X] (RatFunc k) K[X] (RatFunc K),
+--     rank_polynomial_polynomial]
 
--- See #27640
-theorem ratFunc_finrank_eq : Module.finrank (RatFunc k) (RatFunc K) = Module.finrank k K := by
-  by_cases hf : Module.Finite (RatFunc k) (RatFunc K)
-  · have hrank := ratFunc_rank_eq k K
-    rw [← Module.finrank_eq_rank] at hrank
-    exact (Module.finrank_eq_of_rank_eq hrank.symm).symm
-  · have hf' : ¬ Module.Finite k K := by
-      rwa [← Module.rank_lt_aleph0_iff, ← ratFunc_rank_eq, Module.rank_lt_aleph0_iff]
-    rw [Module.finrank_of_not_finite hf, Module.finrank_of_not_finite hf']
+-- -- See #27640
+-- theorem ratFunc_finrank_eq : Module.finrank (RatFunc k) (RatFunc K) = Module.finrank k K := by
+--   by_cases hf : Module.Finite (RatFunc k) (RatFunc K)
+--   · have hrank := ratFunc_rank_eq k K
+--     rw [← Module.finrank_eq_rank] at hrank
+--     exact (Module.finrank_eq_of_rank_eq hrank.symm).symm
+--   · have hf' : ¬ Module.Finite k K := by
+--       rwa [← Module.rank_lt_aleph0_iff, ← ratFunc_rank_eq, Module.rank_lt_aleph0_iff]
+--     rw [Module.finrank_of_not_finite hf, Module.finrank_of_not_finite hf']
 
-end new
+-- end new
 
 section Finite
 
-open Polynomial Polynomial.Algebra
+open Polynomial RatFunc
 
 variable (Fq F : Type*) [Field Fq] [Field F] [Algebra Fq F] (E : IntermediateField Fq F)
 
@@ -221,6 +222,6 @@ local instance : Module.Finite (RatFunc Fq) (RatFunc ↥E) :=
 
 local instance FunctionField.finite_intermediateField_of_isAlgebraic : Module.Finite Fq E :=
   letI := Module.instNoZeroSMulDivisorsOfIsDomain (RatFunc Fq) (RatFunc ↥E)
-  Module.finite_of_finrank_pos (ratFunc_finrank_eq Fq E ▸ Module.finrank_pos)
+  Module.finite_of_finrank_pos (finrank_ratFunc_ratFunc Fq E ▸ Module.finrank_pos)
 
 end Finite
