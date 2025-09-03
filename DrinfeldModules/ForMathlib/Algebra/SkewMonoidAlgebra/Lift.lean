@@ -90,7 +90,7 @@ theorem algHom_ext ⦃φ₁ φ₂ : AlgHom k (SkewMonoidAlgebra k G) A⦄
 theorem algHom_ext' ⦃φ₁ φ₂ : AlgHom k (SkewMonoidAlgebra k G) A⦄
     (h : (φ₁ : SkewMonoidAlgebra k G →* A).comp (of k G) =
       (φ₂ : SkewMonoidAlgebra k G →* A).comp (of k G)) :
-    φ₁ = φ₂ :=  algHom_ext <| DFunLike.congr_fun h
+    φ₁ = φ₂ := algHom_ext <| DFunLike.congr_fun h
 
 variable (k G A)
 
