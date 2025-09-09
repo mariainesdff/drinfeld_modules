@@ -160,8 +160,7 @@ theorem Bivariate.instFirstEquiv_swap_eq_aeval (x : A) (p : R[X][Y]) (hx : Trans
       simp_all
       induction a using Polynomial.induction_on' with
       | add => aesop (add norm add_mul)
-      | monomial =>
-          aesop (add norm [aeval_rangeRestrict, C_mul_X_pow_eq_monomial])
+      | monomial => aesop (add norm [aeval_rangeRestrict, C_mul_X_pow_eq_monomial])
 
 variable {B : Type*} [CommRing B] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
 
@@ -173,8 +172,7 @@ theorem Bivariate.aeval_aeval_eq_aeval_instFirstEquiv (x : A) (y : B) (hx : Tran
   unfold instFirstEquiv
   induction p using Polynomial.induction_on' with
   | add => simp_all only [map_add]
-  | monomial n a =>
-      simp_all [aeval_algebraMap_apply]
+  | monomial n a => simp_all [aeval_algebraMap_apply]
 
 theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Transcendental R y)
     (h : IsAlgebraic (Algebra.adjoin R {x}) y) :
@@ -184,7 +182,7 @@ theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Tra
   use (instFirstEquiv y hy) (swap ((instFirstEquiv x hx).symm f))
   constructor
   · simp_rw [← AlgEquiv.trans_apply]
-    rwa [map_ne_zero_iff _ (by apply AlgEquiv.injective)]
+    rwa [map_ne_zero_iff _ (AlgEquiv.injective _)]
   rw [instFirstEquiv_swap_eq_aeval y]
   simp [← halg, aeval_aeval_eq_aeval_instFirstEquiv x y hx]
 
