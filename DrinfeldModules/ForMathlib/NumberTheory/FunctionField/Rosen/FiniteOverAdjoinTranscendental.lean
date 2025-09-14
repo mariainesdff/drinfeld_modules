@@ -9,7 +9,6 @@ Rosen's Number Theory in Function Field. (p.46)
 
 That is, we show that, when `y` is transcendental over `F` then
 `K/F(y)` is a finite extension. -/
-
 noncomputable section
 
 section WithPolynomial
@@ -20,6 +19,25 @@ where the first and the last map are given by something like `map (aeval x).toRi
 and the middle map is `Polynomial.evalEval Y X`
 -/
 
+section AddHom
+
+/-
+These lemmas are currently use to speed up proofs.
+It would be nice to be able to use `map_add` but it is quite slow.
+-/
+
+universe u v
+variable (R A B : Type*)
+variable [CommSemiring R] [Semiring A] [Semiring B] [Algebra R A] [Algebra R B]
+
+lemma _root_.AlgEquiv.map_add (f : A ≃ₐ[R] B) (a b : A) : f (a + b) = f a + f b :=
+  _root_.map_add f a b
+
+lemma _root_.AlgHom.map_add (f : A →ₐ[R] B) (a b : A) : f (a + b) = f a + f b :=
+  _root_.map_add f a b
+
+end AddHom
+
 namespace Algebra
 
 open Polynomial Algebra
@@ -29,7 +47,6 @@ Xavier : The following definition is simple but I can't prove
 `Algebra.Equiv_range_aeval_adjoin_singleton_apply` with it. -/
 example (x : A) : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
   rw [Algebra.adjoin_singleton_eq_range_aeval]
-
 
 -- See #27637
 @[simp]
@@ -73,7 +90,7 @@ theorem Equiv_range_aeval_adjoin_singleton_apply' (x : A) {s : (aeval (R := R) x
 end Algebra
 
 namespace Polynomial
-open Polynomial.Bivariate Algebra
+open Polynomial.Bivariate Algebra Transcendental
 
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
@@ -116,32 +133,35 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 --       induction' a using Polynomial.induction_on' with p q hp hq m b
 --         <;> aesop (add norm [add_mul, C_mul_X_pow_eq_monomial])
 
-abbrev Transcendental.EquivPolynomial_range_aeval (x : A) (hx : Transcendental R x) :
-    R[X] ≃ₐ[R] (aeval (R := R) x).range := by
-  apply AlgEquiv.ofInjective _ <| transcendental_iff_injective.mp hx
+abbrev Transcendental.equivPolynomialRangeAEval (x : A) (hx : Transcendental R x) :
+    R[X] ≃ₐ[R] (aeval (R := R) x).range :=
+  AlgEquiv.ofInjective _ <| transcendental_iff_injective.mp hx
 
 @[simp]
-theorem Transcendental.EquivPolynomial_range_aeval_def (x : A) (hx : Transcendental R x) (p : R[X]) :
-    EquivPolynomial_range_aeval x hx p = aeval (R := R) x p := rfl
+theorem Transcendental.equivPolynomialRangeAEval_def (x : A) (hx : Transcendental R x) (p : R[X]) :
+    equivPolynomialRangeAEval x hx p = aeval (R := R) x p := rfl
 
 @[simp]
-theorem Transcendental.EquivPolynomial_range_aeval_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
-    EquivPolynomial_range_aeval x hx p = (⟨aeval (R := R) x p, by simp⟩: (aeval x).range) := rfl
+theorem Transcendental.equivPolynomialRangeAEval_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
+    equivPolynomialRangeAEval x hx p = (⟨aeval (R := R) x p, by simp⟩: (aeval x).range) := rfl
 
-def Transcendental.EquivPolynomial_adjoin (x : A) (hx : Transcendental R x) :
-    R[X] ≃ₐ[R] Algebra.adjoin R {x} := by
-  apply (EquivPolynomial_range_aeval x hx).trans (Algebra.Equiv_range_aeval_adjoin_singleton x)
-
-@[simp]
-theorem Transcendental.EquivPolynomial_adjoin_def (x : A) (hx : Transcendental R x) (p : R[X]) :
-    EquivPolynomial_adjoin x hx p = aeval (R := R) x p := rfl
+def Transcendental.equivPolynomialAdjoin (x : A) (hx : Transcendental R x) :
+    R[X] ≃ₐ[R] Algebra.adjoin R {x} :=
+  (equivPolynomialRangeAEval x hx).trans (Algebra.Equiv_range_aeval_adjoin_singleton x)
 
 @[simp]
-theorem Transcendental.EquivPolynomial_adjoin_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
-    EquivPolynomial_adjoin x hx p = (⟨aeval (R := R) x p, by simp⟩: Algebra.adjoin R {x}) := rfl
+theorem Transcendental.equivPolynomialAdjoin_def (x : A) (hx : Transcendental R x) (p : R[X]) :
+    equivPolynomialAdjoin x hx p = aeval (R := R) x p := rfl
 
+@[simp]
+theorem Transcendental.equivPolynomialAdjoin_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
+    equivPolynomialAdjoin x hx p = (⟨aeval (R := R) x p, by simp⟩ : Algebra.adjoin R {x}) := rfl
+
+-- Should we rename to Bivariate.equivAdjoinOfTranscendental?
+-- Should we inline this?
 abbrev Bivariate.instFirstEquiv (x : A) (hx : Transcendental R x) :
-    R[X][Y] ≃ₐ[R] (Algebra.adjoin R {x})[X] := mapAlgEquiv (Transcendental.EquivPolynomial_adjoin x hx)
+    R[X][Y] ≃ₐ[R] (Algebra.adjoin R {x})[X] :=
+  mapAlgEquiv (Transcendental.equivPolynomialAdjoin x hx)
 
 lemma aeval_rangeRestrict (x : A) (p : R[X]) :
     (aeval x).rangeRestrict p = (⟨aeval x p, by simp⟩ : (aeval x).range) := rfl
@@ -150,20 +170,42 @@ theorem Bivariate.instFirstEquiv_apply (x : A) (hx : Transcendental R x) (p : R[
   instFirstEquiv x hx p = mapAlgHom
     ((Algebra.Equiv_range_aeval_adjoin_singleton x).toAlgHom.comp (aeval x).rangeRestrict) p := rfl
 
+theorem Bivariate.instFirstEquiv_apply' (x : A) (hx : Transcendental R x) (p : R[X][Y]) :
+  instFirstEquiv x hx p = mapAlgHom
+    ((Algebra.Equiv_range_aeval_adjoin_singleton x).toAlgHom.comp (aeval x).rangeRestrict) p := rfl
+
 attribute [local instance] algebra in
+/-
+Notes:
+- Unfolding the definitions too much is can cause to more slow downs.
+  (For exmaple, unnecessary work for the simplifer)
+- `map_add` is slow. Am I using `[LinearMap.map_add, AlgEquiv.map_add, AlgHom.map_add]`
+  as a work around.
+-/
 theorem Bivariate.instFirstEquiv_swap_eq_aeval (x : A) (p : R[X][Y]) (hx : Transcendental R x) :
     instFirstEquiv x hx (swap p) = aeval (C ⟨x, Algebra.self_mem_adjoin_singleton R x⟩) p := by
-  simp only [swap, aevalAeval, instFirstEquiv_apply]
   induction p using Polynomial.induction_on' with
-  | add => aesop
+  | add => simp_all only [AlgEquiv.map_add, AlgHom.map_add]
   | monomial n a =>
-      simp_all
-      induction a using Polynomial.induction_on' with
-      | add => aesop (add norm add_mul)
-      | monomial => aesop (add norm [aeval_rangeRestrict, C_mul_X_pow_eq_monomial])
+    induction a using Polynomial.induction_on' with
+    | add p q => simp_all only [LinearMap.map_add, AlgEquiv.map_add, AlgHom.map_add]
+    | monomial => simp_all [C_mul_X_pow_eq_monomial]
 
 variable {B : Type*} [CommRing B] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
 
+
+/-
+The proof of the following theorem used to be slow because it used `map_add` which required
+`AddHomClass` to be synthesised for the different maps. This is slow (~2.5sec)
+
+Adding the instances in the proof in the form of
+`letI : AddHomClass (? →ₐ[?] ?) _ _ := ...`
+does make things better but is inconvenient.
+
+The other solution is to use less general theorems than `map_add` so that we don't chase
+long synth diagrams.
+Question: Why does `RingHom.map_add'` exist but not `AlgHom.map_add`.
+-/
 attribute [local instance] Polynomial.algebra in
 theorem Bivariate.aeval_aeval_eq_aeval_instFirstEquiv (x : A) (y : B) (hx : Transcendental R x)
     (p : R[X][Y]) : aeval (algebraMap A B x)
@@ -171,9 +213,24 @@ theorem Bivariate.aeval_aeval_eq_aeval_instFirstEquiv (x : A) (y : B) (hx : Tran
     aeval y (instFirstEquiv x hx p) := by
   unfold instFirstEquiv
   induction p using Polynomial.induction_on' with
-  | add => simp_all only [map_add]
+  | add =>
+    --set_option trace.profiler true in
+    simp_all only [AlgEquiv.map_add, aeval_add]
+    -- letI : AddHomClass ((adjoin R {y})[X] →ₐ[adjoin R {y}] B) _ _ :=
+    --   AlgHom.instNonUnitalAlgHomClassOfAlgHomClass.toAddHomClass
+    -- letI : AddHomClass ((adjoin R {x})[X] →ₐ[adjoin R {x}] B) _ _ :=
+    --   AlgHom.instNonUnitalAlgHomClassOfAlgHomClass.toAddHomClass
+    -- letI : AddHomClass (R[X][Y] ≃ₐ[R] (adjoin R {x})[X]) _ _ :=
+    --   AlgHom.instNonUnitalAlgHomClassOfAlgHomClass.toAddHomClass
+    -- letI : Module R[X] (adjoin R {y})[X] := Algebra.toModule
+    -- have AlgHom.map_add (R A B : Type*) [CommSemiring R] [Semiring A] [Semiring B]
+    --   [Algebra R A] [Algebra R B] (f : A →ₐ[R] B) (a b : A) : f (a + b) = f a + f b := f.map_add _ _
+    -- set_option trace.profiler true in
+    -- simp_all only [map_add]
   | monomial n a => simp_all [aeval_algebraMap_apply]
 
+
+-- This one seems a bit slow because of DefEq computations.
 theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Transcendental R y)
     (h : IsAlgebraic (Algebra.adjoin R {x}) y) :
     IsAlgebraic (Algebra.adjoin R {y}) (algebraMap A B x) := by
@@ -181,14 +238,12 @@ theorem Bivariate.alg_adjoin (x : A) (y : B) (hx : Transcendental R x) (hy : Tra
   unfold IsAlgebraic
   use (instFirstEquiv y hy) (swap ((instFirstEquiv x hx).symm f))
   constructor
-  · simp_rw [← AlgEquiv.trans_apply]
-    rwa [map_ne_zero_iff _ (AlgEquiv.injective _)]
-  rw [instFirstEquiv_swap_eq_aeval y]
-  simp [← halg, aeval_aeval_eq_aeval_instFirstEquiv x y hx]
+  · simpa only [map_ne_zero_iff _ (AlgEquiv.injective _)]
+  rw [instFirstEquiv_swap_eq_aeval y _ hy]
+  simpa [aeval_aeval_eq_aeval_instFirstEquiv x y hx]
 
 theorem _root_.Bivariate.alg_adjoin' (x y : A) (hx : Transcendental R x) (hy : Transcendental R y)
-    (h : IsAlgebraic (Algebra.adjoin R {x}) y) :
-    IsAlgebraic (Algebra.adjoin R {y}) (x) := by
+    (h : IsAlgebraic (Algebra.adjoin R {x}) y) : IsAlgebraic (Algebra.adjoin R {y}) (x) := by
   apply Bivariate.alg_adjoin x y hx hy h
 
 end Polynomial
@@ -210,7 +265,7 @@ def RingHom.adjoin_algebraMap : A⟮a⟯ →+* A⟮((algebraMap B C) a)⟯ :=
     simp)
 
 instance instAlgebraAdjoin_algebraMap : Algebra A⟮a⟯ A⟮(algebraMap B C) a⟯ :=
-  RingHom.toAlgebra (RingHom.adjoin_algebraMap a)
+  RingHom.toAlgebra (RingHom.adjoin_algebraMap _)
 
 instance instIsScalarTowerAdjoin_algebraMap : IsScalarTower A⟮a⟯ A⟮(algebraMap B C) a⟯ C :=
   IsScalarTower.of_algebraMap_eq' (by rfl)
@@ -244,9 +299,12 @@ variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K] [FunctionF
 /- Xavier: Should this be proved with `functionField_iff` by proving that
   `Fq⟮X⟯ ≃ (RatFunc Fq)` and that we get the necessary instances
   (`Algebra Fq[X] Fq⟮X⟯` and `IsFractionRing Fq[X] Fq⟮X⟯`) from the morphism.-/
-lemma FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
+-- Xavier: Is this ok as an instance? I think so.
+instance FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
   have : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq) := by
-    let instFin : Module.Finite Fq⟮(X : RatFunc Fq)⟯ Fq⟮(X : RatFunc Fq)⟯ := Module.Finite.self _
+    letI : Module Fq⟮X⟯ Fq⟮(X : RatFunc Fq)⟯ := Semiring.toModule -- speed
+    -- Do we need this one?
+    letI : Module.Finite Fq⟮(X : RatFunc Fq)⟯ Fq⟮(X : RatFunc Fq)⟯ := Module.Finite.self _
     apply FiniteDimensional.of_surjective
       (Algebra.ofId Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq)).toLinearMap
     intro b
@@ -265,12 +323,10 @@ variable [Algebra Fq K] [IsScalarTower Fq (RatFunc Fq) K]
 
 theorem FiniteDimensional.adjoin_algebraMap_X :
     FiniteDimensional (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
-  letI := FiniteDimensional.adjoin_X (Fq := Fq) (K := K)
-  have : IsScalarTower Fq⟮(X : RatFunc Fq)⟯ (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
-    instIsScalarTowerAdjoin_algebraMap X
+  letI : SMul Fq⟮(X : RatFunc Fq)⟯ Fq⟮(algebraMap (RatFunc Fq) K) X⟯ := Algebra.toSMul -- speed
   Module.Finite.of_restrictScalars_finite Fq⟮(X : RatFunc Fq)⟯ _ _
 
--- We should not have this name and also Algebra.isAlgebraic.adjoin_X.
+-- We should not have this name and also `Algebra.isAlgebraic.adjoin_X`.
 -- maybe `Algebra.IsAlgebraic.adjoin_algebraMap_X`?
 theorem Algebra.IsAlgebraic.adjoin_X  :
     Algebra.IsAlgebraic (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
@@ -288,33 +344,30 @@ theorem FunctionField.IsAlgebraic_X_over_adjoin_Transcendental (hy : Transcenden
       (RatFunc Fq) K)).mpr transcendental_X) hy
     (IntermediateField.isAlgebraic_adjoin_iff.mp (Algebra.IsAlgebraic.isAlgebraic y))
 
-/- typeclass inference of Module took 898ms
-typeclass inference of SMul took 341ms
-typeclass inference of Module took 732ms
-tactic execution of Lean.Parser.Tactic.apply took 357ms
-typeclass inference of SMul took 316ms
-typeclass inference of Module took 747ms
-elaboration took 177ms-/
---set_option profiler true in
-lemma finiteDimensional_of_transcendental (hy : Transcendental Fq y) :
+lemma FunctionField.finiteDimensional_of_transcendental (hy : Transcendental Fq y) :
     FiniteDimensional Fq⟮y⟯ K :=
   -- Local Definitions for convenience
   let x := (algebraMap _ K (X : RatFunc Fq))
   let Fqyx := restrictScalars Fq Fq⟮y⟯⟮x⟯
   let Fqxy := restrictScalars Fq Fq⟮x⟯⟮y⟯
-  let alg1 : Algebra Fq⟮y⟯ Fqyx := instAlgebraSubtypeMem_1 Fq⟮y⟯⟮x⟯
-  let alg2 : Algebra Fq⟮x⟯ Fqxy := instAlgebraSubtypeMem_1 Fq⟮x⟯⟮y⟯
-  have : FiniteDimensional Fq⟮y⟯ Fqyx := by
-    apply adjoin.finiteDimensional
-      (isAlgebraic_iff_isIntegral.mp (FunctionField.IsAlgebraic_X_over_adjoin_Transcendental hy))
-  have : FiniteDimensional Fqyx K := by
+  -- Recalling instance to speed up search
+  letI : Algebra Fq⟮y⟯ Fqyx := instAlgebraSubtypeMem_1 Fq⟮y⟯⟮x⟯
+  letI : Module Fq⟮y⟯ Fqyx := Algebra.toModule
+  letI : SMul Fq⟮y⟯ Fqyx := Algebra.toSMul
+  letI : Algebra Fq⟮x⟯ Fqxy := instAlgebraSubtypeMem_1 Fq⟮x⟯⟮y⟯
+  letI : Module Fq⟮x⟯ Fqxy := Algebra.toModule
+  letI : SMul Fq⟮x⟯ Fqxy := Algebra.toSMul
+  letI : FiniteDimensional Fq⟮y⟯ Fqyx := by
+    exact adjoin.finiteDimensional
+      (isAlgebraic_iff_isIntegral.mp (IsAlgebraic_X_over_adjoin_Transcendental hy))
+  letI : FiniteDimensional Fqyx K := by
     letI := FiniteDimensional.adjoin_algebraMap_X (Fq := Fq) (K := K)
     unfold Fqyx
     rw [adjoin_simple_comm]
-    have : IsScalarTower Fq⟮x⟯ Fqxy K := isScalarTower_mid' Fq⟮x⟯⟮y⟯
-    apply FiniteDimensional.right (F := Fq⟮x⟯)
-  have : IsScalarTower Fq⟮y⟯ Fqyx K := isScalarTower_mid' Fq⟮y⟯⟮x⟯
-  FiniteDimensional.trans Fq⟮y⟯ Fqyx K
+    letI : IsScalarTower Fq⟮x⟯ Fqxy K := isScalarTower_mid' Fq⟮x⟯⟮y⟯
+    exact .right Fq⟮x⟯ Fqxy K
+  letI : IsScalarTower Fq⟮y⟯ Fqyx K := isScalarTower_mid' Fq⟮y⟯⟮x⟯
+  .trans Fq⟮y⟯ Fqyx K
 
 end FunctionField
 
@@ -330,8 +383,8 @@ local instance : Algebra Fq K :=
 local instance : IsScalarTower Fq (RatFunc Fq) K :=
   IsScalarTower.of_algebraMap_eq (congrFun rfl)
 
-lemma finiteDimensional_of_transcendental' {y : K}
-    (hy : Transcendental Fq y) : FiniteDimensional Fq⟮y⟯ K :=
-  finiteDimensional_of_transcendental hy
+lemma finiteDimensional_of_transcendental' {y : K} (hy : Transcendental Fq y) :
+    FiniteDimensional Fq⟮y⟯ K :=
+  FunctionField.finiteDimensional_of_transcendental hy
 
 end reducehyp
