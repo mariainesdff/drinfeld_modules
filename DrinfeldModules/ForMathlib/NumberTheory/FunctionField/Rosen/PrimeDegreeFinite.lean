@@ -165,16 +165,16 @@ local notation "y'" => (Subtype.mk y (self_mem_adjoin_singleton A y) : adjoin A 
 set_option profiler true in
 def quotientSpanXadjoinTranscendentalAlgEquiv (ht : Transcendental A y) :
     (A[X] ⧸ Ideal.span {(X : A[X])}) ≃+* adjoin A {y} ⧸ Ideal.span {y'} :=
-  Ideal.quotientEquiv _ _ (Transcendental.EquivPolynomial_adjoin (R := A) y ht)
+  Ideal.quotientEquiv _ _ (Transcendental.equivPolynomialAdjoin (R := A) y ht)
   (by simp [Ideal.map_span])
 
 def adjoinTranscendentalquotientSpanXAlgEquiv (ht : Transcendental A y) :
     (adjoin A {y} ⧸ Ideal.span {y'}) ≃+* (A[X] ⧸ Ideal.span {(X : A[X])}) :=
-  Ideal.quotientEquiv _ _ (Transcendental.EquivPolynomial_adjoin (R := A) y ht).symm
+  Ideal.quotientEquiv _ _ (Transcendental.equivPolynomialAdjoin (R := A) y ht).symm
   (by
     simp only [AlgEquiv.symm_toRingEquiv, Ideal.map_coe, Ideal.map_symm]
     rw [← Ideal.comap_of_equiv (I := Ideal.span {(X : A[X])})
-      (Transcendental.EquivPolynomial_adjoin y ht).toRingEquiv]
+      (Transcendental.equivPolynomialAdjoin y ht).toRingEquiv]
     aesop (add norm [Ideal.comap_coe, Ideal.map_span]))
 
 def _root_.Algebra.Equiv_adjoin_quotient_self (ht : Transcendental A y) :
@@ -188,7 +188,7 @@ theorem adjoinTranscendentalquotientSpanXAlgEquiv_apply (ht : Transcendental A y
     (⟨(aeval y) p, aeval_mem_adjoin_singleton A y⟩ : adjoin A {y}))
     = (Ideal.Quotient.mk (Ideal.span {(X : A[X])}) p) := by
   simp [adjoinTranscendentalquotientSpanXAlgEquiv]; congr
-  exact RingEquiv.injective (Transcendental.EquivPolynomial_adjoin y ht).toRingEquiv (by simp)
+  exact RingEquiv.injective (Transcendental.equivPolynomialAdjoin y ht).toRingEquiv (by simp)
 
 --set_option trace.profiler true in
 theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
@@ -453,10 +453,10 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     have h0' : y' ≠ 0 := by simp [y', Subsemiring.mk_eq_zero y, h0]
     letI instWfDvdMonoid : WfDvdMonoid (Algebra.adjoin Fq {y}) :=
         (MulEquiv.uniqueFactorizationMonoid
-          (Transcendental.EquivPolynomial_adjoin (R := Fq) y ht).toMulEquiv
+          (Transcendental.equivPolynomialAdjoin (R := Fq) y ht).toMulEquiv
           uniqueFactorizationMonoid).toIsWellFounded
     have hIrr : Irreducible y' := by
-      simpa [y', ← MulEquiv.irreducible_iff (Transcendental.EquivPolynomial_adjoin
+      simpa [y', ← MulEquiv.irreducible_iff (Transcendental.equivPolynomialAdjoin
         (R := Fq) y ht).toMulEquiv] using irreducible_X (R := Fq)
     obtain ⟨n, f', hfdiv, hf'⟩ := WfDvdMonoid.max_power_factor_of_family (C := R) _ h0' hIrr s
       (by use i) _ hwlog_ne_zero

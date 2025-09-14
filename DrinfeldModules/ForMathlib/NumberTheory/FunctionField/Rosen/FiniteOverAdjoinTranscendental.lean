@@ -44,7 +44,7 @@ open Polynomial Algebra
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 /-
 Xavier : The following definition is simple but I can't prove
-`Algebra.Equiv_range_aeval_adjoin_singleton_apply` with it. -/
+`Algebra.equivRangeAevalAdjoinSingleton_apply` with it. -/
 example (x : A) : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
   rw [Algebra.adjoin_singleton_eq_range_aeval]
 
@@ -67,7 +67,7 @@ theorem Subalgebra.algebraMap_def {R A B : Type*} [CommSemiring R] [CommSemiring
 
 -- TODO: PR this and the following apply lemmas. (Needs #27637)
 open Function in
-def Equiv_range_aeval_adjoin_singleton (x : A) :
+def equivRangeAevalAdjoinSingleton (x : A) :
   (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} where
     toFun a := ⟨a.val, by simp [adjoin_singleton_eq_range_aeval _ x]⟩
     invFun a := ⟨a.val, by simp [← adjoin_singleton_eq_range_aeval _ x]⟩
@@ -78,13 +78,13 @@ def Equiv_range_aeval_adjoin_singleton (x : A) :
     commutes' r := by simp
 
 @[simp]
-theorem Equiv_range_aeval_adjoin_singleton_apply (x a : A) {h : a ∈ (aeval (R := R) x).range} :
-    Equiv_range_aeval_adjoin_singleton x ⟨a, h⟩ = ⟨a, by rwa [adjoin_singleton_eq_range_aeval]⟩ :=
+theorem equivRangeAevalAdjoinSingleton_apply (x a : A) {h : a ∈ (aeval (R := R) x).range} :
+    equivRangeAevalAdjoinSingleton x ⟨a, h⟩ = ⟨a, by rwa [adjoin_singleton_eq_range_aeval]⟩ :=
   rfl
 
 @[simp]
-theorem Equiv_range_aeval_adjoin_singleton_apply' (x : A) {s : (aeval (R := R) x).range} :
-    Equiv_range_aeval_adjoin_singleton x s = ⟨s, by simp_all [adjoin_singleton_eq_range_aeval]⟩ :=
+theorem equivRangeAevalAdjoinSingleton_apply' (x : A) {s : (aeval (R := R) x).range} :
+    equivRangeAevalAdjoinSingleton x s = ⟨s, by simp_all [adjoin_singleton_eq_range_aeval]⟩ :=
   rfl
 
 end Algebra
@@ -147,7 +147,7 @@ theorem Transcendental.equivPolynomialRangeAEval_def' (x : A) (hx : Transcendent
 
 def Transcendental.equivPolynomialAdjoin (x : A) (hx : Transcendental R x) :
     R[X] ≃ₐ[R] Algebra.adjoin R {x} :=
-  (equivPolynomialRangeAEval x hx).trans (Algebra.Equiv_range_aeval_adjoin_singleton x)
+  (equivPolynomialRangeAEval x hx).trans (Algebra.equivRangeAevalAdjoinSingleton x)
 
 @[simp]
 theorem Transcendental.equivPolynomialAdjoin_def (x : A) (hx : Transcendental R x) (p : R[X]) :
@@ -168,11 +168,11 @@ lemma aeval_rangeRestrict (x : A) (p : R[X]) :
 
 theorem Bivariate.instFirstEquiv_apply (x : A) (hx : Transcendental R x) (p : R[X][Y]) :
   instFirstEquiv x hx p = mapAlgHom
-    ((Algebra.Equiv_range_aeval_adjoin_singleton x).toAlgHom.comp (aeval x).rangeRestrict) p := rfl
+    ((Algebra.equivRangeAevalAdjoinSingleton x).toAlgHom.comp (aeval x).rangeRestrict) p := rfl
 
 theorem Bivariate.instFirstEquiv_apply' (x : A) (hx : Transcendental R x) (p : R[X][Y]) :
   instFirstEquiv x hx p = mapAlgHom
-    ((Algebra.Equiv_range_aeval_adjoin_singleton x).toAlgHom.comp (aeval x).rangeRestrict) p := rfl
+    ((Algebra.equivRangeAevalAdjoinSingleton x).toAlgHom.comp (aeval x).rangeRestrict) p := rfl
 
 attribute [local instance] algebra in
 /-
