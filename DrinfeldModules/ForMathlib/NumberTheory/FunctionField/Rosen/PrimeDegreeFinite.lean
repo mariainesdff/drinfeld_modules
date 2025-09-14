@@ -271,8 +271,7 @@ theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B] [IsD
   have ndiv : ∃ (j : ι) (hj : j ∈ s), ¬ (b ^ (σ.min' hσ + 1) ∣ f j) := by
     obtain ⟨j, hj1, hj2⟩ := minmem
     use j, hj1
-    rw [← hj2]
-    exact (hN j hj1).1
+    exact hj2 ▸ (hN j hj1).1
   have hf'2_res : ∃ (j : ι) (hj : j ∈ s), ¬ (b ∣ f'_res j hj) := by
     by_contra!
     obtain ⟨j, hj, hjdiv⟩ := ndiv
@@ -337,7 +336,7 @@ theorem comap_span_singleton_eq_span_singleton
       replace h : (aeval b) p ∈ Ideal.span {b} := by rwa [Ideal.mem_span_singleton]
       have : (aeval b) (p - C (p.coeff 0)) ∈ Ideal.span {b} := by
         nth_rw 1 [Ideal.mem_span_singleton, ← aeval_X (R := A) b]
-        apply _root_.map_dvd _ X_dvd_sub_C
+        exact _root_.map_dvd _ X_dvd_sub_C
       suffices hmem : algebraMap A B (p.coeff 0) ∈ (maximalIdeal B) by
         rw [IsLocalRing.mem_maximalIdeal] at hmem; simp_all
       convert Ideal.sub_mem (Ideal.span {b}) h this
