@@ -203,26 +203,10 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
     creates such a slowdown.-/
   -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
 
-theorem mul_left_cancel₀_iff [IsLeftCancelMulZero B] (a b c : B) (ha : a ≠ 0) :
-    a * b = a * c ↔ b = c :=
-  Injective.eq_iff (mul_right_injective₀ ha)
-
-theorem pow_mul_cancel [IsDomain B] [WfDvdMonoid B] (a b c : B) (n m : ℕ) (h0 : b ≠ 0) :
-    b ^ (n + m) * c = b ^ n * a ↔ b ^ m * c = a := by
-  simp [pow_add, mul_assoc, h0]
-
-theorem pow_dvd_cancel' [IsDomain B] [WfDvdMonoid B] (b : B) (n m : ℕ) (h0 : b ≠ 0) :
-    b ^ (n + m) ∣ (b ^ n * a) ↔ b ^ m ∣ a := by
-  simp_all [dvd_def, pow_add, mul_assoc]
-
-theorem pow_dvd_cancel [IsDomain B] [WfDvdMonoid B] (b : B) (n m : ℕ) (hnm : n ≤ m) (h0 : b ≠ 0) :
-    b ^ m ∣ (b ^ n * a) ↔ b ^ (m - n) ∣ a := by
-  rw [← pow_dvd_cancel' _ _ n (m - n) h0, Nat.add_sub_of_le hnm]
-
-/-
+/- WIP:
 This is not the right generalization of the next problem. I need to think about and use
 the fact that things are well founded. (Something like from well-foundness there
-`∃ n : N, P a n` so `∃ n : ι → N, P (a' i) (n i)`.)
+`∃ n : N, P a n` so `∃ n : ι → N, ∀ i, P (a' i) (n i)`.)
 -/
 example (P : B → Prop) (h : ∃ c : B, P c) {ι : Type*} (s : Finset ι) :
     ∃ c : ι → B, ∀ i ∈ s, P (c i) := by
@@ -312,7 +296,7 @@ end CommRing
 variable {A B : Type*} [Field A] [CommRing B] [IsLocalRing B]
 variable [Algebra A B] (a : A) (b : B)
 
--- PR or inline.
+-- TODO: PR or inline.
 theorem X_dvd_iff_eq_divX_mul_X (p : A[X]) : X ∣ p ↔ p = p.divX * X := by
   nth_rw 2 [← divX_mul_X_add p]
   simp [X_dvd_iff]
@@ -341,39 +325,6 @@ theorem comap_span_singleton_eq_span_singleton
         rw [IsLocalRing.mem_maximalIdeal] at hmem; simp_all
       convert Ideal.sub_mem (Ideal.span {b}) h this
       simp
-
--- theorem comap_span_singleton_eq_span_singleton
---     (hy : IsLocalRing.maximalIdeal B = Ideal.span {b}) :
---     Ideal.span {(⟨b, self_mem_adjoin_singleton A b⟩ : Algebra.adjoin A {b})} =
---     Ideal.comap (algebraMap (Algebra.adjoin A {b}) B) (Ideal.span {b}) := by
---   ext x
---   constructor
---   · aesop (add norm Ideal.mem_span_singleton')
---   · induction x using Algebra.adjoin_singleton_induction with
---     | f p =>
---       intro h
---       simp_all only [Ideal.mem_span_singleton, Ideal.mem_comap, dvd_def]
---       obtain ⟨w, h⟩ := h
---       rw [Subtype.exists]
---       simp_all only [Subalgebra.algebraMap_mk, algebraMap_self, RingHom.id_apply,
---         MulMemClass.mk_mul_mk, Subtype.mk.injEq, exists_prop]
---       use (p.divX).aeval b
---       refine ⟨aeval_mem_adjoin_singleton A b, ?_⟩
---       suffices p.coeff 0 = 0 by
---         nth_rw 1 [← h, ← divX_mul_X_add p]
---         simp [this, mul_comm]
---       by_contra!
---       suffices hmem : (algebraMap A B (p.coeff 0)) ∈ (IsLocalRing.maximalIdeal B) by
---         rw [IsLocalRing.mem_maximalIdeal] at hmem
---         simp_all
---       simp_all only [ne_eq]
---       replace h : (aeval b) p ∈ Ideal.span {b} := by
---         rw [Ideal.mem_span_singleton]; use w
---       have : (aeval b) (p - C (p.coeff 0)) ∈ Ideal.span {b} := by
---         nth_rw 1 [Ideal.mem_span_singleton, ← aeval_X (R := A) b]
---         apply _root_.map_dvd _ X_dvd_sub_C
---       convert Ideal.sub_mem (Ideal.span {b}) h this
---       simp
 
 end Algebra
 
