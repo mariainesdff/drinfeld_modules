@@ -141,8 +141,8 @@ variable (Fq F : Type*) [Field Fq] [Field F] [Algebra Fq F] (E : IntermediateFie
 attribute [local instance] Polynomial.algebra
 
 theorem Polynomial.algebraMap_ratFunc_comp_eq (a : Fq[X]) :
-    (algebraMap (RatFunc Fq) (RatFunc E)) ((algebraMap Fq[X] (RatFunc Fq)) a) =
-      (algebraMap E[X] (RatFunc E)) ((algebraMap Fq[X] E[X]) a) := by
+    algebraMap (RatFunc Fq) (RatFunc E) (algebraMap Fq[X] (RatFunc Fq) a) =
+      algebraMap E[X] (RatFunc E) (algebraMap Fq[X] E[X] a) := by
   simp_rw [← IsScalarTower.algebraMap_apply]
   --; rfl -- It would be nice if we can remove this new `rfl`.
   --This is caused by `algebraMap_def` being in the simp set. Maybe we should remove it?
@@ -150,10 +150,10 @@ theorem Polynomial.algebraMap_ratFunc_comp_eq (a : Fq[X]) :
 variable [Algebra (RatFunc Fq) F]
 
 local instance : Algebra E[X] F :=
-  RingHom.toAlgebra (Polynomial.aeval (R := E) (algebraMap (RatFunc Fq) F RatFunc.X))
+  RingHom.toAlgebra (aeval (R := E) (algebraMap (RatFunc Fq) F X))
 
 theorem IntermediateField.polynomial_algebraMap :
-  algebraMap E[X] F = Polynomial.aeval (R := E) (algebraMap (RatFunc Fq) F RatFunc.X) := rfl
+  algebraMap E[X] F = aeval (R := E) (algebraMap (RatFunc Fq) F X) := rfl
 
 local instance : FaithfulSMul Fq[X] (RatFunc Fq) :=
   (faithfulSMul_iff_algebraMap_injective ..).mpr
@@ -170,7 +170,7 @@ lemma isScalarTower_polynomial_polynomial_intermediateField
     simp only [map_mul, map_pow, coe_mapRingHom, map_C,
       map_X, RingHom.coe_coe, aeval_C, IntermediateField.algebraMap_apply,
       SubalgebraClass.coe_algebraMap, aeval_X,]
-    rw [← Polynomial.algebraMap_eq, ← RatFunc.algebraMap_X]
+    rw [← algebraMap_eq, ← algebraMap_X]
     rw [IsScalarTower.algebraMap_apply _ (RatFunc Fq) _]
     rw [IsScalarTower.algebraMap_apply Fq (RatFunc Fq) F]
     rw [IsScalarTower.algebraMap_apply Fq Fq[X] (RatFunc Fq)]
@@ -184,8 +184,8 @@ theorem IntermediateField.polynomial_algebraMap_injective :
   apply Transcendental.extendScalars (R := Fq)
   rw [transcendental_iff]
   intro p hp
-  rw [← RatFunc.algebraMap_X, Polynomial.aeval_algebraMap_eq_zero_iff,
-    Polynomial.aeval_algebraMap_eq_zero_iff] at hp
+  rw [← algebraMap_X, aeval_algebraMap_eq_zero_iff,
+    aeval_algebraMap_eq_zero_iff] at hp
   aesop
 
 local instance : FaithfulSMul E[X] F := (faithfulSMul_iff_algebraMap_injective E[X] F).2
