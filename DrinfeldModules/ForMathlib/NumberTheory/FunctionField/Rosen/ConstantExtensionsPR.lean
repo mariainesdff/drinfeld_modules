@@ -143,7 +143,9 @@ attribute [local instance] Polynomial.algebra
 theorem Polynomial.algebraMap_ratFunc_comp_eq (a : Fq[X]) :
     (algebraMap (RatFunc Fq) (RatFunc E)) ((algebraMap Fq[X] (RatFunc Fq)) a) =
       (algebraMap E[X] (RatFunc E)) ((algebraMap Fq[X] E[X]) a) := by
-  simp [← IsScalarTower.algebraMap_apply]; rfl -- It would be nice if we can remove this new `rfl`.
+  simp_rw [← IsScalarTower.algebraMap_apply]
+  --; rfl -- It would be nice if we can remove this new `rfl`.
+  --This is caused by `algebraMap_def` being in the simp set. Maybe we should remove it?
 
 variable [Algebra (RatFunc Fq) F]
 
@@ -157,7 +159,24 @@ local instance : FaithfulSMul Fq[X] (RatFunc Fq) :=
   (faithfulSMul_iff_algebraMap_injective ..).mpr
     ((IsFractionRing.injective Fq[X] _).comp Function.injective_id)
 
-variable [Algebra.IsAlgebraic Fq E]  [IsScalarTower Fq (RatFunc Fq) F]
+lemma isScalarTower_polynomial_polynomial_intermediateField
+    [Algebra Fq[X] F] [IsScalarTower Fq[X] (RatFunc Fq) F]
+    [IsScalarTower Fq (RatFunc Fq) F] : IsScalarTower Fq[X] E[X] F := by
+  apply IsScalarTower.of_algebraMap_eq (fun r ↦ ?_)
+  induction r using Polynomial.induction_on' with
+  | add p q hp hq => simp_all
+  | monomial n a =>
+    rw [algebraMap_def, E.polynomial_algebraMap, ← C_mul_X_pow_eq_monomial]
+    simp only [map_mul, map_pow, coe_mapRingHom, map_C,
+      map_X, RingHom.coe_coe, aeval_C, IntermediateField.algebraMap_apply,
+      SubalgebraClass.coe_algebraMap, aeval_X,]
+    rw [← Polynomial.algebraMap_eq, ← RatFunc.algebraMap_X]
+    rw [IsScalarTower.algebraMap_apply _ (RatFunc Fq) _]
+    rw [IsScalarTower.algebraMap_apply Fq (RatFunc Fq) F]
+    rw [IsScalarTower.algebraMap_apply Fq Fq[X] (RatFunc Fq)]
+    rw [IsScalarTower.algebraMap_apply Fq[X] (RatFunc Fq) F]
+
+variable [Algebra.IsAlgebraic Fq E] [IsScalarTower Fq (RatFunc Fq) F]
 
 theorem IntermediateField.polynomial_algebraMap_injective :
     Function.Injective (algebraMap E[X] F) := by
@@ -173,55 +192,60 @@ local instance : FaithfulSMul E[X] F := (faithfulSMul_iff_algebraMap_injective E
     (E.polynomial_algebraMap_injective Fq F)
 
 -- Needed to speed up compilation of the next two lemma statements.
-local instance : SMul (RatFunc Fq) (RatFunc ↥E) := Algebra.toSMul
+local instance : SMul (RatFunc Fq) (RatFunc E) := Algebra.toSMul
 
+/-
+I don't know if this is the way to do it but it goes from 2.7 to 1.2 seconds
+-/
 lemma isScalarTower_ratFunc_intermediateField : IsScalarTower Fq (RatFunc E) F := by
-  letI : SMul E (RatFunc E) := Algebra.toSMul
-  have : IsScalarTower Fq E (RatFunc E) := IsScalarTower.of_algebraMap_eq (congrFun rfl)
-  have : IsScalarTower E (RatFunc E) F := by
+  letI : Algebra E E[X] := algebraOfAlgebra -- speed
+  letI : SMul E E[X] := Algebra.toSMul -- speed
+  letI : DistribMulAction E E := Semiring.toModule.toDistribMulAction -- speed
+  letI : DistribMulAction E E[X] := distribMulAction -- speed
+  letI : Algebra E (RatFunc E) := instAlgebraOfPolynomial E E -- speed
+  letI : SMul E (RatFunc E) := Algebra.toSMul -- needed
+  letI : Algebra Fq (RatFunc E) := instAlgebraOfPolynomial E Fq -- speed
+  letI : SMul Fq (RatFunc E) := Algebra.toSMul -- speed
+  letI : IsScalarTower Fq E (RatFunc E) := IsScalarTower.of_algebraMap_eq (congrFun rfl) -- speed
+  letI : IsScalarTower E (RatFunc E) F := by -- speed
     apply IsScalarTower.of_algebraMap_eq (fun x ↦ ?_)
-    rw [IsScalarTower.algebraMap_eq (R := E) (S := E[X]) (A := RatFunc E),
-      RingHom.coe_comp, Function.comp_apply, ← IsScalarTower.algebraMap_apply (↥E)[X]
-      (RatFunc ↥E) F ((algebraMap (↥E) (↥E)[X]) x), ← IsScalarTower.algebraMap_apply]
+    rw [IsScalarTower.algebraMap_apply E E[X] (RatFunc E),
+      ← IsScalarTower.algebraMap_apply E[X] (RatFunc E) F,
+      ← IsScalarTower.algebraMap_apply E E[X] F]
   apply IsScalarTower.of_algebraMap_eq (fun x ↦ ?_)
-  rw [IsScalarTower.algebraMap_eq (R := Fq) (S := E) (A := F),
-    IsScalarTower.algebraMap_eq (R := Fq) (S := E) (A := RatFunc E),
-    IsScalarTower.algebraMap_eq (R := E) (S := RatFunc E) F]
-  simp [RatFunc.algebraMap_eq_C, RingHom.coe_comp, Function.comp_apply]
+  rw [IsScalarTower.algebraMap_apply Fq E F,
+    IsScalarTower.algebraMap_apply Fq E (RatFunc E),
+    IsScalarTower.algebraMap_apply E (RatFunc E) F]
 
 variable [Algebra Fq[X] F] [IsScalarTower Fq[X] (RatFunc Fq) F]
 
+-- TODO PR RatFunc.induction_on as default induction lemma.
 lemma isScalarTower_ratFunc_ratFunc_intermediateField :
     IsScalarTower (RatFunc Fq) (RatFunc E) F := by
-  have : IsScalarTower Fq (RatFunc E) F := isScalarTower_ratFunc_intermediateField _ _ _
-  apply IsScalarTower.of_algebraMap_eq (fun a ↦ ?_)
-  apply RatFunc.induction_on a
-  intros p q hq
-  simp only [map_div₀, algebraMap_ratFunc_comp_eq]
+  letI := isScalarTower_ratFunc_intermediateField Fq F E
+  letI := isScalarTower_polynomial_polynomial_intermediateField
+  apply IsScalarTower.of_algebraMap_eq (R := RatFunc Fq) (S := RatFunc E) (A := F) (fun a ↦ ?_)
+  induction a using RatFunc.induction_on with | f p q hq =>
   suffices ∀ r, (algebraMap (RatFunc Fq) F) ((algebraMap Fq[X] (RatFunc Fq)) r) =
-     (algebraMap (RatFunc E) F) ((algebraMap E[X] (RatFunc E)) ((algebraMap Fq[X] E[X]) r)) by aesop
+  (algebraMap (RatFunc E) F) ((algebraMap E[X] (RatFunc E)) ((algebraMap Fq[X] E[X]) r)) by
+    aesop (add norm algebraMap_ratFunc_comp_eq)
   intro r
-  rw [← sum_monomial_eq r]
-  simp only [sum, ← smul_X_eq_monomial, map_sum, algebraMap_def, coe_mapRingHom,
-    Polynomial.map_smul, Polynomial.map_pow, map_X, algebraMap_smul]
-  congr
-  ext n
-  simp only [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply]
-  congr
-  simp [E.polynomial_algebraMap, map_pow, ← RatFunc.algebraMap_X, ← IsScalarTower.algebraMap_apply,
-    RingHom.coe_coe, aeval_X]
+  rw [← IsScalarTower.algebraMap_apply]
+  rw [← IsScalarTower.algebraMap_apply]
+  rw [← IsScalarTower.algebraMap_apply]
 
 variable [FiniteDimensional (RatFunc Fq) F]
 
 -- This became slower after updating Mathlib :(
-local instance : Module.Finite (RatFunc Fq) (RatFunc ↥E) :=
-  letI : IsScalarTower (RatFunc Fq) (RatFunc ↥E) F :=
+local instance : Module.Finite (RatFunc Fq) (RatFunc E) :=
+  letI : IsScalarTower (RatFunc Fq) (RatFunc E) F :=
     isScalarTower_ratFunc_ratFunc_intermediateField Fq F E
   Module.Finite.equiv (AlgEquiv.ofInjectiveField
     (IsScalarTower.toAlgHom (RatFunc Fq) (RatFunc E) F)).toLinearEquiv.symm
 
 local instance FunctionField.finite_intermediateField_of_isAlgebraic : Module.Finite Fq E :=
-  letI := Module.instNoZeroSMulDivisorsOfIsDomain (RatFunc Fq) (RatFunc ↥E)
+  letI : NoZeroSMulDivisors (RatFunc Fq) (RatFunc E) :=
+    GroupWithZero.toNoZeroSMulDivisors
   Module.finite_of_finrank_pos (finrank_ratFunc_ratFunc Fq E ▸ Module.finrank_pos)
 
 end Finite
