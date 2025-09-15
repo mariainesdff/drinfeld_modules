@@ -9,6 +9,16 @@ Rosen's Number Theory in Function Field. (p.46)
 That is, we show that, when `E` is algebraic over `F` then
 `[E : F] = [E(x) : F(x)] ≤ [K : F(x)]`.
 
+## Implementation note
+At first I tried to define multiple `Algebra` instances to denote the inclusions I thought
+I would need to use. However, since matching instances need to be defEq and `Algebra` contains
+data this seemed to cause all sort of issue.
+
+In the end, the easiest way to go seemed to define only what is needed and deduce everything from
+there.
+
+Question: Is there a bettwe way to do this? In some sense, the proofs given here where
+we rewrite specific `IsScalarTower` identities seem very weird to me.
 -/
 
 noncomputable section
@@ -155,9 +165,10 @@ local instance : Algebra E[X] F :=
 theorem IntermediateField.polynomial_algebraMap :
   algebraMap E[X] F = aeval (R := E) (algebraMap (RatFunc Fq) F X) := rfl
 
-local instance : FaithfulSMul Fq[X] (RatFunc Fq) :=
-  (faithfulSMul_iff_algebraMap_injective ..).mpr
-    ((IsFractionRing.injective Fq[X] _).comp Function.injective_id)
+-- Unused
+-- local instance : FaithfulSMul Fq[X] (RatFunc Fq) :=
+--   (faithfulSMul_iff_algebraMap_injective ..).mpr
+--     ((IsFractionRing.injective Fq[X] _).comp Function.injective_id)
 
 lemma isScalarTower_polynomial_polynomial_intermediateField
     [Algebra Fq[X] F] [IsScalarTower Fq[X] (RatFunc Fq) F]
@@ -169,7 +180,7 @@ lemma isScalarTower_polynomial_polynomial_intermediateField
     rw [algebraMap_def, E.polynomial_algebraMap, ← C_mul_X_pow_eq_monomial]
     simp only [map_mul, map_pow, coe_mapRingHom, map_C,
       map_X, RingHom.coe_coe, aeval_C, IntermediateField.algebraMap_apply,
-      SubalgebraClass.coe_algebraMap, aeval_X,]
+      SubalgebraClass.coe_algebraMap, aeval_X]
     rw [← algebraMap_eq, ← algebraMap_X]
     rw [IsScalarTower.algebraMap_apply _ (RatFunc Fq) _]
     rw [IsScalarTower.algebraMap_apply Fq (RatFunc Fq) F]
@@ -186,7 +197,7 @@ theorem IntermediateField.polynomial_algebraMap_injective :
   intro p hp
   rw [← algebraMap_X, aeval_algebraMap_eq_zero_iff,
     aeval_algebraMap_eq_zero_iff] at hp
-  aesop
+  simp_all
 
 local instance : FaithfulSMul E[X] F := (faithfulSMul_iff_algebraMap_injective E[X] F).2
     (E.polynomial_algebraMap_injective Fq F)
@@ -195,8 +206,7 @@ local instance : FaithfulSMul E[X] F := (faithfulSMul_iff_algebraMap_injective E
 local instance : SMul (RatFunc Fq) (RatFunc E) := Algebra.toSMul
 
 /-
-I don't know if this is the way to do it but it goes from 2.7 to 1.2 seconds
--/
+I don't know if this is the way to do it but it goes from 2.7 to 1.2 seconds. -/
 lemma isScalarTower_ratFunc_intermediateField : IsScalarTower Fq (RatFunc E) F := by
   letI : Algebra E E[X] := algebraOfAlgebra -- speed
   letI : SMul E E[X] := Algebra.toSMul -- speed
