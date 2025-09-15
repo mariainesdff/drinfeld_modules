@@ -206,8 +206,8 @@ lemma isScalarTower_ratFunc_intermediateField : IsScalarTower Fq (RatFunc E) F :
   letI : SMul E (RatFunc E) := Algebra.toSMul -- needed
   letI : Algebra Fq (RatFunc E) := instAlgebraOfPolynomial E Fq -- speed
   letI : SMul Fq (RatFunc E) := Algebra.toSMul -- speed
-  letI : IsScalarTower Fq E (RatFunc E) := IsScalarTower.of_algebraMap_eq (congrFun rfl) -- speed
-  letI : IsScalarTower E (RatFunc E) F := by -- speed
+  letI : IsScalarTower Fq E (RatFunc E) := IsScalarTower.of_algebraMap_eq (congrFun rfl) -- needed
+  letI : IsScalarTower E (RatFunc E) F := by
     apply IsScalarTower.of_algebraMap_eq (fun x ↦ ?_)
     rw [IsScalarTower.algebraMap_apply E E[X] (RatFunc E),
       ← IsScalarTower.algebraMap_apply E[X] (RatFunc E) F,
