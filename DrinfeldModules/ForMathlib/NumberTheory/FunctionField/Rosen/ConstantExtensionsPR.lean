@@ -199,7 +199,7 @@ theorem IntermediateField.polynomial_algebraMap_injective :
     aeval_algebraMap_eq_zero_iff] at hp
   simp_all
 
-local instance : FaithfulSMul E[X] F := (faithfulSMul_iff_algebraMap_injective E[X] F).2
+local instance : FaithfulSMul E[X] F := (faithfulSMul_iff_algebraMap_injective E[X] F).mpr
     (E.polynomial_algebraMap_injective Fq F)
 
 -- Needed to speed up compilation of the next two lemma statements.
