@@ -7,21 +7,12 @@ import Mathlib.RingTheory.DiscreteValuationRing.Basic
 Xavier Comments:
 
 - Should `ResidueField` be an abbrev? I feel like it being a def just makes things annoying.
-
 -/
 
 
 noncomputable section
 
--- section Polynomial
 
--- open Polynomial
--- -- See 27425
--- theorem Polynomial.aeval_sub {R : Type u} {A : Type z}
---     [CommRing R] [Ring A] [Algebra R A] {p q : R[X]} (x : A) :
---     (aeval x) (p - q) = (aeval x) p - (aeval x) q := map_sub ..
-
--- end Polynomial
 
 section Subring
 
@@ -117,20 +108,6 @@ def RingHom.ofAlgebra.adjoin_algebraMap :
 @[simp]
 theorem RingHom.ofAlgebra.adjoin_algebraMap_apply (x : Algebra.adjoin A {a}) :
     (RingHom.ofAlgebra.adjoin_algebraMap a x (C := C) : C) = algebraMap B C x := rfl
-
--- See #27828
--- theorem _root_.Algebra.adjoin_mem_exists_aeval (b : B) (h : b ∈ Algebra.adjoin A {a}) :
---     ∃ p : A[X], aeval a p = b := by
---   rw [Algebra.adjoin_singleton_eq_range_aeval] at h
---   simp_all
-
--- See #27828
--- theorem Algebra.adjoin_mem_exists_aeval' (b : Algebra.adjoin A {a}) :
---     ∃ p : A[X], aeval a p = b := by
---   have : (b : B) ∈ Algebra.adjoin A {a} := by simp
---   set y := (b : B) with h
---   rw [Algebra.adjoin_singleton_eq_range_aeval] at this
---   simp_all
 
 theorem RingHom.ofAlgebra.adjoin_algebraMap_surjective :
     Surjective (RingHom.ofAlgebra.adjoin_algebraMap (A := A) a (C := C)) := by
