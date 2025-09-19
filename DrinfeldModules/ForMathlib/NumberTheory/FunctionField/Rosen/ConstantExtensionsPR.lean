@@ -160,7 +160,7 @@ theorem Polynomial.algebraMap_ratFunc_comp_eq (a : Fq[X]) :
 variable [Algebra (RatFunc Fq) F]
 
 local instance : Algebra E[X] F :=
-  RingHom.toAlgebra (aeval (R := E) (algebraMap (RatFunc Fq) F X))
+  (aeval (R := E) (algebraMap (RatFunc Fq) F X)).toAlgebra
 
 theorem IntermediateField.polynomial_algebraMap :
   algebraMap E[X] F = aeval (R := E) (algebraMap (RatFunc Fq) F X) := rfl
