@@ -7,12 +7,11 @@ import Mathlib.RingTheory.DiscreteValuationRing.Basic
 Xavier Comments:
 
 - Should `ResidueField` be an abbrev? I feel like it being a def just makes things annoying.
+- Not sure what to do about the deciable instance stuff. Should we just say `classical` everywhere?
 -/
 
 
 noncomputable section
-
-
 
 section Subring
 
@@ -180,24 +179,84 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
     creates such a slowdown.-/
   -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
 
-/- WIP:
-This is not the right generalization of the next problem. I need to think about and use
-the fact that things are well founded. (Something like from well-foundness there
-`∃ n : N, P a n` so `∃ n : ι → N, ∀ i, P (a' i) (n i)`.)
+/-
+Xavier:
+
+Here are two ways to show:
+`∃ (n : ℕ) (f' : ι → B), (∀ i ∈ s, f i = b ^ n * f' i) ∧ ∃ j ∈ s, ¬ (b ∣ f' j)`
+from `WfDvdMonoid.max_power_factor`.
+
+The first approach (the two named theorems) is probably better than the second
+proof (the example) which I think is doing the same thing but in a more pedestrian way.
 -/
-example (P : B → Prop) (h : ∃ c : B, P c) {ι : Type*} (s : Finset ι) :
-    ∃ c : ι → B, ∀ i ∈ s, P (c i) := by
-  obtain ⟨c, hc⟩ := h
-  use fun _ ↦ c
-  simp_all
+
+theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
+    {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0)
+    [∀ x, Decidable (x ∈ s)] :
+    ∃ (n : ℕ), (∀ i ∈ s, b ^ n ∣ f i) ∧ ∃ j ∈ s, ¬ (b ^ (n + 1) ∣ f j) := by
+  let σ : Finset ℕ := s.image (fun x ↦ if hx : x ∈ s then multiplicity b (f x) else 0)
+  have hσ : σ.Nonempty := by simp [σ, Finset.image_nonempty, hsNe]
+  use (σ.min' hσ)
+  constructor
+  · intro i hi
+    apply (pow_dvd_pow _ _).trans (_ : b ^ (multiplicity b (f i)) ∣ f i) <;>
+      aesop (add safe Finset.min'_le) -- can unfold this aesop to make it fast
+  obtain ⟨j, hmem, hj⟩ := by simpa [σ] using Finset.min'_mem σ hσ
+  use j, hmem; simp [σ, ← hj]; clear hj
+  aesop (add safe [FiniteMultiplicity.not_pow_dvd_of_multiplicity_lt,
+    FiniteMultiplicity.of_not_isUnit, Irreducible.not_isUnit]) (erase Aesop.BuiltinRules.not_intro)
+
+theorem WfDvdMonoid.max_power_factor_of_family' [IsDomain B] [WfDvdMonoid B]
+    {ι : Type*} (b : B) (hb0 : b ≠ 0) (hbI : Irreducible b)
+    (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0)
+    [∀ x, Decidable (x ∈ s)] :
+    ∃ (n : ℕ), (∀ i ∈ s, b ^ n ∣ f i) ∧ ∃ j ∈ s, ¬ (b ^ (n + 1) ∣ f j) := by
+  have candidates (x : ι) (hx : x ∈ s) :=
+    WfDvdMonoid.max_power_factor (a₀ := f x) (x := b) (hNe0 x hx) (hbI)
+  replace candidates (x : ι) (hx : x ∈ s) : ∃ n, ¬b ^ (n + 1) ∣ f x ∧ b ^ n ∣ f x := by
+    obtain ⟨n, a, hndiv, hdiv⟩ := candidates x hx
+    use n
+    aesop (add norm [dvd_def, pow_add, mul_assoc])
+  replace candidates (x : {x // x ∈ s}) : ∃ n, ¬b ^ (n + 1) ∣ f x ∧ b ^ n ∣ f x := by
+    simp [candidates]
+  obtain ⟨M, hfx⟩ := Classical.skolem.mp candidates
+  let σ : Finset ℕ := s.image (fun x ↦ if hx : x ∈ s then (M ⟨x, hx⟩) else 0)
+  have hσ : σ.Nonempty := by simp [σ, Finset.image_nonempty, hsNe]
+  use (σ.min' hσ)
+  constructor
+  · intro i hi
+    apply (pow_dvd_pow _ _).trans (_ : b ^ (M ⟨i, hi⟩) ∣ f i)
+    · aesop (add safe Finset.min'_le) -- can replace this aesop to make it fast
+    · simp_all only [σ]
+  obtain ⟨j, hmem, hj⟩ := by simpa [σ] using Finset.min'_mem σ hσ
+  use j, hmem
+  rw [← hj, dif_pos hmem]
+  simpa [forall_and] using (hfx ⟨j,hmem⟩).1
+
+theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B]
+    {ι : Type*} (b : B) (hb0 : b ≠ 0) (hbI : Irreducible b)
+    (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0)
+    [∀ x, Decidable (x ∈ s)] :
+    ∃ (n : ℕ) (f' : ι → B), (∀ i ∈ s, f i = b ^ n * f' i) ∧ ∃ j ∈ s, ¬ (b ∣ f' j) := by
+  obtain ⟨n, h1, ⟨j, hmem, hj⟩⟩ := WfDvdMonoid.max_power_factor_of_family' b hb0 hbI s hsNe f hNe0
+  replace h1 : ∀ (i : {x // x ∈ s}), b ^ n ∣ f i := by simp [h1]
+  obtain ⟨f', hf⟩ := by simpa using Classical.skolem.mp h1
+  use n, (fun x ↦ if hx : x ∈ s then (f' ⟨x, hx⟩) else 0)
+  constructor
+  · intro i hi; simpa [dif_pos hi] using hf i hi
+  · use j, hmem
+    rw [dif_pos hmem]
+    contrapose! hj
+    rw [hf j hmem]
+    obtain ⟨q, hq⟩ := hj
+    use q; rw [hq]; grind
 
 /-
-Some proofs look like they lend themselves well for an `aesop` call but the error
+In this example, some proofs look like they lend themselves well for an `aesop` call but the error
 "Tactic `simp` failed with a nested error: maximum recursion depth has been reached"
 gets raised. Note that `simp`/`simp_all` do not return an error.
 -/
-theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B] [IsDomain C] [FaithfulSMul B C]
-    {ι : Type*} (b : B) (hb0 : b ≠ 0) (hbI : Irreducible b)
+example [IsDomain B] [WfDvdMonoid B] {ι : Type*} (b : B) (hb0 : b ≠ 0) (hbI : Irreducible b)
     (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0) :
     ∃ (n : ℕ) (f' : ι → B), (∀ i ∈ s, f i = b ^ n * f' i) ∧ ∃ j ∈ s, ¬ (b ∣ f' j) := by
   classical
@@ -340,7 +399,8 @@ set_option maxHeartbeats 500000 in
 theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
-    (b : ι → P) (h : LinearIndependent Fq b) : ∃ b' : ι → F, LinearIndependent Fq⟮(y : F)⟯ b' := by
+    (b : ι → P) (h : LinearIndependent Fq b) [∀ x (s : Finset ι), Decidable (x ∈ s)] :
+    ∃ b' : ι → F, LinearIndependent Fq⟮(y : F)⟯ b' := by
   have ht : Transcendental Fq y := Prime.IsTranscendental _ hv y h0
     (by rw [hy]; exact Ideal.mem_span_singleton_self y)
   use Subtype.val ∘ (Quotient.out ∘ b)
@@ -353,30 +413,24 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
       (ValuationSubring.subtype R).toAddMonoidHom (RingHom.ofAlgebra.adjoin_algebraMap_surjective y)
       (by simp)
     intro r m
-    simp_all only [ne_eq, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe,
+    simp only [RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe,
       ValuationSubring.subtype_apply, ValuationSubring.algebraMap_apply]
     rfl -- X : It would be nice to remove this `rfl` but it looks like a bit work
   contrapose! h
-  simp [not_linearIndependent_iff] at h
+  simp only [not_linearIndependent_iff, comp_apply, ne_eq] at h
   obtain ⟨s, f, hf, i, hi1, hi2⟩ := h
   simp only [not_linearIndependent_iff, ne_eq]
   wlog hwlog_ne_zero : ∀ x ∈ s, f x ≠ 0 generalizing s
-  · let σ : Finset ι :=
-      letI : DecidablePred fun x => f x ≠ 0 := Classical.decPred _
-      s.filter (fun x ↦ f x ≠ 0)
-    have hi : i ∈ σ := by simp only [ne_eq, Finset.mem_filter, σ]; exact ⟨hi1, hi2⟩
-    exact this σ
-      (by simp only [ne_eq, Finset.sum_filter, Classical.ite_not, σ, ← hf]
-          exact Finset.sum_congr rfl (by simp_all))
-      hi (by simp [σ])
+  · classical
+    let σ : Finset ι := s.filter (fun x ↦ f x ≠ 0)
+    exact this σ (by
+      simp only [ne_eq, Finset.sum_filter, Classical.ite_not, σ, ← hf]
+      exact Finset.sum_congr rfl (by simp_all))
+      (by simp only [ne_eq, Finset.mem_filter, σ]; exact ⟨hi1, hi2⟩) (by simp [σ])
   use s
   wlog hwlog : ∃ i ∈ s, ¬ (⟨y, self_mem_adjoin_singleton Fq y⟩ : Algebra.adjoin Fq {y}) ∣ f i
     generalizing f
-  · /-
-    This subproof is pretty bad. I struggled with constructing the function `f'`
-    since it is based on exponentials. -/
-
-    simp only [not_and, not_exists, not_not] at hwlog
+  · simp only [not_and, not_exists, not_not] at hwlog
     let y' := (⟨y, self_mem_adjoin_singleton Fq y⟩ : Algebra.adjoin Fq {y})
     have h0' : y' ≠ 0 := by simp [y', Subsemiring.mk_eq_zero y, h0]
     letI instWfDvdMonoid : WfDvdMonoid (Algebra.adjoin Fq {y}) :=
@@ -386,22 +440,18 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     have hIrr : Irreducible y' := by
       simpa [y', ← MulEquiv.irreducible_iff (Transcendental.equivPolynomialAdjoin
         (R := Fq) y ht).toMulEquiv] using irreducible_X (R := Fq)
-    obtain ⟨n, f', hfdiv, hf'⟩ := WfDvdMonoid.max_power_factor_of_family (C := R) _ h0' hIrr s
+    obtain ⟨n, f', hfdiv, hf'⟩ := WfDvdMonoid.max_power_factor_of_family _ h0' hIrr s
       (by use i) _ hwlog_ne_zero
-    have cancel_pow (x : ι) (hx : x ∈ s) : f x ≠ 0 → f' x ≠ 0 := by
-      intro h
+    have cancel_pow (x : ι) (hx : x ∈ s) (hf0 : f x ≠ 0) :  f' x ≠ 0 := by
       simp only [hfdiv x hx, ne_eq, mul_eq_zero, pow_eq_zero_iff', not_or, not_and,
-        Decidable.not_not] at h
-      exact h.2
+        Decidable.not_not] at hf0
+      exact hf0.2
     have cancel_pow_sum : ∑ x ∈ s, f' x • Quotient.out (b x) = 0 := by
-      have : ∀ i ∈ s, f i • Quotient.out (b i) = y' ^ n • f' i • Quotient.out (b i) := by
-        intro i hi
-        simp only [hfdiv i hi, ← mul_smul]
+      have : ∀ i ∈ s, f i • Quotient.out (b i) = y' ^ n • f' i • Quotient.out (b i) :=
+        (fun i hi ↦ by simp [hfdiv i hi, mul_smul])
       simp only [(Finset.sum_congr rfl this), ← Finset.smul_sum, smul_eq_zero (c := y' ^ n),
         pow_eq_zero_iff', ne_eq] at hf
-      obtain ⟨h, _⟩ | h := hf
-      · contradiction
-      exact h
+      obtain ⟨h, _⟩ | h := hf <;> tauto
     exact this f' (cancel_pow i hi1 hi2) cancel_pow_sum
       (fun x hx ↦ cancel_pow x hx (hwlog_ne_zero x hx)) hf'
   apply Exists.intro (((Ideal.quotientEquivAlgOfEq Fq
@@ -411,19 +461,19 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
   -- Used to be `EmbeddingLike.map_eq_zero_iff` but `RingEquiv.map_eq_zero_iff` is 1 sec faster.
   simp only [RingEquiv.coe_trans, comp_apply, RingEquiv.map_eq_zero_iff]
   constructor
-  · convert congrArg (Ideal.Quotient.mk (maximalIdeal ↥R)) hf with e
+  · set_option trace.profiler true in
+    convert congrArg (Ideal.Quotient.mk (maximalIdeal R)) hf with e
     -- for speed reasons
     simp only [@map_sum _ _ _ _ _ _ _ RingHom.instRingHomClass.toAddMonoidHomClass]
     congr; ext x
-    simp only [(Algebra.smul_def), AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.coe_ringEquiv,
-      Ideal.quotientEquivAlgOfEq_mk, map_mul, Ideal.Quotient.mk_algebraMap,
-      Ideal.Quotient.mk_out, mul_eq_mul_right_iff] at hf ⊢
-    left
     induction f x using Algebra.adjoin_singleton_induction with
     | f q =>
-      simp only [@Subalgebra.algebraMap_mk _, @Ideal.Quotient.algebraMap_eq _,
-        Quotient_mk_comp_Equiv_adjoin_quotient_self]
-      simpa using coincide_explicit_quot R q hy
+    simp only [Algebra.smul_def, AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.coe_ringEquiv,
+      Ideal.quotientEquivAlgOfEq_mk, map_mul, Ideal.Quotient.mk_algebraMap,
+      Ideal.Quotient.mk_out, mul_eq_mul_right_iff]
+    left
+    simpa [@Subalgebra.algebraMap_mk _, @Ideal.Quotient.algebraMap_eq _,
+        Quotient_mk_comp_Equiv_adjoin_quotient_self] using coincide_explicit_quot R q hy
   obtain ⟨w, hwmem, hw⟩ := hwlog
   use w
   refine ⟨hwmem, ?_⟩
@@ -436,11 +486,13 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
 theorem FunctionField.residueField_finite_aux (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
-    [FiniteDimensional Fq⟮(y : F)⟯ F] : FiniteDimensional Fq P := by
+    [FiniteDimensional Fq⟮(y : F)⟯ F] :
+    FiniteDimensional Fq P := by
+  classical
   obtain ⟨j, ⟨b'⟩⟩ := Module.Basis.exists_basis Fq P
   have : Finite j :=
     have ⟨b₀, hb⟩ :=
-      lift_LinearIndependent_family R y (ι := ↥j) h0 hy hv (⇑b') (Module.Basis.linearIndependent b')
+      lift_LinearIndependent_family R y (ι := j) h0 hy hv b' (Module.Basis.linearIndependent b')
     LinearIndependent.finite hb
   exact FiniteDimensional.of_fintype_basis b'
 
