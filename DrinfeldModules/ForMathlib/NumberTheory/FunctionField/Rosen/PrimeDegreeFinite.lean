@@ -179,17 +179,6 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
     creates such a slowdown.-/
   -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
 
-/-
-Xavier:
-
-Here are two ways to show:
-`∃ (n : ℕ) (f' : ι → B), (∀ i ∈ s, f i = b ^ n * f' i) ∧ ∃ j ∈ s, ¬ (b ∣ f' j)`
-from `WfDvdMonoid.max_power_factor`.
-
-The first approach (the two named theorems) is probably better than the second
-proof (the example) which I think is doing the same thing but in a more pedestrian way.
--/
-
 theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
     {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0)
     [∀ x, Decidable (x ∈ s)] :
@@ -206,126 +195,19 @@ theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hb
   aesop (add safe [FiniteMultiplicity.not_pow_dvd_of_multiplicity_lt,
     FiniteMultiplicity.of_not_isUnit, Irreducible.not_isUnit]) (erase Aesop.BuiltinRules.not_intro)
 
-theorem WfDvdMonoid.max_power_factor_of_family' [IsDomain B] [WfDvdMonoid B]
-    {ι : Type*} (b : B) (hb0 : b ≠ 0) (hbI : Irreducible b)
-    (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0)
-    [∀ x, Decidable (x ∈ s)] :
-    ∃ (n : ℕ), (∀ i ∈ s, b ^ n ∣ f i) ∧ ∃ j ∈ s, ¬ (b ^ (n + 1) ∣ f j) := by
-  have candidates (x : ι) (hx : x ∈ s) :=
-    WfDvdMonoid.max_power_factor (a₀ := f x) (x := b) (hNe0 x hx) (hbI)
-  replace candidates (x : ι) (hx : x ∈ s) : ∃ n, ¬b ^ (n + 1) ∣ f x ∧ b ^ n ∣ f x := by
-    obtain ⟨n, a, hndiv, hdiv⟩ := candidates x hx
-    use n
-    aesop (add norm [dvd_def, pow_add, mul_assoc])
-  replace candidates (x : {x // x ∈ s}) : ∃ n, ¬b ^ (n + 1) ∣ f x ∧ b ^ n ∣ f x := by
-    simp [candidates]
-  obtain ⟨M, hfx⟩ := Classical.skolem.mp candidates
-  let σ : Finset ℕ := s.image (fun x ↦ if hx : x ∈ s then (M ⟨x, hx⟩) else 0)
-  have hσ : σ.Nonempty := by simp [σ, Finset.image_nonempty, hsNe]
-  use (σ.min' hσ)
-  constructor
-  · intro i hi
-    apply (pow_dvd_pow _ _).trans (_ : b ^ (M ⟨i, hi⟩) ∣ f i)
-    · aesop (add safe Finset.min'_le) -- can replace this aesop to make it fast
-    · simp_all only [σ]
-  obtain ⟨j, hmem, hj⟩ := by simpa [σ] using Finset.min'_mem σ hσ
-  use j, hmem
-  rw [← hj, dif_pos hmem]
-  simpa [forall_and] using (hfx ⟨j,hmem⟩).1
-
 theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B]
-    {ι : Type*} (b : B) (hb0 : b ≠ 0) (hbI : Irreducible b)
-    (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0)
-    [∀ x, Decidable (x ∈ s)] :
+    {ι : Type*} (b : B) (hbI : Irreducible b) (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B)
+    (hNe0 : ∀ x ∈ s, f x ≠ 0) [∀ x, Decidable (x ∈ s)] :
     ∃ (n : ℕ) (f' : ι → B), (∀ i ∈ s, f i = b ^ n * f' i) ∧ ∃ j ∈ s, ¬ (b ∣ f' j) := by
-  obtain ⟨n, h1, ⟨j, hmem, hj⟩⟩ := WfDvdMonoid.max_power_factor_of_family' b hb0 hbI s hsNe f hNe0
+  obtain ⟨n, h1, ⟨j, hmem, hj⟩⟩ := WfDvdMonoid.multiplicity_finset b hbI s hsNe f hNe0
   replace h1 : ∀ (i : {x // x ∈ s}), b ^ n ∣ f i := by simp [h1]
   obtain ⟨f', hf⟩ := by simpa using Classical.skolem.mp h1
   use n, (fun x ↦ if hx : x ∈ s then (f' ⟨x, hx⟩) else 0)
   constructor
   · intro i hi; simpa [dif_pos hi] using hf i hi
   · use j, hmem
-    rw [dif_pos hmem]
     contrapose! hj
-    rw [hf j hmem]
-    obtain ⟨q, hq⟩ := hj
-    use q; rw [hq]; grind
-
-/-
-In this example, some proofs look like they lend themselves well for an `aesop` call but the error
-"Tactic `simp` failed with a nested error: maximum recursion depth has been reached"
-gets raised. Note that `simp`/`simp_all` do not return an error.
--/
-example [IsDomain B] [WfDvdMonoid B] {ι : Type*} (b : B) (hb0 : b ≠ 0) (hbI : Irreducible b)
-    (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0) :
-    ∃ (n : ℕ) (f' : ι → B), (∀ i ∈ s, f i = b ^ n * f' i) ∧ ∃ j ∈ s, ¬ (b ∣ f' j) := by
-  classical
-  have candidate (x : ι) (hx : x ∈ s) :=
-    WfDvdMonoid.max_power_factor (a₀ := f x) (x := b) (hNe0 x hx) (hbI)
-  replace candidate (x : ι) (hx : x ∈ s) : ∃ n, ¬b ^ (n + 1) ∣ f x ∧ b ^ n ∣ f x := by
-    obtain ⟨n, a, hndiv, hdiv⟩ := candidate x hx
-    use n
-    aesop (add norm [dvd_def, pow_add, mul_assoc])
-  let N (x : ι) (hx : x ∈ s) := (candidate x hx).choose
-  have hN (x : ι) (hx : x ∈ s) : ¬b ^ ((N x hx) + 1) ∣ f x ∧ b ^ (N x hx) ∣ f x :=
-    (candidate x hx).choose_spec
-  let σ : Finset ℕ := s.image (fun x ↦ if hx : x ∈ s then (N x hx) else 0)
-  have hσ : σ.Nonempty := by simp [σ, Finset.image_nonempty, hsNe]
-  have f'_exists (x : ι) (hx : x ∈ s) : ∃ (a : B), f x = b ^ (σ.min' hσ) * a := by
-    obtain ⟨A, hA2⟩ := (hN x hx).2
-    use b ^ ((N x hx) - (σ.min' hσ)) * A
-    rw [hA2, ← mul_assoc, ← pow_add]
-    suffices (σ.min' hσ + (N x hx - σ.min' hσ)) = N x hx by rw [this]
-    apply Nat.add_sub_of_le (Finset.min'_le ..)
-    simp only [Finset.mem_image, σ]
-    use x, hx, dif_pos hx
-  let f'_res (x : ι) (hx : x ∈ s) := (f'_exists x hx).choose
-  have hf'_res (x : ι) (hx : x ∈ s) : f x = b ^ σ.min' hσ * (f'_res x hx) :=
-    (f'_exists x hx).choose_spec
-  have minmem : ∃ (j : ι) (hj : j ∈ s), N j hj = σ.min' hσ := by
-    obtain σmem := Finset.min'_mem σ hσ
-    simp only [Finset.mem_image, σ] at σmem ⊢
-    obtain ⟨j, hj, heq⟩ := σmem
-    use j, hj
-    rw [← heq, dif_pos hj]
-  have ndiv : ∃ (j : ι) (hj : j ∈ s), ¬ (b ^ (σ.min' hσ + 1) ∣ f j) := by
-    obtain ⟨j, hj1, hj2⟩ := minmem
-    use j, hj1
-    exact hj2 ▸ (hN j hj1).1
-  have hf'2_res : ∃ (j : ι) (hj : j ∈ s), ¬ (b ∣ f'_res j hj) := by
-    by_contra!
-    obtain ⟨j, hj, hjdiv⟩ := ndiv
-    obtain ⟨q, hq⟩ := this j hj
-    specialize hf'_res j hj
-    rw [hq] at hf'_res
-    apply hjdiv
-    use q
-    rw [hf'_res]
-    ring
-  let f' (x : ι) := if hx : x ∈ s then f'_res x hx else 0
-  use (σ.min' hσ), f'
-  constructor
-  · intro x hx
-    simp [f', dif_pos hx, hf'_res x hx]
-  obtain ⟨j, hj, hndiv⟩ := hf'2_res
-  use j, hj
-  convert hndiv
-  simp only [dif_pos hj, f']
-
--- See #27828
--- section induction
-
--- #check Algebra.adjoin_singleton_induction
-
--- @[elab_as_elim]
--- theorem Algebra.adjoin_singleton_induction {M : (Algebra.adjoin A {a}) → Prop}
---     (x : Algebra.adjoin A {a}) (f : ∀ (p : A[X]),
---     M (⟨aeval a p, aeval_mem_adjoin_singleton A a⟩ : Algebra.adjoin A {a})) :
---     M x := by
---   obtain ⟨p, hp⟩ := Algebra.adjoin_eq_exists_aeval A a x
---   aesop
-
--- end induction
+    aesop (add norm [dvd_def], safe tactic (by ring_nf))
 
 end CommRing
 
@@ -440,7 +322,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     have hIrr : Irreducible y' := by
       simpa [y', ← MulEquiv.irreducible_iff (Transcendental.equivPolynomialAdjoin
         (R := Fq) y ht).toMulEquiv] using irreducible_X (R := Fq)
-    obtain ⟨n, f', hfdiv, hf'⟩ := WfDvdMonoid.max_power_factor_of_family _ h0' hIrr s
+    obtain ⟨n, f', hfdiv, hf'⟩ := WfDvdMonoid.max_power_factor_of_family _ hIrr s
       (by use i) _ hwlog_ne_zero
     have cancel_pow (x : ι) (hx : x ∈ s) (hf0 : f x ≠ 0) :  f' x ≠ 0 := by
       simp only [hfdiv x hx, ne_eq, mul_eq_zero, pow_eq_zero_iff', not_or, not_and,
@@ -461,8 +343,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
   -- Used to be `EmbeddingLike.map_eq_zero_iff` but `RingEquiv.map_eq_zero_iff` is 1 sec faster.
   simp only [RingEquiv.coe_trans, comp_apply, RingEquiv.map_eq_zero_iff]
   constructor
-  · set_option trace.profiler true in
-    convert congrArg (Ideal.Quotient.mk (maximalIdeal R)) hf with e
+  · convert congrArg (Ideal.Quotient.mk (maximalIdeal R)) hf with e
     -- for speed reasons
     simp only [@map_sum _ _ _ _ _ _ _ RingHom.instRingHomClass.toAddMonoidHomClass]
     congr; ext x

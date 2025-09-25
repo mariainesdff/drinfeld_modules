@@ -41,12 +41,12 @@ that `E` is a subfield of `F` in the type, we can't declare that `E/Fq` is finit
 I think that's probably fine what do you think?
 
 - I feel that using the combination of `Algebra`, `IsScalarTower` and `FaithfulSMul` kind of makes
-  more sense in this case. Do I understand correctly that from a formalization perspective,
-  declaring things with the `instance` keyword should really only be made when something is always
-  true? Like it makes sense to have the `Group.toCancelMonoid` because that's always true but
-  the following instance:
+  more sense in this case.
+
+  What really is the difference of using something like:
   `local instance : Algebra E[X] F := (aeval (R := E) (algebraMap (RatFunc Fq) F X)).toAlgebra`
-  is more of a hypothesis so I guess it should be carried in hypotheses?
+  versus a bunch of hypotheses (here a combination of `Algebra`, `IsScalarTower` and
+  `FaithfulSMul`) that enforce it?
 
 
 -/
@@ -96,19 +96,24 @@ variable (Fq F : Type*) [Field Fq] [Field F] [Algebra Fq F]
 
 -- Set up **2** (using this set up makes the file a lot faster.)
 variable (E : Type*) [Field E]
-variable [Algebra Fq E] [FaithfulSMul Fq E] [Algebra E F] [FaithfulSMul E F] [IsScalarTower Fq E F]
+variable [Algebra Fq E] [Algebra E F] [IsScalarTower Fq E F]
 
 attribute [local instance] Polynomial.algebra FractionRing.liftAlgebra
   FractionRing.isScalarTower_liftAlgebra
 
-variable [Algebra Fq[X] F] [FaithfulSMul Fq[X] F] [Algebra E[X] F] [FaithfulSMul E[X] F]
+-- Xavier : Are these the right hypotheses? I feel like this might be too strong?
+-- Can we relax some of these hypotheses?
+variable [Algebra Fq[X] F] [Algebra E[X] F] [FaithfulSMul Fq[X] F] [FaithfulSMul E[X] F]
 variable [IsScalarTower Fq[X] E[X] F]
+
 variable [IsScalarTower Fq Fq[X] F] [IsScalarTower Fq E[X] F] [IsScalarTower E E[X] F]
 
+
+-- Sanity check
 example : algebraMap E[X] F (X : E[X]) = algebraMap Fq[X] F (X : Fq[X]) := by
   simp [IsScalarTower.algebraMap_apply Fq[X] E[X]]
 
-example : algebraMap E[X] F = aeval (R := E) (algebraMap Fq[X] F X) := by
+example [IsScalarTower E E[X] F] : algebraMap E[X] F = aeval (R := E) (algebraMap Fq[X] F X) := by
   ext x <;>
     simp [IsScalarTower.algebraMap_apply Fq[X] E[X],
       IsScalarTower.algebraMap_apply E E[X]]
