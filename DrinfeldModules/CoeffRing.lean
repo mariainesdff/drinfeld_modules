@@ -1,5 +1,6 @@
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import Mathlib.NumberTheory.ClassNumber.Finite
+import Mathlib.RingTheory.Valuation.Discrete.Basic
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -34,8 +35,9 @@ theorem RatFunc.add_num_of_denom_eq_one (hx : x.denom = 1) (hy : y.denom = 1) :
 
 open IsDedekindDomain.HeightOneSpectrum Multiplicative Polynomial Valuation
 --TODO: move
-instance [DecidableEq (RatFunc K)] : IsDiscrete (FunctionField.inftyValuation K) where
-/- TODO : Can we optimize this?-/ -- Yes, you can use isDiscreteOfExistsUniformizer.
+instance [DecidableEq (RatFunc K)] : IsRankOneDiscrete (FunctionField.inftyValuation K) := sorry
+/- where
+/- TODO : Can we optimize this?-/ -- Yes, you can use IsRankOneDiscreteOfExistsUniformizer.
   surj := by
     rw [Function.Surjective]
     rintro (- | m)
@@ -45,7 +47,7 @@ instance [DecidableEq (RatFunc K)] : IsDiscrete (FunctionField.inftyValuation K)
       rfl
     use (RatFunc.X^(toAdd m : ℤ) : RatFunc K)
     rw [FunctionField.inftyValuation_apply, FunctionField.inftyValuation.X_pow K (toAdd m)]
-    rfl
+    rfl -/
 
 /- TODO: Rename -/
 lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc K)]
@@ -54,27 +56,28 @@ lemma coeffRing_univ_denom (B : Type) [CommRing B] [Algebra B (RatFunc K)]
       (_ : ¬ w.IsEquiv (FunctionField.inftyValuation K)), w (algebraMap B (RatFunc K) x) ≤ 1) :
     ∀ (x : B), (algebraMap B (RatFunc K) x).denom = 1 := by
   revert hB
-  contrapose!
+  sorry
+  /- contrapose!
   rintro ⟨b, hb⟩
   have hb0 : ((algebraMap B (RatFunc K)) b).denom ≠ 0 :=
     RatFunc.denom_ne_zero ((algebraMap B (RatFunc K)) b)
   use b
   obtain ⟨p, hpi, hpdvd⟩ := WfDvdMonoid.exists_irreducible_factor
     (mt (fun hb ↦ (Monic.eq_one_of_isUnit (RatFunc.monic_denom _) hb)) hb) hb0
-  set mp := IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element hpi
+  set mp := IsDedekindDomain.HeightOneSpectrum.ofPrime (R := K[X]) (by sorry) --hpi.prime
   use mp.valuation _
   refine ⟨RatFunc.adicValuation_not_isEquiv_infty_valuation mp, ?_⟩
   rw [← RatFunc.num_div_denom ((algebraMap B (RatFunc K)) b), Valuation.map_div,
     div_eq_mul_inv]
   have : 1 ≤ mp.valuation _ ((algebraMap _ (RatFunc K)) ((algebraMap B (RatFunc K)) b).num) := by
-    rw [← not_lt, valuation_lt_one_iff_dvd, IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element_asIdeal,
+    sorry/- rw [← not_lt, valuation_lt_one_iff_dvd, --IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element_asIdeal,
         span_singleton_dvd_span_singleton_iff_dvd]
     exact fun this ↦ Irreducible.not_isUnit hpi
-      (IsCoprime.isUnit_of_dvd' (RatFunc.isCoprime_num_denom _) this hpdvd)
+      (IsCoprime.isUnit_of_dvd' (RatFunc.isCoprime_num_denom _) this hpdvd) -/
   rw [eq_of_le_of_ge (valuation_le_one mp _) this, one_mul,
     one_lt_inv₀ (by simp [Valuation.pos_iff, hb0]), valuation_lt_one_iff_dvd,
-    IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element_asIdeal, span_singleton_dvd_span_singleton_iff_dvd]
-  exact hpdvd
+    /- IsDedekindDomain.HeightOneSpectrum.ofIrreducible_element_asIdeal, span_singleton_dvd_span_singleton_iff_dvd-/]
+  sorry --exact hpdvd -/
 
 end RatFunc
 
@@ -108,8 +111,8 @@ class IsCoeffRing (A : Type) [CommRing A] [Algebra A F] : Prop where
     ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
 lemma IsCoeffRing.exists_nontrivial
-    /- [IsNontrivial v] or  (hv : ∃ x : F, v x ≠ 0 ∧ v x ≠ 1) instead of IsDiscrete?-/
-    [IsDiscrete v] (A : Type) [CommRing A] [Algebra A F]
+    /- [IsNontrivial v] or  (hv : ∃ x : F, v x ≠ 0 ∧ v x ≠ 1) instead of IsRankOneDiscrete?-/
+    [IsRankOneDiscrete v] (A : Type) [CommRing A] [Algebra A F]
     [IsCoeffRing F v A] :
     ∃ a : A, v (algebraMap A F a) ≠ 0 ∧ v (algebraMap A F a) ≠ 1 := sorry
 
@@ -175,7 +178,7 @@ section ClassGroup
 variable {F}
 
 -- NOTE: I have changed `Type*` to `Type` because of problems with universes (TODO: revert)
-def isCoeffRingEquivCoeffRing /- [IsDiscrete v]  -/(A : Type) [CommRing A] [Algebra A F]
+def isCoeffRingEquivCoeffRing /- [IsRankOneDiscrete v]  -/(A : Type) [CommRing A] [Algebra A F]
     [hA: IsCoeffRing F v A] : A ≃+* (coeffRing F v) := by
   refine RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (coeffRing F v) hA.2) ?_
   obtain ⟨f, hf⟩ := (coeffRing_isCoeffRing F v).3 A hA.2
@@ -200,7 +203,7 @@ def isCoeffRingEquivCoeffRing /- [IsDiscrete v]  -/(A : Type) [CommRing A] [Alge
     ext x
     simpa only [comp_apply, id_eq, SetLike.coe_eq_coe] using (this x).symm
 
-lemma isCoeffRingEquivCoeffRing_apply /- [IsDiscrete v] -/ (A : Type) [CommRing A] [Algebra A F]
+lemma isCoeffRingEquivCoeffRing_apply /- [IsRankOneDiscrete v] -/ (A : Type) [CommRing A] [Algebra A F]
     [hA: IsCoeffRing F v A] (a : A) :
     isCoeffRingEquivCoeffRing v A a = RingHom.codRestrict (algebraMap A F) (coeffRing F v) hA.2 a :=
   rfl
@@ -246,12 +249,12 @@ lemma Polynomial.aeval_pole_injective :
     have hp_val : v ((aeval x).toRingHom p) = 0 := by
       rw [hp, Valuation.map_zero]
     have h1 : v ((algebraMap Fq F) p.leadingCoeff) = 1 :=
-      valuation_algebraMap_eq_zero _ _ (leadingCoeff_ne_zero.mpr hp0)
+      FiniteField.valuation_algebraMap_eq_one _ _ (leadingCoeff_ne_zero.mpr hp0)
     have hpv0 : v x ≠ 0 := ne_of_gt (lt_trans zero_lt_one (exists_pole v).choose_spec.2)
     have hvd : ∀ {d : ℕ} (hd : d ∈ p.support),
         v ((algebraMap Fq F) (p.coeff d) * x ^ d) = v x ^ d := by
       intro d hd
-      rw [Valuation.map_mul, _root_.map_pow, valuation_algebraMap_eq_zero _ _
+      rw [Valuation.map_mul, _root_.map_pow, FiniteField.valuation_algebraMap_eq_one _ _
         (mem_support_iff.mp hd), one_mul]
     have hlc : v ((algebraMap Fq F) (p.coeff p.natDegree) * x ^ p.natDegree) =
         (v x) ^ p.natDegree := hvd (natDegree_mem_support_of_nonzero hp0)
@@ -308,7 +311,7 @@ lemma val_le_one_of_not_isEquiv (x : (R_aux Fq v)) {v' : Valuation F ℤᵐ⁰} 
   intro n hn
   rw [Valuation.map_mul, Valuation.map_pow]
   have h1 : v' ((algebraMap Fq F) (p.coeff n)) = 1 :=
-    valuation_algebraMap_eq_zero _ _ (Polynomial.mem_support_iff.mp hn)
+    FiniteField.valuation_algebraMap_eq_one _ _ (Polynomial.mem_support_iff.mp hn)
   rw [h1, one_mul]
   exact pow_le_one₀ (WithZero.zero_le _) ((exists_pole v).choose_spec.1 v' hv')
 
@@ -438,7 +441,7 @@ def fintype_classGroup' {ι : Type*} [DecidableEq ι] [Fintype ι]
 
 --TODO: add `[IsDomain A]` where needed; golf.
 -- This should be immediate from the two previous defs.
-def fintype_classGroup [IsDiscrete v] (A : Type) [CommRing A] [IsDomain A]
+def fintype_classGroup [IsRankOneDiscrete v] (A : Type) [CommRing A] [IsDomain A]
     [Algebra A F] [IsCoeffRing F v A] :
     Fintype (ClassGroup A) := by
   have hfin : Fintype (ClassGroup (coeffRing F v)) := sorry

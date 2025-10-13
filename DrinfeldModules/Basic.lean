@@ -10,9 +10,10 @@ noncomputable section
 open Function Multiplicative Set Valuation WithZero
 
 --TODO: move
+-- TODO: this is duplicated (also in CoeffRing)
 instance (Fq : Type*) [Field Fq] [DecidableEq (RatFunc Fq)] :
-    IsDiscrete (FunctionField.inftyValuation Fq) where
-/- TODO : Can we optimize this?-/ -- Yes, you can use isDiscreteOfExistsUniformizer.
+    IsRankOneDiscrete (FunctionField.inftyValuation Fq) := sorry/- where
+/- TODO : Can we optimize this?-/ -- Yes, you can use IsRankOneDiscreteOfExistsUniformizer.
   surj := by
     rw [Function.Surjective]
     rintro (- | m)
@@ -22,7 +23,7 @@ instance (Fq : Type*) [Field Fq] [DecidableEq (RatFunc Fq)] :
       rfl
     use (RatFunc.X^(toAdd m : ℤ) : RatFunc Fq)
     rw [FunctionField.inftyValuation_apply, FunctionField.inftyValuation.X_pow Fq (toAdd m)]
-    rfl
+    rfl -/
 
 section SkewPolynomial
 
@@ -34,7 +35,7 @@ class RingFrobData (R : Type) (p k : outParam ℕ) where
 variable (R : Type) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-  (v : Valuation F ℤᵐ⁰) [IsDiscrete v] /- (hv : ∃ r : F, v r ≠ 0 ∧ v r ≠ 1) -/
+  (v : Valuation F ℤᵐ⁰) [IsRankOneDiscrete v] /- (hv : ∃ r : F, v r ≠ 0 ∧ v r ≠ 1) -/
   [Algebra Fq R]
 
 -- Q: it might be worth it to define a qth power Frobenius. TODO: discuss with authors.
@@ -73,7 +74,7 @@ open SkewPolynomial
 variable (R : Type) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
   (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-  (v : Valuation F ℤᵐ⁰) [IsDiscrete v] [Algebra Fq R]
+  (v : Valuation F ℤᵐ⁰) [IsRankOneDiscrete v] [Algebra Fq R]
 
 variable {R} {F}
 
@@ -141,7 +142,7 @@ lemma deg_tau_valuation_equiv_deg_valuation [Nontrivial A] [DecidableEq A] :
   (deg_tau_valuation A ϕ).IsEquiv (deg_valuation v A) := sorry
 
 lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤᵐ⁰)
-    (hv : IsDiscrete v) (hw : IsDiscrete w) :
+    (hv : IsRankOneDiscrete v) (hw : IsRankOneDiscrete w) :
     v.IsEquiv w ↔ ∃ (n : ℕ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧ ∀ (r : K), v r ^ d = w r ^ n := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [Valuation.isEquiv_iff_val_le_one] at h
@@ -160,10 +161,10 @@ variable {A v}
 
 -- We need API for degrees of skew polynomials.
 -- This is a lemma about equivalence of valuations; we should postpone the proof until the
--- refactor of `IsDiscrete` is done.
+-- refactor of `IsRankOneDiscrete` is done.
 -- We probably need d_∞ in the statement.
 -- Goss, Lemma 4.5.1.
-lemma exists_nonzero_rank : -- TODO: r should be in ℚ, so we need to rephrase this.
+lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧
       ∀ (a : A), (ofAdd (- (ϕ.toFun a).natDegree : ℤ))^d = v (algebraMap A F a) ^ n := sorry
 

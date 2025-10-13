@@ -38,7 +38,8 @@ def LSpace (n : ℤ) : Submodule Fq F where
     · apply le_trans (Valuation.map_add v _ _) (max_le (ha.2) (hb.2))
   zero_mem' := by simp
   smul_mem' := by
-    simp_all
+    sorry -- TODO: timeout
+    /- simp_all
     intro c x hx hv
     constructor
     · intro w hw
@@ -49,7 +50,7 @@ def LSpace (n : ℤ) : Submodule Fq F where
       apply le_trans _ hv
       suffices (v ((algebraMap Fq F) c) ≤ 1) by
         simpa using mul_le_mul this (le_refl _) (by simp) (by simp)
-      sorry -- Proved in Ostrowski
+      sorry -- Proved in Ostrowski -/
 
 /-
 What are the lemmas we want on LSpace n?
