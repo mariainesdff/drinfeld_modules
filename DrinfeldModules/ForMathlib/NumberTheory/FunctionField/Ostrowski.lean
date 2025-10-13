@@ -13,6 +13,8 @@ theorem RatFunc.coe_polynomial_eq_algebraMap (K : Type*) [CommRing K] [IsDomain 
 
 open Multiplicative RatFunc WithZero
 
+/- [Mathlib.RingTheory.WittVector.Compare, Mathlib.RingTheory.WittVector.DiscreteValuationRing,
+   Mathlib.RingTheory.Polynomial.Cyclotomic.Roots, Mathlib.NumberTheory.Cyclotomic.CyclotomicCharacter]-/
 -- PR to Ostrowski file (?)
 lemma FiniteField.valuation_algebraMap_eq_one {Fq A Γ₀ : Type*} [Field Fq] [Fintype Fq]
     [Ring A] [Algebra Fq A] [LinearOrderedCommMonoidWithZero Γ₀] (v : Valuation A Γ₀) (a : Fq)
@@ -58,7 +60,6 @@ theorem exists_zpow_Uniformizer {K Γ₀ : Type*} [Field K]
 
 end Valuation
 
-open Classical
 
 variable {Fq Γ : Type*} [Field Fq] [LinearOrderedCommGroupWithZero Γ]
   {v : Valuation (RatFunc Fq) Γ}
@@ -81,7 +82,9 @@ theorem valuation_eq_valuation_X_zpow_intDegree_of_one_lt_valuation_X {f : RatFu
     rw_mod_cast [zpow_add₀ (by aesop),
       ← valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X _ h hlt hf,
       zpow_neg, ← valuation_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X _ h hlt hne0]
-    rw [RatFunc.coe_polynomial_eq_algebraMap, RatFunc.coe_polynomial_eq_algebraMap]
+    simp
+
+variable [DecidableEq (RatFunc Fq)]
 
 theorem valuation_isEquiv_inftyValuation_of_one_lt_valuation_X
     (h : ∀ a : Fq, a ≠ 0 → v (C a) = 1) (hlt : 1 < v X) : v.IsEquiv (inftyValuation Fq) := by
@@ -185,7 +188,9 @@ local notation "Pᵥ" => RatFunc.valuationIdeal hle h
 section Associates
 
 open EuclideanDomain in
-theorem valuation_eq_valuation_πᵥ_pow_of_valuation_X_le_one (p : Fq[X]) (hp : p ≠ 0) :
+theorem valuation_eq_valuation_πᵥ_pow_of_valuation_X_le_one
+    [DecidableEq (Associates (Ideal Fq[X]))]
+    [(p : Associates (Ideal Fq[X])) → Decidable (Irreducible p)] (p : Fq[X]) (hp : p ≠ 0) :
     v (algebraMap Fq[X] (RatFunc Fq) p) = v (πᵥ ^ ((Associates.mk (Pᵥ).asIdeal).count
       (Associates.mk (Ideal.span {p})).factors)) := by
   obtain ⟨k, q, hnq, heq⟩ := WfDvdMonoid.max_power_factor hp
@@ -222,6 +227,7 @@ theorem valuation_eq_valuation_πᵥ_pow_of_valuation_X_le_one (p : Fq[X]) (hp :
 
 theorem uniformizingPolynomial_isUniformizer [vDisc : IsRankOneDiscrete v] :
     v.IsUniformizer (↑πᵥ) := by
+  classical
   simp only [IsUniformizer]
   obtain ⟨x, hx⟩ := exists_isUniformizer_of_isCyclic_of_nontrivial v
   set y := (x : RatFunc Fq) with hy
@@ -262,6 +268,7 @@ theorem uniformizingPolynomial_isUniformizer [vDisc : IsRankOneDiscrete v] :
 
 theorem valuation_isEquiv_valuationIdeal_adic_of_valuation_X_le_one [IsRankOneDiscrete v] :
     v.IsEquiv ((Pᵥ).valuation (RatFunc Fq)) := by
+  classical
   rw [isEquiv_iff_val_le_one]
   intro f
   by_cases hf0 : f = 0
@@ -282,7 +289,8 @@ end Associates
 
 end valuation_X_le_one
 
-theorem adicValuation_not_isEquiv_infty_valuation (p : IsDedekindDomain.HeightOneSpectrum Fq[X]) :
+theorem adicValuation_not_isEquiv_infty_valuation [DecidableEq (RatFunc Fq)]
+    (p : IsDedekindDomain.HeightOneSpectrum Fq[X]) :
     ¬ (p.valuation (RatFunc Fq)).IsEquiv (inftyValuation Fq) := by
   simp only [isEquiv_iff_val_lt_one, not_forall]
   use 1/X
@@ -294,7 +302,8 @@ theorem adicValuation_not_isEquiv_infty_valuation (p : IsDedekindDomain.HeightOn
       p.valuation_le_one (Polynomial.X)⟩
   tauto
 
-theorem adicValuation_ne_inftyValuation (p : IsDedekindDomain.HeightOneSpectrum Fq[X]) :
+theorem adicValuation_ne_inftyValuation [DecidableEq (RatFunc Fq)]
+   (p : IsDedekindDomain.HeightOneSpectrum Fq[X]) :
     p.valuation (RatFunc Fq) ≠ inftyValuation Fq := by
   by_contra h
   exact absurd Valuation.IsEquiv.refl (h ▸ RatFunc.adicValuation_not_isEquiv_infty_valuation p)
@@ -309,7 +318,7 @@ theorem valuation_isEquiv_adic_of_valuation_X_le_one (hle : v X ≤ 1)
   classical exact ⟨RatFunc.valuationIdeal hle h,
     valuation_isEquiv_valuationIdeal_adic_of_valuation_X_le_one hle h⟩
 
-theorem valuation_isEquiv_infty_or_adic
+theorem valuation_isEquiv_infty_or_adic [DecidableEq (RatFunc Fq)]
     (h : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq (RatFunc Fq) a) = 1) :
     Xor' (v.IsEquiv (FunctionField.inftyValuation Fq))
       (∃! (u : HeightOneSpectrum Fq[X]), v.IsEquiv (u.valuation _)) := by
@@ -327,7 +336,7 @@ theorem valuation_isEquiv_infty_or_adic
     exact ⟨⟨pw, hw, fun pw' hw' ↦ eq_of_valuation_isEquiv_valuation (hw'.symm.trans hw)⟩,
       fun hv ↦ absurd (hw.symm.trans hv) (RatFunc.adicValuation_not_isEquiv_infty_valuation pw)⟩
 
-theorem valuation_isEquiv_adic_of_not_isEquiv_infty
+theorem valuation_isEquiv_adic_of_not_isEquiv_infty [DecidableEq (RatFunc Fq)]
     (h : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq (RatFunc Fq) a) = 1)
     (hni : ¬ v.IsEquiv (FunctionField.inftyValuation Fq)) :
     ∃! (u : HeightOneSpectrum Fq[X]), v.IsEquiv (u.valuation _) :=
@@ -339,12 +348,12 @@ variable [Fintype Fq]
 
 variable (v) in
 /-- Ostrowski's Theorem for `Fq(t)` with `Fq` a finite field. -/
-theorem valuation_isEquiv_infty_or_adic_of_fintype :
+theorem valuation_isEquiv_infty_or_adic_of_fintype [DecidableEq (RatFunc Fq)] :
     Xor' (v.IsEquiv (FunctionField.inftyValuation Fq))
       (∃! (u : HeightOneSpectrum Fq[X]), v.IsEquiv (u.valuation _)) :=
   valuation_isEquiv_infty_or_adic (FiniteField.valuation_algebraMap_eq_one v)
 
-theorem valuation_isEquiv_adic_of_not_isEquiv_infty_of_fintype
+theorem valuation_isEquiv_adic_of_not_isEquiv_infty_of_fintype [DecidableEq (RatFunc Fq)]
     (hv : ¬ v.IsEquiv (FunctionField.inftyValuation Fq)) :
     ∃! (u : HeightOneSpectrum Fq[X]), v.IsEquiv (u.valuation _) :=
   (valuation_isEquiv_infty_or_adic_of_fintype v).or.resolve_left hv
