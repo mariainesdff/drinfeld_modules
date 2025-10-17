@@ -1,13 +1,17 @@
 import DrinfeldModules.Basic
 import DrinfeldModules.CoeffRing
+import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Basic2
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Lift
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
+import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PseudoDivisorDimension -- Broken
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation
