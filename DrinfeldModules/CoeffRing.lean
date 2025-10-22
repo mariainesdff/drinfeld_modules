@@ -1,10 +1,9 @@
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.NumberTheory.ClassNumber.Finite
-import Mathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.RingTheory.ClassGroup
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -52,16 +51,6 @@ section CoeffRing
 variable (Fq : Type u) [Field Fq] [Fintype Fq] (F : Type u) [Field F]
   [Algebra (RatFunc Fq) F] [FunctionField Fq F] (v : Valuation F ℤᵐ⁰)
 
-/- def coeffRing : Subring F where
-  carrier   := {x : F | ∀ (w : Valuation F ℤᵐ⁰) [w.IsRankOneDiscrete] (_ : ¬ w.IsEquiv v), w x ≤ 1}
-  mul_mem'  := fun hx hy w hw hwv ↦ by
-    simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
-    exact mul_le_one₀ (hx w hwv) (WithZero.zero_le _) (hy w hwv)
-  one_mem'  := by simp [mem_setOf_eq, _root_.map_one, le_refl, implies_true]
-  add_mem' ha hb w hw hwv := le_trans (w.map_add _ _) (max_le (ha w hwv) (hb w hwv))
-  zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
-  neg_mem'  := by simp [mem_setOf_eq, Valuation.map_neg, imp_self, implies_true] -/
-
 variable {F}
 
 def coeffRing [Algebra Fq F] : Subalgebra Fq F where
@@ -97,7 +86,7 @@ instance coeffRing_isCoeffRing [Algebra Fq F] : IsCoeffRing v (coeffRing Fq v) w
     use RingHom.codRestrict (algebraMap B F) (coeffRing Fq v) hB; rfl
 
 lemma polynomial_isCoeffRing [DecidableEq (RatFunc Fq)]  :
-    IsCoeffRing (FunctionField.inftyValuation Fq) (Polynomial Fq) where
+    IsCoeffRing (FunctionField.inftyValuation Fq) Fq[X] where
   inj := RatFunc.algebraMap_injective Fq
   reg p w hw hwv := by
     obtain ⟨u, hu, _⟩ := RatFunc.valuation_isEquiv_adic_of_not_isEquiv_infty_of_fintype hwv
@@ -109,12 +98,12 @@ lemma polynomial_isCoeffRing [DecidableEq (RatFunc Fq)]  :
     have hnum (x : B) : (algebraMap B (RatFunc Fq) x).num = (algebraMap B (RatFunc Fq) x) := by
       conv_rhs => rw [← RatFunc.num_div_denom (algebraMap B (RatFunc Fq) x)]
       simp only [hdenom, _root_.map_one, div_one, RatFunc.coePolynomial]
-    set f : B →+* Polynomial Fq := {
-      toFun     := fun x ↦ (algebraMap B (RatFunc Fq) x).num
-      map_one'  := by simp only [_root_.map_one, RatFunc.num_one]
-      map_mul'  := fun x y ↦ by simpa using RatFunc.mul_num_of_denom_eq_one (hdenom x) (hdenom y)
-      map_zero' := by simp only [_root_.map_zero, RatFunc.num_zero]
-      map_add'  := fun x y ↦ by simpa using RatFunc.add_num_of_denom_eq_one (hdenom x) (hdenom y)
+    set f : B →+* Fq[X] := {
+      toFun x       := (algebraMap B (RatFunc Fq) x).num
+      map_one'      := by simp only [_root_.map_one, RatFunc.num_one]
+      map_mul' x y  :=  by simpa using RatFunc.mul_num_of_denom_eq_one (hdenom x) (hdenom y)
+      map_zero'     := by simp only [_root_.map_zero, RatFunc.num_zero]
+      map_add' x y  := by simpa using RatFunc.add_num_of_denom_eq_one (hdenom x) (hdenom y)
     } with hf
     use f
     ext x
@@ -180,6 +169,7 @@ lemma IsCoeffRing.exists_pole
 abbrev coeffRing.pole := (IsCoeffRing.exists_pole v (coeffRing Fq v)).choose
 
 --TODO: reorganize file
+set_option linter.unusedSectionVars false in --TODO: remove
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] in
 lemma Polynomial.aeval_pole_injective :
     Injective (aeval (R := Fq) (coeffRing.pole Fq v).val).toRingHom:= by
@@ -222,30 +212,28 @@ lemma Polynomial.aeval_pole_injective :
     rw [hp_val', pow_eq_zero_iff hd] at hp_val
     exact absurd hp_val hpv0
 
-
 def Polynomial.ringEquiv_aeval_range :
-    Polynomial Fq ≃+* (Polynomial.aeval (R := Fq) (coeffRing.pole Fq v).val).range :=
+    Fq[X] ≃+* (Polynomial.aeval (R := Fq) (coeffRing.pole Fq v).val).range :=
   RingEquiv.ofLeftInverse (Polynomial.aeval_pole_injective Fq v).hasLeftInverse.choose_spec
 
 def Polynomial.aeval_range_ringEquiv_adjoinSingleton :
     (Polynomial.aeval (R := Fq) (coeffRing.pole Fq v).val).range ≃+*
       Algebra.adjoin Fq {(coeffRing.pole Fq v).val} where
-  toFun     := fun r ↦ ⟨r.1, by rw [Algebra.adjoin_singleton_eq_range_aeval]; exact r.2⟩
-  invFun    := fun r ↦ ⟨r.1, by rw [← Algebra.adjoin_singleton_eq_range_aeval]; exact r.2⟩
-  left_inv  := fun r ↦ by simp
-  right_inv := fun r ↦ by simp
-  map_mul'  := fun r s ↦ by simp
-  map_add'  := fun r s ↦ by simp
+  toFun r      := ⟨r.1, by rw [Algebra.adjoin_singleton_eq_range_aeval]; exact r.2⟩
+  invFun r     := ⟨r.1, by rw [← Algebra.adjoin_singleton_eq_range_aeval]; exact r.2⟩
+  left_inv r   := by simp
+  right_inv r  := by simp
+  map_mul' r s := by simp
+  map_add' r s := by simp
 
 -- TODO: rename
-abbrev R_aux : Subalgebra Fq F :=
-  Algebra.adjoin Fq {(coeffRing.pole Fq v).val}
+abbrev R_aux : Subalgebra Fq F := Algebra.adjoin Fq {(coeffRing.pole Fq v).val}
 
 abbrev K_aux : IntermediateField Fq F :=
   IntermediateField.adjoin Fq {(coeffRing.pole Fq v).val}
 
 def Polynomial.ringEquiv_R_aux :
-    Polynomial Fq ≃+* (R_aux Fq v) :=
+    Fq[X] ≃+* (R_aux Fq v) :=
   (ringEquiv_aeval_range Fq v).trans (aeval_range_ringEquiv_adjoinSingleton Fq v)
 
 set_option linter.unusedSectionVars false in
@@ -267,8 +255,6 @@ lemma val_le_one_of_not_isEquiv (x : Algebra.adjoin Fq {(coeffRing.pole Fq v).va
   rw [h1, one_mul]
   exact pow_le_one₀ (WithZero.zero_le _) ((coeffRing.pole Fq v).prop v' hv')
 
-instance : IsDomain (coeffRing Fq v) := sorry
-
 -- I am not sure if Rosen 14.5 is the easiest proof.
 instance inst_isIntegralClosure :
     IsIntegralClosure (coeffRing Fq v) (R_aux Fq v) F where
@@ -278,8 +264,6 @@ instance inst_isIntegralClosure :
     refine ⟨fun hx ↦ ?_, fun ⟨y, hy⟩ ↦ ?_⟩
     · sorry
     · sorry
-
---
 
 instance : Algebra (R_aux Fq v) (RatFunc Fq) :=
   ((algebraMap _ _).comp (Polynomial.ringEquiv_R_aux Fq v).symm.toRingHom).toAlgebra
@@ -295,22 +279,8 @@ instance : IsFractionRing (R_aux Fq v) (K_aux Fq v) :=
 instance : IsScalarTower (R_aux Fq v) (K_aux Fq v) F :=
   IntermediateField.algebraAdjoinAdjoin.instIsScalarTowerSubtypeMemSubalgebraAdjoinAdjoin_1 _ _ _
 
-instance : IsDedekindDomain (R_aux Fq v) := by sorry
-
-instance inst_algebra : Algebra (R_aux Fq v) (coeffRing Fq v) :=
-  sorry /- (RingHom.codRestrict (Subalgebra.val (R_aux Fq v)).toRingHom (coeffRing Fq v)
-    (fun x _ hv' ↦ val_le_one_of_not_isEquiv Fq v x hv')).toAlgebra -/
-
-instance inst_isScalarTower : IsScalarTower ((R_aux Fq v)) ((coeffRing Fq v)) F := sorry
-
-instance : FiniteDimensional (K_aux Fq v) F := sorry
-
-instance : Algebra.IsSeparable (K_aux Fq v) F := sorry
-
-variable [Algebra.IsSeparable (RatFunc Fq) F]
-
-instance coeffRing_isDedekindDomain : IsDedekindDomain ↥(coeffRing Fq v) :=
-  IsIntegralClosure.isDedekindDomain (R_aux Fq v) (K_aux Fq v) F (coeffRing Fq v)
+def RatFunc.ringEquiv_K_aux : RatFunc Fq ≃+* (K_aux Fq v) :=
+  IsFractionRing.ringEquivOfRingEquiv (Polynomial.ringEquiv_R_aux Fq v)
 
 section IsNoetherian
 
@@ -346,33 +316,94 @@ local instance {R S : Type*} [CommRing S] [CommRing R] (e : R ≃+* S) :
 
 def RingHom.toLinearMap {R S : Type*} [CommRing S] [CommRing R] (e : R ≃+* S) :
     R ≃ₛₗ[e.toRingHom] S where
-  toFun r := e r
-  map_add' r r' := by simp
+  toFun r        := e r
+  map_add' r r'  := by simp
   map_smul' r r' := by simp
-  invFun s := e.symm s
-  left_inv r := by simp
-  right_inv s := by simp
+  invFun s       := e.symm s
+  left_inv r     := by simp
+  right_inv s    := by simp
 
--- TODO: split into lemmas
-theorem Equiv.isDedekindDomain {R S : Type*} [CommRing S] [hS : IsDedekindDomain S]
+-- TODO: PR
+lemma Ring.dimensionLEOne_iff {R : Type*} [CommRing R] :
+    Ring.DimensionLEOne R ↔ ∀ {p : Ideal R}, p ≠ ⊥ → p.IsPrime → p.IsMaximal :=
+  ⟨fun _ _ a a_1 ↦ Ring.DimensionLEOne.maximalOfPrime a a_1, fun h ↦ ⟨h⟩⟩
+
+theorem RingEquiv.dimensionLEOne {R S : Type*} [CommRing R] [CommRing S]
+    [hS : Ring.DimensionLEOne S] (e : R ≃+* S) :
+    Ring.DimensionLEOne R where
+  maximalOfPrime {P} hP_ne hP_prime := by
+    rw [← Ideal.map_comap_eq_self_of_equiv e.symm P,
+      Ideal.isMaximal_map_iff_of_bijective _ e.symm.bijective]
+    apply (Ring.dimensionLEOne_iff.mp hS) ?_ (P.comap_isPrime e.symm)
+    simp [Ideal.map_eq_bot_iff_of_injective e.injective, hP_ne]
+
+theorem RingEquiv.isNoetherianRing {R S : Type*} [CommRing R] [CommRing S]
+    [hS : IsNoetherianRing S] (e : R ≃+* S) :
+    IsNoetherianRing R := by
+  rw [isNoetherianRing_iff, LinearEquiv.isNoetherian_iff' e.toRingHom (RingHom.toLinearMap e)]
+  exact hS
+
+theorem RingEquiv.isIntegral_of {R S : Type*} [CommRing R] [CommRing S]
+    (hS : ∀ {x : FractionRing S}, IsIntegral S x → ∃ y, (algebraMap S (FractionRing S)) y = x)
+    (e : R ≃+* S) {x : FractionRing R} (hx : IsIntegral R x) :
+    ∃ y, (algebraMap R (FractionRing R)) y = x := by
+  set e' : FractionRing R ≃+* FractionRing S := IsFractionRing.ringEquivOfRingEquiv e with he'
+  have hx' : IsIntegral S (e' x) := by
+    let : Algebra R S := e.toRingHom.toAlgebra
+    have heq (r : R) : (algebraMap R S) r = e r := rfl
+    have (r : R) : (algebraMap R (FractionRing S)) r =
+        (algebraMap S (FractionRing S)) (algebraMap R S r) := rfl
+    rw [he', RingEquiv.isIntegral_iff e.symm]
+    · let f : FractionRing R ≃ₐ[R] FractionRing S :=
+      { e' with
+        commutes' r := by  simp [he', this, heq] }
+      exact (isIntegral_algEquiv f).mpr hx
+    · ext s
+      simp [this, heq, apply_symm_apply]
+  obtain ⟨y', hy'⟩ := hS hx'
+  use e.symm y'
+  rw [← IsFractionRing.ringEquivOfRingEquiv_algebraMap (K := FractionRing S) e.symm, hy', he',
+    ← IsFractionRing.ringEquivOfRingEquiv_symm, symm_apply_apply]
+
+theorem RingEquiv.isDedekindDomain {R S : Type*} [CommRing S] [hS : IsDedekindDomain S]
     [CommRing R] (e : R ≃+* S) :
     IsDedekindDomain R := by
   rw [isDedekindDomain_iff R (FractionRing R)]
+  refine ⟨MulEquiv.isDomain _ (e : R ≃* S), RingEquiv.isNoetherianRing e,
+    RingEquiv.dimensionLEOne e, ?_⟩
   rw [isDedekindDomain_iff S (FractionRing S)] at hS
-  haveI : IsDomain S := hS.1
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · --convert Equiv.isDomain (e : R ≃ S)
-    sorry
-  · rw [isNoetherianRing_iff, LinearEquiv.isNoetherian_iff' e.toRingHom (RingHom.toLinearMap e)]
-    exact hS.2.1
-  ·
-    sorry
-  · sorry
+  exact RingEquiv.isIntegral_of hS.2.2.2 e
 
+instance : IsDedekindDomain (R_aux Fq v) :=
+  (Polynomial.ringEquiv_R_aux Fq v).symm.isDedekindDomain
+
+instance inst_algebra : Algebra (R_aux Fq v) (coeffRing Fq v) := by
+  sorry
+
+instance inst_isScalarTower : IsScalarTower ((R_aux Fq v)) ((coeffRing Fq v)) F := sorry
+
+local instance : Algebra (RatFunc Fq) ↥(K_aux Fq v) :=
+  (RatFunc.ringEquiv_K_aux Fq v).toRingHom.toAlgebra
+
+local instance : IsScalarTower (RatFunc Fq) ↥(K_aux Fq v) F :=
+  sorry
+
+local instance : FiniteDimensional (K_aux Fq v) F :=
+  FiniteDimensional.right (RatFunc Fq) (K_aux Fq v) F
+
+variable [Algebra.IsSeparable (RatFunc Fq) F]
+
+local instance : Algebra.IsSeparable (K_aux Fq v) F :=
+  Algebra.isSeparable_tower_top_of_isSeparable (RatFunc Fq) (K_aux Fq v) F
+
+instance coeffRing_isDedekindDomain : IsDedekindDomain ↥(coeffRing Fq v) :=
+  IsIntegralClosure.isDedekindDomain (R_aux Fq v) (K_aux Fq v) F (coeffRing Fq v)
+
+set_option linter.unusedSectionVars false -- TODO: remove
 include Fq in
 lemma IsCoeffRing.isDedekindDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [IsCoeffRing v A] : IsDedekindDomain A :=
-  Equiv.isDedekindDomain (isCoeffRingEquivCoeffRing Fq v A)
+  (isCoeffRingEquivCoeffRing Fq v A).isDedekindDomain
 
 instance inst_isAlgebraic :
     Algebra.IsAlgebraic (Algebra.adjoin Fq {(coeffRing.pole Fq v).val} ) (coeffRing Fq v) :=
