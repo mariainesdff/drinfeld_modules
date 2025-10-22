@@ -67,26 +67,16 @@ open Polynomial TensorProduct nonZeroDivisors
 
 section FractionRing
 
-variable (R R' K : Type*) [CommRing R] [CommRing R'] [Field K] [Algebra R K] [Algebra R' K]
-  [FaithfulSMul R K] [FaithfulSMul R' K] [Algebra R R'] [FaithfulSMul R R'] [IsDomain R']
-  [IsDomain R] [IsScalarTower R R' K]
-
--- X: I think this, or its generalisation, should be PRed.
+variable (A : Type*) [CommRing A] [IsDomain A]
 attribute [local instance] FractionRing.liftAlgebra
-instance : IsScalarTower (FractionRing R) (FractionRing R') K := by
-  apply IsScalarTower.of_algebraMap_eq (R := (FractionRing R))
-    (S := (FractionRing R')) (A := K) (fun a ↦ ?_)
-  obtain ⟨r, s, hp, hmk⟩ := IsFractionRing.div_surjective (A := R) a
-  subst hmk
-  simp only [map_div₀]
-  suffices ∀ r, (algebraMap (FractionRing R) K) ((algebraMap R (FractionRing R)) r) =
-    (algebraMap (FractionRing R') K) ((algebraMap (FractionRing R) (FractionRing R'))
-    ((algebraMap R (FractionRing R)) r)) by
-    rw [this, this];
-  intro r
-  rw [← IsScalarTower.algebraMap_apply]
-  rw [← IsScalarTower.algebraMap_apply R]
-  rw [← IsScalarTower.algebraMap_apply]
+-- X: I think this, or its generalisation, should be PRed.
+instance (k K : Type*) [Field k] [Field K] [Algebra A k] [Algebra A K] [Algebra k K]
+    [NoZeroSMulDivisors A k] [NoZeroSMulDivisors A K] [IsScalarTower A k K] :
+    IsScalarTower (FractionRing A) k K where
+  smul_assoc a b c := a.ind fun ⟨a₁, a₂⟩ ↦ by
+    rw [← smul_right_inj (nonZeroDivisors.coe_ne_zero a₂)]
+    simp_rw [← smul_assoc, Localization.smul_mk, smul_eq_mul, Localization.mk_eq_mk',
+      IsLocalization.mk'_mul_cancel_left, algebraMap_smul, smul_assoc]
 
 end FractionRing
 
