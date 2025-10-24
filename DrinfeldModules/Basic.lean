@@ -1,40 +1,25 @@
 import DrinfeldModules.CoeffRing
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
-
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
 import Mathlib.Topology.Algebra.Valued.NormedValued
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
+
+universe u
 
 noncomputable section
 
 open Function Multiplicative Set Valuation WithZero
 
---TODO: move
--- TODO: this is duplicated (also in CoeffRing)
-instance (Fq : Type*) [Field Fq] [DecidableEq (RatFunc Fq)] :
-    IsRankOneDiscrete (FunctionField.inftyValuation Fq) := sorry/- where
-/- TODO : Can we optimize this?-/ -- Yes, you can use IsRankOneDiscreteOfExistsUniformizer.
-  surj := by
-    rw [Function.Surjective]
-    rintro (- | m)
-    · use 0
-      simp only [FunctionField.inftyValuation_apply, FunctionField.inftyValuationDef,
-      ↓reduceIte]
-      rfl
-    use (RatFunc.X^(toAdd m : ℤ) : RatFunc Fq)
-    rw [FunctionField.inftyValuation_apply, FunctionField.inftyValuation.X_pow Fq (toAdd m)]
-    rfl -/
-
 section SkewPolynomial
 
 open Multiplicative Valuation
 
-class RingFrobData (R : Type) (p k : outParam ℕ) where
+class RingFrobData (R : Type*) (p k : outParam ℕ) where
 
--- The fact that `Fq` and `F` live in `Type` is forced by Mathlib
-variable (R : Type) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
-  (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
+  (Fq : Type*) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
+  (F : Type*) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
   (v : Valuation F ℤᵐ⁰) [IsRankOneDiscrete v] /- (hv : ∃ r : F, v r ≠ 0 ∧ v r ≠ 1) -/
   [Algebra Fq R]
 
@@ -71,22 +56,22 @@ section DrinfeldModule
 
 open SkewPolynomial
 
-variable (R : Type) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
-  (F : Type) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+variable (R : Type u) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
+  (Fq : Type u) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
+  (F : Type u) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
   (v : Valuation F ℤᵐ⁰) [IsRankOneDiscrete v] [Algebra Fq R]
 
 variable {R} {F}
 
 @[ext]
-structure DrinfeldModule {A : Type} [CommRing A] [Algebra A F] [IsCoeffRing F v A]
+structure DrinfeldModule {A : Type u} [CommRing A] [Algebra A F] [IsCoeffRing v A]
     (γ : A →+* R) extends A →+* (SkewPolynomial R) where
   derivative : (coeff · 0).comp toFun = γ
   nontrivial : toFun ≠ C.comp γ
 
 namespace DrinfeldModule
 
-variable {A : Type} [CommRing A] [Algebra A F] [IsCoeffRing F v A] {γ : A →+* R}
+variable {A : Type u} [CommRing A] [Algebra A F] [IsCoeffRing v A] {γ : A →+* R}
 
 variable {p k v}
 
@@ -222,6 +207,9 @@ instance : Zero (Morphism ϕ₁ ϕ₂) :=
 structure Isogeny extends Morphism ϕ₁ ϕ₂ where
   nonzero : poly ≠ 0
 
+theorem foo {α : Type u} [AddMonoid α] (a b : α) :
+  Multiplicative.ofAdd (a) = Multiplicative.ofAdd b ↔ a = b := by simp only [EmbeddingLike.apply_eq_iff_eq]
+
 -- Goss, Remarks. 4.5.5 - 3
 lemma rank_eq_of_nonzero_morphism {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
     ϕ₁.rank = ϕ₂.rank := by
@@ -231,16 +219,26 @@ lemma rank_eq_of_nonzero_morphism {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
     intro a
     have h : (P.poly * ϕ₁ a).natDegree = (ϕ₂ a * P.poly).natDegree := by
       rw [P.comm a]
+    simp? [SkewPolynomial.natDegree_C] at h
     -- Need mult. property of degree to finish.
+    /- specialize h₁ a
+    specialize h₂ a
+    rw [← Nat.cast_inj (R := ℤ)]
+    rw [← neg_inj]
+    rw [← EmbeddingLike.apply_eq_iff_eq ofAdd]
+    rw [← WithZero.coe_inj, h₁, h₂]
+    congr 1 -/
     sorry
-  obtain ⟨a, ha0, ha1⟩ := IsCoeffRing.exists_nontrivial F v A
+  obtain ⟨a, ha⟩ := IsCoeffRing.exists_pole v A
+  -- aesop proves ha0, but it is slow
+  have ha0 : v ((algebraMap A F) a) ≠ 0 := ne_of_gt (gt_trans ha zero_lt_one)
   have horder : orderOf (WithZero.unzero ha0) = 0 := by
     rw [← ofAdd_toAdd (WithZero.unzero ha0), orderOf_ofAdd_eq_addOrderOf, addOrderOf_eq_zero_iff']
     intros n hn
     simp only [nsmul_eq_mul, ne_eq, mul_eq_zero, Nat.cast_eq_zero, ne_of_gt hn, toAdd_eq_zero,
       false_or]
     rw [← WithZero.coe_inj, WithZero.coe_one, WithZero.coe_unzero]
-    exact ha1
+    exact ne_of_gt ha
   specialize h₂ a
   rw [heq, h₁, ← WithZero.coe_unzero ha0] at h₂
   simp only [← WithZero.coe_pow] at h₂

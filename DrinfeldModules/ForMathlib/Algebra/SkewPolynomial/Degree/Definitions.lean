@@ -1,8 +1,14 @@
 
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import Mathlib.Algebra.Order.Ring.WithTop
+import Mathlib.Data.Finset.NatAntidiagonal
 import Mathlib.Data.Nat.Cast.WithTop
 import Mathlib.Algebra.Order.Monoid.Unbundled.TypeTags
+
+import Mathlib.RingTheory.Ideal.Maps
+
+
+set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 /-
 TODO : Organise sections.
@@ -392,7 +398,6 @@ theorem leadingCoeff_eq_zero_iff_deg_eq_bot : leadingCoeff p = 0 ↔ degree p = 
 theorem natDegree_C_mul_X_pow_le (a : R) (n : ℕ) : natDegree (C a * X ^ n) ≤ n :=
   natDegree_le_iff_degree_le.2 <| degree_C_mul_X_pow_le _ _
 
-
 theorem degree_erase_le (p : SkewPolynomial R) (n : ℕ) : degree (p.erase n) ≤ degree p := by
   simp only [erase, degree, support]
   apply sup_mono
@@ -422,7 +427,6 @@ theorem degree_sum_le (s : Finset ι) (f : ι → SkewPolynomial R) :
         rw [Finset.sum_cons]; exact degree_add_le _ _
       _ ≤ _ := by rw [sup_cons]; exact max_le_max le_rfl ih
 
-/- X : Is this ok? -/
 theorem degree_mul_le (p q : SkewPolynomial R) : degree (p * q) ≤ degree p + degree q := by
   rw [degree, support]
   apply le_trans (max_mono (SkewMonoidAlgebra.support_mul p q)) _
@@ -438,6 +442,86 @@ theorem degree_mul_le (p q : SkewPolynomial R) : degree (p * q) ≤ degree p + d
 theorem degree_mul_le_of_le {a b : WithBot ℕ} (hp : degree p ≤ a) (hq : degree q ≤ b) :
     degree (p * q) ≤ a + b :=
   (p.degree_mul_le _).trans <| add_le_add ‹_› ‹_›
+
+
+-- TODO: check RHS
+/-- Decomposes the coefficient of the product `p * q` as a sum
+over `antidiagonal`. A version which sums over `range (n + 1)` can be obtained
+by using `Finset.Nat.sum_antidiagonal_eq_sum_range_succ`. -/
+theorem coeff_mul (n : ℕ) :
+    coeff (p * q) n = ∑ x ∈ antidiagonal n, coeff p x.1 * φ^[x.1] (coeff q x.2) := by
+  rcases p with ⟨p⟩; rcases q with ⟨q⟩
+  simp_rw [coeff]
+
+  sorry
+
+-- TODO: check RHS
+@[simp]
+theorem coeff_mul_degree_add_degree :
+    coeff (p * q) (natDegree p + natDegree q) = leadingCoeff p * φ^[natDegree p] (leadingCoeff q) :=
+  sorry/- calc
+    coeff (p * q) (natDegree p + natDegree q) =
+        ∑ x ∈ antidiagonal (natDegree p + natDegree q), coeff p x.1 * coeff q x.2 :=
+      coeff_mul _
+    _ = coeff p (natDegree p) * coeff q (natDegree q) := by
+      refine Finset.sum_eq_single (natDegree p, natDegree q) ?_ ?_
+      · rintro ⟨i, j⟩ h₁ h₂
+        rw [mem_antidiagonal] at h₁
+        by_cases H : natDegree p < i
+        · rw [coeff_eq_zero_of_degree_lt
+              (lt_of_le_of_lt degree_le_natDegree (WithBot.coe_lt_coe.2 H)),
+            zero_mul]
+        · rw [not_lt_iff_eq_or_lt] at H
+          rcases H with H | H
+          · simp_all
+          · suffices natDegree q < j by
+              rw [coeff_eq_zero_of_degree_lt
+                  (lt_of_le_of_lt degree_le_natDegree (WithBot.coe_lt_coe.2 this)),
+                mul_zero]
+            by_contra! H'
+            exact
+              ne_of_lt (Nat.lt_of_lt_of_le (Nat.add_lt_add_right H j) (Nat.add_le_add_left H' _))
+                h₁
+      · intro H
+        exfalso
+        apply H
+        rw [mem_antidiagonal] -/
+
+theorem degree_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q) ≠ 0) :
+    degree (p * q) = degree p + degree q :=
+  have hp : p ≠ 0 := by refine mt ?_ h; exact fun hp => by simp [hp]
+  have hq : q ≠ 0 := by refine mt ?_ h; exact fun hq => by simp [hq]
+  le_antisymm (degree_mul_le _ _)
+    (by
+      rw [degree_eq_natDegree hp, degree_eq_natDegree hq]
+      refine le_degree_of_ne_zero (n := natDegree p + natDegree q) ?_
+      rwa [coeff_mul_degree_add_degree])
+
+/- TODO: are these the right hypotheses? This lemma will certainly hold when φ is an isomorphism. -/
+@[simp]
+lemma degree_mul [FaithfulSMul (Multiplicative ℕ) R] [NoZeroDivisors R] :
+    degree (p * q) = degree p + degree q := by
+  classical
+  by_cases hp0 : p = 0
+  · simp only [hp0, degree_zero, zero_mul, WithBot.bot_add]
+  · by_cases hq0 : q = 0
+    · simp only [hq0, degree_zero, mul_zero, WithBot.add_bot]
+    · refine degree_mul' <| mul_ne_zero (mt leadingCoeff_eq_zero.1 hp0) ?_
+      simp only [ne_eq]
+      rw [← iterate_map_zero φ p.natDegree]
+      rw [Function.Injective.eq_iff]
+      · simpa only [leadingCoeff_eq_zero]
+      refine Function.Injective.iterate ?_ p.natDegree
+      --convert toRingHom_injective (Multiplicative ℕ) R
+      --simp only [φ]
+      --rw [RingHom.injective_iff_ker_eq_bot φ] --Instance issue??
+      --have : (φ)^[p.natDegree] 0 = 0 := by simp only [iterate_map_zero]
+      sorry
+      --exact degree_mul' <| mul_ne_zero (mt leadingCoeff_eq_zero.1 hp0) (mt leadingCoeff_eq_zero.1 hq0)
+  /- if hp0 : p = 0 then by simp only [hp0, degree_zero, zero_mul, WithBot.bot_add]
+  else
+    if hq0 : q = 0 then by simp only [hq0, degree_zero, mul_zero, WithBot.add_bot]
+    else degree_mul' <| mul_ne_zero (mt leadingCoeff_eq_zero.1 hp0) (mt leadingCoeff_eq_zero.1 hq0) -/
 
 theorem degree_pow_le (p : SkewPolynomial R) : ∀ n : ℕ, degree (p ^ n) ≤ n • degree p
   | 0 => by rw [pow_zero, zero_nsmul]; exact degree_one_le
