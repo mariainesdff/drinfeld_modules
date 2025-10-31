@@ -66,8 +66,9 @@ def coeffRing [Algebra Fq F] : Subalgebra Fq F where
     · simp [hx]
     · exact le_of_eq (FiniteField.valuation_algebraMap_eq_one w _ hx)
 
+-- TODO: Try with `FaithfulSMul` hypothesis instead of `inj`.
 -- Q : Is this the right universal property?
-class IsCoeffRing (A : Type u) [CommRing A] [Algebra A F] : Prop where
+class IsCoeffRing (A : Type u) [CommRing A] [Algebra A F]  : Prop where
   /- Injectivity. -/
   inj : Injective (algebraMap A F)
   /- Regularity condition. -/
