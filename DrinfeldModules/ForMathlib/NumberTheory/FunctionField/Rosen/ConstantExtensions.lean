@@ -52,10 +52,8 @@ I think that's probably fine what do you think?
 
 Adapt the following proof for `RatFunc Fq` by adapting the following missing instances:
 
-- `FractionRing.liftAlgebra Fq[X] (FractionRing E[X])`
-- `OreLocalization.instIsScalarTower`
-- `FractionRing.instIsScalarTower Fq[X] (FractionRing E[X])`
-- `instIsScalarTowerFractionRing_drinfeldModules Fq[X] E[X] F`
+- Change the proof of `FractionRing.instIsScalarTower`
+- Figure out a good way to find already existing instances
 
 -/
 
@@ -63,22 +61,34 @@ noncomputable section
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
-open Polynomial TensorProduct nonZeroDivisors
+open Polynomial nonZeroDivisors
 
-section FractionRing
+-- TODO PR to RatFunc.
+section RatFunc
 
-variable (A : Type*) [CommRing A] [IsDomain A]
-attribute [local instance] FractionRing.liftAlgebra
--- X: I think this, or its generalisation, should be PRed.
-instance (k K : Type*) [Field k] [Field K] [Algebra A k] [Algebra A K] [Algebra k K]
-    [NoZeroSMulDivisors A k] [NoZeroSMulDivisors A K] [IsScalarTower A k K] :
-    IsScalarTower (FractionRing A) k K where
-  smul_assoc a b c := a.ind fun ⟨a₁, a₂⟩ ↦ by
-    rw [← smul_right_inj (nonZeroDivisors.coe_ne_zero a₂)]
-    simp_rw [← smul_assoc, Localization.smul_mk, smul_eq_mul, Localization.mk_eq_mk',
-      IsLocalization.mk'_mul_cancel_left, algebraMap_smul, smul_assoc]
+attribute [local instance] RatFunc.liftAlgebra
 
-end FractionRing
+instance (R₀ R A: Type*) [CommSemiring R₀] [CommSemiring R] [CommRing A] [IsDomain A]
+    [Algebra R₀ A[X]] [SMul R₀ R] [Algebra R A[X]] [IsScalarTower R₀ R A[X]] :
+    IsScalarTower R₀ R (RatFunc A) := IsScalarTower.to₁₂₄ _ _ A[X] _
+
+instance (R₀ R K : Type*) [CommRing R] [IsDomain R] [Field K] [Algebra R[X] K]
+    [FaithfulSMul R[X] K] [CommSemiring R₀] [Algebra R₀ R[X]] [SMul R₀ K]
+    [IsScalarTower R₀ R[X] K] [FaithfulSMul R[X] K] : IsScalarTower R₀ (RatFunc R) K :=
+  IsScalarTower.to₁₃₄ _ R[X] _ _
+
+-- Could we generalize `IsScalarTower.to₂₃₄` to use it here?
+instance myInst (A k K : Type*) [CommRing A] [IsDomain A] [Field k] [Field K] [Algebra A[X] k]
+    [Algebra A[X] K] [SMul k K] [FaithfulSMul A[X] k] [FaithfulSMul A[X] K]
+    [IsScalarTower A[X] k K] : IsScalarTower (RatFunc A) k K where
+  smul_assoc a b c := by
+    induction a using RatFunc.induction_on with | f p q hq =>
+    rw [← smul_right_inj hq]
+    simp_rw [← smul_assoc, Algebra.smul_def q]
+    field_simp [hq]
+    simp
+
+end RatFunc
 
 section Finite
 
@@ -94,8 +104,7 @@ variable (Fq F : Type*) [Field Fq] [Field F] [Algebra Fq F]
 variable (E : Type*) [Field E]
 variable [Algebra Fq E] [Algebra E F] [IsScalarTower Fq E F]
 
-attribute [local instance] Polynomial.algebra FractionRing.liftAlgebra
-  FractionRing.isScalarTower_liftAlgebra
+attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra RatFunc.isScalarTower_liftAlgebra
 
 -- Xavier : Are these the right hypotheses? I feel like this might be too strong?
 -- Can we relax some of these hypotheses?
@@ -104,23 +113,22 @@ variable [IsScalarTower Fq[X] E[X] F]
 
 variable [IsScalarTower Fq Fq[X] F] [IsScalarTower Fq E[X] F] [IsScalarTower E E[X] F]
 
-variable [FiniteDimensional (FractionRing Fq[X]) F]
+variable [FiniteDimensional (RatFunc Fq) F]
 
-def that : Module.Finite (FractionRing Fq[X]) (FractionRing E[X]) :=
+def RatFunc.constantExtension_finite : Module.Finite (RatFunc Fq) (RatFunc E) :=
   Module.Finite.equiv (AlgEquiv.ofInjectiveField
-    (IsScalarTower.toAlgHom (FractionRing Fq[X]) (FractionRing E[X]) F)).toLinearEquiv.symm
+    (IsScalarTower.toAlgHom (RatFunc Fq) (RatFunc E) F)).toLinearEquiv.symm
 
 variable [Algebra.IsAlgebraic Fq E]
 
-def FunctionField.finite_intermediateField_of_isAlgebraic : Module.Finite Fq E :=
-  letI := that Fq F E ..
-  letI : NoZeroSMulDivisors (FractionRing Fq[X]) (FractionRing E[X]) :=
+-- TODO: This needs to be fixed, we get two smul which are not defeq.
+attribute [-instance] RatFunc.instSMulOfFractionRingPolynomial
+
+example : Module.Finite Fq E :=
+  letI := RatFunc.constantExtension_finite Fq F E ..
+  letI : NoZeroSMulDivisors (RatFunc Fq) (RatFunc E) :=
     GroupWithZero.toNoZeroSMulDivisors
-  have finrank_FracRing_FracRing :
-      Module.finrank (FractionRing Fq[X]) (FractionRing E[X]) = Module.finrank Fq E := by
-    have hrank := Algebra.IsAlgebraic.rank_fractionRing_polynomial (R := Fq) (S := E)
-    rw [← Module.finrank_eq_rank] at hrank
-    rw [Module.finrank_eq_of_rank_eq hrank.symm]
+    have finrank_FracRing_FracRing := RatFunc.finrank_ratFunc_ratFunc Fq E
   Module.finite_of_finrank_pos (finrank_FracRing_FracRing ▸ Module.finrank_pos)
 
 end Finite

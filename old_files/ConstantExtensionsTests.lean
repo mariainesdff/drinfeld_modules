@@ -57,30 +57,84 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 open Polynomial TensorProduct nonZeroDivisors
 
+-- What is the problem with this? It would be nice no?
+namespace Algebra
+
+-- @[inherit_doc] scoped[Polynomial] notation:9000 R "[X]" => Polynomial R
+-- scoped macro:max K:term "⟮" xs:term,* "⟯" : term => do ``(adjoin $K $(← mkInsertTerm xs.getElems))
+
+open Lean in
+/-- Supporting function for the `F⟮x₁,x₂,...,xₙ⟯` adjunction notation. -/
+private partial def mkInsertTerm {m : Type → Type} [Monad m] [MonadQuotation m]
+    (xs : TSyntaxArray `term) : m Term := run 0 where
+  run (i : Nat) : m Term := do
+    if h : i + 1 = xs.size then
+      ``(singleton $(xs[i]))
+    else if h : i < xs.size then
+      ``(insert $(xs[i]) $(← run (i + 1)))
+    else
+      ``(EmptyCollection.emptyCollection)
+
+scoped macro:max K:term "[" xs:term,* "]" : term => do ``(adjoin $K $(← mkInsertTerm xs.getElems))
+
+open Polynomial
+
+variable (R A : Type*) [CommRing R] [CommRing A] [Algebra R A] (a : A)
+
+#check R[X]
+#check R[a]
+#check R[X]
+
+end Algebra
+
 section FractionRing
 
-variable (R R' K : Type*) [CommRing R] [CommRing R'] [Field K] [Algebra R K] [Algebra R' K]
-  [FaithfulSMul R K] [FaithfulSMul R' K] [Algebra R R'] [FaithfulSMul R R'] [IsDomain R']
-  [IsDomain R] [IsScalarTower R R' K]
-
--- X: I think this, or its generalisation, should be PRed.
+variable (A : Type*) [CommRing A] [IsDomain A]
 attribute [local instance] FractionRing.liftAlgebra
-instance : IsScalarTower (FractionRing R) (FractionRing R') K := by
-  apply IsScalarTower.of_algebraMap_eq (R := (FractionRing R))
-    (S := (FractionRing R')) (A := K) (fun a ↦ ?_)
-  obtain ⟨r, s, hp, hmk⟩ := IsFractionRing.div_surjective (A := R) a
-  subst hmk
-  simp only [map_div₀]
-  suffices ∀ r, (algebraMap (FractionRing R) K) ((algebraMap R (FractionRing R)) r) =
-    (algebraMap (FractionRing R') K) ((algebraMap (FractionRing R) (FractionRing R'))
-    ((algebraMap R (FractionRing R)) r)) by
-    rw [this, this];
-  intro r
-  rw [← IsScalarTower.algebraMap_apply]
-  rw [← IsScalarTower.algebraMap_apply R]
-  rw [← IsScalarTower.algebraMap_apply]
+-- PR: -----
+instance (k K : Type*) [Field k] [Field K] [Algebra A k] [Algebra A K] [Algebra k K]
+    [NoZeroSMulDivisors A k] [NoZeroSMulDivisors A K] [IsScalarTower A k K] :
+    IsScalarTower (FractionRing A) k K where
+  smul_assoc a b c := a.ind fun ⟨a₁, a₂⟩ ↦ by
+    rw [← smul_right_inj (nonZeroDivisors.coe_ne_zero a₂)]
+    simp_rw [← smul_assoc, Localization.smul_mk, smul_eq_mul, Localization.mk_eq_mk',
+      IsLocalization.mk'_mul_cancel_left, algebraMap_smul, smul_assoc]
 
 end FractionRing
+
+section RatFunc
+
+attribute [local instance] RatFunc.liftAlgebra
+
+instance (R₀ R A: Type*) [CommSemiring R₀] [CommSemiring R] [CommRing A] [IsDomain A]
+    [Algebra R₀ A[X]] [SMul R₀ R] [Algebra R A[X]] [IsScalarTower R₀ R A[X]] :
+    IsScalarTower R₀ R (RatFunc A) := IsScalarTower.to₁₂₄ _ _ A[X] _
+
+instance (R₀ R K : Type*) [CommRing R] [IsDomain R] [Field K] [Algebra R[X] K]
+    [FaithfulSMul R[X] K] [CommSemiring R₀] [Algebra R₀ R[X]] [SMul R₀ K]
+    [IsScalarTower R₀ R[X] K] [FaithfulSMul R[X] K] : IsScalarTower R₀ (RatFunc R) K :=
+  IsScalarTower.to₁₃₄ _ R[X] _ _
+
+variable (A : Type*) [CommRing A] [IsDomain A]
+variable (k K : Type*) [Field k] [Field K] [Algebra A[X] k] [Algebra A[X] K] [Algebra k K]
+    [FaithfulSMul A[X] k] [FaithfulSMul A[X] K] [IsScalarTower A[X] k K]
+
+#check IsScalarTower.to₂₃₄
+
+-- Could we generalize `IsScalarTower.to₂₃₄` to use it here?
+-- We need to transform `(n • p) • q = n • p • q`. Here let `f(m₁,...,mₙ)` be a surjective function
+-- `M^n → N`. Then if `f` has the property that `f(m₁,...,mₙ) • p = f(m₁ • p,...,mₙ • p)`, we get
+-- the result.
+
+instance myInst : IsScalarTower (RatFunc A) k K where
+  smul_assoc a b c := by
+    induction a using RatFunc.induction_on with | f p q hq =>
+    rw [← smul_right_inj hq]
+    simp_rw [← smul_assoc, Algebra.smul_def q]
+    field_simp [hq]
+    simp
+
+end RatFunc
 
 
 section Finite
@@ -99,7 +153,7 @@ variable (E : Type*) [Field E]
 variable [Algebra Fq E] [Algebra E F] [IsScalarTower Fq E F]
 
 attribute [local instance] Polynomial.algebra FractionRing.liftAlgebra
-  FractionRing.isScalarTower_liftAlgebra
+  FractionRing.isScalarTower_liftAlgebra RatFunc.liftAlgebra RatFunc.isScalarTower_liftAlgebra
 
 -- Xavier : Are these the right hypotheses? I feel like this might be too strong?
 -- Can we relax some of these hypotheses?
@@ -107,7 +161,18 @@ variable [Algebra Fq[X] F] [Algebra E[X] F] [FaithfulSMul Fq[X] F] [FaithfulSMul
 variable [IsScalarTower Fq[X] E[X] F]
 
 variable [IsScalarTower Fq Fq[X] F] [IsScalarTower Fq E[X] F] [IsScalarTower E E[X] F]
+attribute [-instance] RatFunc.instSMulOfFractionRingPolynomial
 
+example : IsScalarTower (FractionRing Fq[X]) (FractionRing E[X]) F :=
+  instIsScalarTowerFractionRing_old_files Fq[X] (FractionRing E[X]) F
+
+example : IsScalarTower Fq[X] (FractionRing E[X]) F :=
+  FractionRing.instIsScalarTower E[X] F
+
+example : IsScalarTower Fq[X] (RatFunc E) F := inferInstance
+
+example : IsScalarTower (RatFunc Fq) (RatFunc E) F := by
+  apply myInst Fq (RatFunc E) F
 
 -- Sanity check
 example : algebraMap E[X] F (X : E[X]) = algebraMap Fq[X] F (X : Fq[X]) := by
@@ -266,6 +331,8 @@ example [IsScalarTower E E[X] F] : algebraMap E[X] F = aeval (R := E) (algebraMa
 
 #synth IsScalarTower (FractionRing Fq[X]) (FractionRing E[X]) F
 
+section FractionRing
+
 variable [FiniteDimensional (FractionRing Fq[X]) F]
 
 def that : Module.Finite (FractionRing Fq[X]) (FractionRing E[X]) :=
@@ -284,5 +351,26 @@ def FunctionField.finite_intermediateField_of_isAlgebraic : Module.Finite Fq E :
     rw [← Module.finrank_eq_rank] at hrank
     rw [Module.finrank_eq_of_rank_eq hrank.symm]
   Module.finite_of_finrank_pos (finrank_FracRing_FracRing ▸ Module.finrank_pos)
+
+end FractionRing
+
+section RatFunc
+
+variable [FiniteDimensional (RatFunc Fq) F]
+
+def RatFunc.constantExtension_finite : Module.Finite (RatFunc Fq) (RatFunc E) :=
+  Module.Finite.equiv (AlgEquiv.ofInjectiveField
+    (IsScalarTower.toAlgHom (RatFunc Fq) (RatFunc E) F)).toLinearEquiv.symm
+
+variable [Algebra.IsAlgebraic Fq E]
+
+example : Module.Finite Fq E :=
+  letI := RatFunc.constantExtension_finite Fq F E ..
+  letI : NoZeroSMulDivisors (RatFunc Fq) (RatFunc E) :=
+    GroupWithZero.toNoZeroSMulDivisors
+    have finrank_FracRing_FracRing := RatFunc.finrank_ratFunc_ratFunc Fq E
+  Module.finite_of_finrank_pos (finrank_FracRing_FracRing ▸ Module.finrank_pos)
+
+end RatFunc
 
 end Finite
