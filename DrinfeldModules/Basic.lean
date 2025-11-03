@@ -58,8 +58,8 @@ open SkewPolynomial
 
 variable (R : Type u) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type u) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
-  (F : Type u) [Field F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-  (v : Valuation F ℤᵐ⁰) [IsRankOneDiscrete v] [Algebra Fq R]
+  (F : Type u) [Field F] [Algebra Fq F] [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F]
+  [FunctionField Fq F] (v : Valuation F ℤᵐ⁰) [IsRankOneDiscrete v] [Algebra Fq R]
 
 variable {R} {F}
 
@@ -103,16 +103,41 @@ variable (ϕ : DrinfeldModule p k v γ)
 
 variable (A)
 
-def deg_tau_valuation [Nontrivial A] [DecidableEq A] :
+def deg_tau_valuation [Nontrivial A] [DecidableEq A] [Algebra.IsSeparable (RatFunc Fq) F] :
     Valuation A ℤᵐ⁰ where
   toFun := fun a ↦ if a = 0 then 0 else
     ((ofAdd (- (ϕ.toFun a).natDegree : ℤ) : Multiplicative ℤ) : ℤᵐ⁰)
-  map_zero' := by simp only [↓reduceIte]
-  map_one'  := by
-    simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
-    sorry -- Finish when properties of degree are available
-  map_mul'  := sorry
-  map_add_le_max' := sorry
+  map_zero' := by simp
+  map_one'  := by simp
+  map_mul' a b := by
+    /- simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe,
+      MonoidHom.coe_coe, map_mul, ofAdd_neg, coe_inv, mul_ite, mul_zero, ite_mul, zero_mul] -/
+    by_cases ha : a = 0
+    · simp [ha]
+    · by_cases hb : b = 0
+      · simp [hb]
+      · have hab : a * b ≠ 0 := by
+          have := IsCoeffRing.isDedekindDomain Fq v A
+          exact mul_ne_zero ha hb
+        simp only [hab, ↓reduceIte, hb, ha]
+        simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, map_mul,
+          MonoidHom.coe_coe, ]
+        have : NoZeroDivisors R := sorry
+        have : NoZeroSMulDivisors' (Multiplicative ℕ) R := sorry
+        rw [natDegree_mul]
+        sorry
+        sorry
+        sorry
+  map_add_le_max' a b := by
+    simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe,
+      MonoidHom.coe_coe, map_add, ofAdd_neg, coe_inv, le_sup_iff]
+    split_ifs
+    all_goals
+      try simp_all
+    ·
+      sorry
+
+#exit
 
 variable (v)
 def deg_valuation /- [Nontrivial A] [DecidableEq A] -/ :

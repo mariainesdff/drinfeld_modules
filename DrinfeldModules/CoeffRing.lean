@@ -402,7 +402,7 @@ instance coeffRing_isDedekindDomain : IsDedekindDomain ↥(coeffRing Fq v) :=
 
 set_option linter.unusedSectionVars false -- TODO: remove
 include Fq in
-lemma IsCoeffRing.isDedekindDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomain A]
+lemma IsCoeffRing.isDedekindDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A]
     [Algebra A F] [IsCoeffRing v A] : IsDedekindDomain A :=
   (isCoeffRingEquivCoeffRing Fq v A).isDedekindDomain
 

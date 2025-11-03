@@ -538,16 +538,43 @@ theorem degree_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q) ≠ 
       refine le_degree_of_ne_zero (n := natDegree p + natDegree q) ?_
       rwa [coeff_mul_degree_add_degree])
 
+theorem natDegree_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q) ≠ 0) :
+    natDegree (p * q) = natDegree p + natDegree q :=
+  have hp : p ≠ 0 := mt leadingCoeff_eq_zero.2 fun h₁ => h <| by rw [h₁, zero_mul]
+  have hq : q ≠ 0 := fun h0 ↦ by simp [h0] at h
+  natDegree_eq_of_degree_eq_some <| by
+    rw [degree_mul' h, Nat.cast_add, degree_eq_natDegree hp, degree_eq_natDegree hq]
+
+theorem leadingCoeff_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q) ≠ 0) :
+    leadingCoeff (p * q) = leadingCoeff p * φ^[natDegree p] (leadingCoeff q) := by
+  unfold leadingCoeff
+  rw [natDegree_mul' h, coeff_mul_degree_add_degree]
+  rfl
+
 -- TODO: move. Can we avoid it?
 class NoZeroSMulDivisors' (M R : Type*) [Zero R] [SMul M R] : Prop where
   /-- If scalar multiplication yields zero, the vector was zero. -/
   eq_zero_of_smul_eq_zero : ∀ {c : M} {x : R}, c • x = 0 → x = 0
 
+@[simp]
+theorem leadingCoeff_mul {R : Type*} [Semiring R] [NoZeroDivisors R]
+    [MulSemiringAction (Multiplicative ℕ) R] [NoZeroSMulDivisors' (Multiplicative ℕ) R]
+    (p q : SkewPolynomial R) :
+    (p * q).leadingCoeff = p.leadingCoeff * φ^[natDegree p] (leadingCoeff q) := by
+  by_cases hp : p = 0
+  · simp only [hp, zero_mul, leadingCoeff_zero]
+  · by_cases hq : q = 0
+    · simp [hq]
+    · rw [leadingCoeff_mul']
+      apply mul_ne_zero (mt leadingCoeff_eq_zero.1 hp)
+      simp only [φ_iterate_apply, ne_eq]
+      exact fun hq' ↦ mt leadingCoeff_eq_zero.1 hq (NoZeroSMulDivisors'.eq_zero_of_smul_eq_zero hq')
+
 /- TODO: can we relax these hypothesis? -/
 @[simp]
 lemma degree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
-  [MulSemiringAction (Multiplicative ℕ) R] (p q : SkewPolynomial R)
-  [NoZeroSMulDivisors' (Multiplicative ℕ) R]:
+  [MulSemiringAction (Multiplicative ℕ) R] [NoZeroSMulDivisors' (Multiplicative ℕ) R]
+  (p q : SkewPolynomial R) :
     degree (p * q) = degree p + degree q := by
   classical
   by_cases hp0 : p = 0
@@ -563,6 +590,18 @@ lemma degree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
       rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
       simp only [φ, MulSemiringAction.toRingHom_apply]
       exact fun x a => NoZeroSMulDivisors'.eq_zero_of_smul_eq_zero a
+
+@[simp]
+lemma natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
+  [MulSemiringAction (Multiplicative ℕ) R] [NoZeroSMulDivisors' (Multiplicative ℕ) R]
+  {p q : SkewPolynomial R} (hp : p ≠ 0) (hq' : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
+    natDegree (p * q) = natDegree p + natDegree q := by
+  have hq : q ≠ 0 := fun h0 ↦ by simp [h0] at hq'
+  have hpq : p * q ≠ 0 := by
+    refine leadingCoeff_ne_zero.mp
+      (leadingCoeff_mul p q ▸ mul_ne_zero (leadingCoeff_ne_zero.mpr hp) hq')
+  rw [← Nat.cast_inj (R := WithBot ℕ),  ← degree_eq_natDegree hpq,
+    Nat.cast_add, ← degree_eq_natDegree hp, ← degree_eq_natDegree hq, degree_mul]
 
 theorem degree_pow_le (p : SkewPolynomial R) : ∀ n : ℕ, degree (p ^ n) ≤ n • degree p
   | 0 => by rw [pow_zero, zero_nsmul]; exact degree_one_le
