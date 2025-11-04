@@ -552,7 +552,7 @@ theorem leadingCoeff_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q
   rfl
 
 -- TODO: move. Can we avoid it?
-class NoZeroSMulDivisors' (M R : Type*) [Zero R] [SMul M R] : Prop where
+class _root_.NoZeroSMulDivisors' (M R : Type*) [Zero R] [SMul M R] : Prop where
   /-- If scalar multiplication yields zero, the vector was zero. -/
   eq_zero_of_smul_eq_zero : ∀ {c : M} {x : R}, c • x = 0 → x = 0
 

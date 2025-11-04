@@ -29,6 +29,14 @@ instance iterateFrobenius.MulSemiringAction [RingFrobData R p k] :
     MulSemiringAction (Multiplicative ℕ) R :=
   MulSemiringAction.compHom _ (powersHom _ (iterateFrobenius R p k))
 
+lemma smul_def {c : Multiplicative ℕ} {x : R} :
+    c • x = (iterateFrobenius R p k)^[toAdd c] x := rfl
+
+instance [RingFrobData R p k] [IsReduced R] : NoZeroSMulDivisors' (Multiplicative ℕ) R where
+  eq_zero_of_smul_eq_zero {c} {x} h := by
+    rwa [smul_def, ← iterate_map_zero (iterateFrobenius R p k) (toAdd c),
+      (Function.Injective.iterate (iterateFrobenius_inj R p k) (toAdd c) ).eq_iff] at h
+
 lemma iterateFrobenius_smul_def (m : Multiplicative ℕ) (b : R) :
     m • b = (iterateFrobenius R p k)^[toAdd m] b := rfl
 
@@ -87,24 +95,10 @@ section Rank
 
 variable (ϕ : DrinfeldModule p k v γ)
 
--- Should we have this?
-/- def _root_.SkewPolynomial.valuation [Nontrivial R] [DecidableEq (SkewPolynomial R)] :
-  Valuation (SkewPolynomial R) ℤᵐ⁰ where
-  toFun := fun P ↦ if P = 0 then 0 else ((ofAdd (- P.natDegree : ℤ) : Multiplicative ℤ) : ℤᵐ⁰)
-  map_zero' := by simp only [↓reduceIte]
-  map_one'  := by
-    simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
-    sorry -- Finish when properties of degree are available
-  map_mul'  := sorry
-  map_add_le_max' := sorry -/
-
--- I am not sure that using `Valuation.IsEquiv` is the best strategy; we would need to define
--- these...
-
 variable (A)
 
-def deg_tau_valuation [Nontrivial A] [DecidableEq A] [Algebra.IsSeparable (RatFunc Fq) F] :
-    Valuation A ℤᵐ⁰ where
+def deg_tau_valuation [Nontrivial A] [DecidableEq A] [Algebra.IsSeparable (RatFunc Fq) F]
+    [NoZeroDivisors R] : Valuation A ℤᵐ⁰ where
   toFun := fun a ↦ if a = 0 then 0 else
     ((ofAdd (- (ϕ.toFun a).natDegree : ℤ) : Multiplicative ℤ) : ℤᵐ⁰)
   map_zero' := by simp
@@ -122,8 +116,6 @@ def deg_tau_valuation [Nontrivial A] [DecidableEq A] [Algebra.IsSeparable (RatFu
         simp only [hab, ↓reduceIte, hb, ha]
         simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, map_mul,
           MonoidHom.coe_coe, ]
-        have : NoZeroDivisors R := sorry
-        have : NoZeroSMulDivisors' (Multiplicative ℕ) R := sorry
         rw [natDegree_mul]
         sorry
         sorry
@@ -137,8 +129,6 @@ def deg_tau_valuation [Nontrivial A] [DecidableEq A] [Algebra.IsSeparable (RatFu
     ·
       sorry
 
-#exit
-
 variable (v)
 def deg_valuation /- [Nontrivial A] [DecidableEq A] -/ :
     Valuation A ℤᵐ⁰ where
@@ -148,8 +138,10 @@ def deg_valuation /- [Nontrivial A] [DecidableEq A] -/ :
   map_mul'  := by simp only [_root_.map_mul, implies_true]
   map_add_le_max' := by simp only [_root_.map_add, le_sup_iff, map_add', implies_true]
 
-lemma deg_tau_valuation_equiv_deg_valuation [Nontrivial A] [DecidableEq A] :
-  (deg_tau_valuation A ϕ).IsEquiv (deg_valuation v A) := sorry
+variable [Algebra.IsSeparable (RatFunc Fq) F]
+
+lemma deg_tau_valuation_equiv_deg_valuation [NoZeroDivisors R] [Nontrivial A] [DecidableEq A] :
+  (deg_tau_valuation Fq A ϕ).IsEquiv (deg_valuation v A) := sorry
 
 lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤᵐ⁰)
     (hv : IsRankOneDiscrete v) (hw : IsRankOneDiscrete w) :
@@ -219,6 +211,7 @@ variable (ϕ₁ ϕ₂ : DrinfeldModule p k v γ)
 /-- A morphism between two Drinfeld modules `ϕ₁` and `ϕ₂` is a skew polynomial `P` such that
   `∀ a : A, P * ϕ₁ a = ϕ₂ a * P.`
   Goss, Definition 4.4.3. -/
+@[ext]
 structure Morphism where
   poly : SkewPolynomial R
   comm : ∀ a : A, poly * ϕ₁ a = ϕ₂ a * poly
@@ -227,16 +220,28 @@ instance : Zero (Morphism ϕ₁ ϕ₂) :=
   ⟨{poly := 0
     comm := fun _ ↦ by simp}⟩
 
+omit [v.IsRankOneDiscrete] in
+lemma Morphism.poly_zero : (0 : Morphism ϕ₁ ϕ₂).poly = 0 := rfl
+
+omit [v.IsRankOneDiscrete] in
+lemma Morphism.eq_zero_iff {P : Morphism ϕ₁ ϕ₂} : P = 0 ↔ P.poly = 0 := by
+  rw [Morphism.ext_iff, Morphism.poly_zero]
+
+omit [v.IsRankOneDiscrete] in
+lemma Morphism.ne_zero_iff {P : Morphism ϕ₁ ϕ₂} : P ≠ 0 ↔ P.poly ≠ 0 := by
+  rw [ne_eq, Morphism.ext_iff, Morphism.poly_zero]
+
 -- I am not sure of whether this structure will be usefule
 /-- A nonzero morphism of Drinfeld modules is called an isogeny. -/
 structure Isogeny extends Morphism ϕ₁ ϕ₂ where
   nonzero : poly ≠ 0
 
-theorem foo {α : Type u} [AddMonoid α] (a b : α) :
-  Multiplicative.ofAdd (a) = Multiplicative.ofAdd b ↔ a = b := by simp only [EmbeddingLike.apply_eq_iff_eq]
+example {α : Type u} [AddMonoid α] (a b : α) :
+    Multiplicative.ofAdd (a) = Multiplicative.ofAdd b ↔ a = b :=
+  by simp only [EmbeddingLike.apply_eq_iff_eq]
 
 -- Goss, Remarks. 4.5.5 - 3
-lemma rank_eq_of_nonzero_morphism {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
+lemma rank_eq_of_nonzero_morphism [NoZeroDivisors R] {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
     ϕ₁.rank = ϕ₂.rank := by
   have h₁ := rank_prop ϕ₁
   have h₂ := rank_prop ϕ₂
@@ -244,7 +249,13 @@ lemma rank_eq_of_nonzero_morphism {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
     intro a
     have h : (P.poly * ϕ₁ a).natDegree = (ϕ₂ a * P.poly).natDegree := by
       rw [P.comm a]
-    simp? [SkewPolynomial.natDegree_C] at h
+    rw [SkewPolynomial.natDegree_mul, SkewPolynomial.natDegree_mul] at h
+    · sorry
+    · sorry
+    · sorry
+    · exact (Morphism.ne_zero_iff (P := P)).mp hP
+    · sorry
+    --simp? [SkewPolynomial.natDegree_C] at h
     -- Need mult. property of degree to finish.
     /- specialize h₁ a
     specialize h₂ a
@@ -253,7 +264,7 @@ lemma rank_eq_of_nonzero_morphism {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
     rw [← EmbeddingLike.apply_eq_iff_eq ofAdd]
     rw [← WithZero.coe_inj, h₁, h₂]
     congr 1 -/
-    sorry
+    --sorry
   obtain ⟨a, ha⟩ := IsCoeffRing.exists_pole v A
   -- aesop proves ha0, but it is slow
   have ha0 : v ((algebraMap A F) a) ≠ 0 := ne_of_gt (gt_trans ha zero_lt_one)
@@ -274,3 +285,19 @@ end Morphism
 end DrinfeldModule
 
 end DrinfeldModule
+
+-- TODO: delete?
+
+-- Should we have this?
+/- def _root_.SkewPolynomial.valuation [Nontrivial R] [DecidableEq (SkewPolynomial R)] :
+  Valuation (SkewPolynomial R) ℤᵐ⁰ where
+  toFun := fun P ↦ if P = 0 then 0 else ((ofAdd (- P.natDegree : ℤ) : Multiplicative ℤ) : ℤᵐ⁰)
+  map_zero' := by simp only [↓reduceIte]
+  map_one'  := by
+    simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
+    sorry -- Finish when properties of degree are available
+  map_mul'  := sorry
+  map_add_le_max' := sorry -/
+
+-- I am not sure that using `Valuation.IsEquiv` is the best strategy; we would need to define
+-- these...
