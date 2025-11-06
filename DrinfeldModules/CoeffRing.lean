@@ -227,7 +227,8 @@ abbrev K_aux : IntermediateField Fq F :=
 
 def Polynomial.algEquiv_R_aux :
     Fq[X] ≃ₐ[Fq] (R_aux Fq v) :=
-  ((Transcendental.equivPolynomialRangeAEval (coeffRing.pole Fq v).val (by rw [transcendental_iff_injective (R := Fq)]; apply Polynomial.aeval_pole_injective))).trans ((Algebra.equivRangeAevalAdjoinSingleton ((coeffRing.pole Fq v).val)))
+  ((Transcendental.equivPolynomialRangeAEval _ (Polynomial.pole_transcendental _ _))).trans
+    ((Algebra.equivRangeAevalAdjoinSingleton _))
 
 set_option linter.unusedSectionVars false in
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] in
