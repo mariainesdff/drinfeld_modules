@@ -23,8 +23,6 @@ theorem Subsemiring.mk_eq_zero {R : Type*} [Semiring R] {S : Subsemiring R} (r :
 
 end Subring
 
-namespace PseudoDivisor
-
 open Function Multiplicative Set Valuation Algebra IsLocalRing
 
 /-
