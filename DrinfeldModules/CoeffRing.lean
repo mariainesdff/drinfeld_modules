@@ -67,11 +67,8 @@ def coeffRing [Algebra Fq F] : Subalgebra Fq F where
     · simp [hx]
     · exact le_of_eq (FiniteField.valuation_algebraMap_eq_one w _ hx)
 
--- TODO: Try with `FaithfulSMul` hypothesis instead of `inj`.
 -- Q : Is this the right universal property?
-class IsCoeffRing (A : Type u) [CommRing A] [Algebra A F]  : Prop where
-  /- Injectivity. -/
-  inj : Injective (algebraMap A F)
+class IsCoeffRing (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]  : Prop where
   /- Regularity condition. -/
   reg : ∀ (x : A) (w : Valuation F ℤᵐ⁰) [w.IsRankOneDiscrete]  (_ : ¬ w.IsEquiv v),
     w (algebraMap A F x) ≤ 1
@@ -82,14 +79,12 @@ class IsCoeffRing (A : Type u) [CommRing A] [Algebra A F]  : Prop where
       ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
 instance coeffRing_isCoeffRing [Algebra Fq F] : IsCoeffRing v (coeffRing Fq v) where
-  inj := FaithfulSMul.algebraMap_injective (↥(coeffRing Fq v)) F
   reg x w hw hwv := x.prop w hwv
   univ := fun B _ _ hB ↦ by
     use RingHom.codRestrict (algebraMap B F) (coeffRing Fq v) hB; rfl
 
 lemma polynomial_isCoeffRing [DecidableEq (RatFunc Fq)]  :
     IsCoeffRing (FunctionField.inftyValuation Fq) Fq[X] where
-  inj := RatFunc.algebraMap_injective Fq
   reg p w hw hwv := by
     obtain ⟨u, hu, _⟩ := RatFunc.valuation_isEquiv_adic_of_not_isEquiv_infty_of_fintype hwv
     rw [Valuation.IsEquiv.le_one_iff_le_one hu]
@@ -118,18 +113,19 @@ section ClassGroup
 variable [Algebra Fq F]
 
 -- NOTE: I have changed `Type*` to `Type u` because of problems with universes (TODO: revert)
-def isCoeffRingEquivCoeffRing (A : Type u) [CommRing A] [Algebra A F] [hA : IsCoeffRing v A] :
+def isCoeffRingEquivCoeffRing (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+   [hA : IsCoeffRing v A] :
     A ≃+* (coeffRing Fq v) := by
-  refine RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.2) ?_
-  obtain ⟨f, hf⟩ := (coeffRing_isCoeffRing Fq v).3 A hA.2
-  obtain ⟨g, hg⟩ := hA.3 _ (coeffRing_isCoeffRing Fq v).2
-  have hf_eq : f = (RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.2) := by
+  refine RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1) ?_
+  obtain ⟨f, hf⟩ := (coeffRing_isCoeffRing Fq v).2 A hA.1
+  obtain ⟨g, hg⟩ := hA.2 _ (coeffRing_isCoeffRing Fq v).1
+  have hf_eq : f = (RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1) := by
     ext; simp only [hf, RingHom.codRestrict_apply, RingHom.coe_comp, comp_apply]; rfl
   rw [← hf_eq]
   refine bijective_iff_has_inverse.mpr ⟨g, ?_, ?_⟩
   · have : g.comp f = RingHom.id _ := by
       nth_rewrite 1 [hg, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap A F)] at hf
-      exact ((RingHom.Injective.right_cancellable hA.inj).mp hf).symm
+      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp hf).symm
     rw [Function.leftInverse_iff_comp]
     simp only [RingHom.ext_iff, RingHom.coe_comp, comp_apply, RingHom.id_apply] at this
     ext x
@@ -137,17 +133,17 @@ def isCoeffRingEquivCoeffRing (A : Type u) [CommRing A] [Algebra A F] [hA : IsCo
   · have : RingHom.id _ = f.comp g := by
       nth_rewrite 1 [hf, RingHom.comp_assoc,
         ← RingHom.comp_id (algebraMap (coeffRing Fq v) F)] at hg
-      exact ((RingHom.Injective.right_cancellable ((coeffRing_isCoeffRing Fq v) ).inj).mp hg)
+      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp hg)
     rw [Function.rightInverse_iff_comp]
     simp only [RingHom.ext_iff, RingHom.id_apply, RingHom.coe_comp, comp_apply] at this
     ext x
     simpa only [comp_apply, id_eq, SetLike.coe_eq_coe] using (this x).symm
 
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] in
-lemma isCoeffRingEquivCoeffRing_apply (A : Type u) [CommRing A] [Algebra A F]
+lemma isCoeffRingEquivCoeffRing_apply (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     [hA : IsCoeffRing v A] (a : A) :
     isCoeffRingEquivCoeffRing Fq v A a =
-      RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.2 a := rfl
+      RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1 a := rfl
 
 def w : Valuation (RatFunc Fq) ℤᵐ⁰ where
   toFun f         := v (algebraMap (RatFunc Fq) F f)
@@ -165,7 +161,7 @@ variable [Algebra Fq F] [IsScalarTower Fq (RatFunc Fq) F] [v.IsRankOneDiscrete]
 
 lemma IsCoeffRing.exists_pole
     /- [IsNontrivial v] or  (hv : ∃ x : F, v x ≠ 0 ∧ v x ≠ 1) instead of IsRankOneDiscrete?-/
-    [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F] [IsCoeffRing v A] :
+    [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F] [IsCoeffRing v A] :
     ∃ a : A, v (algebraMap A F a) > 1 := sorry
 
 abbrev coeffRing.pole := (IsCoeffRing.exists_pole v (coeffRing Fq v)).choose
@@ -396,7 +392,7 @@ instance coeffRing_isDedekindDomain : IsDedekindDomain ↥(coeffRing Fq v) :=
 set_option linter.unusedSectionVars false -- TODO: remove
 include Fq in
 lemma IsCoeffRing.isDedekindDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A]
-    [Algebra A F] [IsCoeffRing v A] : IsDedekindDomain A :=
+    [Algebra A F] [FaithfulSMul A F] [IsCoeffRing v A] : IsDedekindDomain A :=
   (isCoeffRingEquivCoeffRing Fq v A).isDedekindDomain
 
 instance inst_isAlgebraic :
@@ -419,7 +415,7 @@ def RingEquiv.classGroupEquiv  {R P P' : Type*} [CommRing R] {S : Submonoid R} [
   --refine Units.mapEquiv ?e.h -/
 
 lemma finite_classGroup [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomain A]
-    [Algebra A F] [IsCoeffRing v A] :
+    [Algebra A F] [FaithfulSMul A F] [IsCoeffRing v A] :
     Finite (ClassGroup A) := by
   sorry
 
