@@ -2,6 +2,7 @@ import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import Mathlib.Analysis.Normed.Ring.Lemmas
 import Mathlib.RingTheory.ClassGroup
 
@@ -213,19 +214,10 @@ lemma Polynomial.aeval_pole_injective :
     rw [hp_val', pow_eq_zero_iff hd] at hp_val
     exact absurd hp_val hpv0
 
-def Polynomial.ringEquiv_aeval_range :
-    Fq[X] ≃+* (Polynomial.aeval (R := Fq) (coeffRing.pole Fq v).val).range :=
-  RingEquiv.ofLeftInverse (Polynomial.aeval_pole_injective Fq v).hasLeftInverse.choose_spec
-
-def Polynomial.aeval_range_ringEquiv_adjoinSingleton :
-    (Polynomial.aeval (R := Fq) (coeffRing.pole Fq v).val).range ≃+*
-      Algebra.adjoin Fq {(coeffRing.pole Fq v).val} where
-  toFun r      := ⟨r.1, by rw [Algebra.adjoin_singleton_eq_range_aeval]; exact r.2⟩
-  invFun r     := ⟨r.1, by rw [← Algebra.adjoin_singleton_eq_range_aeval]; exact r.2⟩
-  left_inv r   := by simp
-  right_inv r  := by simp
-  map_mul' r s := by simp
-  map_add' r s := by simp
+set_option linter.unusedSectionVars false in --TODO: remove
+omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] in
+lemma Polynomial.pole_transcendental : Transcendental Fq (coeffRing.pole Fq v).val :=
+    transcendental_iff_injective.mpr (Polynomial.aeval_pole_injective ..)
 
 -- TODO: rename
 abbrev R_aux : Subalgebra Fq F := Algebra.adjoin Fq {(coeffRing.pole Fq v).val}
@@ -233,9 +225,9 @@ abbrev R_aux : Subalgebra Fq F := Algebra.adjoin Fq {(coeffRing.pole Fq v).val}
 abbrev K_aux : IntermediateField Fq F :=
   IntermediateField.adjoin Fq {(coeffRing.pole Fq v).val}
 
-def Polynomial.ringEquiv_R_aux :
-    Fq[X] ≃+* (R_aux Fq v) :=
-  (ringEquiv_aeval_range Fq v).trans (aeval_range_ringEquiv_adjoinSingleton Fq v)
+def Polynomial.algEquiv_R_aux :
+    Fq[X] ≃ₐ[Fq] (R_aux Fq v) :=
+  ((Transcendental.equivPolynomialRangeAEval (coeffRing.pole Fq v).val (by rw [transcendental_iff_injective (R := Fq)]; apply Polynomial.aeval_pole_injective))).trans ((Algebra.equivRangeAevalAdjoinSingleton ((coeffRing.pole Fq v).val)))
 
 set_option linter.unusedSectionVars false in
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] in
@@ -267,7 +259,7 @@ instance inst_isIntegralClosure :
     · sorry
 
 instance : Algebra (R_aux Fq v) (RatFunc Fq) :=
-  ((algebraMap _ _).comp (Polynomial.ringEquiv_R_aux Fq v).symm.toRingHom).toAlgebra
+  ((algebraMap _ _).comp (Polynomial.algEquiv_R_aux Fq v).symm.toRingHom).toAlgebra
 
 instance : SMul (R_aux Fq v) (RatFunc Fq) := Algebra.toSMul
 
@@ -281,7 +273,7 @@ instance : IsScalarTower (R_aux Fq v) (K_aux Fq v) F :=
   IntermediateField.algebraAdjoinAdjoin.instIsScalarTowerSubtypeMemSubalgebraAdjoinAdjoin_1 _ _ _
 
 def RatFunc.ringEquiv_K_aux : RatFunc Fq ≃+* (K_aux Fq v) :=
-  IsFractionRing.ringEquivOfRingEquiv (Polynomial.ringEquiv_R_aux Fq v)
+  IsFractionRing.ringEquivOfRingEquiv (Polynomial.algEquiv_R_aux Fq v).toRingEquiv
 
 section IsNoetherian
 
@@ -376,7 +368,7 @@ theorem RingEquiv.isDedekindDomain {R S : Type*} [CommRing S] [hS : IsDedekindDo
   exact RingEquiv.isIntegral_of hS.2.2.2 e
 
 instance : IsDedekindDomain (R_aux Fq v) :=
-  (Polynomial.ringEquiv_R_aux Fq v).symm.isDedekindDomain
+  (Polynomial.algEquiv_R_aux Fq v).symm.isDedekindDomain
 
 instance inst_algebra : Algebra (R_aux Fq v) (coeffRing Fq v) := by
   sorry

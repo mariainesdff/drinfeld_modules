@@ -551,6 +551,8 @@ theorem leadingCoeff_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q
   rw [natDegree_mul' h, coeff_mul_degree_add_degree]
   rfl
 
+-- Xavier : I think I agree with this in general but for SKP maybe just
+-- use`(hφ : Function.Injective (φ : R → R))`?
 -- TODO: move. Can we avoid it?
 class _root_.NoZeroSMulDivisors' (M R : Type*) [Zero R] [SMul M R] : Prop where
   /-- If scalar multiplication yields zero, the vector was zero. -/
