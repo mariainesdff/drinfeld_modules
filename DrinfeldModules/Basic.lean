@@ -85,10 +85,18 @@ variable {p k v}
 
 variable (ϕ : DrinfeldModule p k v γ)
 
-instance : FunLike (DrinfeldModule p k v γ) A  (SkewPolynomial R) where
-  coe ϕ := ϕ.toFun
-  coe_injective' ϕ₁ ϕ₂ h := by ext; simp only [h]
+instance : FunLike (DrinfeldModule p k v γ) A (SkewPolynomial R) where
+  coe ϕ := ϕ.toRingHom
+  coe_injective' ϕ₁ ϕ₂ h := by ext; simp [h]
 
+omit [v.IsRankOneDiscrete] in
+lemma apply (a : A) : ϕ a = ϕ.toRingHom a := rfl
+
+instance : RingHomClass (DrinfeldModule p k v γ) A (SkewPolynomial R) where
+  map_zero := by simp [apply]
+  map_one  := by simp [apply]
+  map_mul  := by simp [apply]
+  map_add  := by simp [apply]
 section Rank
 
 -- WIP
@@ -97,60 +105,105 @@ variable (ϕ : DrinfeldModule p k v γ)
 
 variable (A)
 
-def deg_tau_valuation [Nontrivial A] [DecidableEq A] [Algebra.IsSeparable (RatFunc Fq) F]
-    [NoZeroDivisors R] : Valuation A ℤᵐ⁰ where
-  toFun := fun a ↦ if a = 0 then 0 else
-    ((ofAdd (- (ϕ.toFun a).natDegree : ℤ) : Multiplicative ℤ) : ℤᵐ⁰)
-  map_zero' := by simp
-  map_one'  := by simp
+instance [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] :
+    NoZeroDivisors (SkewPolynomial R) where
+  eq_zero_or_eq_zero_of_mul_eq_zero {p} {q} hpq := by
+    simp_all only [← leadingCoeff_eq_zero, leadingCoeff_mul, mul_eq_zero,
+      φ_iterate_apply]
+    rcases hpq with hp | hq
+    · exact Or.inl hp
+    · exact Or.inr (NoZeroSMulDivisors'.eq_zero_of_smul_eq_zero hq)
+
+--set_option trace.profiler true in
+def deg_tau_valuation [DecidableEq (SkewPolynomial R)] [Algebra.IsSeparable (RatFunc Fq) F]
+    [NoZeroDivisors R] [Nontrivial R] : Valuation A ℤᵐ⁰ where
+  toFun a := if ϕ a = 0 then 0 else exp ((ϕ a).natDegree : ℤ)
+  map_zero' := by simp only [map_zero, ↓reduceIte]
+  map_one'  := by simp only [map_one, one_ne_zero, ↓reduceIte, natDegree_one, CharP.cast_eq_zero,
+    exp_zero]
   map_mul' a b := by
-    /- simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe,
-      MonoidHom.coe_coe, map_mul, ofAdd_neg, coe_inv, mul_ite, mul_zero, ite_mul, zero_mul] -/
-    by_cases ha : a = 0
+    by_cases ha : ϕ a = 0
     · simp [ha]
-    · by_cases hb : b = 0
+    · by_cases hb : ϕ b = 0
       · simp [hb]
-      · have hab : a * b ≠ 0 := by
-          have := IsCoeffRing.isDedekindDomain Fq v A
+      · have hab : ϕ (a * b) ≠ 0 := by
+          rw [map_mul]
           exact mul_ne_zero ha hb
         simp only [hab, ↓reduceIte, hb, ha]
-        simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, map_mul,
-          MonoidHom.coe_coe, ]
-        rw [natDegree_mul]
-        sorry
-        sorry
-        sorry
+        rw [map_mul, natDegree_mul ha, Nat.cast_add, exp_add]
+        · have hinj : Injective (⇑φ)^[(ϕ a).natDegree] :=
+            (iterateFrobenius_inj R p k).iterate (ϕ a).natDegree
+          intro h
+          rw [← iterate_map_zero φ (ϕ a).natDegree,
+            hinj.eq_iff, leadingCoeff_eq_zero] at h
+          exact hb h
   map_add_le_max' a b := by
-    simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe,
-      MonoidHom.coe_coe, map_add, ofAdd_neg, coe_inv, le_sup_iff]
-    split_ifs
+    split_ifs with hab ha hb hb ha hb hb
+    all_goals
+      try exact zero_le _
+    · simp [ha, hb] at hab
+    · simp [ha]
+    · simp [hb]
+    · simp only [map_add, le_sup_iff, exp_le_exp, Nat.cast_le]
+      exact le_sup_iff.mp (natDegree_add_le _ _)
+    /- This proof works, but is super slow
     all_goals
       try simp_all
-    ·
-      sorry
+    · exact le_sup_iff.mp (natDegree_add_le _ _) -/
 
 variable (v)
-def deg_valuation /- [Nontrivial A] [DecidableEq A] -/ :
-    Valuation A ℤᵐ⁰ where
-  toFun := fun a ↦ v (algebraMap A F a)
-  map_zero' := by simp only [_root_.map_zero]
-  map_one'  := by simp only [_root_.map_one]
-  map_mul'  := by simp only [_root_.map_mul, implies_true]
-  map_add_le_max' := by simp only [_root_.map_add, le_sup_iff, map_add', implies_true]
+def deg_valuation : Valuation A ℤᵐ⁰ where
+  toFun a   := v (algebraMap A F a)
+  map_zero' := by simp
+  map_one'  := by simp
+  map_mul'  := by simp
+  map_add_le_max' := by simp
 
-variable [Algebra.IsSeparable (RatFunc Fq) F]
+variable [Algebra.IsSeparable (RatFunc Fq) F] [Nontrivial R]
 
-lemma deg_tau_valuation_equiv_deg_valuation [NoZeroDivisors R] [Nontrivial A] [DecidableEq A] :
-  (deg_tau_valuation Fq A ϕ).IsEquiv (deg_valuation v A) := sorry
+lemma deg_tau_valuation_equiv_deg_valuation [NoZeroDivisors R] [Nontrivial A]
+    [DecidableEq (SkewPolynomial R)] :
+    (deg_tau_valuation Fq A ϕ).IsEquiv (deg_valuation v A) := by
+  intro x y
+  simp only [deg_tau_valuation, coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, deg_valuation]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  ·
+    sorry
+  · split_ifs with hx hy hy
+    · exact le_refl _
+    · exact zero_le _
+    · sorry
+      /- simp only [hy, map_zero, le_zero_iff, map_eq_zero] at h
+      have hx0 : x = 0 := sorry
+      exact absurd hx0 hx -/
+    · sorry
 
+open WithZero in
 lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤᵐ⁰)
     (hv : IsRankOneDiscrete v) (hw : IsRankOneDiscrete w) :
     v.IsEquiv w ↔ ∃ (n : ℕ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧ ∀ (r : K), v r ^ d = w r ^ n := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · rw [Valuation.isEquiv_iff_val_le_one] at h
+  · simp only [Valuation.isEquiv_iff_val_le_one] at h
+    let π_v : Uniformizer v := v.instNonemptyUniformizer.some
+    let π_w : Uniformizer w := w.instNonemptyUniformizer.some
+    let a_v := v π_v.1
+    let a_w := w π_w.1
+    let nz := -log (a_w)
+    let dz := -log (a_v)
+    have hn : 0 < -log (a_w) := by
+      rw [Int.neg_pos, ← log_one, log_lt_log π_w.valuation_gt_one.val_ne_zero one_ne_zero]
+      exact π_w.valuation_gt_one.val_lt_one
+    have hd : 0 < -log (a_v) := by
+      rw [Int.neg_pos, ← log_one, log_lt_log π_v.valuation_gt_one.val_ne_zero one_ne_zero]
+      exact π_v.valuation_gt_one.val_lt_one
+    use (-log (a_w)).toNat, (-log (a_v)).toNat
+    refine ⟨by simpa using hn, by simpa using hd, ?_⟩
+    intro r
+    sorry
+
+  --rw [Valuation.isEquiv_iff_val_le_one] at h
     -- let π_v, π_w be pseudouniformizers, v π_v = a_v, w π_w = a_w
     -- have a_v^(-toAdd(a_w)) = a_w^(-toAdd(a_v)) -> use these exponets as n, d
-    sorry
   · obtain ⟨n, d, hn0, hd0, h⟩ := h
     intro r s
     have hv : v r ≤ v s ↔ (v r)^d ≤ (v s)^d := by
@@ -159,23 +212,20 @@ lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤ�
       rw [pow_le_pow_iff_left₀ (WithZero.zero_le _) (WithZero.zero_le _) hn0]
     rw [hv, hw, h r, h s]
 
-variable {A v}
+variable {A v} [Nontrivial A] [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R]
 
--- We need API for degrees of skew polynomials.
--- This is a lemma about equivalence of valuations; we should postpone the proof until the
--- refactor of `IsRankOneDiscrete` is done.
 -- We probably need d_∞ in the statement.
 -- Goss, Lemma 4.5.1.
 lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧
-      ∀ (a : A), (ofAdd (- (ϕ.toFun a).natDegree : ℤ))^d = v (algebraMap A F a) ^ n := sorry
+      ∀ (a : A), (deg_tau_valuation Fq A ϕ a)^d = v (algebraMap A F a) ^ n := sorry
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
 -- We probably need d_∞ in the statement.
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ r := by
-  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank ϕ
+      ∀ (a : A), deg_tau_valuation Fq A ϕ a = v (algebraMap A F a) ^ r := by
+  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank Fq ϕ
   have hd1 : d = 1 := sorry -- Goss, Proposition 4.5.3.
   have hnpos : 0 < n  := sorry -- Goss, Proposition 4.5.3.
   use n.toNat, Int.lt_toNat.mpr hnpos
@@ -185,21 +235,28 @@ lemma exists_nat_rank :
 /-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
   in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a)`, where `addv` denotes the additive
   valuation associated to `v`. -/
-def rank : ℕ := (exists_nat_rank ϕ).choose
+def rank : ℕ := (exists_nat_rank Fq ϕ).choose
 
-lemma rank_pos : 0 < rank ϕ := (exists_nat_rank ϕ).choose_spec.1
+lemma rank_pos : 0 < rank Fq ϕ := (exists_nat_rank Fq ϕ).choose_spec.1
 
--- TODO: name?
-lemma rank_prop :
-    ∀ (a : A), ofAdd (- (ϕ.toFun a).natDegree : ℤ) = v (algebraMap A F a) ^ rank ϕ :=
-  (exists_nat_rank ϕ).choose_spec.2
+lemma deg_tau_valuation_eq_valuation_pow_rank :
+    ∀ (a : A), deg_tau_valuation Fq A ϕ a = v (algebraMap A F a) ^ rank Fq ϕ :=
+  (exists_nat_rank Fq ϕ).choose_spec.2
 
-lemma injective : Injective ϕ.toRingHom := by
-  rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero ϕ.toRingHom]
+--TODO: reorganize variables
+include Fq in
+lemma injective : Injective ϕ := by
+  rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero ϕ]
   intro a
   contrapose!
   intro ha h0
-  have hne0 : ϕ.toRingHom a ≠ 0 := sorry -- Not zero because the degree is positive.
+  have hne0 : ϕ a ≠ 0 := by
+    have h_rank := deg_tau_valuation_eq_valuation_pow_rank Fq ϕ a
+    simp only [deg_tau_valuation, coe_mk, MonoidWithZeroHom.coe_mk,
+      ZeroHom.coe_mk, h0, ↓reduceIte] at h_rank
+    rw [eq_comm, pow_eq_zero_iff (ne_of_gt (rank_pos Fq ϕ)), map_eq_zero,
+      ← map_zero (algebraMap A F), (IsCoeffRing.inj v).eq_iff] at h_rank
+    exact absurd h_rank ha
   exact hne0 h0
 
 end Rank
@@ -240,45 +297,36 @@ example {α : Type u} [AddMonoid α] (a b : α) :
     Multiplicative.ofAdd (a) = Multiplicative.ofAdd b ↔ a = b :=
   by simp only [EmbeddingLike.apply_eq_iff_eq]
 
+variable [Algebra.IsSeparable (RatFunc Fq) F] [Nontrivial R] [Nontrivial A]
+  [DecidableEq (SkewPolynomial R)]
+
 -- Goss, Remarks. 4.5.5 - 3
 lemma rank_eq_of_nonzero_morphism [NoZeroDivisors R] {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
-    ϕ₁.rank = ϕ₂.rank := by
-  have h₁ := rank_prop ϕ₁
-  have h₂ := rank_prop ϕ₂
-  have heq : ∀ a : A, (ϕ₂.toFun a).natDegree = (ϕ₁.toFun a).natDegree := by
+    ϕ₁.rank Fq = ϕ₂.rank Fq := by
+  have h₁ := deg_tau_valuation_eq_valuation_pow_rank Fq ϕ₁
+  have h₂ := deg_tau_valuation_eq_valuation_pow_rank Fq ϕ₂
+  have heq : ∀ a : A, deg_tau_valuation Fq A ϕ₁ a = deg_tau_valuation Fq A ϕ₂ a := by
     intro a
-    have h : (P.poly * ϕ₁ a).natDegree = (ϕ₂ a * P.poly).natDegree := by
+    have h : (P.poly * ϕ₁ a).degree = (ϕ₂ a * P.poly).degree := by
       rw [P.comm a]
-    rw [SkewPolynomial.natDegree_mul, SkewPolynomial.natDegree_mul] at h
-    · sorry
-    · sorry
-    · sorry
-    · exact (Morphism.ne_zero_iff (P := P)).mp hP
-    · sorry
-    --simp? [SkewPolynomial.natDegree_C] at h
-    -- Need mult. property of degree to finish.
-    /- specialize h₁ a
-    specialize h₂ a
-    rw [← Nat.cast_inj (R := ℤ)]
-    rw [← neg_inj]
-    rw [← EmbeddingLike.apply_eq_iff_eq ofAdd]
-    rw [← WithZero.coe_inj, h₁, h₂]
-    congr 1 -/
-    --sorry
+    rw [SkewPolynomial.degree_mul, SkewPolynomial.degree_mul, add_comm] at h
+    have : IsRightCancelAdd ℕ := inferInstance
+    rw [WithBot.add_right_inj (by simp [(Morphism.ne_zero_iff _ _).mp hP])] at h
+    simp only [deg_tau_valuation, coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
+    split_ifs with h1 h2 h2
+    · rfl
+    · rw [h1, degree_zero, eq_comm, degree_eq_bot] at h
+      exact absurd h h2
+    · rw [h2, degree_zero, degree_eq_bot] at h
+      exact absurd h h1
+    · rw [natDegree_eq_of_degree_eq h]
   obtain ⟨a, ha⟩ := IsCoeffRing.exists_pole v A
   -- aesop proves ha0, but it is slow
-  have ha0 : v ((algebraMap A F) a) ≠ 0 := ne_of_gt (gt_trans ha zero_lt_one)
-  have horder : orderOf (WithZero.unzero ha0) = 0 := by
-    rw [← ofAdd_toAdd (WithZero.unzero ha0), orderOf_ofAdd_eq_addOrderOf, addOrderOf_eq_zero_iff']
-    intros n hn
-    simp only [nsmul_eq_mul, ne_eq, mul_eq_zero, Nat.cast_eq_zero, ne_of_gt hn, toAdd_eq_zero,
-      false_or]
-    rw [← WithZero.coe_inj, WithZero.coe_one, WithZero.coe_unzero]
-    exact ne_of_gt ha
+  have ha0 : 0 < v ((algebraMap A F) a) := gt_trans ha zero_lt_one
   specialize h₂ a
-  rw [heq, h₁, ← WithZero.coe_unzero ha0] at h₂
-  simp only [← WithZero.coe_pow] at h₂
-  rwa [WithZero.coe_inj, pow_inj_iff_of_orderOf_eq_zero horder] at h₂
+  rwa [← heq, h₁, ← WithZero.coe_unzero (ne_of_gt ha0), coe_unzero,
+    pow_right_inj₀ ha0 (ne_of_gt ha)] at h₂
+
 
 end Morphism
 
