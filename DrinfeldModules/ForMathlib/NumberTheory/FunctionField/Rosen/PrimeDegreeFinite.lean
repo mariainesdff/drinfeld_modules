@@ -23,7 +23,7 @@ theorem Subsemiring.mk_eq_zero {R : Type*} [Semiring R] {S : Subsemiring R} (r :
 
 end Subring
 
-namespace PseudoDivisor
+--namespace PseudoDivisor -- MI: Why this name?
 
 open Function Multiplicative Set Valuation Algebra IsLocalRing
 
@@ -34,17 +34,19 @@ In what follows, `F` is a function field over `Fq`, a finite field.
 
 variable {Fq F : Type*} [Field Fq] [Field F]
 
-variable [Algebra (RatFunc Fq) F]
+--variable [Algebra (RatFunc Fq) F]
 
-/-- The Algebra given by the composition of `RatFunc.C` and the inclusion `ι` given by
+/- The Algebra given by the composition of `RatFunc.C` and the inclusion `ι` given by
 the `FunctionField` instance.
-Question : Is this ok to have as an instance? Does it create diamonds? -/
-instance : Algebra Fq F := ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq (RatFunc Fq))).toAlgebra
+Question : Is this ok to have as an instance? Does it create diamonds?
+We've discussed this, this should now be an instance.
+-/
+--instance : Algebra Fq F := ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq (RatFunc Fq))).toAlgebra
 
 open Polynomial
 
 variable (R : ValuationSubring F)
-variable [Algebra Fq R] [IsScalarTower Fq R F]
+variable [Algebra Fq F] [Algebra Fq R] [IsScalarTower Fq R F]
 
 /- Xavier: I don't think this is needed (`Valuation.IsNontrivial.exists_lt_one` is enough.)
   MI: I renamed this. It is equivalent to `Valuation.IsNontrivial.exists_lt_one ` (for fields),
@@ -249,7 +251,8 @@ end Algebra
 
 local notation "P" => (ResidueField R)
 
-omit [Algebra (RatFunc Fq) F] [IsScalarTower Fq (↥R) F] in
+--omit [Algebra (RatFunc Fq) F] [IsScalarTower Fq (↥R) F] in
+omit [Algebra Fq F] [IsScalarTower Fq (↥R) F] in
 theorem coincide_explicit_quot (p : Fq[X]) {y : R} (hy : maximalIdeal R = Ideal.span {y}) :
     algebraMap Fq (R ⧸ (maximalIdeal R)) (p.aeval 0) =
     algebraMap R (R ⧸ (maximalIdeal R)) (p.aeval y) := by
@@ -261,7 +264,8 @@ theorem coincide_explicit_quot (p : Fq[X]) {y : R} (hy : maximalIdeal R = Ideal.
   simp only [_root_.map_sub, neg_sub] at this
   convert this <;> simp [coeff_zero_eq_eval_zero]
 
-omit [Algebra (RatFunc Fq) F] [IsScalarTower Fq (↥R) F] in
+omit [Algebra Fq F] [IsScalarTower Fq (↥R) F] in
+--omit [Algebra (RatFunc Fq) F] [IsScalarTower Fq (↥R) F] in
 theorem coincide (p : Fq[X]) {y : R} (hy : IsLocalRing.maximalIdeal R = Ideal.span {y}) :
     algebraMap Fq P (p.aeval 0) = algebraMap R P (p.aeval y) :=
   coincide_explicit_quot R p hy
@@ -378,7 +382,8 @@ theorem FunctionField.residueField_finite_aux (y : R) (h0 : y ≠ 0)
     LinearIndependent.finite hb
   exact FiniteDimensional.of_fintype_basis b'
 
-variable [FunctionField Fq F] [IsDiscreteValuationRing R]
+variable [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [FunctionField Fq F]
+  [IsDiscreteValuationRing R]
 
 lemma FunctionField.residueField_finite
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1) :
@@ -395,7 +400,9 @@ lemma FunctionField.residueField_finite
   letI := finiteDimensional_of_transcendental' (Fq := Fq) (K := F) (y := y) hyt
   exact FunctionField.residueField_finite_aux _ y h0 hy hv
 
-instance [Fintype Fq] : FiniteDimensional Fq P :=
+instance FunctionField.residueField_finite_of_fintype [Fintype Fq] : FiniteDimensional Fq P :=
   FunctionField.residueField_finite _ (FiniteField.valuation_algebraMap_eq_one (valuation R F))
+
+variable (Fq)
 
 def _root_.Valuation.degree : ℕ := Module.finrank Fq (ResidueField R)

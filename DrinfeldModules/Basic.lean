@@ -1,5 +1,6 @@
 import DrinfeldModules.CoeffRing
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
 import Mathlib.Topology.Algebra.Valued.NormedValued
 
@@ -25,6 +26,7 @@ variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [
 
 -- Q: it might be worth it to define a qth power Frobenius. TODO: discuss with authors.
 
+@[nolint unusedArguments]
 instance iterateFrobenius.MulSemiringAction [RingFrobData R p k] :
     MulSemiringAction (Multiplicative ℕ) R :=
   MulSemiringAction.compHom _ (powersHom _ (iterateFrobenius R p k))
@@ -37,6 +39,7 @@ instance [RingFrobData R p k] [IsReduced R] : NoZeroSMulDivisors' (Multiplicativ
     rwa [smul_def, ← iterate_map_zero (iterateFrobenius R p k) (toAdd c),
       (Function.Injective.iterate (iterateFrobenius_inj R p k) (toAdd c) ).eq_iff] at h
 
+-- TODO: delete one of the duplicates
 lemma iterateFrobenius_smul_def (m : Multiplicative ℕ) (b : R) :
     m • b = (iterateFrobenius R p k)^[toAdd m] b := rfl
 
@@ -99,8 +102,6 @@ instance : RingHomClass (DrinfeldModule p k v γ) A (SkewPolynomial R) where
   map_add  := by simp [apply]
 section Rank
 
--- WIP
-
 variable (ϕ : DrinfeldModule p k v γ)
 
 variable (A)
@@ -115,8 +116,8 @@ instance [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] :
     · exact Or.inr (NoZeroSMulDivisors'.eq_zero_of_smul_eq_zero hq)
 
 --set_option trace.profiler true in
-def deg_tau_valuation [DecidableEq (SkewPolynomial R)] [Algebra.IsSeparable (RatFunc Fq) F]
-    [NoZeroDivisors R] [Nontrivial R] : Valuation A ℤᵐ⁰ where
+def deg_tau_valuation [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R] :
+    Valuation A ℤᵐ⁰ where
   toFun a := if ϕ a = 0 then 0 else exp ((ϕ a).natDegree : ℤ)
   map_zero' := by simp only [map_zero, ↓reduceIte]
   map_one'  := by simp only [map_one, one_ne_zero, ↓reduceIte, natDegree_one, CharP.cast_eq_zero,
@@ -161,10 +162,14 @@ def deg_valuation : Valuation A ℤᵐ⁰ where
 
 variable [Algebra.IsSeparable (RatFunc Fq) F] [Nontrivial R]
 
+/- MI: To deduce this, we need to show that all valuations on `F` are equivalent to
+either the `I`-adic valuation for a maximal ideal of `A`, or the valuation at infinity
+(i.e., generalize Ostrowski to this setting). -/
 lemma deg_tau_valuation_equiv_deg_valuation [NoZeroDivisors R] [Nontrivial A]
     [DecidableEq (SkewPolynomial R)] :
-    (deg_tau_valuation Fq A ϕ).IsEquiv (deg_valuation v A) := by
-  intro x y
+    (deg_tau_valuation A ϕ).IsEquiv (deg_valuation v A) := by
+  sorry
+  /- intro x y
   simp only [deg_tau_valuation, coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, deg_valuation]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   ·
@@ -172,11 +177,11 @@ lemma deg_tau_valuation_equiv_deg_valuation [NoZeroDivisors R] [Nontrivial A]
   · split_ifs with hx hy hy
     · exact le_refl _
     · exact zero_le _
-    · sorry
-      /- simp only [hy, map_zero, le_zero_iff, map_eq_zero] at h
+    · have hy0 : y = 0 := sorry
+      simp only [hy0, map_zero, le_zero_iff, map_eq_zero] at h
       have hx0 : x = 0 := sorry
-      exact absurd hx0 hx -/
-    · sorry
+      simp [hx0] at hx
+    · sorry -/
 
 open WithZero in
 lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤᵐ⁰)
@@ -214,23 +219,38 @@ lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤ�
 
 variable {A v} [Nontrivial A] [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R]
 
--- We probably need d_∞ in the statement.
--- Goss, Lemma 4.5.1.
+instance : Algebra Fq ↥v.valuationSubring := sorry
+
+instance : IsScalarTower Fq (↥v.valuationSubring) F := sorry
+
+instance : FiniteDimensional Fq (IsLocalRing.ResidueField ↥v.valuationSubring) := inferInstance
+
+variable (v)
+
+-- TODO: this is in PrimeDegreeFinite file
+def d_v : ℕ := Valuation.degree Fq v.valuationSubring
+
+variable {v}
+
+lemma d_v_pos : 0 < d_v Fq v := by sorry
+
+-- TODO: define I-torsion
+
+-- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :
-    ∃ (n : ℤ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧
-      ∀ (a : A), (deg_tau_valuation Fq A ϕ a)^d = v (algebraMap A F a) ^ n := sorry
+    ∃ (n : ℕ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧
+      ∀ (a : A), (deg_tau_valuation A ϕ a)^d = v (algebraMap A F a) ^ (n * (d_v Fq v)) := sorry
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
--- We probably need d_∞ in the statement.
+-- See also proof of Theorem 13.1 in Rosen
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : A), deg_tau_valuation Fq A ϕ a = v (algebraMap A F a) ^ r := by
+      ∀ (a : A), deg_tau_valuation A ϕ a = v (algebraMap A F a) ^ (r * d_v Fq v) := by
   obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank Fq ϕ
   have hd1 : d = 1 := sorry -- Goss, Proposition 4.5.3.
-  have hnpos : 0 < n  := sorry -- Goss, Proposition 4.5.3.
-  use n.toNat, Int.lt_toNat.mpr hnpos
+  use n, Nat.zero_lt_of_ne_zero hn0
   simp only [hd1, pow_one] at hndA
-  simp only [hndA, ← zpow_natCast, Int.toNat_of_nonneg (le_of_lt hnpos), implies_true]
+  simp [hndA, ← zpow_natCast]
 
 /-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
   in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a)`, where `addv` denotes the additive
@@ -240,10 +260,11 @@ def rank : ℕ := (exists_nat_rank Fq ϕ).choose
 lemma rank_pos : 0 < rank Fq ϕ := (exists_nat_rank Fq ϕ).choose_spec.1
 
 lemma deg_tau_valuation_eq_valuation_pow_rank :
-    ∀ (a : A), deg_tau_valuation Fq A ϕ a = v (algebraMap A F a) ^ rank Fq ϕ :=
+    ∀ (a : A), deg_tau_valuation A ϕ a = v (algebraMap A F a) ^ (rank Fq ϕ * d_v Fq v) :=
   (exists_nat_rank Fq ϕ).choose_spec.2
 
 --TODO: reorganize variables
+-- Include Fq in RingFrobData?
 include Fq in
 lemma injective : Injective ϕ := by
   rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero ϕ]
@@ -254,8 +275,8 @@ lemma injective : Injective ϕ := by
     have h_rank := deg_tau_valuation_eq_valuation_pow_rank Fq ϕ a
     simp only [deg_tau_valuation, coe_mk, MonoidWithZeroHom.coe_mk,
       ZeroHom.coe_mk, h0, ↓reduceIte] at h_rank
-    rw [eq_comm, pow_eq_zero_iff (ne_of_gt (rank_pos Fq ϕ)), map_eq_zero,
-      ← map_zero (algebraMap A F), (IsCoeffRing.inj v).eq_iff] at h_rank
+    rw [eq_comm, pow_eq_zero_iff (ne_of_gt (mul_pos (rank_pos Fq ϕ) (d_v_pos Fq))),
+      map_eq_zero, ← map_zero (algebraMap A F), (IsCoeffRing.inj v).eq_iff] at h_rank
     exact absurd h_rank ha
   exact hne0 h0
 
@@ -305,7 +326,7 @@ lemma rank_eq_of_nonzero_morphism [NoZeroDivisors R] {P : Morphism ϕ₁ ϕ₂} 
     ϕ₁.rank Fq = ϕ₂.rank Fq := by
   have h₁ := deg_tau_valuation_eq_valuation_pow_rank Fq ϕ₁
   have h₂ := deg_tau_valuation_eq_valuation_pow_rank Fq ϕ₂
-  have heq : ∀ a : A, deg_tau_valuation Fq A ϕ₁ a = deg_tau_valuation Fq A ϕ₂ a := by
+  have heq : ∀ a : A, deg_tau_valuation A ϕ₁ a = deg_tau_valuation A ϕ₂ a := by
     intro a
     have h : (P.poly * ϕ₁ a).degree = (ϕ₂ a * P.poly).degree := by
       rw [P.comm a]
@@ -324,9 +345,10 @@ lemma rank_eq_of_nonzero_morphism [NoZeroDivisors R] {P : Morphism ϕ₁ ϕ₂} 
   -- aesop proves ha0, but it is slow
   have ha0 : 0 < v ((algebraMap A F) a) := gt_trans ha zero_lt_one
   specialize h₂ a
-  rwa [← heq, h₁, ← WithZero.coe_unzero (ne_of_gt ha0), coe_unzero,
+  have h0 : d_v Fq v ≠ 0 := ne_of_gt (d_v_pos Fq)
+  rw [← heq, h₁, ← WithZero.coe_unzero (ne_of_gt ha0), coe_unzero,
     pow_right_inj₀ ha0 (ne_of_gt ha)] at h₂
-
+  simpa [mul_eq_mul_right_iff, h0] using h₂
 
 end Morphism
 
@@ -334,18 +356,4 @@ end DrinfeldModule
 
 end DrinfeldModule
 
--- TODO: delete?
-
--- Should we have this?
-/- def _root_.SkewPolynomial.valuation [Nontrivial R] [DecidableEq (SkewPolynomial R)] :
-  Valuation (SkewPolynomial R) ℤᵐ⁰ where
-  toFun := fun P ↦ if P = 0 then 0 else ((ofAdd (- P.natDegree : ℤ) : Multiplicative ℤ) : ℤᵐ⁰)
-  map_zero' := by simp only [↓reduceIte]
-  map_one'  := by
-    simp only [one_ne_zero, ↓reduceIte, ofAdd_neg, WithZero.coe_inv, inv_eq_one]
-    sorry -- Finish when properties of degree are available
-  map_mul'  := sorry
-  map_add_le_max' := sorry -/
-
--- I am not sure that using `Valuation.IsEquiv` is the best strategy; we would need to define
--- these...
+--#lint
