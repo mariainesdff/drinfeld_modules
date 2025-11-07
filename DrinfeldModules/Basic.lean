@@ -75,14 +75,14 @@ variable (R : Type u) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] 
 variable {R} {F}
 
 @[ext]
-structure DrinfeldModule {A : Type u} [CommRing A] [Algebra A F] [IsCoeffRing v A]
-    (γ : A →+* R) extends A →+* (SkewPolynomial R) where
+structure DrinfeldModule {A : Type u} [CommRing A] [Algebra A F] [FaithfulSMul A F]
+    [IsCoeffRing v A] (γ : A →+* R) extends A →+* (SkewPolynomial R) where
   derivative : (coeff · 0).comp toFun = γ
   nontrivial : toFun ≠ C.comp γ
 
 namespace DrinfeldModule
 
-variable {A : Type u} [CommRing A] [Algebra A F] [IsCoeffRing v A] {γ : A →+* R}
+variable {A : Type u} [CommRing A] [Algebra A F] [FaithfulSMul A F] [IsCoeffRing v A] {γ : A →+* R}
 
 variable {p k v}
 
@@ -276,7 +276,7 @@ lemma injective : Injective ϕ := by
     simp only [deg_tau_valuation, coe_mk, MonoidWithZeroHom.coe_mk,
       ZeroHom.coe_mk, h0, ↓reduceIte] at h_rank
     rw [eq_comm, pow_eq_zero_iff (ne_of_gt (mul_pos (rank_pos Fq ϕ) (d_v_pos Fq))),
-      map_eq_zero, ← map_zero (algebraMap A F), (IsCoeffRing.inj v).eq_iff] at h_rank
+      map_eq_zero, FaithfulSMul.algebraMap_eq_zero_iff] at h_rank
     exact absurd h_rank ha
   exact hne0 h0
 
