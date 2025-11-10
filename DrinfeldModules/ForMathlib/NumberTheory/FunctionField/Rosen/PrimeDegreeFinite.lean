@@ -85,11 +85,10 @@ open Ideal in
 theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R F)]
     (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1) : ∃ y : R,
     y ∈ IsLocalRing.maximalIdeal R ∧ Transcendental Fq y := by
-  sorry
-  /- obtain ⟨a, ha1, ha2⟩ := Valuation.IsNontrivial.exists_lt_one (v := valuation R F)
+  obtain ⟨a, ha1, ha2⟩ := Valuation.IsNontrivial.exists_lt_one (v := valuation R F)
   obtain ⟨b, hb⟩ := (ValuationRing.mem_integer_iff R F a).mp
-    (by aesop (add norm Valuation.mem_integer_iff, safe tactic (by order)))
-  aesop (add safe Prime.IsTranscendental, norm 1001 ValuationSubring.valuation_lt_one_iff) -/
+    (by simp_all only [ne_eq, map_eq_zero, Valuation.mem_integer_iff]; order)
+  aesop (add safe Prime.IsTranscendental, norm 1001 ValuationSubring.valuation_lt_one_iff)
 
 section Algebra
 
