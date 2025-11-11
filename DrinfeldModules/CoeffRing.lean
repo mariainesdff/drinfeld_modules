@@ -107,7 +107,7 @@ section CoeffRing
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 
 -- NOTE: I have changed `Type*` to `Type u` because of problems with universes (TODO: generalize)
-variable (Fq : Type u) [Field Fq] [Fintype Fq] (F : Type u) [Field F] (v : Valuation F Γ)
+variable (Fq : Type*) [Field Fq] [Fintype Fq] (F : Type u) [Field F] (v : Valuation F Γ)
 
 variable {F}
 
@@ -125,11 +125,12 @@ def coeffRing [Algebra Fq F] : Subalgebra Fq F where
     · exact le_of_eq (FiniteField.valuation_algebraMap_eq_one w _ hx)
 
 -- Q : Is this the right universal property?
-class IsCoeffRing (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]  : Prop where
+class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]  : Prop where
   /- Regularity condition. -/
   reg : ∀ (x : A) (w : Valuation F Γ) [w.IsRankOneDiscrete]  (_ : ¬ w.IsEquiv v),
     w (algebraMap A F x) ≤ 1
   /- Universal condition. -/
+  -- X: I think you mentionned this but this seems to be the cause of the universe problem.
   univ : ∀ (B : Type u) [CommRing B] [Algebra B F],
     (∀ (x : B) (w : Valuation F Γ) [w.IsRankOneDiscrete] (_ : ¬ w.IsEquiv v),
       w (algebraMap B F x) ≤ 1) →
