@@ -6,6 +6,8 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdj
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import Mathlib.Analysis.Normed.Ring.Lemmas
 import Mathlib.RingTheory.ClassGroup
+import Mathlib.NumberTheory.ClassNumber.Finite
+import Mathlib.Algebra.Polynomial.Degree.CardPowDegree
 
 /-
 TODO :
@@ -265,10 +267,12 @@ lemma Polynomial.aeval_algebraMap_pole_injective :
   apply Polynomial.aeval_pole_injective Fq v (FaithfulSMul.algebraMap_injective _ F _)
   simpa [Polynomial.aeval_algebraMap_apply] using h
 
+-- TODO: rename
 set_option linter.unusedSectionVars false in --TODO: remove
 lemma Polynomial.transcendental_pole : Transcendental Fq (coeffRing.pole Fq v) :=
     transcendental_iff_injective.mpr (Polynomial.aeval_pole_injective ..)
 
+-- TODO: rename
 lemma Polynomial.transcendental_algebraMap_pole : Transcendental Fq (algebraMap _ F (coeffRing.pole Fq v)) :=
     transcendental_iff_injective.mpr (Polynomial.aeval_algebraMap_pole_injective _ _)
 
@@ -475,7 +479,67 @@ instance inst_isAlgebraic :
     Algebra.IsAlgebraic (Algebra.adjoin Fq {(coeffRing.pole Fq v)}) (coeffRing Fq v) :=
   sorry
 
-def RingEquiv.classGroupEquiv  {R P P' : Type*} [CommRing R] {S : Submonoid R} [CommRing P]
+def Equiv.EuclideanDomain {R S : Type*} [EuclideanDomain S] [Nontrivial R] [CommRing R]
+    (f : R ≃+* S) : EuclideanDomain R :=
+  EuclideanDomain.mk (fun s s' ↦ f.symm (EuclideanDomain.quotient (f s) (f s')))
+    (fun _ ↦ by simp only [_root_.map_zero, EuclideanDomain.quotient_zero])
+    (fun s s' ↦ f.symm (EuclideanDomain.remainder (f s) (f s')))
+    (by
+      intro s s'
+      have hs : s = f.symm (f s) := EquivLike.inv_apply_eq.mp rfl
+      have hs' : s' = f.symm (f s') := EquivLike.inv_apply_eq.mp rfl
+      nth_rewrite 1 [hs']
+      nth_rewrite 3 [hs]
+      simp only [← _root_.map_mul, ← _root_.map_add, EuclideanDomain.quotient_mul_add_remainder_eq])
+    (fun s s' ↦ EuclideanDomain.r (f s) (f s'))
+    (RelEmbedding.wellFounded (RelEmbedding.mk f.toEquiv.toEmbedding (by aesop))
+      (EuclideanDomain.r_wellFounded))
+    (by
+      intro _ _ hs'
+      rw [RingEquiv.apply_symm_apply]
+      exact EuclideanDomain.remainder_lt _ ((RingEquiv.map_ne_zero_iff f).mpr hs'))
+    (by
+      simp only [map_mul]
+      exact fun _ _ h ↦ EuclideanDomain.mul_left_not_lt _ ((RingEquiv.map_ne_zero_iff f).mpr h))
+
+instance : EuclideanDomain ↥(R_aux Fq v) :=
+  Equiv.EuclideanDomain (S := Fq[X]) (Polynomial.algEquiv_R_aux Fq v).symm
+
+-- TODO: generalize to R ≃+* S
+
+def abv : AbsoluteValue ↥(R_aux Fq v) ℤ where
+  toFun r  := Polynomial.cardPowDegree ((Polynomial.algEquiv_R_aux Fq v).symm r)
+  map_mul' := by simp
+  nonneg'  := by simp
+  eq_zero' := by simp
+  add_le' r s := by
+    rw [map_add]
+    exact AbsoluteValue.add_le cardPowDegree ((algEquiv_R_aux Fq v).symm r)
+        ((algEquiv_R_aux Fq v).symm s)
+
+-- This should follow from Polynomial.cardPowDegreeIsAdmissible.
+
+def habv : (abv Fq v).IsAdmissible (R := R_aux Fq v) where
+  map_lt_map_iff' {r} {s} := sorry
+  card x := sorry
+  exists_partition' := sorry
+
+-- Almost there, but need transcendental_pole for the right type.
+instance : Infinite ↥(R_aux Fq v) := by
+  apply Transcendental.infinite (R := Fq)
+  swap
+  · use coeffRing.pole Fq v
+    exact Algebra.self_mem_adjoin_singleton Fq (coeffRing.pole Fq v)
+  · --apply Polynomial.transcendental_pole Fq v
+    sorry
+
+set_option pp.instances true in
+instance fintype_classGroup' :
+    Fintype (ClassGroup (coeffRing Fq v)) := by
+  classical
+  exact ClassGroup.fintypeOfAdmissibleOfFinite (K_aux Fq v) F (habv Fq v)
+
+/- def AlgEquiv.classGroupEquiv  {R P P' : Type*} [CommRing R] {S : Submonoid R} [CommRing P]
     [IsDomain P] [Algebra R P] [CommRing P'] [IsDomain P'] [Algebra R P'] (g : P ≃ₐ[R] P')  :
     ClassGroup P ≃* ClassGroup P' := by
   let f : FractionalIdeal S P ≃+* FractionalIdeal S P' := FractionalIdeal.mapEquiv g
@@ -488,12 +552,17 @@ def RingEquiv.classGroupEquiv  {R P P' : Type*} [CommRing R] {S : Submonoid R} [
       (toPrincipalIdeal S (FractionRing S)).range ?e ?he
   · exact Units.mapEquiv (FractionalIdeal.equiv_of_ringEquiv f)
   · sorry
-  --refine Units.mapEquiv ?e.h -/
+  --refine Units.mapEquiv ?e.h -/ -/
 
+def RingEquiv.classGroupEquiv  {P P' : Type*} [CommRing P] [IsDomain P] [CommRing P'] [IsDomain P']
+    (g : P ≃+* P') : ClassGroup P ≃* ClassGroup P' := by
+  sorry
+
+include Fq in
 lemma finite_classGroup [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing v A] :
-    Finite (ClassGroup A) := by
-  sorry
+    Finite (ClassGroup A) :=
+  Finite.of_equiv _ (RingEquiv.classGroupEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
 
 end ClassGroup
 
