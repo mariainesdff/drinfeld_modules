@@ -84,9 +84,7 @@ instance myInst (A k K : Type*) [CommRing A] [IsDomain A] [Field k] [Field K] [A
   smul_assoc a b c := by
     induction a using RatFunc.induction_on with | f p q hq =>
     rw [← smul_right_inj hq]
-    simp_rw [← smul_assoc, Algebra.smul_def q]
-    field_simp [hq]
-    simp
+    simp_rw [← smul_assoc]
 
 end RatFunc
 

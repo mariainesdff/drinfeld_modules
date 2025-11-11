@@ -108,7 +108,7 @@ instance instUniqueOfSubsingleton [Subsingleton R] : Unique (SkewPolynomial R) :
 
 instance algebra {F : Type*} [CommSemiring F] [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
     [Algebra F R] [SMulCommClass (Multiplicative ℕ) F R] :
-    Algebra F (SkewPolynomial R) := SkewMonoidAlgebra.algebra
+    Algebra F (SkewPolynomial R) := SkewMonoidAlgebra.instAlgebraOfSMulCommClass
 
 /--
 The set of all `n` such that `X^n` has a non-zero coefficient.
@@ -256,9 +256,10 @@ lemma monomial_one_one_eq_X : monomial 1 (1 : R) = X := rfl
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
 lemma monomial_one_right_eq_X_pow (n : ℕ) : monomial n (1 : R) = X^n := by
-  induction' n with n ih
-  · simp only [monomial_zero_left, map_one, pow_zero]
-  · rw [pow_succ', ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial]
+  induction n with
+  | zero      => simp only [monomial_zero_left, map_one, pow_zero]
+  | succ n ih =>
+    rw [pow_succ', ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial]
     simp only [iterate_map_one, mul_one, add_comm]
 
 lemma X_mul : X * p = sum p (fun a b ↦ monomial a (φ b)) * X := by
@@ -276,9 +277,10 @@ lemma X_mul : X * p = sum p (fun a b ↦ monomial a (φ b)) * X := by
   simp only [zero_mul, map_zero, sum_zero]
 
 lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a (φ^[n] b)) * X^n := by
-  induction' n with n ih generalizing p
-  · simp only [pow_zero, one_mul, Function.iterate_zero, id_eq, sum_monomial, mul_one]
-  · conv_lhs => { rw [pow_succ] }
+  induction n generalizing p with
+  | zero      => simp only [pow_zero, one_mul, Function.iterate_zero, id_eq, sum_monomial, mul_one]
+  | succ n ih =>
+    conv_lhs => { rw [pow_succ] }
     rw [mul_assoc, X_mul, ← mul_assoc, ih, mul_assoc, ←pow_succ, sum_sum_index]
     · congr! with a b
       simp only [MulSemiringAction.toRingHom_apply, iterate_map_zero, map_zero, sum_monomial_index,
@@ -292,9 +294,9 @@ lemma monomial_mul_X (n : ℕ) (r : R) : monomial n r * X = monomial (n+1) r := 
 
 @[simp]
 lemma monomial_mul_X_pow (n : ℕ) (r : R) (k : ℕ) : monomial n r * X^k = monomial (n+k) r := by
-  induction' k with k ih
-  · simp only [pow_zero, mul_one, add_zero]
-  · simp only [pow_succ, ← mul_assoc, ih, monomial_mul_X, add_assoc]
+  induction k with
+  | zero      => simp only [pow_zero, mul_one, add_zero]
+  | succ n ih => simp only [pow_succ, ← mul_assoc, ih, monomial_mul_X, add_assoc]
 
 @[simp]
 lemma X_mul_monomial (n : ℕ) (r : R) : X * monomial n r = monomial (n+1) (φ r) := by
@@ -400,9 +402,10 @@ lemma support_monomial' (n) (a : R) : (monomial n a).support ⊆ singleton n :=
 
 lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
     X ^ n = monomial n (1:R) := by
-  induction' n with n hn
-  · simp only [pow_zero, monomial_zero_left, map_one]
-  · rw [pow_succ', hn, X, monomial_mul_monomial]
+  induction n with
+  | zero      => simp only [pow_zero, monomial_zero_left, map_one]
+  | succ n hn =>
+    rw [pow_succ', hn, X, monomial_mul_monomial]
     simp only [add_comm, Function.iterate_one, MulSemiringAction.toRingHom_apply, smul_one, mul_one]
 
 lemma monomial_eq_smul_X {n} [MulSemiringAction (Multiplicative ℕ) R] :

@@ -37,7 +37,6 @@ def RingHom.adjoin_algebraMapEquiv [FaithfulSMul B C] :
     simp [Polynomial.aeval_algebraMap_apply]
   · intro y hy
     simp_all [Subtype.eq_iff, Polynomial.aeval_algebraMap_apply]
-    apply FaithfulSMul.algebraMap_injective _ _ hy
 
 -- `A[a] → A[↑a]`
 -- `A(a) → A(↑a)`
@@ -248,16 +247,14 @@ lemma Polynomial.aeval_pole_injective :
         v ((algebraMap Fq F) p.leadingCoeff * x ^ p.natDegree) := by
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_def, eval₂_def]
       apply map_sum_eq_of_lt _ (natDegree_mem_support_of_nonzero hp0)
-      · simp only [hlc, ne_eq, not_false_eq_true,
-          pow_eq_zero_iff', not_and_of_not_left _ hpv0]
-      · intro d hd
-        have hd' : d ∈ p.support := by
-          rw [← Finset.mem_coe] at hd ⊢
-          exact mem_of_subset_of_mem (by simp only [Finset.coe_sdiff, diff_subset]) hd
-        rw [hvd hd', hlc, pow_lt_pow_iff_right₀ ]
-        · simp only [Finset.mem_sdiff, mem_support_iff, ne_eq, Finset.mem_singleton] at hd
-          exact lt_of_le_of_ne (le_natDegree_of_mem_supp d hd') hd.2
-        · exact (IsCoeffRing.exists_pole v (coeffRing Fq v)).choose_spec
+      intro d hd
+      have hd' : d ∈ p.support := by
+        rw [← Finset.mem_coe] at hd ⊢
+        exact mem_of_subset_of_mem (by simp only [Finset.coe_sdiff, diff_subset]) hd
+      rw [hvd hd', hlc, pow_lt_pow_iff_right₀ ]
+      · simp only [Finset.mem_sdiff, mem_support_iff, ne_eq, Finset.mem_singleton] at hd
+        exact lt_of_le_of_ne (le_natDegree_of_mem_supp d hd') hd.2
+      · exact (IsCoeffRing.exists_pole v (coeffRing Fq v)).choose_spec
     simp only [h1, Valuation.map_mul, one_mul, Valuation.map_pow] at hp_val'
     rw [hp_val', pow_eq_zero_iff hd] at hp_val
     exact absurd hp_val hpv0

@@ -88,7 +88,21 @@ theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R 
   obtain ⟨a, ha1, ha2⟩ := Valuation.IsNontrivial.exists_lt_one (v := valuation R F)
   obtain ⟨b, hb⟩ := (ValuationRing.mem_integer_iff R F a).mp
     (by simp_all only [ne_eq, map_eq_zero, Valuation.mem_integer_iff]; order)
-  aesop (add safe Prime.IsTranscendental, norm 1001 ValuationSubring.valuation_lt_one_iff)
+  subst hb
+  simp_all only [ne_eq, ValuationSubring.algebraMap_apply, map_eq_zero, ZeroMemClass.coe_eq_zero,
+    ValuationSubring.valuation_lt_one_iff, Subtype.exists, exists_and_left]
+  obtain ⟨val, property⟩ := b
+  simp_all only
+  apply Exists.intro
+  · apply And.intro
+    · exact ha2
+    · simp_all only [exists_true_left]
+      apply Prime.IsTranscendental
+      · intro a a_1
+        simp_all only [ne_eq, not_false_eq_true]
+      · simp_all only [ne_eq, not_false_eq_true]
+      · simp_all only [ValuationSubring.valuation_lt_one_iff]
+        exact ha2
 
 section Algebra
 
@@ -269,10 +283,10 @@ theorem coincide (p : Fq[X]) {y : R} (hy : IsLocalRing.maximalIdeal R = Ideal.sp
     algebraMap Fq P (p.aeval 0) = algebraMap R P (p.aeval y) :=
   coincide_explicit_quot R p hy
 
-theorem Subalgebra.algebraMap_apply {α R A : Type*}
-  [CommSemiring R] [CommSemiring A] [Semiring α] [Algebra R A] [Algebra A α]
-  (S : Subalgebra R A) (a : A) (ha : a ∈ S) :
-  (algebraMap S α) (⟨a,ha⟩ : S) = (algebraMap A α) a := rfl
+-- theorem Subalgebra.algebraMap_apply {α R A : Type*}
+--   [CommSemiring R] [CommSemiring A] [Semiring α] [Algebra R A] [Algebra A α]
+--   (S : Subalgebra R A) (a : A) (ha : a ∈ S) :
+--   (algebraMap S α) (⟨a,ha⟩ : S) = (algebraMap A α) a := rfl
 
 open IntermediateField
 

@@ -25,18 +25,18 @@ lemma FiniteField.valuation_algebraMap_eq_one {Fq A Γ₀ : Type*} [Field Fq] [F
   have h2 : 2 ≤ Fintype.card Fq := IsPrimePow.two_le (FiniteField.isPrimePow_card _)
   omega
 
--- [Mathlib.RingTheory.DedekindDomain.AdicValuation]
-open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum Valuation in
-theorem IsDedekindDomain.HeightOneSpectrum.eq_of_valuation_isEquiv_valuation {R K : Type*}
-    [CommRing R] [IsDedekindDomain R] [Field K] [Algebra R K] [IsFractionRing R K]
-    {p q : HeightOneSpectrum R} (hpq : (valuation K p).IsEquiv (valuation K q)) : p = q := by
-  rw [isEquiv_iff_val_lt_one] at hpq
-  rw [HeightOneSpectrum.ext_iff, ← Ring.DimensionLeOne.prime_le_prime_iff_eq p.ne_bot]
-  intro x hx
-  specialize hpq (x := algebraMap R K x)
-  rw [valuation_lt_one_iff_dvd p x, valuation_lt_one_iff_dvd q x, Ideal.dvd_span_singleton,
-    Ideal.dvd_span_singleton] at hpq
-  exact hpq.mp hx
+-- -- [Mathlib.RingTheory.DedekindDomain.AdicValuation]
+-- open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum Valuation in
+-- theorem IsDedekindDomain.HeightOneSpectrum.eq_of_valuation_isEquiv_valuation {R K : Type*}
+--     [CommRing R] [IsDedekindDomain R] [Field K] [Algebra R K] [IsFractionRing R K]
+--     {p q : HeightOneSpectrum R} (hpq : (valuation K p).IsEquiv (valuation K q)) : p = q := by
+--   rw [isEquiv_iff_val_lt_one] at hpq
+--   rw [HeightOneSpectrum.ext_iff, ← Ring.DimensionLeOne.prime_le_prime_iff_eq p.ne_bot]
+--   intro x hx
+--   specialize hpq (x := algebraMap R K x)
+--   rw [valuation_lt_one_iff_dvd p x, valuation_lt_one_iff_dvd q x, Ideal.dvd_span_singleton,
+--     Ideal.dvd_span_singleton] at hpq
+--   exact hpq.mp hx
 
 namespace Valuation
 
@@ -278,8 +278,7 @@ theorem valuation_isEquiv_valuationIdeal_adic_of_valuation_X_le_one [IsRankOneDi
       have hp0 : p ≠ 0 := by simp_all
       set pi := πᵥ with hpi_def
       have hpi : v.IsUniformizer (pi : RatFunc Fq) := uniformizingPolynomial_isUniformizer hle h
-      simp only [map_div₀, valuation_of_algebraMap, intValuation_def, ofAdd_neg, coe_inv,
-        if_neg hp0, if_neg hq0, div_inv_eq_mul]
+      simp only [map_div₀, valuation_of_algebraMap, intValuation_def, if_neg hp0, if_neg hq0]
       rw [valuation_eq_valuation_πᵥ_pow_of_valuation_X_le_one hle h p hp0,
         valuation_eq_valuation_πᵥ_pow_of_valuation_X_le_one hle h q hq0]
       simp_all [div_le_one₀, inv_mul_le_one₀,
