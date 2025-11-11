@@ -115,7 +115,7 @@ instance [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] :
     · exact Or.inl hp
     · exact Or.inr (NoZeroSMulDivisors'.eq_zero_of_smul_eq_zero hq)
 
---set_option trace.profiler true in
+
 def deg_tau_valuation [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R] :
     Valuation A ℤᵐ⁰ where
   toFun a := if ϕ a = 0 then 0 else exp ((ϕ a).natDegree : ℤ)
@@ -123,34 +123,14 @@ def deg_tau_valuation [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontr
   map_one'  := by simp only [map_one, one_ne_zero, ↓reduceIte, natDegree_one, CharP.cast_eq_zero,
     exp_zero]
   map_mul' a b := by
-    by_cases ha : ϕ a = 0
-    · simp [ha]
-    · by_cases hb : ϕ b = 0
-      · simp [hb]
-      · have hab : ϕ (a * b) ≠ 0 := by
-          rw [map_mul]
-          exact mul_ne_zero ha hb
-        simp only [hab, ↓reduceIte, hb, ha]
-        rw [map_mul, natDegree_mul ha, Nat.cast_add, exp_add]
-        · have hinj : Injective (⇑φ)^[(ϕ a).natDegree] :=
-            (iterateFrobenius_inj R p k).iterate (ϕ a).natDegree
-          intro h
-          rw [← iterate_map_zero φ (ϕ a).natDegree,
-            hinj.eq_iff, leadingCoeff_eq_zero] at h
-          exact hb h
+    have (hb : ϕ b ≠ 0) : (⇑φ)^[(ϕ a).natDegree] (ϕ b).leadingCoeff ≠ 0 := by
+      have hinj : Injective (φ)^[(ϕ a).natDegree] := (iterateFrobenius_inj R p k).iterate (ϕ a).natDegree
+      contrapose! hb
+      rw [← leadingCoeff_eq_zero, ← hinj.eq_iff, iterate_map_zero φ (ϕ a).natDegree, hb]
+    split_ifs <;> simp_all
   map_add_le_max' a b := by
-    split_ifs with hab ha hb hb ha hb hb
-    all_goals
-      try exact zero_le _
-    · simp [ha, hb] at hab
-    · simp [ha]
-    · simp [hb]
-    · simp only [map_add, le_sup_iff, exp_le_exp, Nat.cast_le]
-      exact le_sup_iff.mp (natDegree_add_le _ _)
-    /- This proof works, but is super slow
-    all_goals
-      try simp_all
-    · exact le_sup_iff.mp (natDegree_add_le _ _) -/
+    aesop (add norm [natDegree_add_le_or])
+
 
 variable (v)
 def deg_valuation : Valuation A ℤᵐ⁰ where

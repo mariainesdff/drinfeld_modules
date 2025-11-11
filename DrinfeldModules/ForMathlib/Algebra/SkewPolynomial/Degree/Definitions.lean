@@ -373,6 +373,11 @@ theorem degree_add_le_of_le {a b : WithBot ℕ} (hp : degree p ≤ a) (hq : degr
 theorem natDegree_add_le (p q : SkewPolynomial R) : natDegree (p + q) ≤ max (natDegree p) (natDegree q) := by
   rcases le_max_iff.1 (degree_add_le p q) with h | h <;> simp [natDegree_le_natDegree h]
 
+-- The above lemma above, `natDegree_add_le` is not in simp normal form but this one is.
+theorem natDegree_add_le_or (p q : SkewPolynomial R) :
+    natDegree (p + q) ≤ (natDegree p) ∨ natDegree (p + q) ≤ (natDegree q) := by
+  rcases le_max_iff.1 (degree_add_le p q) with h | h <;> simp [natDegree_le_natDegree h]
+
 theorem natDegree_add_le_of_degree_le {p q : SkewPolynomial R} {n : ℕ} (hp : natDegree p ≤ n)
     (hq : natDegree q ≤ n) : natDegree (p + q) ≤ n :=
   (natDegree_add_le p q).trans <| max_le hp hq
