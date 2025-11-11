@@ -1,6 +1,6 @@
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
+-- import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
@@ -104,16 +104,18 @@ open Function Multiplicative Set Valuation
 
 section CoeffRing
 
+variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+
 -- NOTE: I have changed `Type*` to `Type u` because of problems with universes (TODO: generalize)
-variable (Fq : Type u) [Field Fq] [Fintype Fq] (F : Type u) [Field F] (v : Valuation F ℤᵐ⁰)
+variable (Fq : Type u) [Field Fq] [Fintype Fq] (F : Type u) [Field F] (v : Valuation F Γ)
 
 variable {F}
 
 def coeffRing [Algebra Fq F] : Subalgebra Fq F where
-  carrier   := {x : F | ∀ (w : Valuation F ℤᵐ⁰) [w.IsRankOneDiscrete] (_ : ¬ w.IsEquiv v), w x ≤ 1}
+  carrier   := {x : F | ∀ (w : Valuation F Γ) [w.IsRankOneDiscrete] (_ : ¬ w.IsEquiv v), w x ≤ 1}
   mul_mem'  := fun hx hy w hw hwv ↦ by
     simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
-    exact mul_le_one₀ (hx w hwv) (WithZero.zero_le _) (hy w hwv)
+    exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
   one_mem'  := by simp [mem_setOf_eq, _root_.map_one, le_refl, implies_true]
   add_mem' ha hb w hw hwv := le_trans (w.map_add _ _) (max_le (ha w hwv) (hb w hwv))
   zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
@@ -125,11 +127,11 @@ def coeffRing [Algebra Fq F] : Subalgebra Fq F where
 -- Q : Is this the right universal property?
 class IsCoeffRing (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]  : Prop where
   /- Regularity condition. -/
-  reg : ∀ (x : A) (w : Valuation F ℤᵐ⁰) [w.IsRankOneDiscrete]  (_ : ¬ w.IsEquiv v),
+  reg : ∀ (x : A) (w : Valuation F Γ) [w.IsRankOneDiscrete]  (_ : ¬ w.IsEquiv v),
     w (algebraMap A F x) ≤ 1
   /- Universal condition. -/
   univ : ∀ (B : Type u) [CommRing B] [Algebra B F],
-    (∀ (x : B) (w : Valuation F ℤᵐ⁰) [w.IsRankOneDiscrete] (_ : ¬ w.IsEquiv v),
+    (∀ (x : B) (w : Valuation F Γ) [w.IsRankOneDiscrete] (_ : ¬ w.IsEquiv v),
       w (algebraMap B F x) ≤ 1) →
       ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
@@ -289,7 +291,7 @@ def Polynomial.algEquiv_R_aux :
 
 set_option linter.unusedSectionVars false in
 lemma val_le_one_of_not_isEquiv (x : Algebra.adjoin Fq {(coeffRing.pole Fq v).val} )
-    {v' : Valuation F ℤᵐ⁰} [v'.IsRankOneDiscrete] (hv' : ¬v'.IsEquiv v) :
+    {v' : Valuation F Γ} [v'.IsRankOneDiscrete] (hv' : ¬v'.IsEquiv v) :
     v' ((Algebra.adjoin Fq {(coeffRing.pole Fq v).val} ).val.toRingHom x) ≤ 1 := by
   have hx : x.val ∈ Algebra.adjoin Fq {(coeffRing.pole Fq v).val}  := x.2
   simp only [Algebra.adjoin_singleton_eq_range_aeval, AlgHom.mem_range] at hx
@@ -303,7 +305,7 @@ lemma val_le_one_of_not_isEquiv (x : Algebra.adjoin Fq {(coeffRing.pole Fq v).va
   have h1 : v' ((algebraMap Fq F) (p.coeff n)) = 1 :=
     FiniteField.valuation_algebraMap_eq_one _ _ (Polynomial.mem_support_iff.mp hn)
   rw [h1, one_mul]
-  exact pow_le_one₀ (WithZero.zero_le _) ((coeffRing.pole Fq v).prop v' hv')
+  exact pow_le_one₀ zero_le' ((coeffRing.pole Fq v).prop v' hv')
 
 -- I am not sure if Rosen 14.5 is the easiest proof.
 instance inst_isIntegralClosure :
