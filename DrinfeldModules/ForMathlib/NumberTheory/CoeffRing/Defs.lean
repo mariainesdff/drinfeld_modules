@@ -1,0 +1,116 @@
+import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
+import Mathlib.Algebra.Algebra.IsSimpleRing
+import Mathlib.RingTheory.Valuation.Discrete.Basic
+
+set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
+
+universe u
+
+open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
+
+variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+
+-- NOTE: I have changed `Type*` to `Type u` because of problems with universes (TODO: generalize)
+variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F Γ)
+
+-- TODO : move to appropriate ForMathlib file.
+class IsTrivialOnConstants [Algebra Fq F] (v : Valuation F Γ) where
+  trivial : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1
+
+open Function Multiplicative Set Valuation
+
+section CoeffRing
+
+def coeffRing [Algebra Fq F] : Subalgebra Fq F where
+  carrier   := {x : F | ∀ (w : Valuation F Γ) [IsTrivialOnConstants Fq w] [w.IsRankOneDiscrete]
+    (_ : ¬ w.IsEquiv v), w x ≤ 1}
+  mul_mem'  := fun hx hy w hw htw hwv ↦ by
+    simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
+    exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
+  one_mem'  := by simp [mem_setOf_eq, _root_.map_one, le_refl, implies_true]
+  add_mem' ha hb w hw htw hwv := le_trans (w.map_add _ _) (max_le (ha w hwv) (hb w hwv))
+  zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
+  algebraMap_mem' x w _ _ _ := by
+    by_cases hx : x = 0
+    · simp [hx]
+    · exact le_of_eq (IsTrivialOnConstants.trivial _ hx)
+
+-- Q : Is this the right universal property?
+class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+    [Algebra Fq F] : Prop where
+  /- Regularity condition. -/
+  reg : ∀ (x : A) (w : Valuation F Γ) [IsTrivialOnConstants Fq w] [w.IsRankOneDiscrete]
+    (_ : ¬ w.IsEquiv v), w (algebraMap A F x) ≤ 1
+  /- Universal condition. -/
+  -- X: I think you mentionned this but this seems to be the cause of the universe problem.
+  -- Do you know any other similar properties in Mathlib that we could look at for inspiration?
+  univ : ∀ (B : Type u) [CommRing B] [Algebra B F],
+    (∀ (x : B) (w : Valuation F Γ) [IsTrivialOnConstants Fq w] [w.IsRankOneDiscrete]
+      (_ : ¬ w.IsEquiv v), w (algebraMap B F x) ≤ 1)
+    → ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
+
+instance coeffRing_isCoeffRing [Algebra Fq F] : IsCoeffRing Fq v (coeffRing Fq v) where
+  reg x w hw htw hwv := x.prop w hwv
+  univ := fun B _ _ hB ↦ by
+    use RingHom.codRestrict (algebraMap B F) (coeffRing Fq v) hB; rfl
+
+section ClassGroup
+
+variable [Algebra Fq F]
+
+-- NOTE: I have changed `Type*` to `Type u` because of problems with universes (TODO: revert)
+noncomputable def isCoeffRingEquivCoeffRing (A : Type u) [CommRing A] [Algebra A F]
+    [FaithfulSMul A F] [hA : IsCoeffRing Fq v A] : A ≃+* (coeffRing Fq v) := by
+  refine RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1) ?_
+  obtain ⟨f, hf⟩ := (coeffRing_isCoeffRing Fq v).2 A hA.1
+  obtain ⟨g, hg⟩ := hA.2 _ (coeffRing_isCoeffRing Fq v).1
+  have hf_eq : f = (RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1) := by
+    ext; simp only [hf, RingHom.codRestrict_apply, RingHom.coe_comp, comp_apply]; rfl
+  rw [← hf_eq]
+  refine bijective_iff_has_inverse.mpr ⟨g, ?_, ?_⟩
+  · have : g.comp f = RingHom.id _ := by
+      nth_rewrite 1 [hg, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap A F)] at hf
+      symm
+      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp hf)
+    rw [Function.leftInverse_iff_comp]
+    simp only [RingHom.ext_iff, RingHom.coe_comp, comp_apply, RingHom.id_apply] at this
+    ext x
+    simpa only [comp_apply, id_eq] using this x
+  · have : RingHom.id _ = f.comp g := by
+      nth_rewrite 1 [hf, RingHom.comp_assoc,
+        ← RingHom.comp_id (algebraMap (coeffRing Fq v) F)] at hg
+      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp hg)
+    rw [Function.rightInverse_iff_comp]
+    simp only [RingHom.ext_iff, RingHom.id_apply, RingHom.coe_comp, comp_apply] at this
+    ext x
+    simpa only [comp_apply, id_eq, SetLike.coe_eq_coe] using (this x).symm
+
+
+lemma isCoeffRingEquivCoeffRing_apply (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+    [hA : IsCoeffRing Fq v A] (a : A) :
+    isCoeffRingEquivCoeffRing Fq v A a =
+      RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1 a := rfl
+
+open IntermediateField
+
+variable [v.IsRankOneDiscrete]
+
+/-  Should we use [IsNontrivial v] or (hv : ∃ x : F, v x ≠ 0 ∧ v x ≠ 1) instead
+of IsRankOneDiscrete? -/
+class IsCoeffRing.ExistsPole (Fq A : Type*) [Field Fq] [CommRing A] [Algebra A F]
+    [FaithfulSMul A F]  where
+  pole : A
+  spec : v (algebraMap A F pole) > 1
+  -- pole : ∃ a : A, v (algebraMap A F a) > 1
+
+open IsCoeffRing.ExistsPole
+
+instance [IsRankOneDiscrete v] (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+      [IsCoeffRing Fq v A] : IsCoeffRing.ExistsPole v Fq A := sorry
+
+lemma IsCoeffRing.exists_pole
+    [IsRankOneDiscrete v] (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+      [IsCoeffRing Fq v A] :
+    ∃ a : A, v (algebraMap A F a) > 1 := ⟨pole v Fq, spec⟩
+
+noncomputable abbrev coeffRing.pole := (IsCoeffRing.exists_pole Fq v (coeffRing Fq v)).choose
