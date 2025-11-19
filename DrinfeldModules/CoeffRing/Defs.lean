@@ -1,6 +1,8 @@
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import Mathlib.Algebra.Algebra.IsSimpleRing
 import Mathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.FieldTheory.Finite.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -12,10 +14,6 @@ variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 
 -- NOTE: I have changed `Type*` to `Type u` because of problems with universes (TODO: generalize)
 variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F Γ)
-
--- TODO : move to appropriate ForMathlib file.
-class IsTrivialOnConstants [Algebra Fq F] (v : Valuation F Γ) where
-  trivial : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1
 
 open Function Multiplicative Set Valuation
 
@@ -53,6 +51,13 @@ instance coeffRing_isCoeffRing [Algebra Fq F] : IsCoeffRing Fq v (coeffRing Fq v
   reg x w hw htw hwv := x.prop w hwv
   univ := fun B _ _ hB ↦ by
     use RingHom.codRestrict (algebraMap B F) (coeffRing Fq v) hB; rfl
+
+variable (F) in
+def IsCoeffRing.nontrivial (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F] :
+    Nontrivial A := by
+  use 0, 1
+  have : algebraMap A F 0 ≠ algebraMap A F 1 := by simp
+  exact fun a => this (congrArg (⇑(algebraMap A F)) a)
 
 section ClassGroup
 

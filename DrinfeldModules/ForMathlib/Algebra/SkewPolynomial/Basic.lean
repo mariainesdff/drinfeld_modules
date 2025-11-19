@@ -5,8 +5,10 @@ Authors: Xavier Généreux, María Inés de Frutos Fernández
 -/
 import Mathlib.Algebra.Algebra.Defs
 import Mathlib.Algebra.SkewMonoidAlgebra.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Lift
-import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Support
+import Mathlib.Algebra.SkewMonoidAlgebra.Lift
+import Mathlib.Algebra.SkewMonoidAlgebra.Single
+import Mathlib.Algebra.SkewMonoidAlgebra.Support
+import Mathlib.Algebra.SkewPolynomial.Basic
 /-!
 # Univariate skew polynomials
 
@@ -65,11 +67,11 @@ These following lemmas are missing from SkewMonoidAlgebra :
 -/
 open Multiplicative SkewMonoidAlgebra
 
-/-- `SkewPolynomial R` is the type of univariate skew polynomials over `R`.
+-- /-- `SkewPolynomial R` is the type of univariate skew polynomials over `R`.
 
-Polynomials should be seen as (semi-)rings with the additional constructor `X`.
-The embedding from `R` is called `C`. -/
-def SkewPolynomial (R : Type*) [AddCommMonoid R] := SkewMonoidAlgebra R (Multiplicative ℕ)
+-- Polynomials should be seen as (semi-)rings with the additional constructor `X`.
+-- The embedding from `R` is called `C`. -/
+-- def SkewPolynomial (R : Type*) [AddCommMonoid R] := SkewMonoidAlgebra R (Multiplicative ℕ)
 
 namespace SkewPolynomial
 universe u
@@ -78,98 +80,98 @@ variable {R : Type u} {a b : R} {m n : ℕ}
 section Semiring
 variable [Semiring R] {p q : SkewPolynomial R}
 
-instance instInhabited : Inhabited (SkewPolynomial R) := SkewMonoidAlgebra.instInhabited
+-- instance instInhabited : Inhabited (SkewPolynomial R) := SkewMonoidAlgebra.instInhabited
 
-instance instAddCommMonoid : AddCommMonoid (SkewPolynomial R) := SkewMonoidAlgebra.instAddCommMonoid
+-- instance instAddCommMonoid : AddCommMonoid (SkewPolynomial R) := SkewMonoidAlgebra.instAddCommMonoid
 
-instance instSemiring [MulSemiringAction (Multiplicative ℕ) R] : Semiring (SkewPolynomial R) :=
-  SkewMonoidAlgebra.instSemiring
+-- instance instSemiring [MulSemiringAction (Multiplicative ℕ) R] : Semiring (SkewPolynomial R) :=
+--   SkewMonoidAlgebra.instSemiring
 
--- MI: I think it is better not to use implicit types (like {S})
-instance instModule {S : Type*} [Semiring S] [Module S R] : Module S (SkewPolynomial R) :=
-  SkewMonoidAlgebra.instModule
+-- -- MI: I think it is better not to use implicit types (like {S})
+-- instance instModule {S : Type*} [Semiring S] [Module S R] : Module S (SkewPolynomial R) :=
+--   SkewMonoidAlgebra.instModule
 
-instance instSMulCommClass {S₁ S₂ : Type*} [Semiring S₁] [Semiring S₂] [Module S₁ R] [Module S₂ R]
-    [SMulCommClass S₁ S₂ R] : SMulCommClass S₁ S₂ (SkewPolynomial R) :=
-  SkewMonoidAlgebra.instSMulCommClass
+-- instance instSMulCommClass {S₁ S₂ : Type*} [Semiring S₁] [Semiring S₂] [Module S₁ R] [Module S₂ R]
+--     [SMulCommClass S₁ S₂ R] : SMulCommClass S₁ S₂ (SkewPolynomial R) :=
+--   SkewMonoidAlgebra.instSMulCommClass
 
--- MI: added
-instance instSMulZeroClass {S : Type*} [SMulZeroClass S R] :
-    SMulZeroClass S (SkewPolynomial R) :=
-  SkewMonoidAlgebra.instSMulZeroClass
+-- -- MI: added
+-- instance instSMulZeroClass {S : Type*} [SMulZeroClass S R] :
+--     SMulZeroClass S (SkewPolynomial R) :=
+--   SkewMonoidAlgebra.instSMulZeroClass
 
--- MI: added
-instance instIsScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ R] [SMulZeroClass S₂ R]
-  [IsScalarTower S₁ S₂ R] : IsScalarTower S₁ S₂ (SkewPolynomial R) :=
-  SkewMonoidAlgebra.instIsScalarTower
+-- -- MI: added
+-- instance instIsScalarTower {S₁ S₂ : Type*} [SMul S₁ S₂] [SMulZeroClass S₁ R] [SMulZeroClass S₂ R]
+--   [IsScalarTower S₁ S₂ R] : IsScalarTower S₁ S₂ (SkewPolynomial R) :=
+--   SkewMonoidAlgebra.instIsScalarTower
 
-instance instUniqueOfSubsingleton [Subsingleton R] : Unique (SkewPolynomial R) :=
-  SkewMonoidAlgebra.instUniqueOfSubsingleton
+-- instance instUniqueOfSubsingleton [Subsingleton R] : Unique (SkewPolynomial R) :=
+--   SkewMonoidAlgebra.instUniqueOfSubsingleton
 
 instance algebra {F : Type*} [CommSemiring F] [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
     [Algebra F R] [SMulCommClass (Multiplicative ℕ) F R] :
     Algebra F (SkewPolynomial R) := SkewMonoidAlgebra.instAlgebraOfSMulCommClass
 
-/--
-The set of all `n` such that `X^n` has a non-zero coefficient.
--/
-def support (p : SkewPolynomial R) : Finset ℕ := SkewMonoidAlgebra.support p
+-- /--
+-- The set of all `n` such that `X^n` has a non-zero coefficient.
+-- -/
+-- def support (p : SkewPolynomial R) : Finset ℕ := SkewMonoidAlgebra.support p
 
-/-X : Should this be our definition of support? -/
-def support2 (p : SkewPolynomial R) : Finset ℕ :=
-  (SkewMonoidAlgebra.support p).map (Multiplicative.toAdd).toEmbedding
+-- /-X : Should this be our definition of support? -/
+-- def support2 (p : SkewPolynomial R) : Finset ℕ :=
+--   (SkewMonoidAlgebra.support p).map (Multiplicative.toAdd).toEmbedding
 
-theorem support_eq_support2 : support p = support2 p := by simp [support, support2]; aesop
+-- theorem support_eq_support2 : support p = support2 p := by simp [support, support2]; aesop
 
-@[simp] lemma support_zero : (0 : SkewPolynomial R).support = ∅ := rfl
+-- @[simp] lemma support_zero : (0 : SkewPolynomial R).support = ∅ := rfl
 
-@[simp] lemma support_eq_empty : p.support = ∅ ↔ p = 0 :=
-by simp [support]
+-- @[simp] lemma support_eq_empty : p.support = ∅ ↔ p = 0 :=
+-- by simp [support]
 
-lemma card_support_eq_zero : p.support.card = 0 ↔ p = 0 :=
-by simp
+-- lemma card_support_eq_zero : p.support.card = 0 ↔ p = 0 :=
+-- by simp
 
-/-- Ring homomorphism associated to the twist of The Skew Polynomial Ring.
-The multiplication in a Skew Polynomial Ring is given by `xr = φ(r)x`.-/
-abbrev φ [MulSemiringAction (Multiplicative ℕ) R] := MulSemiringAction.toRingHom (Multiplicative ℕ) R (ofAdd 1)
+-- /-- Ring homomorphism associated to the twist of The Skew Polynomial Ring.
+-- The multiplication in a Skew Polynomial Ring is given by `xr = φ(r)x`.-/
+-- abbrev φ [MulSemiringAction (Multiplicative ℕ) R] := MulSemiringAction.toRingHom (Multiplicative ℕ) R (ofAdd 1)
 
---MI: added.
-lemma φ_iterate_apply [MulSemiringAction (Multiplicative ℕ) R] : (φ^[n] b) = ((ofAdd n) • b) := by
-  simp only [φ]
-  rw [← MulSemiringAction.toRingHom_apply]
-  induction n with
-  | zero =>  simp only [Function.iterate_zero, id_eq, ofAdd_zero, MulSemiringAction.toRingHom_apply,
-    one_smul]
-  | succ n hn =>
-      rw [MulSemiringAction.toRingHom_apply] at hn
-      simp only [Function.iterate_succ', Function.comp_apply, MulSemiringAction.toRingHom_apply]
-      rw [ofAdd_add, mul_comm, mul_smul, hn]
+-- --MI: added.
+-- lemma φ_iterate_apply [MulSemiringAction (Multiplicative ℕ) R] : (φ^[n] b) = ((ofAdd n) • b) := by
+--   simp only [φ]
+--   rw [← MulSemiringAction.toRingHom_apply]
+--   induction n with
+--   | zero =>  simp only [Function.iterate_zero, id_eq, ofAdd_zero, MulSemiringAction.toRingHom_apply,
+--     one_smul]
+--   | succ n hn =>
+--       rw [MulSemiringAction.toRingHom_apply] at hn
+--       simp only [Function.iterate_succ', Function.comp_apply, MulSemiringAction.toRingHom_apply]
+--       rw [ofAdd_add, mul_comm, mul_smul, hn]
 
-/-- `monomial s a` is the monomial `a * X^s` -/
-def monomial (n : ℕ) : R →ₗ[R] SkewPolynomial R := lsingle (ofAdd n)
+-- /-- `monomial s a` is the monomial `a * X^s` -/
+-- def monomial (n : ℕ) : R →ₗ[R] SkewPolynomial R := lsingle (ofAdd n)
 
-lemma monomial_zero_right (n : ℕ) : monomial n (0 : R) = 0 := single_zero _
+-- lemma monomial_zero_right (n : ℕ) : monomial n (0 : R) = 0 := single_zero _
 
-lemma monomial_zero_one [MulSemiringAction (Multiplicative ℕ) R] : monomial (0 : ℕ) (1 : R) = 1 := by rfl
+-- lemma monomial_zero_one [MulSemiringAction (Multiplicative ℕ) R] : monomial (0 : ℕ) (1 : R) = 1 := by rfl
 
-lemma monomial_def (n : ℕ) (a : R) : monomial n a = single (ofAdd n) a := rfl
+-- lemma monomial_def (n : ℕ) (a : R) : monomial n a = single (ofAdd n) a := rfl
 
-lemma monomial_add (n : ℕ) (r s : R) :
-    monomial n (r + s) = monomial n r + monomial n s :=
-  single_add _ _ _
+-- lemma monomial_add (n : ℕ) (r s : R) :
+--     monomial n (r + s) = monomial n r + monomial n s :=
+--   single_add _ _ _
 
-lemma smul_monomial {S} [Semiring S] [Module S R] (a : S) (n : ℕ) (b : R) :
-  a • monomial n b = monomial n (a • b) :=
-smul_single _ _ _
+-- lemma smul_monomial {S} [Semiring S] [Module S R] (a : S) (n : ℕ) (b : R) :
+--   a • monomial n b = monomial n (a • b) :=
+-- smul_single _ _ _
 
-lemma support_add : (p + q).support ⊆ p.support ∪ q.support := by
-  simp [support, ← support_toFinsupp]
-  simp [toFinsupp_add p q, Finsupp.support_add]
+-- lemma support_add : (p + q).support ⊆ p.support ∪ q.support := by
+--   simp [support, ← support_toFinsupp]
+--   simp [toFinsupp_add p q, Finsupp.support_add]
 
-lemma monomial_mul_monomial [MulSemiringAction (Multiplicative ℕ) R] (n m : ℕ) (r s : R) :
-    monomial n r * monomial m s = monomial (n + m) (r * (φ^[n] s)) := by
-  rw [φ_iterate_apply]
-  exact @SkewMonoidAlgebra.single_mul_single _ _ _ monoid _ _ _ _ _
+-- lemma monomial_mul_monomial [MulSemiringAction (Multiplicative ℕ) R] (n m : ℕ) (r s : R) :
+--     monomial n r * monomial m s = monomial (n + m) (r * (φ^[n] s)) := by
+--   rw [φ_iterate_apply]
+--   exact @SkewMonoidAlgebra.single_mul_single _ _ _ monoid _ _ _ _ _
 
 /- This section presents adapted lemmas from `SkewMonoidAlgebra`. In particular,
 these lemmas quantify/take argument over `ℕ` as oposed to `Multiplicative ℕ`.
@@ -336,7 +338,8 @@ lemma coeff_X_of_ne_one {n : ℕ} (hn : n ≠ 1) : coeff (X : SkewPolynomial R) 
 by rw [coeff_X, if_neg hn.symm]
 
 @[simp]
-theorem mem_support_iff : n ∈ p.support ↔ p.coeff n ≠ 0 := SkewMonoidAlgebra.mem_support_iff
+theorem mem_support_iff : n ∈ p.support ↔ p.coeff n ≠ 0 := by
+  simp [support, coeff]
 
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
@@ -394,11 +397,17 @@ lemma add_hom_ext {M : Type*} [AddMonoid M] {f g : SkewPolynomial R →+ M}
 lemma eq_zero_of_eq_zero (h : (0 : R) = (1 : R)) (p : SkewPolynomial R) : p = 0 := by
   rw [←one_smul R p, ←h, zero_smul]
 
-lemma support_monomial (n) (a : R) (H : a ≠ 0) : (monomial n a).support = singleton n :=
-  SkewMonoidAlgebra.support_single_ne_zero _ H
+/-- Though `SkewPolynomial.support` is not defeq to `SkewMonoidAlgebra.support` we can
+relate them using the following theorem. -/
+theorem support_to_SkewMonoidAlgebra (p : SkewPolynomial R) :
+    p.support = SkewMonoidAlgebra.support p := by
+  aesop (add norm support)
 
-lemma support_monomial' (n) (a : R) : (monomial n a).support ⊆ singleton n :=
-  SkewMonoidAlgebra.support_single_subset
+lemma support_monomial (n) (a : R) (H : a ≠ 0) : (monomial n a).support = singleton n := by
+  simpa [support_to_SkewMonoidAlgebra] using SkewMonoidAlgebra.support_single_ne_zero _ H
+
+lemma support_monomial' (n) (a : R) : (monomial n a).support ⊆ singleton n := by
+    simpa [support_to_SkewMonoidAlgebra] using  SkewMonoidAlgebra.support_single_subset
 
 lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
     X ^ n = monomial n (1:R) := by
@@ -455,8 +464,8 @@ lemma coeff_sub (p q : SkewPolynomial R) (n : ℕ) : coeff (p - q) n = coeff p n
 @[simp] lemma monomial_neg (n : ℕ) (a : R) : monomial n (-a) = -(monomial n a) := by
   rw [eq_neg_iff_add_eq_zero, ←monomial_add, neg_add_cancel, monomial_zero_right]
 
-@[simp] lemma support_neg {p : SkewPolynomial R} : (-p).support = p.support :=
-  SkewMonoidAlgebra.support_neg p
+@[simp] lemma support_neg {p : SkewPolynomial R} : (-p).support = p.support := by
+  simpa [support_to_SkewMonoidAlgebra] using SkewMonoidAlgebra.support_neg p
 
 theorem monomial_sub (n : ℕ) : monomial n (a - b) = monomial n a - monomial n b := by
   rw [sub_eq_add_neg, monomial_add, monomial_neg, sub_eq_add_neg]
@@ -495,7 +504,7 @@ def erase (n : ℕ) (p :  SkewPolynomial R) : SkewPolynomial R :=
 @[simp]
 theorem support_erase (p : SkewPolynomial R) (n : ℕ) :
     support (p.erase n) = (support p).erase (ofAdd n) := by
-  simp only [support, erase, SkewMonoidAlgebra.support_erase]
+  simp [support_to_SkewMonoidAlgebra, erase]
 
 theorem monomial_add_erase (p : SkewPolynomial R) (n : ℕ) :
     monomial n (coeff p n) + p.erase n = p := by
@@ -554,8 +563,8 @@ theorem update_zero_eq_erase (p : SkewPolynomial R) (n : ℕ) : p.update n 0 = p
   rw [coeff_update_apply, coeff_erase]
 
 theorem support_update (p : SkewPolynomial R) (n : ℕ) (a : R) [DecidableEq R] :
-    support (p.update n a) = if a = 0 then p.support.erase n else insert n p.support :=
-  SkewMonoidAlgebra.support_update _ _ _
+    support (p.update n a) = if a = 0 then p.support.erase n else insert n p.support := by
+  simpa [support_to_SkewMonoidAlgebra] using SkewMonoidAlgebra.support_update ..
 
 theorem support_update_zero (p : SkewPolynomial R) (n : ℕ) :
     support (p.update n 0) = p.support.erase (ofAdd n) := by

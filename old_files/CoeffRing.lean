@@ -1,9 +1,13 @@
+import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
-import DrinfeldModules.ForMathlib.NumberTheory.CoeffRing.Defs
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.Algebra.Polynomial.Degree.CardPowDegree
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
+import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.RingTheory.ClassGroup
 import Mathlib.NumberTheory.ClassNumber.Finite
+import Mathlib.Algebra.Polynomial.Degree.CardPowDegree
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 
 /-
 TODO :
@@ -100,10 +104,44 @@ lemma RatFunc.denom_eq_one_of_adic_valuations_le_one {K : Type*} [Field K] (B : 
   rw [eq_of_le_of_ge (valuation_le_one mp _) this, one_mul,
     one_lt_inv₀ (by simp [Valuation.pos_iff, hb0]), valuation_lt_one_iff_dvd, hmp,
     span_singleton_dvd_span_singleton_iff_dvd]
-  exact ⟨⟨FiniteField.valuation_algebraMap_eq_one _⟩, isRankOneDiscrete_valuation _ mp,
-    RatFunc.adicValuation_not_isEquiv_infty_valuation mp, hp_dvd⟩
+  exact ⟨instIsTrivialOnConstantsOfFintype .., isRankOneDiscrete_valuation _ mp, RatFunc.adicValuation_not_isEquiv_infty_valuation mp,
+    hp_dvd⟩
 
 open Function Multiplicative Set Valuation
+
+section CoeffRing
+
+def coeffRing [Algebra Fq F] : Subalgebra Fq F where
+  carrier   := {x : F | ∀ (w : Valuation F Γ) [IsTrivialOnConstants Fq w] [w.IsRankOneDiscrete] (_ : ¬ w.IsEquiv v), w x ≤ 1}
+  mul_mem'  := fun hx hy w hw htw hwv ↦ by
+    simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
+    exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
+  one_mem'  := by simp [mem_setOf_eq, _root_.map_one, le_refl, implies_true]
+  add_mem' ha hb w hw htw hwv := le_trans (w.map_add _ _) (max_le (ha w hwv) (hb w hwv))
+  zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
+  algebraMap_mem' x w _ _ _ := by
+    by_cases hx : x = 0
+    · simp [hx]
+    · exact le_of_eq (IsTrivialOnConstants.trivial _ hx)
+
+-- Q : Is this the right universal property?
+class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F] [Algebra Fq F] : Prop where
+  /- Regularity condition. -/
+  reg : ∀ (x : A) (w : Valuation F Γ) [IsTrivialOnConstants Fq w] [w.IsRankOneDiscrete] (_ : ¬ w.IsEquiv v),
+    w (algebraMap A F x) ≤ 1
+  /- Universal condition. -/
+  -- X: I think you mentionned this but this seems to be the cause of the universe problem.
+  univ : ∀ (B : Type u) [CommRing B] [Algebra B F],
+    (∀ (x : B) (w : Valuation F Γ) [IsTrivialOnConstants Fq w] [w.IsRankOneDiscrete] (_ : ¬ w.IsEquiv v),
+      w (algebraMap B F x) ≤ 1) →
+      ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
+
+instance coeffRing_isCoeffRing [Algebra Fq F] : IsCoeffRing Fq v (coeffRing Fq v) where
+  reg x w hw htw hwv := x.prop w hwv
+  univ := fun B _ _ hB ↦ by
+    use RingHom.codRestrict (algebraMap B F) (coeffRing Fq v) hB; rfl
+
+-- variable [Fintype Fq]
 
 lemma polynomial_isCoeffRing [DecidableEq (RatFunc Fq)] [Fintype Fq] :
     IsCoeffRing Fq (FunctionField.inftyValuation Fq) Fq[X] where
@@ -136,6 +174,45 @@ section ClassGroup
 
 variable [Algebra Fq F]
 
+-- NOTE: I have changed `Type*` to `Type u` because of problems with universes (TODO: revert)
+def isCoeffRingEquivCoeffRing (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+   [hA : IsCoeffRing Fq v A] :
+    A ≃+* (coeffRing Fq v) := by
+  refine RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1) ?_
+  obtain ⟨f, hf⟩ := (coeffRing_isCoeffRing Fq v).2 A hA.1
+  obtain ⟨g, hg⟩ := hA.2 _ (coeffRing_isCoeffRing Fq v).1
+  have hf_eq : f = (RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1) := by
+    ext; simp only [hf, RingHom.codRestrict_apply, RingHom.coe_comp, comp_apply]; rfl
+  rw [← hf_eq]
+  refine bijective_iff_has_inverse.mpr ⟨g, ?_, ?_⟩
+  · have : g.comp f = RingHom.id _ := by
+      nth_rewrite 1 [hg, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap A F)] at hf
+      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp hf).symm
+    rw [Function.leftInverse_iff_comp]
+    simp only [RingHom.ext_iff, RingHom.coe_comp, comp_apply, RingHom.id_apply] at this
+    ext x
+    simpa only [comp_apply, id_eq] using this x
+  · have : RingHom.id _ = f.comp g := by
+      nth_rewrite 1 [hf, RingHom.comp_assoc,
+        ← RingHom.comp_id (algebraMap (coeffRing Fq v) F)] at hg
+      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp hg)
+    rw [Function.rightInverse_iff_comp]
+    simp only [RingHom.ext_iff, RingHom.id_apply, RingHom.coe_comp, comp_apply] at this
+    ext x
+    simpa only [comp_apply, id_eq, SetLike.coe_eq_coe] using (this x).symm
+
+lemma isCoeffRingEquivCoeffRing_apply (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+    [hA : IsCoeffRing Fq v A] (a : A) :
+    isCoeffRingEquivCoeffRing Fq v A a =
+      RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1 a := rfl
+
+variable (F) in
+def IsCoeffRing.nontrivial (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F] :
+    Nontrivial A := by
+  use 0, 1
+  have : algebraMap A F 0 ≠ algebraMap A F 1 := by simp
+  exact fun a => this (congrArg (⇑(algebraMap A F)) a)
+
 -- def w : Valuation (RatFunc Fq) ℤᵐ⁰ where
 --   toFun f         := v (algebraMap (RatFunc Fq) F f)
 --   map_zero'       := by simp
@@ -149,6 +226,14 @@ variable [Algebra Fq F]
 open IntermediateField
 
 variable [v.IsRankOneDiscrete]
+
+lemma IsCoeffRing.exists_pole
+    /- [IsNontrivial v] or  (hv : ∃ x : F, v x ≠ 0 ∧ v x ≠ 1) instead of IsRankOneDiscrete?-/
+    [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+      [IsCoeffRing Fq v A] :
+    ∃ a : A, v (algebraMap A F a) > 1 := sorry
+
+abbrev coeffRing.pole := (IsCoeffRing.exists_pole Fq v (coeffRing Fq v)).choose
 
 --TODO: reorganize file
 
@@ -461,8 +546,10 @@ instance : Infinite ↥(R_aux Fq v) := by
   swap
   · use coeffRing.pole Fq v
     exact Algebra.self_mem_adjoin_singleton Fq (coeffRing.pole Fq v)
-  · --apply Polynomial.transcendental_pole Fq v
-    sorry
+  · by_contra!
+    simp [Transcendental] at this
+    apply Polynomial.transcendental_pole Fq v
+    apply IsAlgebraic.algebraMap this
 
 set_option pp.instances true in
 instance fintype_classGroup' :
@@ -496,3 +583,5 @@ lemma finite_classGroup [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomai
   Finite.of_equiv _ (RingEquiv.classGroupEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
 
 end ClassGroup
+
+end CoeffRing

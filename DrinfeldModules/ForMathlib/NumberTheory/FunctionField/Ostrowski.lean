@@ -1,6 +1,7 @@
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Valuation.Discrete.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -16,14 +17,15 @@ open Multiplicative RatFunc WithZero
 /- [Mathlib.RingTheory.WittVector.Compare, Mathlib.RingTheory.WittVector.DiscreteValuationRing,
    Mathlib.RingTheory.Polynomial.Cyclotomic.Roots, Mathlib.NumberTheory.Cyclotomic.CyclotomicCharacter]-/
 -- PR to Ostrowski file (?)
-lemma FiniteField.valuation_algebraMap_eq_one {Fq A Γ₀ : Type*} [Field Fq] [Fintype Fq]
-    [Ring A] [Algebra Fq A] [LinearOrderedCommMonoidWithZero Γ₀] (v : Valuation A Γ₀) (a : Fq)
-    (ha : a ≠ 0) : v ((algebraMap Fq A) a) = 1 := by
-  have hpow : (v ((algebraMap Fq A) a)) ^ (Fintype.card Fq - 1) = 1 := by
-    simp only [← _root_.map_pow, FiniteField.pow_card_sub_one_eq_one a ha, _root_.map_one]
-  rwa [pow_eq_one_iff] at hpow
-  have h2 : 2 ≤ Fintype.card Fq := IsPrimePow.two_le (FiniteField.isPrimePow_card _)
-  omega
+-- X: Moved to [RingTheory.Valuation.Basic]
+-- lemma FiniteField.valuation_algebraMap_eq_one {Fq A Γ₀ : Type*} [Field Fq] [Fintype Fq]
+--     [Ring A] [Algebra Fq A] [LinearOrderedCommMonoidWithZero Γ₀] (v : Valuation A Γ₀) (a : Fq)
+--     (ha : a ≠ 0) : v ((algebraMap Fq A) a) = 1 := by
+--   have hpow : (v ((algebraMap Fq A) a)) ^ (Fintype.card Fq - 1) = 1 := by
+--     simp only [← _root_.map_pow, FiniteField.pow_card_sub_one_eq_one a ha, _root_.map_one]
+--   rwa [pow_eq_one_iff] at hpow
+--   have h2 : 2 ≤ Fintype.card Fq := IsPrimePow.two_le (FiniteField.isPrimePow_card _)
+--   omega
 
 -- -- [Mathlib.RingTheory.DedekindDomain.AdicValuation]
 -- open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum Valuation in
