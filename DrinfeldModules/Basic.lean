@@ -12,6 +12,22 @@ universe u
 
 noncomputable section
 
+section PRs
+
+section Submonoid
+
+variable {R : Type*} [Monoid R] (S : Submonoid R)
+
+-- TODO : PR?
+theorem IsUnit.of_submonoid (a : S) (h : IsUnit a) : IsUnit (a : R) := by
+  rw [isUnit_iff_exists] at *
+  obtain ⟨b, left, right⟩ := h
+  refine ⟨b, by simpa [Subtype.ext_iff] using left, by simpa [Subtype.ext_iff] using right⟩
+
+end Submonoid
+
+end PRs
+
 open Function Multiplicative Set Valuation WithZero
 
 section SkewPolynomial
@@ -108,6 +124,7 @@ initialize_simps_projections DrinfeldModule (toFun → apply)
 omit [v.IsRankOneDiscrete] in
 lemma apply (a : A) : ϕ a = ϕ.toFun a := rfl
 
+
 @[simp]
 theorem derivative_apply (a : A) : (ϕ a).coeff 0 = γ a :=
   funext_iff.mp ϕ.derivative a
@@ -117,6 +134,12 @@ instance : RingHomClass (DrinfeldModule p k Fq v γ) A (SkewPolynomial R) where
   map_one  := by simp [apply]
   map_mul  := by simp [apply]
   map_add  := by simp [apply]
+
+@[simp]
+lemma toFun_coe (a : A) : ϕ.toFun a = ϕ a := rfl
+
+@[simp]
+lemma toRingHom_coe (a : A) : ϕ.toRingHom a = ϕ a := rfl
 
 section Rank
 
@@ -156,31 +179,17 @@ lemma injective : Injective ϕ := by
     rw [isUnit_iff_exists]
     obtain ⟨b ,left⟩ := h.mul_inv_cancel h0
     refine ⟨b, left, by rwa [h.mul_comm] at left⟩
-  replace h (a : A) (h0 : ϕ a ≠ 0) : IsUnit (ϕ a) := by
-    specialize h a (by simp [h0, Subtype.ext_iff])
-    rw [isUnit_iff_exists] at *
-    obtain ⟨b, left, right⟩ := h
-    refine ⟨b, by simpa [Subtype.ext_iff] using left, by simpa [Subtype.ext_iff] using right⟩
+  replace h (a : A) (h0 : ϕ a ≠ 0) : IsUnit (ϕ a) :=
+    IsUnit.of_submonoid _ _ (h a (by simp [h0, Subtype.ext_iff]))
   simp [SkewPolynomial.isUnit_iff] at h
   obtain ⟨x, hx⟩ := by simpa [funext_iff] using DrinfeldModule.nontrivial ϕ
   by_cases h0 : ϕ x = 0
-  · have hd := by simpa [funext_iff] using DrinfeldModule.derivative ϕ
-    specialize hd x
-    rw [← hd] at hx
-    rw [show ϕ.toRingHom x = ϕ x by rfl] at hx
-    rw [h0] at hx
-    simp_all
-  · -- TODO : optimize!
-    obtain ⟨r, hr, heq⟩ := h x h0
-    have h1 := heq
+  · simp [← ϕ.derivative_apply Fq x, h0] at hx
+  · obtain ⟨r, hr, heq⟩ := h x h0
+    rw [← heq] at hx
     rw [SkewPolynomial.ext_iff] at heq
-    specialize heq 0
-    simp at heq
-    subst r
-    obtain ⟨r, hr, heq⟩ := h x h0
-    rw [show ϕ.toRingHom x = ϕ x by rfl] at hx
-    apply hx
-    rw [h1]
+    replace heq := by simpa using heq 0
+    aesop
 
 instance inst_isFractionRing : IsFractionRing (coeffRing Fq v) F :=
   letI : FiniteDimensional (↥(K_aux Fq v)) F := by exact
@@ -209,21 +218,17 @@ theorem deg_tau_valuation_nontrivial : ∃ a, 1 < deg_tau_valuation A ϕ a := by
   simp [deg_tau_valuation]
   by_contra!
   have (a : A) : ϕ a = (C ∘ γ) a := by
+    ext n
     by_cases h0 : ϕ a = 0
-    · ext n
-      by_cases hn : n = 0
-      · subst n
-        simp
+    · by_cases hn : n = 0
+      · simp [hn]
       · simp_all [SkewPolynomial.coeff_C]
     · specialize this a
       simp only [if_neg h0, ← exp_zero, exp_le_exp, Int.natCast_nonpos_iff] at this
-      ext n
       rw [SkewPolynomial.eq_C_of_natDegree_eq_zero this]
       simp
-  obtain hne := DrinfeldModule.nontrivial ϕ
-  simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe,
-    MonoidHom.coe_coe, RingHom.coe_comp, ne_eq, funext_iff] at hne
-  contradiction
+  apply DrinfeldModule.nontrivial ϕ
+  simpa [funext_iff] using this
 
 variable (v)
 def deg_valuation : Valuation A ℤᵐ⁰ where
@@ -249,9 +254,7 @@ def IsCoeffRing.isFractionRing : IsFractionRing A F := by
 def deg_tau_valuation_lift [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R] :
     Valuation F ℤᵐ⁰ := by
   obtain hFrac : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
-  unfold IsFractionRing at hFrac
-  apply Valuation.extendToLocalization (S := (nonZeroDivisors A)) (deg_tau_valuation A ϕ) _ F
-  rw [SetLike.le_def] -- should be simp no?
+  apply Valuation.extendToLocalization (S := nonZeroDivisors A) (deg_tau_valuation A ϕ) _ F
   intro x hx
   simp [deg_tau_valuation]
   suffices ¬ϕ x = ϕ 0 by simp_all
