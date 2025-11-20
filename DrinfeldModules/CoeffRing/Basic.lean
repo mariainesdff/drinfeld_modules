@@ -62,6 +62,39 @@ end
 
 end adjoin
 
+section Polynomial
+
+variable (R : Type*) [CommRing R]
+
+variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+
+variable (L : Type*) [Field L] [Algebra R L] {v : Valuation L Γ}
+
+open Polynomial in
+lemma valuation_aeval_monomial_le_valuation_pow
+  (hv : ∀ a : R, a ≠ 0 → v (algebraMap R L a) ≤ 1) (w : L) (n : ℕ) {a : R} (ha : a ≠ 0) :
+    v ((monomial n a).aeval w) ≤ (v w) ^ n := by
+  simp [← C_mul_X_pow_eq_monomial, map_mul, map_pow]
+  refine mul_le_of_le_one_left' (hv a ha)
+
+open Polynomial in
+theorem valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X (w : L)
+    (hpos : 1 < v w) (hv : ∀ a : R, a ≠ 0 → v (algebraMap R L a) ≤ 1)
+    {p : Polynomial R} : v (p.aeval w) ≤ v w ^ p.natDegree := by
+  nth_rw 1 [as_sum_range p, map_sum]
+  apply Valuation.map_sum_le _
+  · intro i hi
+    simp
+    refine mul_le_of_le_one_of_le ?_ ?_
+    · by_cases h : p.coeff i = 0
+      · simp_all
+      · apply hv _ h
+    · refine pow_le_pow_right₀ ?_ ?_
+      · exact hpos.le
+      · exact Finset.mem_range_succ_iff.mp hi
+
+end Polynomial
+
 universe u
 
 noncomputable section
@@ -236,6 +269,86 @@ lemma val_le_one_of_not_isEquiv (x : Algebra.adjoin Fq {(coeffRing.pole Fq v).va
     FiniteField.valuation_algebraMap_eq_one _ _ (Polynomial.mem_support_iff.mp hn)
   rw [h1, one_mul]
   exact pow_le_one₀ zero_le' ((coeffRing.pole Fq v).prop v' hv')
+
+#check integralClosure (coeffRing Fq v) F
+
+example (w : Valuation F Γ) [w.IsRankOneDiscrete] [IsTrivialOnConstants Fq w] (hw : ¬w.IsEquiv v) :
+    algebraMap _ F (coeffRing.pole Fq v) ∈ w.integer := by
+  simp only [integer, Subring.mem_mk, Subsemiring.mem_mk, Submonoid.mem_mk, Subsemigroup.mem_mk,
+    mem_setOf_eq]
+  apply IsCoeffRing.reg Fq (v := v) _ _ hw
+
+
+lemma R_aux_le_integer (w : Valuation F Γ) [w.IsRankOneDiscrete] [IsTrivialOnConstants Fq w]
+    (hw : ¬w.IsEquiv v) : ((R_aux Fq v).toSubring.map (algebraMap _ F)) ≤ w.integer := by
+  intro x hx
+  simp_all
+  obtain ⟨hx, hhx'⟩ := hx
+  exact hx w hw
+
+lemma R_aux_le_integer_apply (w : Valuation F Γ) [w.IsRankOneDiscrete] [IsTrivialOnConstants Fq w]
+    (hw : ¬w.IsEquiv v) (x : R_aux Fq v) :
+    w (algebraMap _ F x) ≤ 1 := by
+  apply R_aux_le_integer (Γ := Γ) Fq (w := w) (v := v) hw _
+  use x
+  exact ⟨Subtype.coe_prop x, rfl⟩
+
+theorem integralClosure_R_aux_le_integer (w : Valuation F Γ) [w.IsRankOneDiscrete]
+    [IsTrivialOnConstants Fq w] (hw : ¬w.IsEquiv v) :
+    (integralClosure (R_aux Fq v) F).toSubring ≤ w.integer := by
+  intro x hx
+  simp [integer]
+  rw [Subalgebra.mem_toSubring] at hx
+  rw [show
+      (x ∈ integralClosure (↥(R_aux Fq v)) F) =
+        ∃ p, p.Monic ∧ eval₂ (algebraMap (↥(R_aux Fq v)) F) x p = 0
+      from rfl] at hx
+  obtain ⟨p, hpm, heq⟩ := hx
+  have hdeg : 1 ≤ p.natDegree := by
+    by_contra!
+    simp [] at this
+    rw [Polynomial.natDegree_eq_zero] at this
+    obtain ⟨a, rfl⟩ := this
+    simp at heq
+    grind [Polynomial.Monic.ne_zero_of_C]
+  by_contra!
+  rw [← Polynomial.eraseLead_add_C_mul_X_pow p] at heq
+  simp [-Polynomial.eraseLead_add_C_mul_X_pow] at heq
+  replace heq : eval₂ (algebraMap (↥(R_aux Fq v)) F) x p.eraseLead =
+    - (algebraMap (↥(R_aux Fq v)) F) p.leadingCoeff * x ^ p.natDegree := by grind
+  replace heq := congr(w $heq)
+  simp [Monic.leadingCoeff hpm] at heq
+  obtain hle := valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X (R_aux Fq v)
+    (Γ := Γ) F x this (fun _ _ ↦ R_aux_le_integer_apply Fq v w hw _) (p := p.eraseLead)
+  simp [aeval] at hle
+  rw [heq, pow_le_pow_iff_right₀ this] at hle
+  replace hle := le_trans hle (p.eraseLead_natDegree_le)
+  grind
+
+theorem integralClosure_R_aux_le_iInf_integer  :
+    (integralClosure (R_aux Fq v) F).toSubring ≤
+      ⨅ (x : { w : Valuation F Γ // w.IsRankOneDiscrete ∧ IsTrivialOnConstants Fq w ∧
+            ¬ w.IsEquiv v }) , x.val.integer := by
+  rw [le_iInf_iff]
+  rintro ⟨w, _, _, hw⟩
+  apply integralClosure_R_aux_le_integer Fq (hw := hw)
+
+theorem iInf_integer_eq_coeffRing :
+    ⨅ (x : { w : Valuation F Γ // w.IsRankOneDiscrete ∧ IsTrivialOnConstants Fq w ∧
+      ¬ w.IsEquiv v }) , x.val.integer = (coeffRing Fq v).toSubring := by
+  ext x
+  constructor
+  · intro hx
+    rw [Subring.mem_iInf] at hx
+    intro w ht hd hw
+    exact hx ⟨w, hd, ht, hw⟩
+  · intro hx
+    rw [Subring.mem_iInf]
+    rintro ⟨w, _, _, hw⟩
+    exact hx w hw
+
+
+
 
 -- I am not sure if Rosen 14.5 is the easiest proof.
 instance inst_isIntegralClosure :
