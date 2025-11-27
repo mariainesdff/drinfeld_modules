@@ -407,9 +407,12 @@ lemma IsCoeffRing.isDedekindDomain [IsRankOneDiscrete v] (A : Type u) [CommRing 
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDedekindDomain A :=
   (isCoeffRingEquivCoeffRing Fq v A).isDedekindDomain
 
+instance : Algebra.IsIntegral ↥(R_aux Fq v) ↥(coeffRing Fq v) :=
+  --exact IsIntegralClosure.isIntegral_algebra _ F -- slower?
+  Algebra.isIntegral_def.mpr fun x ↦ IsIntegralClosure.isIntegral _ F x
+
 instance inst_isAlgebraic :
-    Algebra.IsAlgebraic (Algebra.adjoin Fq {(coeffRing.pole Fq v)}) (coeffRing Fq v) :=
-  sorry
+    Algebra.IsAlgebraic (R_aux Fq v) (coeffRing Fq v) := Algebra.IsIntegral.isAlgebraic
 
 def Equiv.EuclideanDomain {R S : Type*} [EuclideanDomain S] [Nontrivial R] [CommRing R]
     (f : R ≃+* S) : EuclideanDomain R :=

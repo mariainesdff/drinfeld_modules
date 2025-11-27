@@ -243,11 +243,13 @@ def IsCoeffRing.isFractionRing : IsFractionRing A F := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
   convert inst_isFractionRing Fq
   congr 1
-  simp
+  simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, Subalgebra.toSubsemiring_subtype,
+    RingHomCompTriple.comp_eq]
   ext x
   obtain ⟨y, hy⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
   rw [show x = isCoeffRingEquivCoeffRing Fq v A y by rw [hy]]
-  simp
+  simp only [RingHom.coe_comp, RingHom.coe_coe, comp_apply, RingEquiv.symm_apply_apply,
+    Subalgebra.coe_val]
   rw [isCoeffRingEquivCoeffRing_apply]
   all_goals aesop
 
