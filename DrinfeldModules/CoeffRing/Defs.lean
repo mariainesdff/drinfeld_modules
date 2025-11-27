@@ -110,6 +110,8 @@ class IsCoeffRing.ExistsPole (Fq A : Type*) [Field Fq] [CommRing A] [Algebra A F
 
 open IsCoeffRing.ExistsPole
 
+-- TODO Show this instance for concrete examples. `Fq[X]` and other easy examples?
+
 instance [IsRankOneDiscrete v] (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
       [IsCoeffRing Fq v A] : IsCoeffRing.ExistsPole v Fq A := sorry
 
