@@ -380,15 +380,18 @@ variable {L : Type*} [Field L] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero �
 /-- The norm function determined by a rank one valuation on a field `L`. -/
 def _root_.Valuation.norm [hv : RankOne v] : L → ℝ := fun x : L => hv.hom (v x)
 
+lemma _root_.Valuation.norm_def [hv : RankOne v] (x : L) : v.norm x = hv.hom (v x) := rfl
+
 def _root_.Valuation.IsRankOneDiscrete.rankOne {v : Valuation L ℤᵐ⁰} [hv : IsRankOneDiscrete v]
     {e : NNReal} (he : 1 < e) : RankOne v where
   exists_val_nontrivial := sorry
   hom :=  WithZeroMulInt.toNNReal (ne_of_gt (lt_trans zero_lt_one he))
   strictMono' := WithZeroMulInt.toNNReal_strictMono he
 
+@[simps]
 def _root_.Valuation.IsRankOneDiscrete.absoluteValue {v : Valuation L ℤᵐ⁰}
     [hv : IsRankOneDiscrete v] {e : NNReal} (he : 1 < e) : AbsoluteValue L ℝ :=
-  letI : v.RankOne := sorry
+  letI : v.RankOne := hv.rankOne he
   {
     toFun    := v.norm
     map_mul' := sorry
@@ -403,9 +406,27 @@ lemma _root_.Valuation.IsEquiv_iff_norm_isEquiv {K : Type*} [Field K]
     {v w : Valuation K ℤᵐ⁰} [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w]
     {e : NNReal} (he : 1 < e) :
     v.IsEquiv w ↔ (hv.absoluteValue he).IsEquiv (hw.absoluteValue he) := by
-  sorry
+  letI : v.RankOne := hv.rankOne he
+  letI : w.RankOne := hw.rankOne he
+  simp only [Valuation.IsEquiv, AbsoluteValue.IsEquiv, IsRankOneDiscrete.absoluteValue_apply,
+    v.norm_def, NNReal.coe_le_coe, w.norm_def, StrictMono.le_iff_le (RankOne.strictMono v),
+    StrictMono.le_iff_le (RankOne.strictMono w)]
 
 lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K]
+    {v w : Valuation K ℤᵐ⁰} [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w] :
+    v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v r ^ d = w r ^ n := by
+  letI : v.RankOne := hv.rankOne one_lt_two
+  letI : w.RankOne := hw.rankOne one_lt_two
+  obtain ⟨a, ha0, ha1⟩  : w.IsNontrivial := inferInstance
+  refine ⟨fun h ↦ ?_, fun ⟨n, d, hn0, hd0, h⟩ r s ↦ ?_⟩
+  · rw [v.IsEquiv_iff_norm_isEquiv one_lt_two, AbsoluteValue.isEquiv_iff_exists_rpow_eq] at h
+    obtain ⟨c, hc_pos, h_eq⟩ := h
+    simp only [IsRankOneDiscrete.absoluteValue_apply, funext_iff, v.norm_def, w.norm_def] at h_eq
+    specialize h_eq a -- take log_2 and deduce c is rational
+    sorry
+  · sorry --easy direction
+
+lemma _root_.Valuation.IsEquiv_iff' {K : Type*} [Field K]
     {v w : Valuation K ℤᵐ⁰} [IsRankOneDiscrete v] [IsRankOneDiscrete w] :
     v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v r ^ d = w r ^ n := by
   refine ⟨fun h ↦ ?_, fun ⟨n, d, hn0, hd0, h⟩ r s ↦ ?_⟩
