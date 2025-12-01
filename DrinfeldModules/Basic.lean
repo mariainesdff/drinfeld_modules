@@ -2,6 +2,7 @@ import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
+import Mathlib.Analysis.AbsoluteValue.Equivalence
 import Mathlib.Topology.Algebra.Valued.NormedValued
 import Mathlib.RingTheory.Valuation.Extension
 
@@ -301,6 +302,170 @@ lemma deg_tau_valuation_equiv_deg_valuation [NoZeroDivisors R] [Nontrivial A]
   obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a (deg_tau_valuation_lift v A ϕ)
   specialize hreg hnEquiv
   grind only
+
+lemma _root_.Valuation.exists_surjective_isEquiv_of_isRankOneDiscrete {K Γ : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ]
+    (v : Valuation K Γ) [IsRankOneDiscrete v] :
+    ∃ (w : Valuation K ℤᵐ⁰) (hw : Surjective w), v.IsEquiv w := by
+  sorry
+
+
+theorem IsEquiv.log_pos_iff_log_pos {K Γ : Type*} [Field K] {v w : Valuation K ℤᵐ⁰}
+    (hv : IsRankOneDiscrete v) (hw : IsRankOneDiscrete w) (h : v.IsEquiv w) {a : K} (ha₀ : a ≠ 0)
+    (ha₁ : w a ≠ 1) :
+    0 < (w a).log ↔ 0 < (v a).log := by
+  rw [WithZero.lt_log_iff_exp_lt]
+  rw [WithZero.lt_log_iff_exp_lt]
+  simp only [exp_zero]
+  rw [← le_iff_le_iff_lt_iff_lt]
+  exact h.symm.le_one_iff_le_one
+  sorry
+  sorry
+
+theorem _root_.Valuation.IsEquiv.log_mul_log_eq_log_mul_log' {K : Type*} [Field K]
+    {v w : Valuation K ℤᵐ⁰} [IsRankOneDiscrete v] [IsRankOneDiscrete w] (h : v.IsEquiv w)
+    {a b : K} (ha₀ : a ≠ 0) (ha₁ : v a ≠ 1) (hb₀ : b ≠ 0) (hb₁ : v b ≠ 1) :
+    (w a).log * (v b).log = (v a).log * (w b).log := by
+  by_contra! h_ne
+  wlog ha : 1 < v a generalizing a b
+  · apply this (inv_ne_zero ha₀) (by simpa) hb₀ hb₁ (by simpa)
+    simpa using one_lt_inv_iff₀.mpr ⟨v.pos_iff.mpr ha₀, ha₁.lt_of_le (not_lt.1 ha)⟩
+  wlog hb : 1 < v b generalizing a b
+  · apply this ha₀ ha₁ (inv_ne_zero hb₀) (by simpa) (by simpa) ha
+    simpa using one_lt_inv_iff₀.mpr ⟨v.pos_iff.mpr hb₀, hb₁.lt_of_le (not_lt.1 hb)⟩
+  wlog h_lt : (w a).log * (v b).log < (v a).log * (w b).log generalizing a b
+  · sorry
+  --have hwa := h.one_lt_one_iff.1 ha
+  --have hwb := h.one_lt_iff.1 hb
+  sorry
+
+theorem _root_.Valuation.IsEquiv.log_mul_log_eq_log_mul_log {K : Type*} [Field K]
+    {v w : Valuation K ℤᵐ⁰} [IsRankOneDiscrete v] [IsRankOneDiscrete w] (h : v.IsEquiv w)
+    {a b : K} (ha₀ : a ≠ 0) (ha₁ : v a ≠ 1) (hb₀ : b ≠ 0) (hb₁ : v b ≠ 1) :
+    (w a).log * (v b).log = (v a).log * (w b).log := by
+  by_contra! h_ne
+  wlog ha : v a < 1 generalizing a b
+  · apply this (inv_ne_zero ha₀) (by simpa) hb₀ hb₁ (by simpa)
+    simp only [map_inv₀, inv_lt_one_iff₀, le_zero_iff, map_eq_zero]
+    right
+    simp only [not_lt] at ha
+    sorry
+    --simpa using one_lt_inv_iff₀.mpr ⟨v.pos_iff.mpr ha₀, by apply?⟩
+  wlog hb : v b < 1generalizing a b
+  · apply this ha₀ ha₁ (inv_ne_zero hb₀) (by simpa) (by simpa) ha
+    sorry --simpa using one_lt_inv_iff₀.mpr ⟨v.pos_iff.mpr hb₀, hb₁.lt_of_le (not_lt.1 hb)⟩
+  wlog h_lt : (w a).log * (v b).log < (v a).log * (w b).log generalizing a b
+  · sorry
+  have hwa := h.lt_one_iff_lt_one.1 ha
+  have hwb := h.lt_one_iff_lt_one.1 hb
+  sorry
+
+lemma _root_.WithZero.log_eq_log {M : Type*} [AddMonoid M] {x y : Mᵐ⁰} (hx : x ≠ 0) (hy : y ≠ 0) :
+    log x = log y ↔ x = y := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h]⟩
+  rwa [← WithZero.exp_inj, WithZero.exp_log hx, WithZero.exp_log hy] at h
+
+lemma _root_.WithZero.log_eq_zero_iff {M : Type*} [AddMonoid M] (x : Mᵐ⁰):
+    log x = 0 ↔ x = 0 ∨ x = 1 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by rcases h with h | h <;> simp [h]⟩
+  by_cases hx : x = 0
+  · exact Or.inl hx
+  · rw [← WithZero.exp_inj, WithZero.exp_log hx, WithZero.exp_zero] at h
+    exact Or.inr h
+
+section
+
+variable {L : Type*} [Field L] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
+  (v : Valuation L Γ₀)
+
+/-- The norm function determined by a rank one valuation on a field `L`. -/
+def _root_.Valuation.norm [hv : RankOne v] : L → ℝ := fun x : L => hv.hom (v x)
+
+def _root_.Valuation.IsRankOneDiscrete.rankOne {v : Valuation L ℤᵐ⁰} [hv : IsRankOneDiscrete v]
+    {e : NNReal} (he : 1 < e) : RankOne v where
+  exists_val_nontrivial := sorry
+  hom :=  WithZeroMulInt.toNNReal (ne_of_gt (lt_trans zero_lt_one he))
+  strictMono' := WithZeroMulInt.toNNReal_strictMono he
+
+def _root_.Valuation.IsRankOneDiscrete.absoluteValue {v : Valuation L ℤᵐ⁰}
+    [hv : IsRankOneDiscrete v] {e : NNReal} (he : 1 < e) : AbsoluteValue L ℝ :=
+  letI : v.RankOne := sorry
+  {
+    toFun    := v.norm
+    map_mul' := sorry
+    nonneg'  := sorry
+    eq_zero' := sorry
+    add_le'  := sorry
+  }
+
+end
+
+lemma _root_.Valuation.IsEquiv_iff_norm_isEquiv {K : Type*} [Field K]
+    {v w : Valuation K ℤᵐ⁰} [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w]
+    {e : NNReal} (he : 1 < e) :
+    v.IsEquiv w ↔ (hv.absoluteValue he).IsEquiv (hw.absoluteValue he) := by
+  sorry
+
+lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K]
+    {v w : Valuation K ℤᵐ⁰} [IsRankOneDiscrete v] [IsRankOneDiscrete w] :
+    v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v r ^ d = w r ^ n := by
+  refine ⟨fun h ↦ ?_, fun ⟨n, d, hn0, hd0, h⟩ r s ↦ ?_⟩
+  · --let a : Uniformizer v := v.instNonemptyUniformizer.some
+    obtain ⟨a, ha0, ha1⟩  : w.IsNontrivial := inferInstance
+    set n := WithZero.log (v a) with hn
+    set d := WithZero.log (w a) with hd
+    have hn0 : n ≠ 0 := by
+      simp only [hn, ne_eq]
+      simp only [log_eq_zero_iff, map_eq_zero, not_or]
+      sorry
+    have hd0 : d ≠ 0 := sorry
+    refine ⟨|n|, |d|, ?_, ?_, ?_⟩
+    · simp only [abs_pos, ne_eq]
+      sorry
+    · sorry
+    · intro x
+      rcases eq_or_ne x 0 with rfl | hx0
+      · simp only [map_zero]
+        rw [zero_zpow, zero_zpow]
+        · simp [hn0]
+        · simp [hd0]
+      · rcases eq_or_ne (w x) 1 with hb1 | hb1
+        · simp [hb1, h.eq_one_iff_eq_one.2]
+        · have hv_log : max (v a).log 0 = (v a).log := sorry
+          have hw_log : max (w a).log 0 = (w a).log := sorry
+          simp only [hd, hn]
+          rw [← WithZero.log_eq_log]
+          simp only [log_zpow, Int.zsmul_eq_mul]
+          suffices (w a).log * (v x).log = (v a).log * (w x).log by
+            sorry
+          exact h.log_mul_log_eq_log_mul_log (w.ne_zero_iff.mp ha0)
+            (by rwa [ne_eq, h.eq_one_iff_eq_one]) hx0 (by rwa [ne_eq, h.eq_one_iff_eq_one])
+          · rw [ne_eq]
+            rw [zpow_eq_zero_iff]
+            sorry
+            sorry
+          · sorry
+  · sorry/- have hv : v r ≤ v s ↔ (v r)^d ≤ (v s)^d := by
+      rw [pow_le_pow_iff_left₀ zero_le' zero_le' ]
+    have hw : w r ≤ w s ↔ (w r)^n ≤ (w s)^n := by
+      rw [pow_le_pow_iff_left₀ zero_le' zero_le' hn0]
+    rw [hv, hw, h r, h s] -/
+
+#exit
+
+
+lemma _root_.Valuation.IsEquiv_iff {K Γ : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ]
+    {v w : Valuation K Γ} (hv : IsRankOneDiscrete v) (hw : IsRankOneDiscrete w) :
+    v.IsEquiv w ↔ ∃ (n : ℕ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧ ∀ (r : K), v r ^ d = w r ^ n := by
+  refine ⟨fun h ↦ ?_, fun ⟨n, d, hn0, hd0, h⟩ r s ↦ ?_⟩
+  · obtain ⟨a, ha0, ha1⟩  : w.IsNontrivial := inferInstance
+    let n := WithZero.log (w a)
+    sorry
+  · have hv : v r ≤ v s ↔ (v r)^d ≤ (v s)^d := by
+      rw [pow_le_pow_iff_left₀ zero_le' zero_le' hd0]
+    have hw : w r ≤ w s ↔ (w r)^n ≤ (w s)^n := by
+      rw [pow_le_pow_iff_left₀ zero_le' zero_le' hn0]
+    rw [hv, hw, h r, h s]
+
 
 open WithZero in
 lemma _root_.Valuation.IsEquiv_iff {K : Type*} [Field K] (v w : Valuation K ℤᵐ⁰)
