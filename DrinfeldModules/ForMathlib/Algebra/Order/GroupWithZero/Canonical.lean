@@ -1,0 +1,20 @@
+import Mathlib.Algebra.Order.GroupWithZero.Canonical
+
+namespace WithZero
+
+-- [Mathlib.Algebra.GroupWithZero.WithZero]
+lemma log_eq_log {M : Type*} [AddMonoid M] {x y : Mᵐ⁰} (hx : x ≠ 0) (hy : y ≠ 0) :
+    log x = log y ↔ x = y := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h]⟩
+  rwa [← WithZero.exp_inj, WithZero.exp_log hx, WithZero.exp_log hy] at h
+
+-- [Mathlib.Algebra.Order.GroupWithZero.Canonical]
+lemma log_eq_zero_iff {M : Type*} [AddMonoid M] (x : Mᵐ⁰) :
+    log x = 0 ↔ x = 0 ∨ x = 1 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by rcases h with h | h <;> simp [h]⟩
+  by_cases hx : x = 0
+  · exact Or.inl hx
+  · rw [← WithZero.exp_inj, WithZero.exp_log hx, WithZero.exp_zero] at h
+    exact Or.inr h
+
+end WithZero
