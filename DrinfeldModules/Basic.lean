@@ -2,6 +2,7 @@ import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.Analysis.AbsoluteValue.Equivalence
 import Mathlib.Topology.Algebra.Valued.NormedValued
 import Mathlib.RingTheory.Valuation.Extension
@@ -294,7 +295,7 @@ instance deg_tau_valuation_lift.isRankOneDiscrete :
       simpa [Subtype.ext_iff, ← Units.val_inj] using hx.ne
     apply Valuation.IsRankOneDiscrete.mk' (deg_tau_valuation_lift v A ϕ)
 
-lemma deg_tau_valuation_equiv_deg_valuation [NoZeroDivisors R] [Nontrivial A]
+lemma deg_tau_valuation_lift_equiv_deg_valuation [NoZeroDivisors R] [Nontrivial A]
     [DecidableEq (SkewPolynomial R)] :
     (deg_tau_valuation_lift v A ϕ).IsEquiv v := by
   by_contra! hnEquiv
@@ -318,25 +319,41 @@ def d_v : ℕ := Valuation.degree Fq v.valuationSubring
 
 variable {v}
 
-lemma d_v_pos : 0 < d_v Fq v := by sorry
+lemma d_v_pos : 0 < d_v Fq v := Module.finrank_pos
 
 -- TODO: define I-torsion
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :
-    ∃ (n : ℕ) (d : ℕ), n ≠ 0 ∧ d ≠ 0 ∧
-      ∀ (a : A), (deg_tau_valuation A ϕ a)^d = v (algebraMap A F a) ^ (n * (d_v Fq v)) := sorry
+    ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
+      ∀ (a : F), (deg_tau_valuation_lift v A ϕ a) ^ d = v a ^ (n * (d_v Fq v)) := by
+  have : (0 : ℤ) < d_v Fq v := Int.natCast_pos.mpr (d_v_pos Fq)
+  obtain ⟨n, d, hn, hd, h⟩ :=
+    Valuation.isEquiv_iff.mp (deg_tau_valuation_lift_equiv_deg_valuation v A ϕ)
+  exact ⟨n, d * (d_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
 -- See also proof of Theorem 13.1 in Rosen
+lemma exists_nat_rank' :
+    ∃ (r : ℕ), 0 < r ∧
+      ∀ (a : F), deg_tau_valuation_lift v A ϕ a = v a ^ (r * d_v Fq v) := by
+  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank Fq ϕ
+  have hd1 : d = 1 := sorry -- Goss, Proposition 4.5.3.
+  use n.toNat, by simp [hn0]
+  simp only [hd1, zpow_one] at hndA
+  simp only [hndA, ← zpow_natCast, Nat.cast_mul, Int.ofNat_toNat]
+  rw [max_eq_left_of_lt hn0]
+  exact fun a ↦ rfl
+
+-- Goss, Proposition 4.5.3/ Theorem 13.1 in Rosen (textbook formulation)
+-- TODO: think whether we should just use the version above everywhere.
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
       ∀ (a : A), deg_tau_valuation A ϕ a = v (algebraMap A F a) ^ (r * d_v Fq v) := by
-  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank Fq ϕ
-  have hd1 : d = 1 := sorry -- Goss, Proposition 4.5.3.
-  use n, Nat.zero_lt_of_ne_zero hn0
-  simp only [hd1, pow_one] at hndA
-  simp [hndA, ← zpow_natCast]
+  obtain ⟨r, hr, h⟩ := exists_nat_rank' Fq ϕ
+  refine ⟨r, hr, ?_⟩
+  intro a
+  rw [← h, deg_tau_valuation_lift_apply_algebraMap]
 
 /-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
   in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a)`, where `addv` denotes the additive

@@ -51,7 +51,7 @@ noncomputable def IsRankOneDiscrete.absoluteValue : AbsoluteValue K ℝ :=
         _ ≤ v.norm x + v.norm y :=
           max_le_add_of_nonneg (by simp [v.norm_def]) (by simp [v.norm_def]) }
 
-lemma IsEquiv_iff_norm_isEquiv :
+lemma isEquiv_iff_norm_isEquiv :
     v.IsEquiv w ↔ (hv.absoluteValue he).IsEquiv (hw.absoluteValue he) := by
   letI : v.RankOne := hv.rankOne he
   letI : w.RankOne := hw.rankOne he
@@ -59,7 +59,7 @@ lemma IsEquiv_iff_norm_isEquiv :
     v.norm_def, NNReal.coe_le_coe, w.norm_def, StrictMono.le_iff_le (RankOne.strictMono v),
     StrictMono.le_iff_le (RankOne.strictMono w)]
 
-lemma IsEquiv_iff :
+lemma isEquiv_iff :
     v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v r ^ d = w r ^ n := by
   letI : v.RankOne := hv.rankOne one_lt_two
   letI : w.RankOne := hw.rankOne one_lt_two
@@ -76,7 +76,7 @@ lemma IsEquiv_iff :
       simp [ha1']
     have h0 : ((Multiplicative.toAdd (unzero ha0') : ℤ) : ℝ) ≠ 0 := by
       simp [ne_eq, Int.cast_eq_zero, h0']
-    rw [v.IsEquiv_iff_norm_isEquiv one_lt_two, AbsoluteValue.isEquiv_iff_exists_rpow_eq] at h
+    rw [v.isEquiv_iff_norm_isEquiv one_lt_two, AbsoluteValue.isEquiv_iff_exists_rpow_eq] at h
     /- Since the absolute values associated to `v` and `w` are equivalent, there exists `c : ℝ`
       such that `0 < c` and `|x|_v ^ c = |x|_w` for all `x : K`. -/
     obtain ⟨c, hc_pos, h_eq⟩ := h
