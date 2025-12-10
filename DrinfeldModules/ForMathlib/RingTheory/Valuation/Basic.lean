@@ -21,6 +21,13 @@ lemma FiniteField.valuation_algebraMap_eq_one {Fq A Γ₀ : Type*} [Field Fq] [F
     simp [← map_pow, FiniteField.pow_card_sub_one_eq_one a ha]
   grind [pow_eq_one_iff, → IsPrimePow.two_le, FiniteField.isPrimePow_card]
 
+lemma FiniteField.valuation_algebraMap_le_one {Fq A Γ₀ : Type*} [Field Fq] [Fintype Fq]
+    [Ring A] [Algebra Fq A] [LinearOrderedCommMonoidWithZero Γ₀] (v : Valuation A Γ₀) (a : Fq) :
+    v (algebraMap Fq A a) ≤ 1 := by
+  by_cases h0 : a = 0
+  · simp [h0]
+  · exact le_of_eq (FiniteField.valuation_algebraMap_eq_one v a h0)
+
 instance [Algebra Fq F] (v : Valuation F Γ) [Fintype Fq] :
     IsTrivialOnConstants Fq v where
   trivial a ha := FiniteField.valuation_algebraMap_eq_one v a ha

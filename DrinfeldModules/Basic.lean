@@ -1,12 +1,7 @@
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
-import Mathlib.Analysis.AbsoluteValue.Equivalence
-import Mathlib.Topology.Algebra.Valued.NormedValued
 import Mathlib.RingTheory.Valuation.Extension
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
@@ -54,28 +49,61 @@ instance : SMulCommClass (Multiplicative ℕ) Fq R where
 
 end RingFrobData
 
+section FiniteDimensional
+
+variable {Fq F : Type u} [Field Fq] [Fintype Fq] [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
+
+instance : SMul Fq ↥v.valuationSubring where
+  smul r x := ⟨r • ↑x,
+    by simp [Algebra.smul_def, mul_le_one' (FiniteField.valuation_algebraMap_le_one v r) x.2]⟩
+
+@[simp]
+lemma coe_smul (r : Fq) (x : ↥v.valuationSubring) :
+  ((r • x : ↥v.valuationSubring) : F) = r • (x : F) := rfl
+
+instance : Algebra Fq ↥v.valuationSubring where
+  smul r x   := r • x
+  algebraMap := RingHom.codRestrict (algebraMap Fq F) _ (FiniteField.valuation_algebraMap_le_one v)
+  commutes' r x := by rw [mul_comm]
+  smul_def' r x := by ext; simp [Algebra.smul_def]
+
+instance : IsScalarTower Fq (↥v.valuationSubring) F where
+  smul_assoc r a x := by
+    simp only [Algebra.smul_def, ValuationSubring.algebraMap_apply, MulMemClass.coe_mul, mul_assoc]
+    rfl
+
+variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+    [IsScalarTower Fq (RatFunc Fq) F]
+
+instance : FiniteDimensional Fq (IsLocalRing.ResidueField ↥v.valuationSubring) := inferInstance
+
+end FiniteDimensional
+
 section DrinfeldModule
 
 open SkewPolynomial
 
 variable {R : Type u} (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type u) [Field Fq] {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
-  -- [Algebra Fq R]
-  --[Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)]
-  --[Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F]
-  --[FunctionField Fq F]
+  (Fq : Type u) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
+  {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
 
 -- TODO: maybe `IsCoeffRing` should extend `FaithfulSMul`.
+
+/-- Let `R` be a commutative ring of characteristic `p`, and let `A` be a coefficient ring for
+  a valuation `v` on an `Fq`-algebra `F`, and let `γ : A →+* R` be a ring homomorphism.
+  A Drinfeld `A`-module over `R` is an `Fq`-algebra morphism from `A` to `SkewPolynomial R` such
+  that for all `a : A` `(ϕ a).coeff 0 = γ a`, and which is different from the map `C.comp γ`. -/
 @[ext]
-structure DrinfeldModule {A : Type u} [CommRing A] [Algebra A F] [FaithfulSMul A F]
-    [IsCoeffRing Fq v A] (γ : A →+* R) extends A →+* (SkewPolynomial R) where
+structure DrinfeldModule {A : Type u} [CommRing A] [Algebra Fq A] [Algebra A F]
+    [IsScalarTower Fq A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] (γ : A →+* R) extends
+    A →ₐ[Fq] (SkewPolynomial R) where
   coeff_zero' : (coeff · 0).comp toFun = γ
   nontrivial : toFun ≠ C.comp γ
 
 namespace DrinfeldModule
 
-variable {A : Type u} [CommRing A] [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A]
-  {γ : A →+* R} (ϕ : DrinfeldModule p k Fq v γ)
+variable {A : Type u} [CommRing A] [Algebra Fq A] [Algebra A F] [IsScalarTower Fq A F]
+  [FaithfulSMul A F] [IsCoeffRing Fq v A] {γ : A →+* R} (ϕ : DrinfeldModule p k Fq v γ)
 
 variable {Fq p k v}
 
@@ -88,26 +116,29 @@ theorem coeff_zero (a : A) : (ϕ a).coeff 0 = γ a := funext_iff.mp ϕ.coeff_zer
 
 --initialize_simps_projections DrinfeldModule (toFun → apply)
 
-attribute [coe] DrinfeldModule.toRingHom
+attribute [coe] DrinfeldModule.toAlgHom
 
-instance : CoeOut (DrinfeldModule p k Fq v γ) (A →+* SkewPolynomial R) :=
-  ⟨DrinfeldModule.toRingHom⟩
+instance : CoeOut (DrinfeldModule p k Fq v γ) (A →ₐ[Fq] SkewPolynomial R) :=
+  ⟨DrinfeldModule.toAlgHom⟩
 
 lemma toFun_apply (a : A) : ϕ.toFun a = ϕ a := rfl
 
 lemma toRingHom_apply (a : A) : ϕ.toRingHom a = ϕ a := rfl
 
-instance : RingHomClass (DrinfeldModule p k Fq v γ) A (SkewPolynomial R) where
+lemma toAlgHom_apply (a : A) : ϕ.toAlgHom a = ϕ a := rfl
+
+instance : AlgHomClass (DrinfeldModule p k Fq v γ) Fq A (SkewPolynomial R) where
   map_zero := by simp [← toFun_apply]
   map_one  := by simp [← toFun_apply]
   map_mul  := by simp [← toFun_apply]
   map_add  := by simp [← toFun_apply]
+  commutes := by simp [← toFun_apply]
 
 -- TODO : optimize
 open RingHom in
 lemma injective [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R]
-    [v.IsRankOneDiscrete] [Algebra.IsSeparable (K_aux Fq v) F] [Fintype Fq]
-    [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
+    [v.IsRankOneDiscrete] [Algebra.IsSeparable (K_aux Fq v) F] [Algebra (RatFunc Fq) F]
+    [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
     Injective ϕ := by
   by_contra!
   have h : IsField (A ⧸ (ker ϕ.toRingHom)) := by
@@ -116,8 +147,8 @@ lemma injective [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] 
     apply Ideal.IsPrime.isMaximal
     · exact RingHom.ker_isPrime ..
     · simpa [← RingHom.injective_iff_ker_eq_bot ..] using this
-  replace h : IsField (ϕ.range) := by
-    apply MulEquiv.isField h (RingHom.quotientKerEquivRange ϕ.toRingHom).symm
+  replace h : IsField (ϕ.range) :=
+    MulEquiv.isField h (RingHom.quotientKerEquivRange ϕ.toRingHom).toMulEquiv.symm
   replace h (a : A) (h0 : (⟨ϕ a, ϕ.mem_range_self _⟩  : ϕ.range) ≠ 0) :
     IsUnit (⟨ϕ a, ϕ.mem_range_self _⟩  : ϕ.range) := by
     rw [isUnit_iff_exists]
@@ -128,9 +159,9 @@ lemma injective [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] 
   simp [SkewPolynomial.isUnit_iff] at h
   obtain ⟨x, hx⟩ := by simpa [funext_iff] using DrinfeldModule.nontrivial ϕ
   by_cases h0 : ϕ x = 0
-  · simp [toRingHom_apply, h0, ← ϕ.coeff_zero] at hx
+  · simp [toAlgHom_apply, h0, ← ϕ.coeff_zero] at hx
   · obtain ⟨r, hr, heq⟩ := h x h0
-    rw [toRingHom_apply, ← heq] at hx
+    rw [toAlgHom_apply, ← heq] at hx
     rw [SkewPolynomial.ext_iff] at heq
     replace heq := by simpa using heq 0
     aesop
@@ -193,8 +224,8 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
       rw [SkewPolynomial.eq_C_of_natDegree_eq_zero hle, coeff_zero, comp_apply]
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
-variable [Fintype Fq] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-  [IsScalarTower Fq (RatFunc Fq) F] [v.IsRankOneDiscrete] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+  [v.IsRankOneDiscrete] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
 theorem nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.deg_tau_valuation'.supp.primeCompl := by
@@ -249,47 +280,37 @@ lemma deg_tau_valuation_equiv_vA :
   grind only
 
 end Valuation
-
-#exit
-
 section Rank
 
-variable {A v} [Nontrivial A] [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R]
+variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+    [IsScalarTower Fq (RatFunc Fq) F]
 
-instance : Algebra Fq ↥v.valuationSubring := sorry
+variable (v Fq) in
+/-- `deg_v` is the degree of the place `v` over `Fq`, that is, the rank of the residue field
+  of `v.valuationSubring` as an `Fq`-vector space. -/
+def deg_v : ℕ := Valuation.degree Fq v.valuationSubring
 
-instance : IsScalarTower Fq (↥v.valuationSubring) F := sorry
+lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
 
-instance : FiniteDimensional Fq (IsLocalRing.ResidueField ↥v.valuationSubring) := sorry --inferInstance
-
-variable (v Fq)
-
--- TODO: this is in PrimeDegreeFinite file
-def d_v : ℕ := Valuation.degree Fq v.valuationSubring
-
-variable {v}
-
-lemma d_v_pos : 0 < d_v Fq v := Module.finrank_pos
-
--- TODO: define I-torsion
+variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
+  [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
-lemma exists_nonzero_rank :
+lemma exists_nonzero_rank  :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
-      ∀ (a : F), (deg_tau_valuation v A ϕ a) ^ d = v a ^ (n * (d_v Fq v)) := by
-  have : (0 : ℤ) < d_v Fq v := Int.natCast_pos.mpr (d_v_pos Fq)
+      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (deg_v Fq v)) := by
+  have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
   obtain ⟨n, d, hn, hd, h⟩ :=
-    Valuation.isEquiv_iff.mp (deg_tau_valuation_equiv_vA v A ϕ)
-  exact ⟨n, d * (d_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
-
-local instance : IsDomain A := by sorry
+    Valuation.isEquiv_iff.mp (deg_tau_valuation_equiv_vA ϕ)
+  exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
 -- See also proof of Theorem 13.1 in Rosen
 lemma exists_nat_rank' :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : F), deg_tau_valuation v A ϕ a = v a ^ (r * d_v Fq v) := by
-  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank Fq ϕ
+      ∀ (a : F), deg_tau_valuation ϕ a = v a ^ (r * deg_v Fq v) := by
+  have : IsDomain A := sorry
+  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank ϕ
   have hd1 : d = 1 := by -- Goss, Proposition 4.5.3.
     let h := IsCoeffRing.classNumber Fq v A
     sorry
@@ -303,99 +324,25 @@ lemma exists_nat_rank' :
 -- TODO: think whether we should just use the version above everywhere.
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : A), deg_tau_valuation A ϕ a = v (algebraMap A F a) ^ (r * d_v Fq v) := by
-  obtain ⟨r, hr, h⟩ := exists_nat_rank' Fq ϕ
-  refine ⟨r, hr, ?_⟩
-  intro a
-  rw [← h, deg_tau_valuation_apply_algebraMap]
+      ∀ (a : A), deg_tau_valuation' ϕ a = v (algebraMap A F a) ^ (r * deg_v Fq v) := by
+  obtain ⟨r, hr, h⟩ := exists_nat_rank' ϕ
+  exact ⟨r, hr, fun _ ↦ by rw [← h, deg_tau_valuation_apply_algebraMap]⟩
 
 /-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
   in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a)`, where `addv` denotes the additive
   valuation associated to `v`. -/
-def rank : ℕ := (exists_nat_rank Fq ϕ).choose
+def rank : ℕ := (exists_nat_rank ϕ).choose
 
-lemma rank_pos : 0 < rank Fq ϕ := (exists_nat_rank Fq ϕ).choose_spec.1
+lemma rank_pos : 0 < rank ϕ := (exists_nat_rank ϕ).choose_spec.1
 
 lemma deg_tau_valuation_eq_valuation_pow_rank :
-    ∀ (a : A), deg_tau_valuation A ϕ a = v (algebraMap A F a) ^ (rank Fq ϕ * d_v Fq v) :=
-  (exists_nat_rank Fq ϕ).choose_spec.2
+    ∀ (a : A), deg_tau_valuation' ϕ a = v (algebraMap A F a) ^ (rank ϕ * deg_v Fq v) :=
+  (exists_nat_rank ϕ).choose_spec.2
 
 end Rank
 
-section Morphism
-
-variable (ϕ₁ ϕ₂ : DrinfeldModule p k Fq v γ)
-
-variable {Fq} in
-/-- A morphism between two Drinfeld modules `ϕ₁` and `ϕ₂` is a skew polynomial `P` such that
-  `∀ a : A, P * ϕ₁ a = ϕ₂ a * P.`
-  Goss, Definition 4.4.3. -/
-@[ext]
-structure Morphism where
-  poly : SkewPolynomial R
-  comm : ∀ a : A, poly * ϕ₁ a = ϕ₂ a * poly
-
-instance : Zero (Morphism ϕ₁ ϕ₂) :=
-  ⟨{poly := 0
-    comm := fun _ ↦ by simp}⟩
-
-omit [v.IsRankOneDiscrete] in
-lemma Morphism.poly_zero : (0 : Morphism ϕ₁ ϕ₂).poly = 0 := rfl
-
-omit [v.IsRankOneDiscrete] in
-lemma Morphism.eq_zero_iff {P : Morphism ϕ₁ ϕ₂} : P = 0 ↔ P.poly = 0 := by
-  rw [Morphism.ext_iff, Morphism.poly_zero]
-
-omit [v.IsRankOneDiscrete] in
-lemma Morphism.ne_zero_iff {P : Morphism ϕ₁ ϕ₂} : P ≠ 0 ↔ P.poly ≠ 0 := by
-  rw [ne_eq, Morphism.ext_iff, Morphism.poly_zero]
-
--- I am not sure of whether this structure will be usefule
-/-- A nonzero morphism of Drinfeld modules is called an isogeny. -/
-structure Isogeny extends Morphism ϕ₁ ϕ₂ where
-  nonzero : poly ≠ 0
-
-example {α : Type u} [AddMonoid α] (a b : α) :
-    Multiplicative.ofAdd (a) = Multiplicative.ofAdd b ↔ a = b :=
-  by simp only [EmbeddingLike.apply_eq_iff_eq]
-
-variable [Algebra.IsSeparable (RatFunc Fq) F] [Nontrivial R] [Nontrivial A]
-  [DecidableEq (SkewPolynomial R)]
-  [Algebra.IsSeparable (K_aux Fq v) F] -- X : I needed to add this.
-
--- Goss, Remarks. 4.5.5 - 3
-lemma rank_eq_of_nonzero_morphism [NoZeroDivisors R] {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
-    ϕ₁.rank Fq = ϕ₂.rank Fq := by
-  have h₁ := deg_tau_valuation_eq_valuation_pow_rank Fq ϕ₁
-  have h₂ := deg_tau_valuation_eq_valuation_pow_rank Fq ϕ₂
-  have heq : ∀ a : A, deg_tau_valuation A ϕ₁ a = deg_tau_valuation A ϕ₂ a := by
-    intro a
-    have h : (P.poly * ϕ₁ a).degree = (ϕ₂ a * P.poly).degree := by
-      rw [P.comm a]
-    rw [SkewPolynomial.degree_mul, SkewPolynomial.degree_mul, add_comm] at h
-    have : IsRightCancelAdd ℕ := inferInstance
-    rw [WithBot.add_right_inj (by simp [(Morphism.ne_zero_iff _ _ _).mp hP])] at h
-    simp only [deg_tau_valuation, coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
-    split_ifs with h1 h2 h2
-    · rfl
-    · rw [h1, degree_zero, eq_comm, degree_eq_bot] at h
-      exact absurd h h2
-    · rw [h2, degree_zero, degree_eq_bot] at h
-      exact absurd h h1
-    · rw [natDegree_eq_of_degree_eq h]
-  obtain ⟨a, ha⟩ := IsCoeffRing.exists_pole Fq v A
-  -- aesop proves ha0, but it is slow
-  have ha0 : 0 < v (algebraMap A F a) := gt_trans ha zero_lt_one
-  specialize h₂ a
-  have h0 : d_v Fq v ≠ 0 := ne_of_gt (d_v_pos Fq)
-  rw [← heq, h₁, ← WithZero.coe_unzero (ne_of_gt ha0), coe_unzero,
-    pow_right_inj₀ ha0 (ne_of_gt ha)] at h₂
-  simpa [mul_eq_mul_right_iff, h0] using h₂
-
-end Morphism
+-- TODO: define I-torsion
 
 end DrinfeldModule
 
 end DrinfeldModule
-
---#lint
