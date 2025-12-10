@@ -690,9 +690,6 @@ lemma NoZeroDivisors.degree_mul (h : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
     · simp only [hq0, degree_zero, mul_zero, WithBot.add_bot]
     · refine degree_mul' <| mul_ne_zero (mt leadingCoeff_eq_zero.1 hp0) h
 
--- Xavier : I think I agree with this in general but for SKP maybe just
--- use`(hφ : Function.Injective (φ : R → R))`?
--- X : We could also add a more general case with `φ (leadingCoeff q) ≠ 0`.
 -- TODO: move. Can we avoid it?
 class _root_.NoZeroSMulDivisors' (M R : Type*) [Zero R] [SMul M R] : Prop where
   /-- If scalar multiplication yields zero, the vector was zero. -/
@@ -730,8 +727,7 @@ lemma degree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
 --   map_pow (@degreeMonoidHom R _ _ _) _ _
 
 @[simp]
-theorem NoZeroDivisors.leadingCoeff_mul
-    (h : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
+theorem NoZeroDivisors.leadingCoeff_mul (h : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
     leadingCoeff (p * q) = leadingCoeff p * φ^[natDegree p] (leadingCoeff q) := by
   by_cases hp : p = 0
   · simp only [hp, zero_mul, leadingCoeff_zero]
@@ -753,6 +749,14 @@ theorem leadingCoeff_mul {R : Type*} [Semiring R] [NoZeroDivisors R]
       apply mul_ne_zero (mt leadingCoeff_eq_zero.1 hp)
       simp only [φ_iterate_apply, ne_eq]
       exact fun hq' ↦ mt leadingCoeff_eq_zero.1 hq (NoZeroSMulDivisors'.eq_zero_of_smul_eq_zero hq')
+
+instance [NoZeroSMulDivisors' (Multiplicative ℕ) R] : NoZeroDivisors (SkewPolynomial R) where
+  eq_zero_or_eq_zero_of_mul_eq_zero {p} {q} hpq := by
+    simp_all only [← leadingCoeff_eq_zero, leadingCoeff_mul, mul_eq_zero,
+      φ_iterate_apply]
+    rcases hpq with hp | hq
+    · exact Or.inl hp
+    · exact Or.inr (NoZeroSMulDivisors'.eq_zero_of_smul_eq_zero hq)
 
 -- /-- `Polynomial.leadingCoeff` bundled as a `MonoidHom` when `R` has `NoZeroDivisors`, and thus
 --   `leadingCoeff` is multiplicative -/
@@ -796,8 +800,11 @@ end CommSemiring
 
 section Ring
 
-variable [Ring R]
-variable [MulSemiringAction (Multiplicative ℕ) R]
+variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R]
+
+instance [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R] :
+    IsDomain (SkewPolynomial R) :=
+  NoZeroDivisors.to_isDomain _
 
 @[simp]
 theorem leadingCoeff_X_pow_sub_C {n : ℕ} (hn : 0 < n) {r : R} :

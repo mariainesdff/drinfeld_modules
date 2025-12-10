@@ -614,4 +614,44 @@ lemma finite_classGroup [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomai
     Finite (ClassGroup A) :=
   Finite.of_equiv _ (RingEquiv.classGroupEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
 
+-- TODO: add namespaces in this file
+
+def IsCoeffRing.classNumber [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomain A]
+    [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] : ℕ :=
+  Nat.card (ClassGroup A)
+
+-- I am surprised we do not have this.
+def IsCoeffRing.isDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F]
+  [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDomain A := sorry
+
 end ClassGroup
+
+section IsFractionRing
+
+variable [Fintype Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+    [IsScalarTower Fq (RatFunc Fq) F] [v.IsRankOneDiscrete] {A : Type u} [CommRing A] [Algebra A F]
+    [FaithfulSMul A F] [IsCoeffRing Fq v A]
+
+variable {Fq v} in
+instance inst_isFractionRing  : IsFractionRing (coeffRing Fq v) F :=
+  letI : FiniteDimensional (↥(K_aux Fq v)) F := by exact
+    instFiniteDimensionalSubtypeMemIntermediateFieldK_aux Fq v
+  IsIntegralClosure.isFractionRing_of_finite_extension
+    (R_aux Fq v) (K_aux Fq v) F (coeffRing Fq v)
+
+
+def IsCoeffRing.isFractionRing : IsFractionRing A F := by
+  rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
+  convert inst_isFractionRing
+  congr 1
+  simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, Subalgebra.toSubsemiring_subtype,
+    RingHomCompTriple.comp_eq]
+  ext x
+  obtain ⟨y, hy⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
+  rw [show x = isCoeffRingEquivCoeffRing Fq v A y by rw [hy]]
+  simp only [RingHom.coe_comp, RingHom.coe_coe, comp_apply, RingEquiv.symm_apply_apply,
+    Subalgebra.coe_val]
+  rw [isCoeffRingEquivCoeffRing_apply]
+  all_goals aesop
+
+end IsFractionRing

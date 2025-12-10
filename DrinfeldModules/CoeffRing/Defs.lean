@@ -34,6 +34,7 @@ def coeffRing [Algebra Fq F] : Subalgebra Fq F where
     · exact le_of_eq (IsTrivialOnConstants.trivial _ hx)
 
 -- Q : Is this the right universal property?
+-- Q : Why not extend `FaithfulSMul A F`?
 class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     [Algebra Fq F] : Prop where
   /- Regularity condition. -/
