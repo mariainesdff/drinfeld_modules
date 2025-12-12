@@ -379,15 +379,6 @@ theorem sum_eq_of_subset {S : Type*} [AddCommMonoid S] {p : SkewPolynomial R} (f
   simp only [mem_support_iff, ne_eq, not_not] at hx
   simp [hx, hf]
 
--- See mul_def
-/- /-- Expressing the product of two polynomials as a double sum. -/
-theorem mul_eq_sum_sum [MulSemiringAction (Multiplicative ℕ) R] :
-    p * q = ∑ i ∈ p.support, q.sum fun j a => (monomial (i + j)) (p.coeff i * a) := by
-  simp? [mul_def, sum_def]
-  sorry/- apply toFinsupp_injective
-  simp_rw [sum, coeff, toFinsupp_sum, support, toFinsupp_mul, toFinsupp_monomial,
-    AddMonoidAlgebra.mul_def, Finsupp.sum] -/ -/
-
 @[simp]
 theorem sum_zero_index {S : Type*} [AddCommMonoid S] (f : ℕ → R → S) :
     (0 : SkewPolynomial R).sum f = 0 := by
@@ -402,12 +393,8 @@ theorem sum_X_index {S : Type*} [AddCommMonoid S] {f : ℕ → R → S} (hf : f 
 theorem sum_add_index {S : Type*} [AddCommMonoid S] (p q : SkewPolynomial R) (f : ℕ → R → S)
     (hf : ∀ i, f i 0 = 0) (h_add : ∀ a b₁ b₂, f a (b₁ + b₂) = f a b₁ + f a b₂) :
     (p + q).sum f = p.sum f + q.sum f := by
-  simp only [sum_def', SkewMonoidAlgebra.sum_def]
-  --rw [show p + q = ⟨p.toFinsupp + q.toFinsupp⟩ from SkewMonoidAlgebra.add_def p q]
-  --exact Finsupp.sum_add_index (fun i _ ↦ hf i) (fun a _ b₁ b₂ ↦ h_add a b₁ b₂)
-  sorry
-  /- rw [show p + q = ⟨p.toFinsupp + q.toFinsupp⟩ from add_def p q]
-  exact Finsupp.sum_add_index (fun i _ ↦ hf i) (fun a _ b₁ b₂ ↦ h_add a b₁ b₂) -/
+  simp only [sum_def']
+  exact SkewMonoidAlgebra.sum_add_index (fun n _ ↦ hf (toAdd n)) (fun n _ ↦ h_add (toAdd n))
 
 theorem sum_add' {S : Type*} [AddCommMonoid S] (p : SkewPolynomial R) (f g : ℕ → R → S) :
     p.sum (f + g) = p.sum f + p.sum g := by simp [sum_def, Finset.sum_add_distrib]
