@@ -1,6 +1,6 @@
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.RingTheory.Valuation.Extension
 
@@ -280,6 +280,21 @@ lemma deg_tau_valuation_equiv_vA :
   grind only
 
 end Valuation
+
+section Torsion
+
+instance : Module A (AlgebraicClosure F) := by sorry
+
+-- We need evaluation of `SkewPolynomial`s.
+def torsion (I : Ideal A) : AddSubgroup (AlgebraicClosure F) where
+  carrier   := sorry
+  add_mem'  := sorry
+  zero_mem' := sorry
+  neg_mem'  := sorry
+
+
+end Torsion
+
 section Rank
 
 variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
@@ -341,8 +356,8 @@ lemma deg_tau_valuation_eq_valuation_pow_rank :
 
 end Rank
 
--- TODO: define I-torsion
-
 end DrinfeldModule
 
 end DrinfeldModule
+
+#min_imports
