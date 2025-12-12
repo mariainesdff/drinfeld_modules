@@ -155,7 +155,9 @@ end SkewPolynomial
 
 section Constant
 
+-- MI: I think we should refactor C. It still exists as an AddHom without the following instance.
 variable [MulSemiringAction (Multiplicative ℕ) R]
+
 
 /-- `C a` is the constant SkewPolynomial `a`. `C` is provided as a ring homomorphism. -/
 def C : R →+* SkewPolynomial R := SkewMonoidAlgebra.singleOneRingHom
@@ -342,8 +344,9 @@ lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
     rw [pow_succ', hn, X, monomial_mul_monomial]
     simp only [add_comm, Function.iterate_one, MulSemiringAction.toRingHom_apply, smul_one, mul_one]
 
-lemma monomial_eq_smul_X {n} [MulSemiringAction (Multiplicative ℕ) R] :
-    monomial n (a : R) = a • X^n :=
+lemma smul_X_eq_monomial {n} [MulSemiringAction (Multiplicative ℕ) R] :
+    a • X^n = monomial n (a : R) := by
+  rw [eq_comm]
   calc monomial n a = monomial n (a * 1) := by simp only [mul_one]
     _ = monomial n (a • 1) := by simp_all only [mul_one, smul_eq_mul]
     _ = a • monomial n 1 := (SkewMonoidAlgebra.smul_single _ _ _).symm
