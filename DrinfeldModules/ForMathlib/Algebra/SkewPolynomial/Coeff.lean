@@ -69,7 +69,50 @@ theorem coeff_sum [Semiring S] (n : ℕ) (f : ℕ → R → SkewPolynomial S) :
     coeff (p.sum f) n = p.sum fun a b => coeff (f a b) n :=
   SkewMonoidAlgebra.coeff_sum ..
 
+@[simp]
+theorem sum_monomial_eq (p : SkewPolynomial R) : (p.sum fun n a => monomial n a) = p := by
+  ext n
+  simp [sum_def, coeff_monomial, eq_comm (a := p.coeff n)]
+
 variable [MulSemiringAction (Multiplicative ℕ) R]
+
+theorem sum_C_mul_X_pow_eq (p : SkewPolynomial R) :
+    (p.sum fun n a => C a * X ^ n) = p := by
+  simp_rw [C_mul_X_pow_eq_monomial, sum_monomial_eq]
+
+@[elab_as_elim]
+protected theorem induction_on {motive : SkewPolynomial R → Prop} (p : SkewPolynomial R)
+    (C : ∀ a, motive (C a)) (add : ∀ p q, motive p → motive q → motive (p + q))
+    (monomial : ∀ (n : ℕ) (a : R),
+      motive (SkewPolynomial.C a * X ^ n) → motive (SkewPolynomial.C a * X ^ (n + 1))) :
+    motive p := by
+  have A : ∀ {n : ℕ} {a}, motive (SkewPolynomial.C a * X ^ n) := by
+    intro n a
+    induction n with
+    | zero => rw [pow_zero, mul_one]; exact C a
+    | succ n ih => exact monomial _ _ ih
+  have B : ∀ s : Finset ℕ, motive (s.sum fun n : ℕ => SkewPolynomial.C (p.coeff n) * X ^ n) := by
+    apply Finset.induction
+    · convert C 0
+      exact C_0.symm
+    · intro n s ns ih
+      rw [Finset.sum_insert ns]
+      exact add _ _ A ih
+  rw [← sum_C_mul_X_pow_eq p, SkewPolynomial.sum_def]
+  exact B (support p)
+
+/-- To prove something about skew polynomials,
+it suffices to show the condition is closed under taking sums,
+and it holds for monomials.
+-/
+@[elab_as_elim]
+protected theorem induction_on'
+    {motive : SkewPolynomial R → Prop} (p : SkewPolynomial R)
+    (add : ∀ p q, motive p → motive q → motive (p + q))
+    (monomial : ∀ (n : ℕ) (a : R), motive (monomial n a)) : motive p :=
+  SkewPolynomial.induction_on p (monomial 0) add fun n a _h =>
+    by rw [C_mul_X_pow_eq_monomial]; exact monomial _ _
+
 
 -- open scoped Pointwise in
 -- theorem card_support_mul_le : #(p * q).support ≤ #p.support * #q.support := by
@@ -86,7 +129,7 @@ def lsum {R A M : Type*} [Semiring R] [Semiring A] [AddCommMonoid M] [Module R A
   toFun p := p.sum (f · ·)
   map_add' p q := SkewMonoidAlgebra.sum_add_index (f := p) (g := q) (by simp) (by simp)
   map_smul' c p := by
-    simp [SkewMonoidAlgebra.sum]
+    simp [sum_def', SkewMonoidAlgebra.sum]
     rw [SkewMonoidAlgebra.toFinsupp_smul]
     simp [Finsupp.smul_sum]
 
@@ -97,7 +140,6 @@ lemma coeff_list_sum (l : List (SkewPolynomial R)) (n : ℕ) :
 lemma coeff_list_sum_map {ι : Type*} (l : List ι) (f : ι → SkewPolynomial R) (n : ℕ) :
     (l.map f).sum.coeff n = (l.map (fun a => (f a).coeff n)).sum := by
   simp_rw [coeff_list_sum, List.map_map, Function.comp_def, lcoeff_apply]
-
 
 
 -- TODO: move to some Finset file
