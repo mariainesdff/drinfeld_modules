@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2025 Xavier Généreux. All rights reserved.
+Copyright (c) 2025 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Xavier Généreux, María Inés de Frutos Fernández
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.Algebra.Algebra.Defs
 import Mathlib.Algebra.SkewMonoidAlgebra.Basic
@@ -114,6 +114,7 @@ theorem sum_def {S : Type*} [AddCommMonoid S] (p : SkewPolynomial R) (f : ℕ �
   simp only [sum_def', SkewMonoidAlgebra.sum_def, Finsupp.sum, toFinsupp_apply]
   congr
   rw [eq_comm]
+  --see support_to_SkewMonoidAlgebra below
   ext n
   simp only [mem_support_iff, ne_eq, Finsupp.mem_support_iff, toFinsupp_apply, coeff]
   rfl
@@ -123,14 +124,12 @@ theorem sum_def {S : Type*} [AddCommMonoid S] (p : SkewPolynomial R) (f : ℕ �
 theorem mul_def {f g : SkewPolynomial R} [MulSemiringAction (Multiplicative ℕ) R] : f * g =
     f.sum fun (a₁ : ℕ) b₁ => g.sum fun (a₂ : ℕ) b₂ => monomial (a₁ + a₂) (b₁ * (φ^[a₁] b₂)) := by
   simp_rw [φ_iterate_apply]
-  simp only [sum_def']
   rfl
 
 @[simp]
 theorem sum_monomial_index {N} [AddCommMonoid N] {n : ℕ} {b : R} {h : ℕ → R → N}
-    (h_zero : h n 0 = 0) : (monomial n b).sum h = h n b := by
-  rw [sum_def']
-  exact SkewMonoidAlgebra.sum_single_index h_zero
+    (h_zero : h n 0 = 0) : (monomial n b).sum h = h n b :=
+  SkewMonoidAlgebra.sum_single_index h_zero
 
 /- Note: the proof "rw [sum_sum_index] <;> aesop" complains about termination.-/
 theorem sum_sum_index {R' P : Type*} [AddCommMonoid P] [Semiring R']
@@ -155,30 +154,37 @@ end SkewPolynomial
 
 section Constant
 
--- MI: I think we should refactor C. It still exists as an AddHom without the following instance.
-variable [MulSemiringAction (Multiplicative ℕ) R]
-
-
 /-- `C a` is the constant SkewPolynomial `a`. `C` is provided as a ring homomorphism. -/
-def C : R →+* SkewPolynomial R := SkewMonoidAlgebra.singleOneRingHom
+def C : R →+ SkewPolynomial R := SkewMonoidAlgebra.singleAddHom 1
 
 @[simp] lemma monomial_zero_left (a : R) : monomial 0 a = C a := rfl
 
 lemma C_0 : C (0 : R) = 0 := single_zero _
 
-lemma C_1 : C (1 : R) = 1 := rfl
-
-lemma C_mul : C (a * b) = C a * C b := C.map_mul a b
-
 lemma C_add : C (a + b) = C a + C b := C.map_add a b
-
-lemma C_pow : C (a ^ n) = C a ^ n := C.map_pow a n
-
-lemma C_eq_natCast (n : ℕ) : C (n : R) = (n : SkewPolynomial R) := map_natCast C n
 
 @[simp]
 lemma sum_C_index {a} {β} [AddCommMonoid β] {f : ℕ → R → β} (h : f 0 0 = 0) :
   (C a).sum f = f 0 a := sum_single_index h
+
+section RingHom
+
+variable [MulSemiringAction (Multiplicative ℕ) R]
+
+/-- `C a` is the constant SkewPolynomial `a`. `C` is provided as a ring homomorphism. -/
+def CRingHom : R →+* SkewPolynomial R := SkewMonoidAlgebra.singleOneRingHom
+
+lemma CRingHom_eq_C : CRingHom a = C a := rfl
+
+lemma C_1 : C (1 : R) = 1 := rfl
+
+lemma C_mul : C (a * b) = C a * C b := CRingHom.map_mul a b
+
+lemma C_pow : C (a ^ n) = C a ^ n := CRingHom.map_pow a n
+
+lemma C_eq_natCast (n : ℕ) : C (n : R) = (n : SkewPolynomial R) := map_natCast CRingHom n
+
+end RingHom
 
 end Constant
 
@@ -193,7 +199,7 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
 
 lemma monomial_one_right_eq_X_pow (n : ℕ) : monomial n (1 : R) = X^n := by
   induction n with
-  | zero      => simp only [monomial_zero_left, map_one, pow_zero]
+  | zero      => simp only [monomial_zero_left, ← CRingHom_eq_C, map_one, pow_zero]
   | succ n ih =>
     rw [pow_succ', ←ih, ←monomial_one_one_eq_X, monomial_mul_monomial]
     simp only [iterate_map_one, mul_one, add_comm]
@@ -268,8 +274,6 @@ lemma coeff_X : coeff (X : SkewPolynomial R) n = if 1 = n then 1 else 0 := coeff
 lemma coeff_X_of_ne_one {n : ℕ} (hn : n ≠ 1) : coeff (X : SkewPolynomial R) n = 0 :=
 by rw [coeff_X, if_neg hn.symm]
 
-variable [MulSemiringAction (Multiplicative ℕ) R]
-
 lemma coeff_C : coeff (C a) n = ite (n = 0) a 0 := by
 convert coeff_monomial using 2; simp [eq_comm]
 
@@ -277,6 +281,15 @@ convert coeff_monomial using 2; simp [eq_comm]
 
 lemma coeff_C_ne_zero (h : n ≠ 0) : (C a).coeff n = 0 :=
 by rw [coeff_C, if_neg h]
+
+@[simp] lemma C_inj : C a = C b ↔ a = b :=
+  ⟨fun h => coeff_C_zero.symm.trans (h.symm ▸ coeff_C_zero), congr_arg C⟩
+
+@[simp] lemma C_eq_zero : C a = 0 ↔ a = 0 :=
+  calc C a = 0 ↔ C a = C 0 := by rw [C_0]
+    _ ↔ a = 0 := C_inj
+
+variable [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem Nontrivial.of_polynomial_ne (h : p ≠ q) : Nontrivial R :=
 ⟨⟨0, 1, fun h01 : 0 = 1 ↦ h <|
@@ -292,13 +305,6 @@ lemma monomial_eq_C_mul_X_pow : ∀{n}, monomial n a = C a * X ^ n
 
 theorem C_mul_X_pow_eq_monomial : ∀ {n : ℕ}, C a * X ^ n = monomial n a :=
   monomial_eq_C_mul_X_pow.symm
-
-@[simp] lemma C_inj : C a = C b ↔ a = b :=
-  ⟨fun h => coeff_C_zero.symm.trans (h.symm ▸ coeff_C_zero), congr_arg C⟩
-
-@[simp] lemma C_eq_zero : C a = 0 ↔ a = 0 :=
-  calc C a = 0 ↔ C a = C 0 := by rw [C_0]
-    _ ↔ a = 0 := C_inj
 
 end Coefficient
 
@@ -339,7 +345,7 @@ lemma support_monomial' (n) (a : R) : (monomial n a).support ⊆ singleton n := 
 lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
     X ^ n = monomial n (1:R) := by
   induction n with
-  | zero      => simp only [pow_zero, monomial_zero_left, map_one]
+  | zero      => simp only [pow_zero, monomial_zero_left, ← CRingHom_eq_C, map_one]
   | succ n hn =>
     rw [pow_succ', hn, X, monomial_mul_monomial]
     simp only [add_comm, Function.iterate_one, MulSemiringAction.toRingHom_apply, smul_one, mul_one]
@@ -445,16 +451,16 @@ lemma coeff_sub (p q : SkewPolynomial R) (n : ℕ) : coeff (p - q) n = coeff p n
 theorem monomial_sub (n : ℕ) : monomial n (a - b) = monomial n a - monomial n b := by
   rw [sub_eq_add_neg, monomial_add, monomial_neg, sub_eq_add_neg]
 
-theorem C_eq_intCast (n : ℤ) : C (n : R) = n := by simp
+theorem C_eq_intCast (n : ℤ) : C (n : R) = n := by simp [← CRingHom_eq_C]
 
 @[deprecated (since := "2024-04-17")]
 alias C_eq_int_cast := C_eq_intCast
 
 theorem C_neg : C (-a) = -C a :=
-  RingHom.map_neg C a
+  RingHom.map_neg CRingHom a
 
 theorem C_sub : C (a - b) = C a - C b :=
-  RingHom.map_sub C a b
+  RingHom.map_sub CRingHom a b
 
 end Ring
 
@@ -548,8 +554,6 @@ theorem support_update_zero (p : SkewPolynomial R) (n : ℕ) :
 theorem support_update_ne_zero (p : SkewPolynomial R) (n : ℕ) {a : R} (ha : a ≠ 0) :
     support (p.update n a) = insert n p.support := by classical rw [support_update, if_neg ha]
 
-
 end update
-
 
 end SkewPolynomial

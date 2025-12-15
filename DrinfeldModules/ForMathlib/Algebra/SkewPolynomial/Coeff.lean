@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2018 Chris Hughes. All rights reserved.
+Copyright (c) 2025 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors:
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Defs
@@ -14,7 +14,6 @@ The theorems include formulas for computing coefficients, such as
 `coeff_add`, `coeff_sum`, `coeff_mul`
 
 -/
-
 
 noncomputable section
 
@@ -211,7 +210,8 @@ lemma constantCoeff_surjective : Function.Surjective (constantCoeff (R := R)) :=
   fun x ↦ ⟨C x, by simp⟩
 
 theorem isUnit_C {x : R} : IsUnit (C x) ↔ IsUnit x :=
-  ⟨fun h => (congr_arg IsUnit coeff_C_zero).mp (h.map <| @constantCoeff R _ _), fun h => h.map C⟩
+  ⟨fun h => (congr_arg IsUnit coeff_C_zero).mp (h.map <| @constantCoeff R _ _),
+    fun h => h.map CRingHom⟩
 
 theorem coeff_mul_X_zero (p : SkewPolynomial R) : coeff (p * X) 0 = 0 := by simp
 
@@ -259,7 +259,7 @@ theorem coeff_mul_C (p : SkewPolynomial R) (n : ℕ) (a : R) :
 
 @[simp]
 theorem coeff_X_pow (k n : ℕ) : coeff (X ^ k : SkewPolynomial R) n = if n = k then 1 else 0 := by
-  simp only [one_mul, RingHom.map_one, ← coeff_C_mul_X_pow]
+  simp only [← CRingHom_eq_C, one_mul, RingHom.map_one, ← coeff_C_mul_X_pow]
 
 theorem coeff_X_pow_self (n : ℕ) : coeff (X ^ n : SkewPolynomial R) n = 1 := by simp
 

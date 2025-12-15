@@ -55,7 +55,8 @@ theorem ringHom_ext [MulSemiringAction (Multiplicative ℕ) R] {S} [Semiring S]
 
 @[ext high]
 theorem ringHom_ext' [MulSemiringAction (Multiplicative ℕ) R] {S} [Semiring S]
-    {f g : SkewPolynomial R →+* S} (h₁ : f.comp C = g.comp C) (h₂ : f X = g X) : f = g :=
+    {f g : SkewPolynomial R →+* S} (h₁ : f.comp CRingHom = g.comp CRingHom) (h₂ : f X = g X) :
+    f = g :=
   ringHom_ext (RingHom.congr_fun h₁) h₂
 
 end SkewPolynomial
