@@ -39,9 +39,10 @@ theorem eval₂_at_zero : p.eval₂ f 0 = f (coeff p 0) := by
   exact Finset.sum_eq_single _ (by simp_all) (by simp_all)
 
 @[simp]
-theorem eval₂_C_X [MulSemiringAction (Multiplicative ℕ) R] : eval₂ C X p = p :=
+theorem eval₂_C_X [MulSemiringAction (Multiplicative ℕ) R] :
+    eval₂ CRingHom X p = p :=
   SkewPolynomial.induction_on' p (fun p q hp hq => by simp [hp, hq]) fun n x => by
-    rw [eval₂_monomial, ← smul_X_eq_monomial, C_mul']
+    rw [eval₂_monomial, ← smul_X_eq_monomial, CRingHom_eq_C, C_mul']
 
 end
 
@@ -72,7 +73,7 @@ variable [Semiring S] [MulSemiringAction (Multiplicative ℕ) S] (f : R →+* S)
 @[simp]
 theorem coeff_map (n : ℕ) : coeff (p.map f) n = f (coeff p n) := by
   rw [map, eval₂_def, coeff_sum, sum_def]
-  simp_all
+  simp_all [CRingHom_eq_C]
 
 lemma coeff_map_eq_comp (p : SkewPolynomial R) (f : R →+* S) : (p.map f).coeff = f ∘ p.coeff := by
   ext n; exact coeff_map ..

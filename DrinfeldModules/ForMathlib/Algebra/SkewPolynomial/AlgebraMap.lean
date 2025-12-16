@@ -76,13 +76,13 @@ theorem C_eq_algebraMap [MulSemiringAction (Multiplicative ℕ) R]
 
 @[simp]
 theorem algebraMap_eq [MulSemiringAction (Multiplicative ℕ) R]
-    [SMulCommClass (Multiplicative ℕ) R R] : algebraMap R (SkewPolynomial R) = C :=
-  rfl
+    [SMulCommClass (Multiplicative ℕ) R R] :
+    algebraMap R (SkewPolynomial R) = CRingHom := rfl
 
 /-- `SkewPolynomial.C` as an `AlgHom`. -/
 @[simps! apply]
 def CAlgHom : A →ₐ[R] (SkewPolynomial A) where
-  toRingHom := C
+  toRingHom := CRingHom
   commutes' _ := rfl
 
 /-- Extensionality lemma for algebra maps out of `A'[X]` over a smaller base ring than `A'`
@@ -120,7 +120,7 @@ theorem eval₂_algebraMap_X {R A : Type*} [CommSemiring R] [MulSemiringAction (
   conv_rhs => rw [← SkewPolynomial.sum_C_mul_X_pow_eq p]
   simp only [eval₂_eq_sum, sum_def]
   simp only [map_sum, map_mul, map_pow]
-  simp [SkewPolynomial.C_eq_algebraMap]
+  simp [C_eq_algebraMap, -algebraMap_eq, -algebraMap_apply]
 
 -- these used to be about `algebraMap ℤ R`, but now the simp-normal form is `Int.castRingHom R`.
 @[simp]

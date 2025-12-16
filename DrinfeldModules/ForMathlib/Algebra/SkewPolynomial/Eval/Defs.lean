@@ -136,9 +136,12 @@ theorem eval₂_finset_sum (s : Finset ι) (g : ι → SkewPolynomial R) (x : S)
     (∑ i ∈ s, g i).eval₂ f x = ∑ i ∈ s, (g i).eval₂ f x :=
   map_sum (eval₂AddMonoidHom f x) _ _
 
+-- TODO: fix statement
 theorem eval₂_mul_noncomm [MulSemiringAction (Multiplicative ℕ) R]
     (hf : ∀ k, Commute (f <| q.coeff k) x) :
     eval₂ f x (p * q) = eval₂ f x p * eval₂ f x q := by
+  simp only [eval₂_def, sum_def, coeff_mul, _root_.map_sum, map_mul]
+
   rcases p with ⟨p⟩; rcases q with ⟨q⟩
   simp only [coeff] at hf
   sorry
@@ -152,12 +155,6 @@ theorem eval₂_mul_X [MulSemiringAction (Multiplicative ℕ) R] :
   rcases em (k = 1) with (rfl | hk)
   · simp
   · simp [coeff_X_of_ne_one hk]
-
-@[simp]
-theorem eval₂_X_mul [MulSemiringAction (Multiplicative ℕ) R] :
-    eval₂ f x (X * p) = eval₂ f x p * x := by
-  rw [X_mul, eval₂_mul_X]
-  sorry
 
 theorem eval₂_mul_C' [MulSemiringAction (Multiplicative ℕ) R] (h : Commute (f a) x) :
     eval₂ f x (p * C a) = eval₂ f x p * f a := by
@@ -316,7 +313,7 @@ theorem eval_one [MulSemiringAction (Multiplicative ℕ) R] : (1 : SkewPolynomia
 theorem eval_C_mul [MulSemiringAction (Multiplicative ℕ) R] : (C a * p).eval x = a * p.eval x := by
   induction p using SkewPolynomial.induction_on' with
   | add p q ph qh => simp only [mul_add, eval_add, ph, qh]
-  | monomial n b => sorry --simp only [mul_assoc, C_mul_monomial, eval_monomial]
+  | monomial n b => simp only [mul_assoc, C_mul_monomial, eval_monomial]
 
 @[simp]
 theorem eval_natCast_mul [MulSemiringAction (Multiplicative ℕ) R] {n : ℕ} :
@@ -383,13 +380,14 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
 
 /-- The composition of polynomials as a polynomial. -/
 def comp (p q : SkewPolynomial R) : SkewPolynomial R :=
-  p.eval₂ C q
+  p.eval₂ CRingHom q
 
-theorem comp_eq_sum_left : p.comp q = p.sum fun e a => C a * q ^ e := by rw [comp, eval₂_eq_sum]
+theorem comp_eq_sum_left : p.comp q = p.sum fun e a => C a * q ^ e := by
+  simp_rw [comp, ← CRingHom_eq_C, eval₂_eq_sum]
 
 @[simp]
 theorem comp_X : p.comp X = p := by
-  simp only [comp, eval₂_def, C_mul_X_pow_eq_monomial]
+  simp only [comp, eval₂_def, CRingHom_eq_C, C_mul_X_pow_eq_monomial]
   exact sum_monomial_eq _
 
 @[simp]
@@ -397,7 +395,7 @@ theorem X_comp : X.comp p = p :=
   eval₂_X _ _
 
 @[simp]
-theorem comp_C : p.comp (C a) = C (p.eval a) := by simp [comp]
+theorem comp_C : p.comp (C a) = C (p.eval a) := by simp [comp, ← CRingHom_eq_C]
 
 @[simp]
 theorem C_comp : (C a).comp p = C a :=
@@ -462,9 +460,12 @@ theorem mul_X_add_natCast_comp {n : ℕ} :
     (p * (X + (n : SkewPolynomial R))).comp q = p.comp q * (q + n) := by
   rw [mul_add, add_comp, mul_X_comp, ← Nat.cast_comm, natCast_mul_comp, Nat.cast_comm, mul_add]
 
+-- Fix statement
 @[simp]
 theorem mul_comp {R : Type*} [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R]
-    (p q r : SkewPolynomial R) : (p * q).comp r = p.comp r * q.comp r :=
+    (p q r : SkewPolynomial R) : (p * q).comp r = p.comp r * q.comp r := by
+  simp only [comp]
+  simp [eval₂_def]
   sorry --eval₂_mul _ _
 
 -- Fix statement
@@ -498,7 +499,14 @@ variable (f : R →+* S)
 
 /-- `map f p` maps a polynomial `p` across a ring hom `f` -/
 def map [MulSemiringAction (Multiplicative ℕ) S] : SkewPolynomial R → SkewPolynomial S :=
-  eval₂ (C.comp f) X
+  eval₂ (CRingHom.comp f) X
+
+@[simp]
+theorem eval₂_X_mul [MulSemiringAction (Multiplicative ℕ) R] :
+    eval₂ f x (X * p) = eval₂ f x (p.map φ) * x := by
+  rw [X_mul, eval₂_mul_X]
+  simp only [MulSemiringAction.toRingHom_apply, eval₂, map, RingHom.coe_comp, Function.comp_apply]
+  simp [monomial_eq_C_mul_X_pow, CRingHom_eq_C]
 
 @[simp]
 theorem map_C [MulSemiringAction (Multiplicative ℕ) R] [MulSemiringAction (Multiplicative ℕ) S] :
@@ -575,10 +583,13 @@ lemma associated_map_map [MulSemiringAction (Multiplicative ℕ) R]
     [MulSemiringAction (Multiplicative ℕ) S] (f : R →+* S) {x y : SkewPolynomial R} :
     Associated x y → Associated (x.map f) (y.map f) := .map (mapRingHom f)
 
-lemma mapRingHom_comp_C {R S : Type*} [Semiring R] [Semiring S]
+lemma mapRingHom_comp_CRingHom {R S : Type*} [Semiring R] [Semiring S]
     [MulSemiringAction (Multiplicative ℕ) R] [MulSemiringAction (Multiplicative ℕ) S]
     (f : R →+* S) :
-    (mapRingHom f).comp C = C.comp f := by ext; simp
+    (mapRingHom f).comp CRingHom = CRingHom.comp f := by
+    ext
+    simp
+    sorry
 
 theorem eval₂_eq_eval_map  [MulSemiringAction (Multiplicative ℕ) S] {x : S} :
     p.eval₂ f x = (p.map f).eval x := by

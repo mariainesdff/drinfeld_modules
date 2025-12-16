@@ -184,6 +184,14 @@ lemma C_pow : C (a ^ n) = C a ^ n := CRingHom.map_pow a n
 
 lemma C_eq_natCast (n : ℕ) : C (n : R) = (n : SkewPolynomial R) := map_natCast CRingHom n
 
+@[simp]
+theorem C_mul_monomial : C a * monomial n b = monomial n (a * b) := by
+  simp [← monomial_zero_left, monomial_mul_monomial, zero_add]
+
+@[simp]
+theorem monomial_mul_C : monomial n a * C b = monomial n (a * (⇑φ)^[n] b) := by
+  simp [← monomial_zero_left, monomial_mul_monomial, add_zero]
+
 end RingHom
 
 end Constant
