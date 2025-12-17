@@ -134,6 +134,8 @@ instance : AlgHomClass (DrinfeldModule p k Fq v γ) Fq A (SkewPolynomial R) wher
   map_add  := by simp [← toFun_apply]
   commutes := by simp [← toFun_apply]
 
+variable [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+
 -- TODO : optimize
 open RingHom in
 lemma injective [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R]
