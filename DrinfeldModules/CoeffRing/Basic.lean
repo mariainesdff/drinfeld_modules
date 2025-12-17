@@ -819,9 +819,39 @@ instance Valuation.setoidIsEquiv : Setoid (Valuation F (WithZero (Multiplicative
 #check Quotient Valuation.setoidIsEquiv
 #check {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧ ⟦v⟧ ≠ w}
 
-theorem Valuation.IsRankOneDiscrete.ofIsEquiv {v₁ v₂ : Valuation F ℤᵐ⁰} (h : v₁.IsEquiv v₂)
-    [IsRankOneDiscrete v₁] : IsRankOneDiscrete v₂ := by
-  sorry
+theorem Valuation.isNontrivial_ofIsEquiv {v₁ v₂ : Valuation F ℤᵐ⁰} (h : v₁.IsEquiv v₂)
+    [h₁ : IsNontrivial v₁] : IsNontrivial v₂ where
+  exists_val_nontrivial := by
+    obtain ⟨x, h0, h1⟩ := h₁
+    use x
+    simp only [ne_eq, map_eq_zero] at h0
+    simp [← h.eq_one_iff_eq_one, h1, h0]
+
+theorem Valuation.isRankOneDiscrete_ofNontrivial {v : Valuation F ℤᵐ⁰}
+    [hv : IsNontrivial v] : IsRankOneDiscrete v where
+  exists_generator_lt_one' := by
+    have : IsCyclic (MonoidWithZeroHom.valueGroup v) :=
+      Subgroup.isCyclic (MonoidWithZeroHom.valueGroup v)
+    obtain ⟨g', hg'⟩ :=
+      (Subgroup.isCyclic_iff_exists_zpowers_eq_top (MonoidWithZeroHom.valueGroup v)).mp this
+    set g := if g' < 1 then g' else g'⁻¹ with g_def
+    use g
+    constructor
+    · simp only [g_def]
+      split_ifs <;> simp [hg']
+    · simp only [g_def]
+      split_ifs with h
+      · exact h
+      · simp only [not_lt, Left.inv_lt_one_iff] at h ⊢
+        apply lt_of_le_of_ne h
+        -- conclude by nontriviality
+        sorry
+
+-- Combine the two previous lemmas.
+theorem Valuation.isRankOneDiscrete_ofIsEquiv {v₁ v₂ : Valuation F ℤᵐ⁰} (h : v₁.IsEquiv v₂)
+    [h₁ : IsRankOneDiscrete v₁] : IsRankOneDiscrete v₂ where
+  exists_generator_lt_one' := by
+    sorry
 
 local instance (p : IsDedekindDomain.HeightOneSpectrum (integralClosure (R_aux Fq v) F)) :
     (⟦valuation F p⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete := Valuation.IsRankOneDiscrete.ofIsEquiv
