@@ -188,6 +188,7 @@ section adjoin
 noncomputable section
 
 -- TODO : PR this (`A[a] → A(↑a)`) with the other two maps (`A[a] → A[↑a]`) and (`A(a) → A(↑a)`).
+-- See #33016
 
 open IntermediateField
 
@@ -199,26 +200,20 @@ variable (C) in
 def RingHom.adjoin_algebraMapEquiv [FaithfulSMul B C] :
     Algebra.adjoin A {a} ≃+* Algebra.adjoin A {(algebraMap B C) a} := by
   apply RingEquiv.ofBijective (RingHom.ofAlgebra.adjoin_algebraMap a)
-  refine (Function.bijective_iff_existsUnique ⇑(ofAlgebra.adjoin_algebraMap a)).mpr ?_
-  intro y
+     ((Function.bijective_iff_existsUnique (ofAlgebra.adjoin_algebraMap a)).mpr (fun y ↦ ?_))
   induction y using Algebra.adjoin_singleton_induction with | f p =>
   use ⟨p.aeval a, by simp⟩
-  constructor
-  · ext
-    simp [Polynomial.aeval_algebraMap_apply]
-  · intro y hy
-    simp_all [Subtype.eq_iff, Polynomial.aeval_algebraMap_apply]
+  aesop (add norm [Polynomial.aeval_algebraMap_apply, Subtype.eq_iff])
+
 
 -- `A[a] → A[↑a]`
 -- `A(a) → A(↑a)`
 
 -- `A[a] → A(↑a)`
--- Xavier: How should we PR this? (Is there a more general statement that would subsume this?)
--- I think this is ok, but it should be in the `IntermediateField` namespace (added)
 noncomputable def RingHom.algebraAdjoinAdjoinAlgebraMap :
-    Algebra.adjoin A {a} →+* A⟮((algebraMap B C) a)⟯ := by
-  apply RingHom.comp _ (RingHom.ofAlgebra.adjoin_algebraMap (A := A) (C := C) a)
-  exact (Subalgebra.inclusion <| algebra_adjoin_le_adjoin A {((algebraMap B C) a)}).toRingHom
+    Algebra.adjoin A {a} →+* A⟮((algebraMap B C) a)⟯ :=
+  RingHom.comp (Subalgebra.inclusion <|
+    algebra_adjoin_le_adjoin A {((algebraMap B C) a)}).toRingHom (ofAlgebra.adjoin_algebraMap a)
 
 instance algebraAdjoinAdjoin.algebraMap : Algebra (Algebra.adjoin A {a}) A⟮(algebraMap B C) a⟯ :=
   RingHom.toAlgebra (RingHom.algebraAdjoinAdjoinAlgebraMap _)
@@ -227,7 +222,7 @@ instance : SMul (Algebra.adjoin A {a}) A⟮(algebraMap B C) a⟯ :=
   (algebraAdjoinAdjoin.algebraMap _).toSMul
 
 instance : IsScalarTower (Algebra.adjoin A {a}) A⟮(algebraMap B C) a⟯ C :=
-  IsScalarTower.of_algebraMap_eq' (by rfl)
+  IsScalarTower.of_algebraMap_eq' rfl
 
 end
 

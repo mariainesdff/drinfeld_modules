@@ -230,9 +230,7 @@ variable {A B C : Type*} [Field A] [Field B] [Field C] [Algebra A B] [Algebra B 
 
 variable [IsScalarTower A B C] (a : B)
 
--- Xavier: How should we PR this? (Is there a more general statement that would subsume this?)
--- I think this is ok, but it should be in the `IntermediateField` namespace (added)
-def RingHom.adjoin_algebraMap : A⟮a⟯ →+* A⟮((algebraMap B C) a)⟯ :=
+def RingHom.adjoinAlgebraMap : A⟮a⟯ →+* A⟮((algebraMap B C) a)⟯ :=
   RingHom.codRestrict (((Algebra.ofId B C).restrictScalars A).comp (IntermediateField.val A⟮a⟯)) _
    (fun x ↦ by
     rw [show (algebraMap B C) a = (Algebra.ofId B C).restrictScalars A a by rfl,
@@ -241,7 +239,7 @@ def RingHom.adjoin_algebraMap : A⟮a⟯ →+* A⟮((algebraMap B C) a)⟯ :=
     simp)
 
 instance instAlgebraAdjoin_algebraMap : Algebra A⟮a⟯ A⟮(algebraMap B C) a⟯ :=
-  RingHom.toAlgebra (RingHom.adjoin_algebraMap _)
+  RingHom.toAlgebra (RingHom.adjoinAlgebraMap _)
 
 instance instIsScalarTowerAdjoin_algebraMap : IsScalarTower A⟮a⟯ A⟮(algebraMap B C) a⟯ C :=
   IsScalarTower.of_algebraMap_eq' (by rfl)

@@ -130,14 +130,10 @@ theorem RingHom.ofAlgebra.adjoin_algebraMap_surjective :
   obtain ⟨p, hp⟩ := adjoin_eq_exists_aeval A (algebraMap B C a) b
   aesop (add safe ((aeval_algebraMap_apply C a p).symm))
 
-/-  Xavier: Similar to the `IntermediateField` case. Does this instance make sense or should
-    it be create by something more general. -/
-instance instAlgebraAdjoin_algebraMap :
-    Algebra (Algebra.adjoin A {a}) (Algebra.adjoin A {(algebraMap B C) a}) :=
+instance : Algebra (Algebra.adjoin A {a}) (Algebra.adjoin A {(algebraMap B C) a}) :=
   RingHom.toAlgebra (RingHom.ofAlgebra.adjoin_algebraMap a)
 
-instance instIsScalarTowerAdjoin_algebraMap :
-    IsScalarTower (Algebra.adjoin A {a}) (Algebra.adjoin A {(algebraMap B C) a}) C :=
+instance : IsScalarTower (Algebra.adjoin A {a}) (Algebra.adjoin A {(algebraMap B C) a}) C :=
   IsScalarTower.of_algebraMap_eq' (by rfl)
 
 def quotientSpanXAlgEquiv : (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] A :=
