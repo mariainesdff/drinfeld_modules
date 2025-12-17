@@ -1110,19 +1110,24 @@ def IsCoeffRing.isDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebr
 
 end ClassGroup
 
+end MultiplicativeWithZero
+
 section IsFractionRing
 
+open WithZero
+
+variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F ℤᵐ⁰)
 variable [Fintype Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F] [v.IsRankOneDiscrete] {A : Type u} [CommRing A] [Algebra A F]
-    [FaithfulSMul A F] [IsCoeffRing Fq v A]
+    [FaithfulSMul A F] [IsCoeffRing Fq v A] [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+    [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
 variable {Fq v} in
-instance inst_isFractionRing  : IsFractionRing (coeffRing Fq v) F :=
+instance inst_isFractionRing : IsFractionRing (coeffRing Fq v) F :=
   letI : FiniteDimensional (↥(K_aux Fq v)) F := by exact
     instFiniteDimensionalSubtypeMemIntermediateFieldK_aux Fq v
   IsIntegralClosure.isFractionRing_of_finite_extension
     (R_aux Fq v) (K_aux Fq v) F (coeffRing Fq v)
-
 
 def IsCoeffRing.isFractionRing : IsFractionRing A F := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
@@ -1133,8 +1138,7 @@ def IsCoeffRing.isFractionRing : IsFractionRing A F := by
   ext x
   obtain ⟨y, hy⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
   rw [show x = isCoeffRingEquivCoeffRing Fq v A y by rw [hy]]
-  simp only [RingHom.coe_comp, RingHom.coe_coe, comp_apply, RingEquiv.symm_apply_apply,
-    Subalgebra.coe_val]
+  simp
   rw [isCoeffRingEquivCoeffRing_apply]
   all_goals aesop
 
