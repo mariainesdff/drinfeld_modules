@@ -746,10 +746,7 @@ theorem idealOfLE_eq : (R_𝔭 Fq v w hw).idealOfLE w.valuationSubring
         rw [injective_iff_map_eq_zero (algebraMap (R Fq v) (R_𝔭 Fq v w hw))] at hinj
         apply hinj _ h0
   }
-  have : Ideal.IsMaximal ((R_𝔭 Fq v w hw).idealOfLE w.valuationSubring myLE) := by
-    exact π.isMaximal
-  simp [IsLocalRing.isMaximal_iff] at this
-  rwa [ValuationSubring.idealOfLE] at this
+  simpa only [IsLocalRing.isMaximal_iff, ValuationSubring.idealOfLE] using π.isMaximal
 
 theorem localization_at_𝔭_eq_valuationSubring : (R_𝔭 Fq v w hw) = w.valuationSubring := by
   apply ValuationSubring.toLocalSubring_injective
@@ -799,6 +796,14 @@ theorem prime_not_IsEquiv (p : IsDedekindDomain.HeightOneSpectrum (integralClosu
 theorem prime_surj (p : IsDedekindDomain.HeightOneSpectrum (integralClosure (R_aux Fq v) F)) :
     Function.Surjective (p.valuation F):= valuation_surjective F p
 
+theorem Valuation.isNontrivial_ofIsEquiv {v₁ v₂ : Valuation F Γ} (h : v₁.IsEquiv v₂)
+    [h₁ : IsNontrivial v₁] : IsNontrivial v₂ where
+  exists_val_nontrivial := by
+    obtain ⟨x, h0, h1⟩ := h₁
+    use x
+    simp only [ne_eq, map_eq_zero] at h0
+    simp [← h.eq_one_iff_eq_one, h1, h0]
+
 end integralClosure
 
 end LinearOrderedCommGroupWithZero
@@ -818,14 +823,6 @@ instance Valuation.setoidIsEquiv : Setoid (Valuation F (WithZero (Multiplicative
 
 #check Quotient Valuation.setoidIsEquiv
 #check {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧ ⟦v⟧ ≠ w}
-
-theorem Valuation.isNontrivial_ofIsEquiv {v₁ v₂ : Valuation F ℤᵐ⁰} (h : v₁.IsEquiv v₂)
-    [h₁ : IsNontrivial v₁] : IsNontrivial v₂ where
-  exists_val_nontrivial := by
-    obtain ⟨x, h0, h1⟩ := h₁
-    use x
-    simp only [ne_eq, map_eq_zero] at h0
-    simp [← h.eq_one_iff_eq_one, h1, h0]
 
 theorem Valuation.isRankOneDiscrete_ofNontrivial {v : Valuation F ℤᵐ⁰}
     [hv : IsNontrivial v] : IsRankOneDiscrete v where
@@ -854,7 +851,7 @@ theorem Valuation.isRankOneDiscrete_ofIsEquiv {v₁ v₂ : Valuation F ℤᵐ⁰
     sorry
 
 local instance (p : IsDedekindDomain.HeightOneSpectrum (integralClosure (R_aux Fq v) F)) :
-    (⟦valuation F p⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete := Valuation.IsRankOneDiscrete.ofIsEquiv
+    (⟦valuation F p⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete := isRankOneDiscrete_ofIsEquiv
   ((Quotient.mk_out (valuation F p) : (⟦(valuation F p)⟧.out).IsEquiv _)).symm
 
 theorem valuation_out_equiv
@@ -875,7 +872,7 @@ theorem iInf_valuationSubring_eq_coeffRing' : ⨅ (x : {w : Quotient Valuation.s
     rw [Subring.mem_iInf] at hx
     intro w ht hd hw
     have hEquiv : w.IsEquiv ⟦w⟧.out := Setoid.symm (Quotient.mk_out w)
-    have hD : ⟦w⟧.out.IsRankOneDiscrete := Valuation.IsRankOneDiscrete.ofIsEquiv hEquiv
+    have hD : ⟦w⟧.out.IsRankOneDiscrete := isRankOneDiscrete_ofIsEquiv hEquiv
     simpa [Valuation.IsEquiv.le_one_iff_le_one hEquiv] using hx ⟨⟦w⟧, hD, by simpa [Quotient.eq]⟩
   · intro hx
     rw [Subring.mem_iInf]
@@ -887,7 +884,7 @@ def valuation_equiv_primes :
     {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧ w ≠ ⟦v⟧}
     ≃ IsDedekindDomain.HeightOneSpectrum (integralClosure (R_aux Fq v) F) where
   toFun := fun ⟨w, hD, hw⟩ ↦ (𝔭 Fq v w.out (by simpa [Quotient.eq_mk_iff_out] using hw))
-  invFun p := ⟨⟦p.valuation F⟧, IsRankOneDiscrete.ofIsEquiv ((Quotient.mk_out (valuation F p) : (⟦(valuation F p)⟧.out).IsEquiv _)).symm,
+  invFun p := ⟨⟦p.valuation F⟧, isRankOneDiscrete_ofIsEquiv ((Quotient.mk_out (valuation F p) : (⟦(valuation F p)⟧.out).IsEquiv _)).symm,
     by simpa using prime_not_IsEquiv Fq v p⟩
   left_inv := fun ⟨w, hD, hw⟩ ↦ by
     simp [Quotient.mk_eq_iff_out, Quotient.eq_mk_iff_out] at ⊢ hw
@@ -895,7 +892,7 @@ def valuation_equiv_primes :
   right_inv p := by
     simp
     have : (valuation F p).IsRankOneDiscrete := isRankOneDiscrete_valuation F p
-    have : ⟦(valuation F p)⟧.out.IsRankOneDiscrete := Valuation.IsRankOneDiscrete.ofIsEquiv
+    have : ⟦(valuation F p)⟧.out.IsRankOneDiscrete := isRankOneDiscrete_ofIsEquiv
       ((Quotient.mk_out (valuation F p) : (⟦(valuation F p)⟧.out).IsEquiv _)).symm
     exact IsDedekindDomain.HeightOneSpectrum.eq_of_valuation_isEquiv_valuation (K := F)
       (p := 𝔭 Fq v ⟦(valuation F p)⟧.out  (valuation_out_equiv Fq v p)) (q := p)
