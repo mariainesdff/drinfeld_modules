@@ -12,7 +12,7 @@ import Mathlib.RingTheory.DedekindDomain.AdicValuation
 
 /-
 TODO :
-- add `Algebra.self_mem_adjoin_singleton` to simp set
+- PR : add `Algebra.self_mem_adjoin_singleton` to simp set (see #33008)
 -/
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
@@ -20,6 +20,7 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 noncomputable section
 
+-- TODO : PR (See : #33010)
 section AdicValuation
 
 open IsDedekindDomain
@@ -135,8 +136,9 @@ namespace Subalgebra
 
 variable (A : Type*) [CommRing A] (R : Subring A)
 
--- TODO : PR
+-- TODO : PR (see #33009)
 theorem bot_toSubring : (⊥ : Subalgebra R A).toSubring = R := by
+
   aesop (add norm mem_carrier.symm)
 
 variable {R L : Type*} [CommRing R] [CommRing L] [Algebra R L]
@@ -820,9 +822,6 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [Algebra Fq F]
 instance Valuation.setoidIsEquiv : Setoid (Valuation F (WithZero (Multiplicative ℤ))) where
   r := IsEquiv
   iseqv := ⟨fun _ ↦ IsEquiv.refl, (IsEquiv.symm ·), (IsEquiv.trans · ·)⟩
-
-#check Quotient Valuation.setoidIsEquiv
-#check {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧ ⟦v⟧ ≠ w}
 
 theorem Valuation.isRankOneDiscrete_ofNontrivial {v : Valuation F ℤᵐ⁰}
     [hv : IsNontrivial v] : IsRankOneDiscrete v where
