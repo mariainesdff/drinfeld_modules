@@ -19,41 +19,6 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 
 noncomputable section
-section isRankOneDiscrete
-
-variable {Γ A: Type*} [LinearOrderedCommGroupWithZero Γ] [Ring A] (v : Valuation A Γ)
-  [v.IsRankOneDiscrete]
-
-open WithZero
-
-theorem Valuation.isRankOneDiscrete_eq_pow {π : A} (hπ : v.IsUniformizer π) (a : A) (h : v a ≠ 0) :
-    ∃ n : ℤ, v a = v π ^ n := by
-  have := Valuation.IsUniformizer.zpowers_eq_valueGroup hπ
-  have hmem : (Units.mk0 (v a) h : Γˣ) ∈ MonoidWithZeroHom.valueGroup v := by
-    refine MonoidWithZeroHom.mem_valueGroup v (by simp)
-  rw [this] at hmem
-  rw [Subgroup.mem_zpowers_iff] at hmem
-  obtain ⟨n, hn⟩ := hmem
-  use n
-  simp_all
-  norm_cast
-  simp_all
-
-
-
-example {π : A} (hπ : v.IsUniformizer π) (a : A) : ℤᵐ⁰ := by
-  -- obtain ⟨π, hπ⟩ : ∃ π : A, v.IsUniformizer π := sorry
-  exact
-    if h : v a = 0 then (0 : ℤᵐ⁰) else by
-    let y := v a
-    let n := (Valuation.isRankOneDiscrete_eq_pow v hπ a h).choose
-    exact exp n
-
-
-def Valuation.IsRankOneDiscrete.normalised : Valuation A ℤᵐ⁰ :=
-  sorry
-
-end isRankOneDiscrete
 
 section AdicValuation
 
