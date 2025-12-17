@@ -847,34 +847,6 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [Algebra Fq F]
   [IsScalarTower Fq (RatFunc Fq) F] [IsTrivialOnConstants Fq v]
   [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
--- theorem iInf_valuationSubring_eq_coeffRing :
---     ⨅ (x : { w : Valuation F ℤᵐ⁰ // w.IsRankOneDiscrete ∧ Function.Surjective w ∧ IsTrivialOnConstants Fq w ∧
---       ¬ w.IsEquiv v }) , x.val.valuationSubring.toSubring = (coeffRing Fq v).toSubring := by
---   ext x
---   constructor
---   · intro hx
---     rw [Subring.mem_iInf] at hx
---     intro w ht hd hw
---     -- w is equiv to a surjective valuation and we can use that one.
---     sorry --
---     -- exact hx ⟨w, hd, ht, hw⟩
---   · intro hx
---     rw [Subring.mem_iInf]
---     rintro ⟨w, _, _, _, hw⟩
---     exact hx w hw
-
--- theorem discrete_valuation_eq_of_equiv {K : Type*} [Field K]
---   (v1 v2 : Valuation K (WithZero (Multiplicative ℤ))) (h1 : Function.Surjective v1)
---   (h2 : Function.Surjective v2) (h : v1.IsEquiv v2) : v1 = v2 := sorry
-
--- theorem valuation_𝔭_eq  (w : Valuation F ℤᵐ⁰) (hs : Function.Surjective w)
---     (hD : w.IsRankOneDiscrete) (ht : IsTrivialOnConstants Fq w) (hw : ¬ w.IsEquiv v) :
---     valuation F (𝔭 Fq v w hw) = w := by
---   apply discrete_valuation_eq_of_equiv
---   · exact valuation_surjective F (𝔭 Fq v w hw)
---   · exact hs
---   · apply (IsEquiv_w_val_p Fq v w hw).symm
-
 instance Valuation.setoidIsEquiv : Setoid (Valuation F (WithZero (Multiplicative ℤ))) where
   r := IsEquiv
   iseqv := ⟨fun _ ↦ IsEquiv.refl, (IsEquiv.symm ·), (IsEquiv.trans · ·)⟩
@@ -934,22 +906,6 @@ def valuation_equiv_primes :
       (p := 𝔭 Fq v ⟦(valuation F p)⟧.out  (valuation_out_equiv Fq v p)) (q := p)
       (Valuation.IsEquiv.trans (IsEquiv_w_val_p Fq v ⟦valuation F p⟧.out
         (valuation_out_equiv Fq v p)).symm (Quotient.mk_out (valuation F p)))
-
--- def myEquiv :
---     { w : Valuation F (WithZero (Multiplicative ℤ)) //
---       IsRankOneDiscrete w ∧ Function.Surjective w ∧ IsTrivialOnConstants Fq w ∧ ¬ w.IsEquiv v }
---     ≃ IsDedekindDomain.HeightOneSpectrum (integralClosure (R_aux Fq v) F) where
---   toFun := fun ⟨w, hD, hs, ht, hw⟩ ↦ (𝔭 Fq v w hw)
---   invFun p := ⟨p.valuation F, isRankOneDiscrete_valuation F p,
---     prime_surj Fq v p, instIsTrivialOnConstantsOfFintype Fq (valuation F p), prime_not_IsEquiv Fq v p⟩
---   left_inv := fun ⟨w, hD, hs, ht, hw⟩ ↦ by
---     simp
---     exact valuation_𝔭_eq Fq v w hs hD ht hw
---   right_inv p := by
---     simp
---     apply IsDedekindDomain.HeightOneSpectrum.eq_of_valuation_isEquiv_valuation (K := F)
---     rw [valuation_𝔭_eq Fq v]
---     exact prime_surj Fq v p
 
 theorem coeffRing_eq_R (v : Valuation F (WithZero (Multiplicative ℤ))) [v.IsRankOneDiscrete]
     [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(K_aux Fq v)) F] [v.IsRankOneDiscrete] :
