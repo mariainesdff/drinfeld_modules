@@ -114,12 +114,14 @@ instance : FunLike (DrinfeldModule p k Fq v γ) A (SkewPolynomial R) where
 @[simp]
 theorem coeff_zero (a : A) : (ϕ a).coeff 0 = γ a := funext_iff.mp ϕ.coeff_zero' a
 
+-- TODO: check if needed
 --initialize_simps_projections DrinfeldModule (toFun → apply)
 
 attribute [coe] DrinfeldModule.toAlgHom
 
-instance : CoeOut (DrinfeldModule p k Fq v γ) (A →ₐ[Fq] SkewPolynomial R) :=
-  ⟨DrinfeldModule.toAlgHom⟩
+-- TODO: check if needed
+/- instance : CoeOut (DrinfeldModule p k Fq v γ) (A →ₐ[Fq] SkewPolynomial R) :=
+  ⟨DrinfeldModule.toAlgHom⟩ -/
 
 lemma toFun_apply (a : A) : ϕ.toFun a = ϕ a := rfl
 
@@ -227,7 +229,7 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [v.IsRankOneDiscrete] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
-theorem nonZeroDivisors_le_supp_primeCompl :
+lemma nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.deg_tau_valuation'.supp.primeCompl := by
   intro x hx
   simp only [deg_tau_valuation', Ideal.mem_primeCompl_iff, mem_supp_iff, coe_mk,
@@ -359,5 +361,3 @@ end Rank
 end DrinfeldModule
 
 end DrinfeldModule
-
-#min_imports
