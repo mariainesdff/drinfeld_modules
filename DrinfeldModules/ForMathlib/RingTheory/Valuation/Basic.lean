@@ -7,12 +7,30 @@ import Mathlib.FieldTheory.Finite.Basic
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
-variable {Γ F : Type*} [Field F] [LinearOrderedCommGroupWithZero Γ] (Fq : Type*) [Field Fq]
+universe u v
 
-section IsTrivialOnConstants
+variable {Γ : Type*} (Fq : Type u) {F : Type v} [Field F] [LinearOrderedCommGroupWithZero Γ]
+  [Field Fq]
 
 class IsTrivialOnConstants [Algebra Fq F] (v : Valuation F Γ) where
   trivial : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1
+
+attribute [grind =] IsTrivialOnConstants.trivial
+
+section IsTrivialOnConstants
+
+variable [Algebra Fq F] (v : Valuation F Γ) [IsTrivialOnConstants Fq v]
+
+@[simp]
+theorem IsTrivialOnConstants.integer  : ∀ a : Fq, v (algebraMap Fq F a) ≤ 1 := by
+  intro a
+  rcases em (a = 0) with rfl | h
+  · simp
+  · simp [IsTrivialOnConstants.trivial (Fq := Fq) (v := v) a h]
+
+end IsTrivialOnConstants
+
+section Finite
 
 lemma FiniteField.valuation_algebraMap_eq_one {Fq A Γ₀ : Type*} [Field Fq] [Fintype Fq]
     [Ring A] [Algebra Fq A] [LinearOrderedCommMonoidWithZero Γ₀] (v : Valuation A Γ₀) (a : Fq)
@@ -32,4 +50,4 @@ instance [Algebra Fq F] (v : Valuation F Γ) [Fintype Fq] :
     IsTrivialOnConstants Fq v where
   trivial a ha := FiniteField.valuation_algebraMap_eq_one v a ha
 
-end IsTrivialOnConstants
+end Finite

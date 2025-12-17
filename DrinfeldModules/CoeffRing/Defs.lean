@@ -99,12 +99,13 @@ lemma isCoeffRingEquivCoeffRing_apply (A : Type u) [CommRing A] [Algebra A F] [F
 
 open IntermediateField
 
-variable [v.IsRankOneDiscrete]
+-- variable [v.IsRankOneDiscrete]
+
+variable (Fq A : Type*) [Field Fq] [CommRing A] [Algebra A F] [FaithfulSMul A F]
 
 /-  Should we use [IsNontrivial v] or (hv : ∃ x : F, v x ≠ 0 ∧ v x ≠ 1) instead
 of IsRankOneDiscrete? -/
-class IsCoeffRing.ExistsPole (Fq A : Type*) [Field Fq] [CommRing A] [Algebra A F]
-    [FaithfulSMul A F]  where
+class IsCoeffRing.ExistsPole   where
   pole : A
   spec : v (algebraMap A F pole) > 1
   -- pole : ∃ a : A, v (algebraMap A F a) > 1
@@ -113,12 +114,14 @@ open IsCoeffRing.ExistsPole
 
 -- TODO Show this instance for concrete examples. `Fq[X]` and other easy examples?
 
-instance [IsRankOneDiscrete v] (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
-      [IsCoeffRing Fq v A] : IsCoeffRing.ExistsPole v Fq A := sorry
+-- instance [IsRankOneDiscrete v] (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+--       [IsCoeffRing Fq v A] : IsCoeffRing.ExistsPole v Fq A := sorry
 
-lemma IsCoeffRing.exists_pole
-    [IsRankOneDiscrete v] (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
-      [IsCoeffRing Fq v A] :
-    ∃ a : A, v (algebraMap A F a) > 1 := ⟨pole v Fq, spec⟩
+-- lemma IsCoeffRing.exists_pole (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+--       [IsCoeffRing Fq v A] :
+--     ∃ a : A, v (algebraMap A F a) > 1 := ⟨pole v Fq, spec⟩
 
-noncomputable abbrev coeffRing.pole := (IsCoeffRing.exists_pole Fq v (coeffRing Fq v)).choose
+variable [IsCoeffRing.ExistsPole v A] [Algebra Fq F]
+
+noncomputable abbrev coeffRing.pole [p : IsCoeffRing.ExistsPole v A] := p.pole
+noncomputable abbrev coeffRing.pole_spec [p : IsCoeffRing.ExistsPole v A] := p.spec

@@ -97,8 +97,7 @@ instance (k K : Type*) [Field k] [Field K] [Algebra A k] [Algebra A K] [Algebra 
     IsScalarTower (FractionRing A) k K where
   smul_assoc a b c := a.ind fun ⟨a₁, a₂⟩ ↦ by
     rw [← smul_right_inj (nonZeroDivisors.coe_ne_zero a₂)]
-    simp_rw [← smul_assoc, Localization.smul_mk, smul_eq_mul, Localization.mk_eq_mk',
-      IsLocalization.mk'_mul_cancel_left, algebraMap_smul, smul_assoc]
+    simp_rw [← smul_assoc]
 
 end FractionRing
 
@@ -130,9 +129,7 @@ instance myInst : IsScalarTower (RatFunc A) k K where
   smul_assoc a b c := by
     induction a using RatFunc.induction_on with | f p q hq =>
     rw [← smul_right_inj hq]
-    simp_rw [← smul_assoc, Algebra.smul_def q]
-    field_simp [hq]
-    simp
+    simp_rw [← smul_assoc]
 
 end RatFunc
 

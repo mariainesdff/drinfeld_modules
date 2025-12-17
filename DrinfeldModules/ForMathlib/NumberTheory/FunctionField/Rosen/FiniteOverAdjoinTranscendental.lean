@@ -321,6 +321,12 @@ lemma FunctionField.finiteDimensional_of_transcendental (hy : Transcendental Fq 
   let : IsScalarTower Fq⟮y⟯ Fqyx K := isScalarTower_mid' Fq⟮y⟯⟮x⟯
   .trans Fq⟮y⟯ Fqyx K
 
+
+lemma Algebra.IsAlgebraic_of_transcendental {y : K} (hy : Transcendental Fq y) :
+    Algebra.IsAlgebraic Fq⟮y⟯ K := by
+  have := FunctionField.finiteDimensional_of_transcendental hy
+  apply Algebra.IsAlgebraic.of_finite
+
 end FunctionField
 
 section reducehyp
