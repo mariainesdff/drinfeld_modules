@@ -7,47 +7,53 @@ import Mathlib.FieldTheory.Finite.Basic
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
-universe u v
+variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 
-variable {Γ : Type*} (Fq : Type u) {F : Type v} [Field F] [LinearOrderedCommGroupWithZero Γ]
-  [Field Fq]
+class IsTrivialOnConstants {B : Type*} (A : Type*) [CommSemiring A] [Ring B] [Algebra A B]
+  (v : Valuation B Γ) where trivial : ∀ a : A, a ≠ 0 → v (algebraMap A B a) = 1
 
-class IsTrivialOnConstants [Algebra Fq F] (v : Valuation F Γ) where
-  trivial : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq F a) = 1
-
-attribute [grind =] IsTrivialOnConstants.trivial
+attribute [grind =>] IsTrivialOnConstants.trivial
 
 section IsTrivialOnConstants
 
-variable [Algebra Fq F] (v : Valuation F Γ) [IsTrivialOnConstants Fq v]
+variable {B : Type*} (A : Type*) [CommSemiring A] [Ring B] [Algebra A B] (v : Valuation B Γ)
+  [IsTrivialOnConstants A v]
 
 @[simp]
-theorem IsTrivialOnConstants.integer  : ∀ a : Fq, v (algebraMap Fq F a) ≤ 1 := by
+theorem IsTrivialOnConstants.integer  : ∀ a : A, v (algebraMap A B a) ≤ 1 := by
+  intro a
+  by_cases a = 0 <;> grind [= map_zero, zero_le']
+
+@[simp]
+theorem IsTrivialOnConstants.le_integer : Set.range (algebraMap A B) ≤ (v.integer : Set B) := by
   intro a
   rcases em (a = 0) with rfl | h
   · simp
-  · simp [IsTrivialOnConstants.trivial (Fq := Fq) (v := v) a h]
+  · rintro ⟨a, rfl⟩
+    simp [Valuation.integer]
+
+@[simp]
+theorem IsTrivialOnConstants.le_valuationSubring {B : Type*} [Field B] [Algebra A B]
+    (v : Valuation B Γ) [IsTrivialOnConstants A v] :
+    Set.range (algebraMap A B) ≤ (v.valuationSubring : Set B) :=
+  IsTrivialOnConstants.le_integer ..
 
 end IsTrivialOnConstants
 
 section Finite
 
-lemma FiniteField.valuation_algebraMap_eq_one {Fq A Γ₀ : Type*} [Field Fq] [Fintype Fq]
-    [Ring A] [Algebra Fq A] [LinearOrderedCommMonoidWithZero Γ₀] (v : Valuation A Γ₀) (a : Fq)
-    (ha : a ≠ 0) : v (algebraMap Fq A a) = 1 := by
+variable {Fq A : Type*} [Field Fq] [Fintype Fq] [Ring A] [Algebra Fq A] (v : Valuation A Γ)
+
+@[grind =>]
+lemma FiniteField.valuation_algebraMap_eq_one (a : Fq) (ha : a ≠ 0) : v (algebraMap Fq A a) = 1 := by
   have hpow : (v (algebraMap Fq A a)) ^ (Fintype.card Fq - 1) = 1 := by
     simp [← map_pow, FiniteField.pow_card_sub_one_eq_one a ha]
   grind [pow_eq_one_iff, → IsPrimePow.two_le, FiniteField.isPrimePow_card]
 
-lemma FiniteField.valuation_algebraMap_le_one {Fq A Γ₀ : Type*} [Field Fq] [Fintype Fq]
-    [Ring A] [Algebra Fq A] [LinearOrderedCommMonoidWithZero Γ₀] (v : Valuation A Γ₀) (a : Fq) :
-    v (algebraMap Fq A a) ≤ 1 := by
-  by_cases h0 : a = 0
-  · simp [h0]
-  · exact le_of_eq (FiniteField.valuation_algebraMap_eq_one v a h0)
+lemma FiniteField.valuation_algebraMap_le_one (v : Valuation A Γ) (a : Fq) :
+    v (algebraMap Fq A a) ≤ 1 := by by_cases a = 0 <;> grind [= map_zero, zero_le']
 
-instance [Algebra Fq F] (v : Valuation F Γ) [Fintype Fq] :
-    IsTrivialOnConstants Fq v where
+instance : IsTrivialOnConstants Fq v where
   trivial a ha := FiniteField.valuation_algebraMap_eq_one v a ha
 
 end Finite
