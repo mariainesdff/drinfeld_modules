@@ -166,6 +166,7 @@ variable (F : Type*) [Field F] (v₁ v₂ : Valuation F ℤᵐ⁰) (h : v₁.IsE
 variable [v₁.IsRankOneDiscrete] [v₂.IsRankOneDiscrete]
 
 -- This is not used but maybe could be PRed? What do you think?
+-- TODO : Golf
 open IsFractionRing in
 theorem exists_pow_Uniformizer' {K : Type*} [Field K]
     {v : Valuation K ℤᵐ⁰} [hv : v.IsRankOneDiscrete] {r : K} (hr : r ≠ 0)
@@ -178,7 +179,7 @@ theorem exists_pow_Uniformizer' {K : Type*} [Field K]
   obtain ⟨n₂, u₂, h₂⟩ := Valuation.exists_pow_Uniformizer (r := den v.valuationSubring r) (by simp) π
   change ∃ (n : ℤ), ∃ (u : v.valuationSubringˣ), (num (↥v.valuationSubring) r) / ((den (↥v.valuationSubring) r) : K) = ↑π.val ^ n * ↑u
   rw [h₁, h₂]
-  simp
+  simp only [SubmonoidClass.coe_pow]
   use n₁ - (n₂ : ℤ)
   use (u₁ * u₂⁻¹)
   push_cast
@@ -188,7 +189,7 @@ theorem exists_pow_Uniformizer' {K : Type*} [Field K]
   rw [← Subring.coe_mul v.valuationSubring.toSubring ↑u₂⁻¹ ↑u₂]
   rw [← Units.val_mul u₂⁻¹ u₂]
   rw [inv_mul_cancel u₂]
-  simp
+  simp only [Units.val_one, OneMemClass.coe_one, one_mul]
   refine Eq.symm (zpow_natCast_sub_natCast₀ ?_ n₁ n₂)
   exact Uniformizer.ne_zero π
 
@@ -239,6 +240,7 @@ end
 
 end adjoin
 
+-- TODO: PR this section
 section Polynomial
 
 variable (R : Type*) [CommRing R]
@@ -261,7 +263,7 @@ theorem valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X (w : 
   nth_rw 1 [as_sum_range p, map_sum]
   apply Valuation.map_sum_le _
   · intro i hi
-    simp
+    simp only [aeval_monomial, map_mul, map_pow]
     refine mul_le_of_le_one_of_le ?_ ?_
     · by_cases h : p.coeff i = 0
       · simp_all
@@ -560,17 +562,10 @@ lemma val_le_one_of_not_isEquiv (hw : ¬w.IsEquiv v)
   simp [IsTrivialOnConstants.trivial _ (Polynomial.mem_support_iff.mp hn)]
   exact pow_le_one₀ zero_le' ((coeffRing.pole v (coeffRing Fq v)).prop w hw)
 
-lemma R_aux_le_integer (hw : ¬w.IsEquiv v) :
-    ((R_aux Fq v).toSubring.map (algebraMap _ F)) ≤ w.valuationSubring.toSubring := by
-  aesop (add norm [SetLike.le_def])
-
-lemma R_aux_le_integer_apply (hw : ¬w.IsEquiv v) (x : R_aux Fq v) : w (algebraMap _ F x) ≤ 1 := by
-  aesop
-
 theorem integralClosure_R_aux_le_valuationSubring (hw : ¬w.IsEquiv v) :
     (integralClosure (R_aux Fq v) F).toSubring ≤ w.valuationSubring.toSubring := by
   intro x hx
-  simp
+  simp only [ValuationSubring.mem_toSubring, mem_valuationSubring_iff]
   obtain ⟨p, hpm, heq⟩ := hx
   have hdeg : 1 ≤ p.natDegree := by
     by_contra!
@@ -584,9 +579,9 @@ theorem integralClosure_R_aux_le_valuationSubring (hw : ¬w.IsEquiv v) :
   replace heq := congr(w $heq)
   simp [Monic.leadingCoeff hpm] at heq
   obtain hle := valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X (R_aux Fq v)
-    (Γ := Γ) F x this (fun _ _ ↦ R_aux_le_integer_apply Fq v w hw _) (p := p.eraseLead)
-  simp [aeval] at hle
-  rw [heq, pow_le_pow_iff_right₀ this] at hle
+    (Γ := Γ) F x this (by aesop) (p := p.eraseLead)
+  simp only [aeval, eval₂AlgHom'_apply, Algebra.toRingHom_ofId, heq,
+    pow_le_pow_iff_right₀ this] at hle
   replace hle := le_trans hle (p.eraseLead_natDegree_le)
   grind
 
@@ -1049,7 +1044,8 @@ def IsCoeffRing.isFractionRing : IsFractionRing A F := by
   ext x
   obtain ⟨y, hy⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
   rw [show x = isCoeffRingEquivCoeffRing Fq v A y by rw [hy]]
-  simp
+  simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, RingEquiv.symm_apply_apply,
+    Subalgebra.coe_val]
   rw [isCoeffRingEquivCoeffRing_apply]
   all_goals aesop
 
