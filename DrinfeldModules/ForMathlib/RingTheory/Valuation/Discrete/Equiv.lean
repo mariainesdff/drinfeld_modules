@@ -67,9 +67,7 @@ lemma isEquiv_iff :
   obtain ⟨a, ha0, ha1⟩  : w.IsNontrivial := inferInstance
   have ha0' : v a ≠ 0 := by aesop
   refine ⟨fun h ↦ ?_, fun ⟨n, d, hn, hd, h⟩ r s ↦ ?_⟩
-  · have ha1' : v a ≠ 1 := by
-      rw [Valuation.isEquiv_iff_val_eq_one] at h
-      simp [h, ha1]
+  · have ha1' : v a ≠ 1 := by simpa [Valuation.IsEquiv.eq_one_iff_eq_one h]
     have h0' : Multiplicative.toAdd (unzero ha0') ≠ 0 := by
       simp only [ne_eq, toAdd_eq_zero]
       rw [← WithZero.coe_inj]
