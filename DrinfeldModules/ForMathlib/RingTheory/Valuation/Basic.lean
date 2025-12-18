@@ -22,12 +22,12 @@ section IsTrivialOnConstants
 variable {B : Type*} (A : Type*) [CommSemiring A] [Ring B] [Algebra A B] (v : Valuation B Γ)
   [IsTrivialOnConstants A v]
 
--- I did not PR these two because it was hard to find a section for them.
 @[simp]
 theorem IsTrivialOnConstants.integer : ∀ a : A, v (algebraMap A B a) ≤ 1 := by
   intro a
   by_cases a = 0 <;> grind [= map_zero, zero_le']
 
+-- I did not PR these two because it was hard to find a section for them.
 @[simp]
 theorem IsTrivialOnConstants.le_integer : Set.range (algebraMap A B) ≤ (v.integer : Set B) := by
   intro a
