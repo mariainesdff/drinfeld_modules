@@ -15,6 +15,7 @@ variable {K : Type*} [Field K] {x y : RatFunc K}
 
 open IsDedekindDomain.HeightOneSpectrum Multiplicative Polynomial Valuation
 
+-- See : #33055
 instance [DecidableEq (RatFunc K)] : IsRankOneDiscrete (FunctionField.inftyValuation K) where
   exists_generator_lt_one' := by
     have h : IsUnit (exp (-1 : ℤ)) := normalize_eq_one.mp rfl
