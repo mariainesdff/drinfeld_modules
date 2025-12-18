@@ -1,5 +1,6 @@
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.RingTheory.Valuation.ValuationSubring
+import Mathlib.Algebra.GroupWithZero.Range
 
 -- TODO : PR to `Mathlib.RingTheory.Valuation.Basic` (See #33049)
 
@@ -61,3 +62,18 @@ instance : IsTrivialOnConstants Fq v where
   trivial a ha := FiniteField.valuation_algebraMap_eq_one v a ha
 
 end FiniteField
+
+section IsNontrivial
+
+open Valuation
+
+variable {R : Type*} [Ring R] (v : Valuation R Γ) [hv : v.IsNontrivial]
+
+-- #33060
+instance : Nontrivial (MonoidWithZeroHom.valueGroup v) := by
+  obtain ⟨x, h0, h1⟩ := hv.exists_val_nontrivial
+  refine (Subgroup.nontrivial_iff_exists_ne_one (MonoidWithZeroHom.valueGroup v)).mpr ?_
+  use (Units.mk0 (v x) h0), MonoidWithZeroHom.mem_valueGroup v (Set.mem_range_self x)
+  simpa [Units.ext_iff] using h1
+
+end IsNontrivial

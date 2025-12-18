@@ -1,5 +1,6 @@
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Valuation.Discrete.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -11,12 +12,17 @@ namespace FunctionField
 
 open WithZero
 
-variable {K : Type*} [Field K] {x y : RatFunc K}
+variable {K : Type*} [Field K] {x y : RatFunc K} [DecidableEq (RatFunc K)]
 
 open IsDedekindDomain.HeightOneSpectrum Multiplicative Polynomial Valuation
 
--- See : #33055
-instance [DecidableEq (RatFunc K)] : IsRankOneDiscrete (FunctionField.inftyValuation K) where
+-- I have PRed this instead: (See : #33060)
+
+instance : IsNontrivial (inftyValuation K) := ⟨RatFunc.X, by simp⟩
+
+-- #synth IsRankOneDiscrete (FunctionField.inftyValuation K)
+
+instance : IsRankOneDiscrete (FunctionField.inftyValuation K) where
   exists_generator_lt_one' := by
     have h : IsUnit (exp (-1 : ℤ)) := normalize_eq_one.mp rfl
     refine ⟨h.unit, ?_, compareOfLessAndEq_eq_lt.mp rfl⟩

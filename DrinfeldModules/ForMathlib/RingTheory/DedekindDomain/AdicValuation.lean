@@ -15,7 +15,7 @@ variable {R : Type*} [CommRing R]
 
 -- TODO: use exp in valuation_exists_uniformizer
 
--- TODO: PR
+-- TODO: PR (I PRed nontrivial instead (See : #33060))
 instance isRankOneDiscrete_valuation : (valuation K v).IsRankOneDiscrete where
   exists_generator_lt_one' := by
     have h : IsUnit (exp (-1 : ℤ)) := by exact normalize_eq_one.mp rfl
