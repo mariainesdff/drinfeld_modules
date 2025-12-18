@@ -1,14 +1,17 @@
-import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
-import Mathlib.Algebra.Algebra.IsSimpleRing
-import Mathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.RingTheory.Valuation.ValuationSubring
 
--- TODO : PR to `Mathlib.RingTheory.Valuation.Basic`
+-- TODO : PR to `Mathlib.RingTheory.Valuation.Basic` (See #33049)
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 
+/-- A valuation on an `A`-algebra `B` is trivial on constants if the nonzero elements of the
+  base ring `A` are mapped to `1`.
+
+  This is true, for example, when `A` is a finite field.
+  See `FiniteField.instIsTrivialOnConstants`. -/
 class IsTrivialOnConstants {B : Type*} (A : Type*) [CommSemiring A] [Ring B] [Algebra A B]
   (v : Valuation B Γ) where trivial : ∀ a : A, a ≠ 0 → v (algebraMap A B a) = 1
 
@@ -19,8 +22,9 @@ section IsTrivialOnConstants
 variable {B : Type*} (A : Type*) [CommSemiring A] [Ring B] [Algebra A B] (v : Valuation B Γ)
   [IsTrivialOnConstants A v]
 
+-- I did not PR these two because it was hard to find a section for them.
 @[simp]
-theorem IsTrivialOnConstants.integer  : ∀ a : A, v (algebraMap A B a) ≤ 1 := by
+theorem IsTrivialOnConstants.integer : ∀ a : A, v (algebraMap A B a) ≤ 1 := by
   intro a
   by_cases a = 0 <;> grind [= map_zero, zero_le']
 
@@ -40,20 +44,20 @@ theorem IsTrivialOnConstants.le_valuationSubring {B : Type*} [Field B] [Algebra 
 
 end IsTrivialOnConstants
 
-section Finite
+namespace FiniteField
 
 variable {Fq A : Type*} [Field Fq] [Fintype Fq] [Ring A] [Algebra Fq A] (v : Valuation A Γ)
 
 @[grind =>]
-lemma FiniteField.valuation_algebraMap_eq_one (a : Fq) (ha : a ≠ 0) : v (algebraMap Fq A a) = 1 := by
+lemma valuation_algebraMap_eq_one (a : Fq) (ha : a ≠ 0) : v (algebraMap Fq A a) = 1 := by
   have hpow : (v (algebraMap Fq A a)) ^ (Fintype.card Fq - 1) = 1 := by
     simp [← map_pow, FiniteField.pow_card_sub_one_eq_one a ha]
   grind [pow_eq_one_iff, → IsPrimePow.two_le, FiniteField.isPrimePow_card]
 
-lemma FiniteField.valuation_algebraMap_le_one (v : Valuation A Γ) (a : Fq) :
+lemma valuation_algebraMap_le_one (v : Valuation A Γ) (a : Fq) :
     v (algebraMap Fq A a) ≤ 1 := by by_cases a = 0 <;> grind [= map_zero, zero_le']
 
 instance : IsTrivialOnConstants Fq v where
   trivial a ha := FiniteField.valuation_algebraMap_eq_one v a ha
 
-end Finite
+end FiniteField
