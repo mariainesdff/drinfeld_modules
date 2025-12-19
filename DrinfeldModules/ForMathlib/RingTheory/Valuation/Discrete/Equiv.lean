@@ -2,7 +2,7 @@ import Mathlib.Analysis.AbsoluteValue.Equivalence
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.RingTheory.Valuation.RankOne
 
--- Mathlib.Algebra.Order.GroupWithZero.Unbundled.OrderIso
+-- Mathlib.Algebra.Order.GroupWithZero.Unbundled.OrderIso (#33051)
 theorem zpow_le_zpow_iff_left₀ {G₀ : Type u_3} [GroupWithZero G₀] [LinearOrder G₀]
     [PosMulReflectLT G₀] {a b : G₀} [MulPosMono G₀] (ha : 0 ≤ a) (hb : 0 ≤ b)
     {n : ℤ} (hn : 0 < n) : a ^ n ≤ b ^ n ↔ a ≤ b :=

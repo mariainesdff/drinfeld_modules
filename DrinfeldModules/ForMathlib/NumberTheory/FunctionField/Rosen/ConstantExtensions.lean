@@ -1,6 +1,7 @@
 import Mathlib.FieldTheory.RatFunc.AsPolynomial
 import Mathlib.FieldTheory.RatFunc.Basic
 import Mathlib.RingTheory.Algebraic.Integral
+import Mathlib.NumberTheory.FunctionField
 
 /-
 We formalise here the first step of the set up in
@@ -63,57 +64,20 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 open Polynomial nonZeroDivisors
 
--- TODO PR to RatFunc.
-section RatFunc
+variable {Fq : Type*} [Field Fq]
 
-attribute [local instance] RatFunc.liftAlgebra
-
-instance (R₀ R A: Type*) [CommSemiring R₀] [CommSemiring R] [CommRing A] [IsDomain A]
-    [Algebra R₀ A[X]] [SMul R₀ R] [Algebra R A[X]] [IsScalarTower R₀ R A[X]] :
-    IsScalarTower R₀ R (RatFunc A) := IsScalarTower.to₁₂₄ _ _ A[X] _
-
-instance (R₀ R K : Type*) [CommRing R] [IsDomain R] [Field K] [Algebra R[X] K]
-    [FaithfulSMul R[X] K] [CommSemiring R₀] [Algebra R₀ R[X]] [SMul R₀ K]
-    [IsScalarTower R₀ R[X] K] [FaithfulSMul R[X] K] : IsScalarTower R₀ (RatFunc R) K :=
-  IsScalarTower.to₁₃₄ _ R[X] _ _
-
--- Could we generalize `IsScalarTower.to₂₃₄` to use it here?
-instance myInst (A k K : Type*) [CommRing A] [IsDomain A] [Field k] [Field K] [Algebra A[X] k]
-    [Algebra A[X] K] [SMul k K] [FaithfulSMul A[X] k] [FaithfulSMul A[X] K]
-    [IsScalarTower A[X] k K] : IsScalarTower (RatFunc A) k K where
-  smul_assoc a b c := by
-    induction a using RatFunc.induction_on with | f p q hq =>
-    rw [← smul_right_inj hq]
-    simp_rw [← smul_assoc]
-
-end RatFunc
-
-section Finite
+section Unbundled
 
 open Polynomial
 
-variable (Fq F : Type*) [Field Fq] [Field F] [Algebra Fq F]
-
--- Set up **1**
--- variable (E : IntermediateField Fq F)
--- set_option synthInstance.maxHeartbeats 500000 -- (Needed for IntermediateField)
-
--- Set up **2** (using this set up makes the file a lot faster.)
-variable (E : Type*) [Field E]
-variable [Algebra Fq E] [Algebra E F] [IsScalarTower Fq E F]
-
 attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra RatFunc.isScalarTower_liftAlgebra
 
--- Xavier : Are these the right hypotheses? I feel like this might be too strong?
--- Can we relax some of these hypotheses?
-variable [Algebra Fq[X] F] [Algebra E[X] F] [FaithfulSMul Fq[X] F] [FaithfulSMul E[X] F]
-variable [IsScalarTower Fq[X] E[X] F]
+variable {E : Type*} [Field E] [Algebra Fq E]
 
-variable [IsScalarTower Fq Fq[X] F] [IsScalarTower Fq E[X] F] [IsScalarTower E E[X] F]
-
-variable [FiniteDimensional (RatFunc Fq) F]
-
-def RatFunc.constantExtension_finite : Module.Finite (RatFunc Fq) (RatFunc E) :=
+theorem FunctionField.FiniteDimensional_constantExtension_ratFunc (F : Type*) [Field F]
+    [Algebra Fq F] [Algebra E F] [IsScalarTower Fq E F] [Algebra Fq[X] F] [Algebra E[X] F]
+    [FaithfulSMul Fq[X] F] [FaithfulSMul E[X] F] [IsScalarTower Fq[X] E[X] F] [FunctionField Fq F] :
+    FiniteDimensional (RatFunc Fq) (RatFunc E) :=
   Module.Finite.equiv (AlgEquiv.ofInjectiveField
     (IsScalarTower.toAlgHom (RatFunc Fq) (RatFunc E) F)).toLinearEquiv.symm
 
@@ -122,11 +86,33 @@ variable [Algebra.IsAlgebraic Fq E]
 -- TODO: This needs to be fixed, we get two smul which are not defeq.
 attribute [-instance] RatFunc.instSMulOfFractionRingPolynomial
 
-example : Module.Finite Fq E :=
-  letI := RatFunc.constantExtension_finite Fq F E ..
+theorem FunctionField.FiniteDimensional_constantExtension (F : Type*) [Field F] [Algebra Fq F]
+    [Algebra E F] [IsScalarTower Fq E F] [Algebra Fq[X] F] [Algebra E[X] F] [FaithfulSMul Fq[X] F]
+    [FaithfulSMul E[X] F] [IsScalarTower Fq[X] E[X] F] [FunctionField Fq F] :
+    FiniteDimensional Fq E :=
+  letI := FunctionField.FiniteDimensional_constantExtension_ratFunc (Fq := Fq) (E := E) F
   letI : NoZeroSMulDivisors (RatFunc Fq) (RatFunc E) :=
     GroupWithZero.toNoZeroSMulDivisors
     have finrank_FracRing_FracRing := RatFunc.finrank_ratFunc_ratFunc Fq E
   Module.finite_of_finrank_pos (finrank_FracRing_FracRing ▸ Module.finrank_pos)
 
-end Finite
+end Unbundled
+
+section IntermediateField
+
+attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra RatFunc.isScalarTower_liftAlgebra
+
+variable (F : Type*) [Field F] [Algebra Fq F]
+variable (E : IntermediateField Fq F)
+variable [Algebra Fq[X] F] [Algebra E[X] F] [FaithfulSMul Fq[X] F] [FaithfulSMul E[X] F]
+variable [IsScalarTower Fq[X] E[X] F]
+
+variable [FunctionField Fq F]
+
+instance : FiniteDimensional (RatFunc Fq) (RatFunc E) :=
+  FunctionField.FiniteDimensional_constantExtension_ratFunc F
+
+instance [Algebra.IsAlgebraic Fq E] : FiniteDimensional Fq E :=
+  FunctionField.FiniteDimensional_constantExtension F
+
+end IntermediateField
