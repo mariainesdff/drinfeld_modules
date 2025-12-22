@@ -10,6 +10,8 @@ import Mathlib.Algebra.GroupWithZero.Associated
 /-!
 # Evaluating a polynomial
 
+TODO: updame docstring
+
 ## Main definitions
 * `SkewPolynomial.eval₂`: evaluate `p : SkewPolynomial R` in `S` given a ring hom `f : R →+* S`
   and `x : S`.
@@ -699,17 +701,17 @@ section
 variable [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R] {p q : SkewPolynomial R}
   {x : R} [CommSemiring S] (f : R →+* S)
 
+/-- `eval r`, regarded as an additive monoid homomorphism from `SkewPolynomial R` to `R`. -/
+def evalAddMonoidHom : R → SkewPolynomial R →+ R :=
+  eval₂AddMonoidHom (RingHom.id _)
+
+@[simp]
+theorem coe_evalAddMonoidHom (r : R) :
+    (evalAddMonoidHom r : SkewPolynomial R → R) = eval r := rfl
+
 /- @[simp]
 theorem eval_mul : (p * q).eval x = p.eval x * q.eval x :=
   eval₂_mul _ _
-
-/-- `eval r`, regarded as a ring homomorphism from `SkewPolynomial R` to `R`. -/
-def evalRingHom : R → SkewPolynomial R →+* R :=
-  eval₂RingHom (RingHom.id _)
-
-@[simp]
-theorem coe_evalRingHom (r : R) : (evalRingHom r : SkewPolynomial R → R) = eval r :=
-  rfl
 
 @[simp]
 theorem eval_pow (n : ℕ) : (p ^ n).eval x = p.eval x ^ n :=

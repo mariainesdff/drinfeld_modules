@@ -88,7 +88,7 @@ theorem map_id [MulSemiringAction (Multiplicative ℕ) R]: p.map (RingHom.id _) 
 
 -- TODO: move
 -- [Mathlib.Algebra.Algebra.Basic, Mathlib.LinearAlgebra.Finsupp.Defs]
-instance Pi.mulSemiringAction {ι : Type*} [Finite ι] (R : ι → Type*) [∀ i, Semiring (R i)]
+instance Pi.mulSemiringAction {ι : Type*} (R : ι → Type*) [∀ i, Semiring (R i)]
     [∀ i, MulSemiringAction (Multiplicative ℕ) (R i)] :
     MulSemiringAction (Multiplicative ℕ) (∀ i, R i) :=
   { toDistribMulAction := inferInstance
@@ -99,8 +99,8 @@ instance Pi.mulSemiringAction {ι : Type*} [Finite ι] (R : ι → Type*) [∀ i
 the product of polynomial rings over individual rings. -/
 def piEquiv {ι} [Finite ι] (R : ι → Type*) [∀ i, Semiring (R i)]
   [∀ i, MulSemiringAction (Multiplicative ℕ) (R i)] :
-  SkewPolynomial (∀ i, R i) ≃+* ∀ i, SkewPolynomial (R i):=
-  .ofBijective (Pi.ringHom fun i ↦ mapRingHom (Pi.evalRingHom R i))
+  SkewPolynomial (∀ i, R i) ≃+ ∀ i, SkewPolynomial (R i):=
+  .ofBijective (Pi.addMonoidHom fun i ↦ mapAddMonoidHom (Pi.evalRingHom R i))
     ⟨fun p q h ↦ by ext n i; simpa using congr_arg (fun p ↦ coeff (p i) n) h,
       fun p ↦ ⟨.ofFinsupp (.ofSupportFinite (fun n i ↦ coeff (p i) n) <|
         (Set.finite_iUnion fun i ↦ (p i).support.finite_toSet).subset fun n hn ↦ by
@@ -110,8 +110,7 @@ def piEquiv {ι} [Finite ι] (R : ι → Type*) [∀ i, Semiring (R i)]
 theorem map_injective (hf : Function.Injective f) : Function.Injective (map f) := fun p q h =>
   ext fun m => hf <| by rw [← coeff_map f, ← coeff_map f, h]
 
-theorem map_injective_iff [MulSemiringAction (Multiplicative ℕ) R] :
-    Function.Injective (map f) ↔ Function.Injective f :=
+theorem map_injective_iff : Function.Injective (map f) ↔ Function.Injective f :=
   ⟨fun h r r' eq ↦ by simpa using h (a₁ := C r) (a₂ := C r') (by simpa), map_injective f⟩
 
 theorem map_surjective (hf : Function.Surjective f) : Function.Surjective (map f) := fun p =>
@@ -128,7 +127,7 @@ variable {f}
 
 protected theorem map_eq_zero_iff [MulSemiringAction (Multiplicative ℕ) R]
     (hf : Function.Injective f) : p.map f = 0 ↔ p = 0 :=
-  map_eq_zero_iff (mapRingHom f) (map_injective f hf)
+  map_eq_zero_iff (mapAddMonoidHom f) (map_injective f hf)
 
 protected theorem map_ne_zero_iff [MulSemiringAction (Multiplicative ℕ) R]
     (hf : Function.Injective f) : p.map f ≠ 0 ↔ p ≠ 0 :=
@@ -137,17 +136,18 @@ protected theorem map_ne_zero_iff [MulSemiringAction (Multiplicative ℕ) R]
 variable (f)
 
 @[simp]
-theorem mapRingHom_id [MulSemiringAction (Multiplicative ℕ) R] :
-    mapRingHom (RingHom.id R) = RingHom.id (SkewPolynomial R) :=
-  RingHom.ext fun _x => map_id
+theorem mapAddMonoidHom_id [MulSemiringAction (Multiplicative ℕ) R] :
+    mapAddMonoidHom (RingHom.id R) = RingHom.id (SkewPolynomial R) :=
+  AddMonoidHom.ext fun _x => map_id
 
 @[simp]
-theorem mapRingHom_comp [MulSemiringAction (Multiplicative ℕ) R] [Semiring T]
+theorem mapAddMonoidHom_comp [MulSemiringAction (Multiplicative ℕ) R] [Semiring T]
      [MulSemiringAction (Multiplicative ℕ) T] (f : S →+* T) (g : R →+* S) :
-    (mapRingHom f).comp (mapRingHom g) = mapRingHom (f.comp g) :=
-  RingHom.ext <| SkewPolynomial.map_map g f
+    (mapAddMonoidHom f).comp (mapAddMonoidHom g) = mapAddMonoidHom (f.comp g) :=
+  AddMonoidHom.ext <| SkewPolynomial.map_map g f
 
-theorem eval₂_map [Semiring T] [MulSemiringAction (Multiplicative ℕ) T] (g : S →+* T) (x : T) :
+theorem eval₂_map [ MulSemiringAction (Multiplicative ℕ) R] [Semiring T]
+    [MulSemiringAction (Multiplicative ℕ) T] (g : S →+* T) (x : T) :
     (p.map f).eval₂ g x = p.eval₂ (g.comp f) x := by
   rw [eval₂_eq_eval_map, eval₂_eq_eval_map, map_map]
 
@@ -212,7 +212,7 @@ section
 variable [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R] {p q : SkewPolynomial R} {x : R}
   [CommSemiring S] (f : R →+* S)
 
-theorem evalRingHom_zero : evalRingHom (0 : R) = constantCoeff :=
+theorem evalAddMonoidHom_zero : evalAddMonoidHom (0 : R) = constantCoeff.toAddMonoidHom :=
   DFunLike.ext _ _ fun p => p.coeff_zero_eq_eval_zero.symm
 
 end

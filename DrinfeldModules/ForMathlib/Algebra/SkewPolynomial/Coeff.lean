@@ -313,13 +313,13 @@ theorem coeff_mul_X_pow (p : SkewPolynomial R) (n d : ℕ) :
 --     coeff (SkewPolynomial.X ^ n * p) (d + n) = coeff p d := by
 --   rw [(commute_X_pow p n).eq, coeff_mul_X_pow]
 
--- theorem coeff_mul_X_pow' (p : SkewPolynomial R) (n d : ℕ) :
---     (p * X ^ n).coeff d = ite (n ≤ d) (p.coeff (d - n)) 0 := by
---   split_ifs with h
---   · rw [← tsub_add_cancel_of_le h, coeff_mul_X_pow, add_tsub_cancel_right]
---   · refine (coeff_mul _ _ _).trans (Finset.sum_eq_zero fun x hx => ?_)
---     rw [coeff_X_pow, if_neg, mul_zero]
---     exact ((le_of_add_le_right (mem_antidiagonal.mp hx).le).trans_lt <| not_le.mp h).ne
+theorem coeff_mul_X_pow' (p : SkewPolynomial R) (n d : ℕ) :
+    (p * X ^ n).coeff d = ite (n ≤ d) (p.coeff (d - n)) 0 := by
+   split_ifs with h
+   · rw [← tsub_add_cancel_of_le h, coeff_mul_X_pow, add_tsub_cancel_right]
+   · refine (coeff_mul _).trans (Finset.sum_eq_zero fun x hx => ?_)
+     rw [coeff_X_pow, if_neg, iterate_map_zero, mul_zero]
+     exact ((le_of_add_le_right (mem_antidiagonal.mp hx).le).trans_lt <| not_le.mp h).ne
 
 -- theorem coeff_X_pow_mul' (p : SkewPolynomial R) (n d : ℕ) :
 --     (X ^ n * p).coeff d = ite (n ≤ d) (p.coeff (d - n)) 0 := by
