@@ -648,6 +648,7 @@ theorem 𝔭_ne_bot [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [
   have : ¬ Algebra.IsAlgebraic Fq F := by
     refine Algebra.transcendental_iff_not_isAlgebraic.mp ?_
     use (algebraMap _ _ (RatFunc.X : RatFunc Fq))
+    -- Xavier : I think this follows from Finite, but should we consider this more general case?
     sorry -- Transcendental Fq ((algebraMap (RatFunc Fq) F) RatFunc.X)
   apply this (@Algebra.IsAlgebraic.of_finite _ _ _ _ _ _ ?_)
   let : Algebra F (ResidueField (w.valuationSubring)) := f.toAlgebra
@@ -802,31 +803,11 @@ instance Valuation.setoidIsEquiv : Setoid (Valuation F (WithZero (Multiplicative
   r := IsEquiv
   iseqv := ⟨fun _ ↦ IsEquiv.refl, (IsEquiv.symm ·), (IsEquiv.trans · ·)⟩
 
-theorem Valuation.isRankOneDiscrete_ofNontrivial {v : Valuation F ℤᵐ⁰}
-    [hv : IsNontrivial v] : IsRankOneDiscrete v where
-  exists_generator_lt_one' := by
-    have : IsCyclic (MonoidWithZeroHom.valueGroup v) :=
-      Subgroup.isCyclic (MonoidWithZeroHom.valueGroup v)
-    obtain ⟨g', hg'⟩ :=
-      (Subgroup.isCyclic_iff_exists_zpowers_eq_top (MonoidWithZeroHom.valueGroup v)).mp this
-    set g := if g' < 1 then g' else g'⁻¹ with g_def
-    use g
-    constructor
-    · simp only [g_def]
-      split_ifs <;> simp [hg']
-    · simp only [g_def]
-      split_ifs with h
-      · exact h
-      · simp only [not_lt, Left.inv_lt_one_iff] at h ⊢
-        apply lt_of_le_of_ne h
-        -- conclude by nontriviality
-        sorry
-
 -- Combine the two previous lemmas.
 theorem Valuation.isRankOneDiscrete_ofIsEquiv {v₁ v₂ : Valuation F ℤᵐ⁰} (h : v₁.IsEquiv v₂)
-    [h₁ : IsRankOneDiscrete v₁] : IsRankOneDiscrete v₂ where
-  exists_generator_lt_one' := by
-    sorry
+    [h₁ : IsRankOneDiscrete v₁] : IsRankOneDiscrete v₂ :=
+  have := isNontrivial_ofIsEquiv h
+  inferInstance
 
 local instance (p : IsDedekindDomain.HeightOneSpectrum (integralClosure (R_aux Fq v) F)) :
     (⟦valuation F p⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete := isRankOneDiscrete_ofIsEquiv
