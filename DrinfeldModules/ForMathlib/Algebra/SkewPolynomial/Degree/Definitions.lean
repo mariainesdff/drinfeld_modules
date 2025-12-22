@@ -277,7 +277,7 @@ section NonzeroSemiring
 variable [Semiring R] [Nontrivial R] {p q : SkewPolynomial R}
 
 @[simp]
-theorem degree_one  [MulSemiringAction (Multiplicative ℕ) R] :
+theorem degree_one [MulSemiringAction (Multiplicative ℕ) R] :
     degree (1 : SkewPolynomial R) = (0 : WithBot ℕ) := degree_C one_ne_zero
 
 @[simp]
