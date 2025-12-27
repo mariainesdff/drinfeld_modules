@@ -10,7 +10,7 @@ import Mathlib.Algebra.GroupWithZero.Associated
 /-!
 # Evaluating a polynomial
 
-TODO: updame docstring
+TODO: update docstring
 
 ## Main definitions
 * `SkewPolynomial.eval₂`: evaluate `p : SkewPolynomial R` in `S` given a ring hom `f : R →+* S`
@@ -559,7 +559,7 @@ theorem eval₂_X_mul [MulSemiringAction (Multiplicative ℕ) R] :
     eval₂ f x (X * p) = eval₂ f x (p.map φ) * x := by
   rw [X_mul, eval₂_mul_X]
   simp only [MulSemiringAction.toRingHom_apply, eval₂, map, RingHom.coe_comp, Function.comp_apply]
-  simp [monomial_eq_C_mul_X_pow, CRingHom_eq_C]
+  simp [C_mul_X_pow_eq_monomial, CRingHom_eq_C]
 
 @[simp]
 theorem map_C [MulSemiringAction (Multiplicative ℕ) S] :

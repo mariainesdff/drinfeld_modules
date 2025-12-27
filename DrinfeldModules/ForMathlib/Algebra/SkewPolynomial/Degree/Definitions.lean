@@ -162,7 +162,7 @@ theorem natDegree_le_natDegree [Semiring S] {q : SkewPolynomial S} (hpq : p.degr
 
 @[simp]
 theorem degree_C (ha : a ≠ 0) : degree (C a) = (0 : WithBot ℕ) := by
-  rw [degree, ← monomial_zero_left, support_monomial 0 _ ha, max_eq_sup_coe, sup_singleton,
+  rw [degree, ← monomial_zero_left, support_monomial 0 ha, max_eq_sup_coe, sup_singleton,
     WithBot.coe_zero]
 
 theorem degree_C_le : degree (C a) ≤ 0 := by
@@ -183,7 +183,7 @@ theorem natDegree_C (a : R) : natDegree (C a) = 0 := by
 
 @[simp]
 theorem degree_monomial (n : ℕ) (ha : a ≠ 0) : degree (monomial n a) = n := by
-  rw [degree, support_monomial n _ ha, max_singleton, Nat.cast_withBot]
+  rw [degree, support_monomial n ha, max_singleton, Nat.cast_withBot]
 
 theorem degree_monomial_le (n : ℕ) (a : R) : degree (monomial n a) ≤ n :=
   letI := Classical.decEq R

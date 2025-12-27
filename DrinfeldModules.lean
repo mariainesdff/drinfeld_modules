@@ -14,6 +14,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
