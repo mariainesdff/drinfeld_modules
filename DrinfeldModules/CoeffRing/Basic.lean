@@ -9,6 +9,7 @@ import Mathlib.RingTheory.Valuation.LocalSubring
 import Mathlib.RingTheory.DedekindDomain.Dvr
 import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.RingTheory.DedekindDomain.AdicValuation
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ValuationSubring
 
 /-
 TODO :
@@ -81,46 +82,38 @@ instance : Algebra R (ofPrime K v) :=
 
 instance : IsScalarTower R (ofPrime K v) K := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
 
-instance : FaithfulSMul R (ofPrime K v) := by
-  simpa [faithfulSMul_iff_algebraMap_injective, Function.Injective.of_comp_iff
-    (FaithfulSMul.algebraMap_injective (ofPrime K v) K),
-    IsScalarTower.algebraMap_eq R (ofPrime K v) K] using IsFractionRing.injective R K
+instance : NoZeroSMulDivisors R (ofPrime K v) := Subalgebra.noZeroSMulDivisors_bot _
 
 instance : IsDedekindDomain (ofPrime K v) :=
   IsLocalization.AtPrime.isDedekindDomain R v.asIdeal
   (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors)
 
-open WithZero in
-open scoped algebraMap in
-theorem ofPrimeIdealOfLE_valuationSubring_eq : (ofPrime K v).idealOfLE (valuation K v).valuationSubring
-    (ofPrime_le_valuationValuationSubring ..) = IsLocalRing.maximalIdeal (ofPrime K v) := by
-  let π : IsDedekindDomain.HeightOneSpectrum (ofPrime K v) := {
-    asIdeal := (ofPrime K v).idealOfLE (valuation K v).valuationSubring
-      (ofPrime_le_valuationValuationSubring ..)
-    isPrime := ValuationSubring.prime_idealOfLE _ _ (ofPrime_le_valuationValuationSubring ..)
-    ne_bot := by
-      simp only [ValuationSubring.idealOfLE, Submodule.ne_bot_iff, Ideal.mem_comap]
-      obtain ⟨π, hπ⟩ := IsDedekindDomain.HeightOneSpectrum.valuation_exists_uniformizer' K v
-      use (algebraMap R (ofPrime K v) π)
-      constructor
-      · rw [Valuation.mem_maximalIdeal_iff K (valuation K v)]
-        change (valuation K v) π < 1
-        rw [hπ, ← WithZero.exp_zero]
-        grind [WithZero.exp_lt_exp]
-      · have := (WithZero.exp_ne_zero (a := (1 : ℤ))).symm
-        aesop
-  }
-  simpa only [IsLocalRing.isMaximal_iff, ValuationSubring.idealOfLE] using π.isMaximal
+-- open WithZero in
+-- open scoped algebraMap in
+-- theorem ofPrimeIdealOfLE_valuationSubring_eq : (ofPrime K v).idealOfLE (valuation K v).valuationSubring
+--     (ofPrime_le_valuationValuationSubring ..) = IsLocalRing.maximalIdeal (ofPrime K v) := by
+--   let π : IsDedekindDomain.HeightOneSpectrum (ofPrime K v) := {
+--     asIdeal := (ofPrime K v).idealOfLE (valuation K v).valuationSubring
+--       (ofPrime_le_valuationValuationSubring ..)
+--     isPrime := ValuationSubring.prime_idealOfLE _ _ (ofPrime_le_valuationValuationSubring ..)
+--     ne_bot := by
+--       simp only [ValuationSubring.idealOfLE, Submodule.ne_bot_iff, Ideal.mem_comap]
+--       obtain ⟨π, hπ⟩ := IsDedekindDomain.HeightOneSpectrum.valuation_exists_uniformizer' K v
+--       use (algebraMap R (ofPrime K v) π)
+--       constructor
+--       · rw [Valuation.mem_maximalIdeal_iff K (valuation K v)]
+--         change (valuation K v) π < 1
+--         rw [hπ, ← WithZero.exp_zero]
+--         grind [WithZero.exp_lt_exp]
+--       · have := (WithZero.exp_ne_zero (a := (1 : ℤ))).symm
+--         aesop
+--   }
+--   simpa only [IsLocalRing.isMaximal_iff, ValuationSubring.idealOfLE] using π.isMaximal
 
 theorem ofPrime_eq_valuationSubring : ofPrime K v = (valuation K v).valuationSubring := by
-  apply ValuationSubring.toLocalSubring_injective
-  apply IsMax.eq_of_le (ValuationSubring.isMax_toLocalSubring (ofPrime K v))
-  use (ofPrime_le_valuationValuationSubring ..)
-  change IsLocalHom (ValuationSubring.inclusion ..)
-  simp only [(IsLocalRing.local_hom_TFAE
-    (ValuationSubring.inclusion _ _ (ofPrime_le_valuationValuationSubring K v))).out 0 3]
-  convert le_rfl
-  simpa [ValuationSubring.idealOfLE] using ofPrimeIdealOfLE_valuationSubring_eq K v
+  apply ValuationSubring.eq_of_le_of_ne_top (ofPrime_le_valuationValuationSubring ..)
+  simp
+  exact Valuation.IsRankOneDiscrete.instIsNontrivial (HeightOneSpectrum.valuation K v)
 
 end AdicValuation
 
@@ -722,29 +715,24 @@ theorem R_𝔭_le_valuationSubring : (R_𝔭 Fq v w hw) ≤ w.valuationSubring :
   rw [one_le_val_iff w (by intro h; simp [h] at h1le)] at h1le
   apply mul_le_one' hle1 (by simpa using h1le)
 
-theorem idealOfLE_eq : (R_𝔭 Fq v w hw).idealOfLE w.valuationSubring
-    (R_𝔭_le_valuationSubring ..) = IsLocalRing.maximalIdeal (R_𝔭 Fq v w hw) := by
-  obtain myLE : (R_𝔭 Fq v w hw) ≤ w.valuationSubring := (R_𝔭_le_valuationSubring Fq v w hw)
-  let π : IsDedekindDomain.HeightOneSpectrum (R_𝔭 Fq v w hw) := {
-    asIdeal := (R_𝔭 Fq v w hw).idealOfLE w.valuationSubring myLE
-    isPrime := ValuationSubring.prime_idealOfLE _ _ myLE
-    ne_bot := by
-      rw [ValuationSubring.idealOfLE, Submodule.ne_bot_iff]
-      obtain ⟨x, hx, h0⟩ := by simpa only [Submodule.ne_bot_iff] using 𝔭_ne_bot Fq v w hw
-      use (algebraMap (R Fq v) _ x)
-      aesop
-  }
-  simpa only [IsLocalRing.isMaximal_iff, ValuationSubring.idealOfLE] using π.isMaximal
+-- theorem idealOfLE_eq : (R_𝔭 Fq v w hw).idealOfLE w.valuationSubring
+--     (R_𝔭_le_valuationSubring ..) = IsLocalRing.maximalIdeal (R_𝔭 Fq v w hw) := by
+--   obtain myLE : (R_𝔭 Fq v w hw) ≤ w.valuationSubring := (R_𝔭_le_valuationSubring Fq v w hw)
+--   let π : IsDedekindDomain.HeightOneSpectrum (R_𝔭 Fq v w hw) := {
+--     asIdeal := (R_𝔭 Fq v w hw).idealOfLE w.valuationSubring myLE
+--     isPrime := ValuationSubring.prime_idealOfLE _ _ myLE
+--     ne_bot := by
+--       rw [ValuationSubring.idealOfLE, Submodule.ne_bot_iff]
+--       obtain ⟨x, hx, h0⟩ := by simpa only [Submodule.ne_bot_iff] using 𝔭_ne_bot Fq v w hw
+--       use (algebraMap (R Fq v) _ x)
+--       aesop
+--   }
+--   simpa only [IsLocalRing.isMaximal_iff, ValuationSubring.idealOfLE] using π.isMaximal
 
 theorem localization_at_𝔭_eq_valuationSubring : (R_𝔭 Fq v w hw) = w.valuationSubring := by
-  apply ValuationSubring.toLocalSubring_injective
-    (IsMax.eq_of_le (ValuationSubring.isMax_toLocalSubring (R_𝔭 Fq v w hw)) ?_)
-  use (R_𝔭_le_valuationSubring ..)
-  change IsLocalHom (ValuationSubring.inclusion ..)
-  simp_rw [(IsLocalRing.local_hom_TFAE
-    (ValuationSubring.inclusion _ _ (R_𝔭_le_valuationSubring Fq v w hw))).out 0 3]
-  convert le_rfl
-  simpa [ValuationSubring.idealOfLE] using idealOfLE_eq Fq v w hw
+  apply ValuationSubring.eq_of_le_of_ne_top (R_𝔭_le_valuationSubring ..)
+  simp
+  exact IsRankOneDiscrete.instIsNontrivial w
 
 theorem IsEquiv_val_R_p_w : IsEquiv (R_𝔭 Fq v w hw).valuation w :=
   (isEquiv_iff_valuationSubring _ _).mpr (by simpa using

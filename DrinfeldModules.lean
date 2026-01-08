@@ -27,6 +27,7 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdj
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PseudoDivisorDimension
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ValuationSubring
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import DrinfeldModules.Morphism
