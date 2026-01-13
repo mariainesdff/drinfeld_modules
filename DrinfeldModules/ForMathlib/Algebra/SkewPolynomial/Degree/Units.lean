@@ -1,9 +1,5 @@
-/-
-Copyright (c) 2018 Chris Hughes. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Chris Hughes, Johannes Hölzl, Kim Morrison, Jens Wagemaker
--/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 
 /-!
 # Degree of polynomials that are units
@@ -22,8 +18,7 @@ variable {R : Type u} {S : Type v} {a b c d : R} {n m : ℕ}
 section Ring
 
 variable [Ring R] [NoZeroDivisors R] {p q : SkewPolynomial R}
-variable [MulSemiringAction (Multiplicative ℕ) R]
-variable [int : NoZeroSMulDivisors' (Multiplicative ℕ) R]
+  [MulSemiringAction (Multiplicative ℕ) R] [int : NoZeroSMulDivisors' (Multiplicative ℕ) R]
 
 
 lemma natDegree_eq_zero_of_isUnit (h : IsUnit p) : natDegree p = 0 := by
@@ -33,13 +28,13 @@ lemma natDegree_eq_zero_of_isUnit (h : IsUnit p) : natDegree p = 0 := by
   rw [hq, natDegree_one, eq_comm, add_eq_zero] at this
   exact this.1
 
--- lemma degree_eq_zero_of_isUnit [Nontrivial R] (h : IsUnit p) : degree p = 0 :=
---   (natDegree_eq_zero_iff_degree_le_zero.mp <| natDegree_eq_zero_of_isUnit h).antisymm
---     (zero_le_degree_iff.mpr h.ne_zero)
+lemma degree_eq_zero_of_isUnit [Nontrivial R] (h : IsUnit p) : degree p = 0 :=
+  (natDegree_eq_zero_iff_degree_le_zero.mp <| natDegree_eq_zero_of_isUnit h).antisymm
+    (zero_le_degree_iff.mpr h.ne_zero)
 
--- @[simp]
--- lemma degree_coe_units [Nontrivial R] (u : SkewPolynomial Rˣ) : degree (u : SkewPolynomial R) = 0 :=
---   degree_eq_zero_of_isUnit ⟨u, rfl⟩
+@[simp]
+lemma degree_coe_units [Nontrivial R] (u : (SkewPolynomial R)ˣ) :
+    degree (u : SkewPolynomial R) = 0 := degree_eq_zero_of_isUnit ⟨u, rfl⟩
 
 /-- Characterization of a unit of a polynomial ring over an integral domain `R`.
 See `Polynomial.isUnit_iff_coeff_isUnit_isNilpotent` when `R` is a commutative ring. -/
@@ -50,47 +45,53 @@ lemma isUnit_iff : IsUnit p ↔ ∃ r : R, IsUnit r ∧ C r = p :=
       ⟨isUnit_C.1 (h ▸ hp), h.symm⟩⟩,
     fun ⟨_, hr, hrp⟩ => hrp ▸ isUnit_C.2 hr⟩
 
--- lemma not_isUnit_of_degree_pos (p : SkewPolynomial R) (hpl : 0 < p.degree) : ¬ IsUnit p := by
---   cases subsingleton_or_nontrivial R
---   · simp [Subsingleton.elim p 0] at hpl
---   intro h
---   simp [degree_eq_zero_of_isUnit h] at hpl
+lemma not_isUnit_of_degree_pos (p : SkewPolynomial R) (hpl : 0 < p.degree) : ¬ IsUnit p := by
+  cases subsingleton_or_nontrivial R
+  · simp [Subsingleton.elim p 0] at hpl
+  intro h
+  simp [degree_eq_zero_of_isUnit h] at hpl
 
--- lemma not_isUnit_of_natDegree_pos (p : SkewPolynomial R) (hpl : 0 < p.natDegree) : ¬ IsUnit p :=
---   not_isUnit_of_degree_pos _ (natDegree_pos_iff_degree_pos.mp hpl)
+lemma not_isUnit_of_natDegree_pos (p : SkewPolynomial R) (hpl : 0 < p.natDegree) : ¬ IsUnit p :=
+  not_isUnit_of_degree_pos _ (natDegree_pos_iff_degree_pos.mp hpl)
 
--- @[simp] lemma natDegree_coe_units (u : SkewPolynomial Rˣ) : natDegree (u : SkewPolynomial R) = 0 := by
---   nontriviality R
---   exact natDegree_eq_of_degree_eq_some (degree_coe_units u)
+@[simp] lemma natDegree_coe_units (u : (SkewPolynomial R)ˣ) :
+    natDegree (u : SkewPolynomial R) = 0 := by
+  nontriviality R
+  exact natDegree_eq_of_degree_eq_some (degree_coe_units u)
 
--- theorem coeff_coe_units_zero_ne_zero [Nontrivial R] (u : SkewPolynomial Rˣ) : coeff (u : SkewPolynomial R) 0 ≠ 0 := by
---   conv in 0 => rw [← natDegree_coe_units u]
---   rw [← leadingCoeff, Ne, leadingCoeff_eq_zero]
---   exact Units.ne_zero _
+theorem coeff_coe_units_zero_ne_zero [Nontrivial R] (u : (SkewPolynomial R)ˣ) :
+    coeff (u : SkewPolynomial R) 0 ≠ 0 := by
+  conv in 0 => rw [← natDegree_coe_units u]
+  rw [← leadingCoeff, Ne, leadingCoeff_eq_zero]
+  exact Units.ne_zero _
 
 end Ring
 
 section CommSemiring
-variable [CommSemiring R] {a p : SkewPolynomial R} (hp : p.Monic)
+variable [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R]
+  {a p : SkewPolynomial R} (hp : p.Monic)
 include hp
 
--- lemma Monic.C_dvd_iff_isUnit {a : R} : C a ∣ p ↔ IsUnit a where
---   mp h := isUnit_iff_dvd_one.mpr <| hp.coeff_natDegree ▸ (C_dvd_iff_dvd_coeff _ _).mp h p.natDegree
---   mpr ha := (ha.map C).dvd
+lemma Monic.C_dvd_iff_isUnit {a : R} : C a ∣ p ↔ IsUnit a where
+  mp h := isUnit_iff_dvd_one.mpr <| hp.coeff_natDegree ▸ (C_dvd_iff_dvd_coeff _ _).mp h p.natDegree
+  mpr ha := by
+    rw [dvd_iff_exists_eq_mul_right]
+    use (C (ha.unit).inv) * p
+    simp [← mul_assoc, ← CRingHom_eq_C, ← map_mul]
 
--- lemma Monic.degree_pos_of_not_isUnit (hu : ¬IsUnit p) : 0 < degree p :=
---   hp.degree_pos.mpr fun hp' ↦ (hp' ▸ hu) isUnit_one
+lemma Monic.degree_pos_of_not_isUnit (hu : ¬IsUnit p) : 0 < degree p :=
+  hp.degree_pos.mpr fun hp' ↦ (hp' ▸ hu) isUnit_one
 
--- lemma Monic.natDegree_pos_of_not_isUnit (hu : ¬IsUnit p) : 0 < natDegree p :=
---   hp.natDegree_pos.mpr fun hp' ↦ (hp' ▸ hu) isUnit_one
+lemma Monic.natDegree_pos_of_not_isUnit (hu : ¬IsUnit p) : 0 < natDegree p :=
+  hp.natDegree_pos.mpr fun hp' ↦ (hp' ▸ hu) isUnit_one
 
--- lemma degree_pos_of_not_isUnit_of_dvd_monic (ha : ¬IsUnit a) (hap : a ∣ p) : 0 < degree a := by
---   contrapose! ha with h
---   rw [Polynomial.eq_C_of_degree_le_zero h] at hap ⊢
---   simpa [hp.C_dvd_iff_isUnit, isUnit_C] using hap
+lemma degree_pos_of_not_isUnit_of_dvd_monic (ha : ¬IsUnit a) (hap : a ∣ p) : 0 < degree a := by
+  contrapose! ha with h
+  rw [SkewPolynomial.eq_C_of_degree_le_zero h] at hap ⊢
+  simpa [hp.C_dvd_iff_isUnit, isUnit_C] using hap
 
--- lemma natDegree_pos_of_not_isUnit_of_dvd_monic (ha : ¬IsUnit a) (hap : a ∣ p) : 0 < natDegree a :=
---   natDegree_pos_iff_degree_pos.mpr <| degree_pos_of_not_isUnit_of_dvd_monic hp ha hap
+lemma natDegree_pos_of_not_isUnit_of_dvd_monic (ha : ¬IsUnit a) (hap : a ∣ p) : 0 < natDegree a :=
+  natDegree_pos_iff_degree_pos.mpr <| degree_pos_of_not_isUnit_of_dvd_monic hp ha hap
 
 end CommSemiring
 

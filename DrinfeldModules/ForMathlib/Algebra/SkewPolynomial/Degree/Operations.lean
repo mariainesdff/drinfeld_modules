@@ -16,6 +16,8 @@ import Mathlib.RingTheory.Ideal.Maps
     The leading coefficient of a sum is determined by the leading coefficients and degrees
 -/
 
+
+
 noncomputable section
 
 open Finsupp Finset
@@ -31,9 +33,6 @@ variable {R : Type u} {S : Type v} {a b c d : R} {n m : ℕ}
 section Semiring
 
 variable [Semiring R] [Semiring S] {p q r : SkewPolynomial R}
-
--- theorem supDegree_eq_degree (p : SkewPolynomial R) : p.toFinsupp.supDegree WithBot.some = p.degree :=
---   max_eq_sup_coe
 
 theorem degree_lt_wf : WellFounded fun p q : SkewPolynomial R => degree p < degree q :=
   InvImage.wf degree wellFounded_lt
@@ -88,8 +87,8 @@ theorem coeff_eq_zero_of_natDegree_lt {p : SkewPolynomial R} {n : ℕ} (h : p.na
     exact WithBot.bot_lt_coe n
   · rwa [degree_eq_natDegree hp, Nat.cast_lt]
 
-theorem ext_iff_natDegree_le {p q : SkewPolynomial R} {n : ℕ} (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :
-    p = q ↔ ∀ i ≤ n, p.coeff i = q.coeff i := by
+theorem ext_iff_natDegree_le {p q : SkewPolynomial R} {n : ℕ} (hp : p.natDegree ≤ n)
+    (hq : q.natDegree ≤ n) : p = q ↔ ∀ i ≤ n, p.coeff i = q.coeff i := by
   refine Iff.trans SkewPolynomial.ext_iff ?_
   refine forall_congr' fun i => ⟨fun h _ => h, fun h => ?_⟩
   refine (le_or_gt i n).elim h fun k => ?_
@@ -106,7 +105,8 @@ theorem coeff_natDegree_succ_eq_zero {p : SkewPolynomial R} : p.coeff (p.natDegr
   coeff_eq_zero_of_natDegree_lt (lt_add_one _)
 
 -- We need the explicit `Decidable` argument here because an exotic one shows up in a moment!
-theorem ite_le_natDegree_coeff (p : SkewPolynomial R) (n : ℕ) (I : Decidable (n < 1 + natDegree p)) :
+theorem ite_le_natDegree_coeff (p : SkewPolynomial R) (n : ℕ)
+    (I : Decidable (n < 1 + natDegree p)) :
     @ite _ (n < 1 + natDegree p) I (coeff p n) 0 = coeff p n := by
   split_ifs with h
   · rfl
@@ -119,9 +119,11 @@ section Ring
 variable [Ring R]
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
--- theorem coeff_mul_X_sub_C {p : SkewPolynomial R} {r : R} {a : ℕ} :
---     coeff (p * (X - C r)) (a + 1) = coeff p a - coeff p (a + 1) * r := by simp [mul_sub]
+theorem coeff_mul_X_sub_C {p : SkewPolynomial R} {r : R} {a : ℕ} :
+    coeff (p * (X - C r)) (a + 1) = coeff p a - coeff p (a + 1) * (⇑φ)^[a + 1] r := by
+  simp [mul_sub]
 
+-- False as stated (need to take φ into account)
 -- theorem coeff_X_sub_C_mul {p : SkewPolynomial R} {r : R} {a : ℕ} :
 --     coeff ((X - C r) * p) (a + 1) = coeff p a - r * coeff p (a + 1) := by simp [sub_mul]
 
@@ -283,7 +285,6 @@ section MulSemiringAction
 
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
--- TODO: check RHS
 @[simp]
 theorem coeff_mul_degree_add_degree :
     coeff (p * q) (natDegree p + natDegree q) = leadingCoeff p * φ^[natDegree p] (leadingCoeff q) :=
@@ -324,6 +325,12 @@ theorem degree_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q) ≠ 
       refine le_degree_of_ne_zero (n := natDegree p + natDegree q) ?_
       rwa [coeff_mul_degree_add_degree])
 
+theorem Monic.degree_mul (hq : Monic q) : degree (p * q) = degree p + degree q := by
+  classical
+  by_cases hp : p = 0
+  · simp [hp]
+  · exact degree_mul' <| by simpa [hq.leadingCoeff, mul_one, Ne, leadingCoeff_eq_zero]
+
 theorem natDegree_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q) ≠ 0) :
     natDegree (p * q) = natDegree p + natDegree q :=
   have hp : p ≠ 0 := mt leadingCoeff_eq_zero.2 fun h₁ => h <| by rw [h₁, zero_mul]
@@ -337,7 +344,54 @@ theorem leadingCoeff_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q
   rw [natDegree_mul' h, coeff_mul_degree_add_degree]
   rfl
 
-lemma degree_C_mul_of_isUnit (ha : IsUnit a) (p : SkewPolynomial R) : (C a * p).degree = p.degree := by
+/- theorem leadingCoeff_pow' {R : Type u} {n : ℕ} [CommSemiring R]
+    [MulSemiringAction (Multiplicative ℕ) R] {p q : SkewPolynomial R}
+    (hp : leadingCoeff p ≠ 0) :
+    leadingCoeff (p ^ n) = ∏ k ∈ range n, φ^[p.natDegree * k] (leadingCoeff p)  := by
+  induction n with
+  | zero => simp
+  | succ n hn =>
+    rw [pow_succ, leadingCoeff_mul', hn]
+    simp only [range_add_one, mem_range, lt_self_iff_false, not_false_eq_true, prod_insert]
+    rw [mul_comm]
+    congr 1
+    ·
+      sorry
+    · sorry
+
+#exit -/
+
+#check map_prod
+
+-- TODO: move
+@[to_additive (attr := simp)]
+lemma iterate_map_prod {M F ι : Type*} [CommMonoid M] [FunLike F M M] [MonoidHomClass F M M]
+    (f : F) (n : ℕ) (s : Finset ι) (g : ι → M) :
+    f^[n] (∏ k ∈ s, g k) = ∏ k ∈ s, f^[n] (g k) := by
+  induction n with
+  | zero => simp
+  | succ n hn =>
+    simp only [Function.iterate_succ', Function.comp_apply]
+    rw [hn, map_prod]
+
+theorem leadingCoeff_pow' {R : Type u} {n : ℕ} [CommSemiring R] [Nontrivial R] [NoZeroDivisors R]
+    [MulSemiringAction (Multiplicative ℕ) R] (hφ : Function.Injective (φ : R →+* R))
+    {p q : SkewPolynomial R} (hp : leadingCoeff p ≠ 0) :
+    leadingCoeff (p ^ n) = ∏ k ∈ range n, φ^[p.natDegree * k] (leadingCoeff p)  := by
+  induction n with
+  | zero => simp
+  | succ n hn =>
+    rw [pow_succ', leadingCoeff_mul', hn]
+    simp only [range_add_one, mem_range, lt_self_iff_false, not_false_eq_true, prod_insert]
+    rw [iterate_map_prod]
+    sorry
+    · simp only [hn, iterate_map_prod, ne_eq, mul_eq_zero, hp, false_or]
+      simp only [Finset.prod_eq_zero_iff, mem_range, not_exists, not_and]
+      intro m hm
+      sorry
+
+lemma degree_C_mul_of_isUnit (ha : IsUnit a) (p : SkewPolynomial R) :
+    (C a * p).degree = p.degree := by
   obtain rfl | hp := eq_or_ne p 0
   · simp
   nontriviality R
@@ -345,7 +399,8 @@ lemma degree_C_mul_of_isUnit (ha : IsUnit a) (p : SkewPolynomial R) : (C a * p).
   · simp
   · simpa [ha.mul_right_eq_zero]
 
-lemma natDegree_C_mul_of_isUnit (ha : IsUnit a) (p : SkewPolynomial R) : (C a * p).natDegree = p.natDegree := by
+lemma natDegree_C_mul_of_isUnit (ha : IsUnit a) (p : SkewPolynomial R) :
+   (C a * p).natDegree = p.natDegree := by
   simp [natDegree, degree_C_mul_of_isUnit ha]
 
 lemma leadingCoeff_C_mul_of_isUnit (ha : IsUnit a) (p : SkewPolynomial R) :
@@ -353,6 +408,20 @@ lemma leadingCoeff_C_mul_of_isUnit (ha : IsUnit a) (p : SkewPolynomial R) :
   rwa [leadingCoeff, coeff_C_mul, natDegree_C_mul_of_isUnit, leadingCoeff]
 
 end MulSemiringAction
+
+theorem coeff_mul_add_eq_of_natDegree_le [MulSemiringAction (Multiplicative ℕ) R] {df dg : ℕ}
+    {f g : SkewPolynomial R} (hdf : natDegree f ≤ df) (hdg : natDegree g ≤ dg) :
+    (f * g).coeff (df + dg) = f.coeff df * (⇑φ)^[df] (g.coeff dg) := by
+  rw [coeff_mul, Finset.sum_eq_single_of_mem (df, dg)]
+  · rw [mem_antidiagonal]
+  rintro ⟨df', dg'⟩ hmem hne
+  obtain h | hdf' := lt_or_ge df df'
+  · rw [coeff_eq_zero_of_natDegree_lt (hdf.trans_lt h), zero_mul]
+  obtain h | hdg' := lt_or_ge dg dg'
+  · rw [coeff_eq_zero_of_natDegree_lt (hdg.trans_lt h), iterate_map_zero, mul_zero]
+  obtain ⟨rfl, rfl⟩ :=
+    (add_eq_add_iff_eq_and_eq hdf' hdg').mp (mem_antidiagonal.1 hmem)
+  exact (hne rfl).elim
 
 theorem degree_smul_le {S : Type*} [SMulZeroClass S R] (a : S) (p : SkewPolynomial R) :
     degree (a • p) ≤ degree p := by
@@ -370,12 +439,13 @@ theorem degree_smul_of_isRightRegular_leadingCoeff (ha : a ≠ 0)
   rw [coeff_smul, coeff_natDegree, smul_eq_mul, ne_eq]
   exact hp.mul_right_eq_zero_iff.ne.mpr ha
 
--- theorem degree_lt_degree_mul_X (hp : p ≠ 0) : p.degree < (p * X).degree := by
---   haveI := Nontrivial.of_polynomial_ne hp
---   have : leadingCoeff p * leadingCoeff X ≠ 0 := by simpa
---   rw [degree_mul' this, degree_eq_natDegree hp, degree_X, ← Nat.cast_one, ← Nat.cast_add]
---   norm_cast
---   exact Nat.lt_succ_self _
+theorem degree_lt_degree_mul_X [MulSemiringAction (Multiplicative ℕ) R] (hp : p ≠ 0) :
+    p.degree < (p * X).degree := by
+  haveI := Nontrivial.of_polynomial_ne hp
+  have : leadingCoeff p * (⇑φ)^[p.natDegree] X.leadingCoeff ≠ 0 := by simpa
+  rw [degree_mul' this, degree_eq_natDegree hp, degree_X, ← Nat.cast_one, ← Nat.cast_add]
+  norm_cast
+  exact Nat.lt_succ_self _
 
 theorem eq_C_of_natDegree_le_zero (h : natDegree p ≤ 0) : p = C (coeff p 0) :=
   eq_C_of_degree_le_zero <| degree_le_of_natDegree_le h
@@ -422,30 +492,45 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
 @[simp] lemma natDegree_mul_X (hp : p ≠ 0) : natDegree (p * X) = natDegree p + 1 := by
   rw [natDegree_mul' (by simpa), natDegree_X]
 
--- @[simp] lemma natDegree_X_mul (hp : p ≠ 0) : natDegree (X * p) = natDegree p + 1 := by
---   rw [commute_X p, natDegree_mul_X hp]
+ @[simp] lemma natDegree_X_mul (hφ : Function.Injective (φ : R →+* R)) (hp : p ≠ 0) :
+   natDegree (X * p) = natDegree p + 1 := by
+  rw [natDegree_mul', natDegree_X, add_comm]
+  simp only [monic_X, Monic.leadingCoeff, natDegree_X,one_mul, ne_eq, Function.iterate_one]
+  simp only [ne_eq, ← leadingCoeff_eq_zero] at hp
+  exact (map_ne_zero_iff φ hφ).mpr hp
 
 @[simp] lemma natDegree_mul_X_pow (hp : p ≠ 0) : natDegree (p * X ^ n) = natDegree p + n := by
   rw [natDegree_mul' (by simpa), natDegree_X_pow]
 
--- @[simp] lemma natDegree_X_pow_mul (hp : p ≠ 0) : natDegree (X ^ n * p) = natDegree p + n := by
---   rw [commute_X_pow, natDegree_mul_X_pow n hp]
+@[simp] lemma natDegree_X_pow_mul (hφ : Function.Injective (φ : R →+* R)) (hp : p ≠ 0) :
+    natDegree (X ^ n * p) = natDegree p + n := by
+  rw [natDegree_mul', natDegree_X_pow, add_comm]
+  simp only [monic_X_pow, Monic.leadingCoeff, natDegree_X_pow, one_mul, ne_eq]
+  -- Q: Don't we already have this?
+  induction n with
+  | zero => simp [hp]
+  | succ n hn =>
+    simp only [Function.iterate_succ', Function.comp_apply]
+    exact (map_ne_zero_iff φ hφ).mpr hn
 
 --  This lemma explicitly does not require the `Nontrivial R` assumption.
--- theorem natDegree_X_pow_le {R : Type*} [Semiring R] (n : ℕ) : (X ^ n : SkewPolynomial R).natDegree ≤ n := by
---   nontriviality R
---   rw [Polynomial.natDegree_X_pow]
+theorem natDegree_X_pow_le {R : Type*} [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
+   (n : ℕ) : (X ^ n : SkewPolynomial R).natDegree ≤ n := by
+  nontriviality R
+  rw [SkewPolynomial.natDegree_X_pow]
 
 theorem not_isUnit_X : ¬IsUnit (X : SkewPolynomial R) := fun ⟨⟨_, g, _hfg, hgf⟩, rfl⟩ =>
   zero_ne_one' R <| by
     rw [← coeff_one_zero, ← hgf]
     simp
 
--- @[simp]
--- theorem degree_mul_X : degree (p * X) = degree p + 1 := by simp [monic_X.degree_mul]
+@[simp]
+theorem degree_mul_X : degree (p * X) = degree p + 1 := by simp [monic_X.degree_mul]
 
--- @[simp]
--- theorem degree_mul_X_pow : degree (p * X ^ n) = degree p + n := by simp [(monic_X_pow n).degree_mul]
+
+@[simp]
+theorem degree_mul_X_pow : degree (p * X ^ n) = degree p + n := by
+  simp [(monic_X_pow n).degree_mul]
 
 end NontrivialSemiring
 
@@ -524,7 +609,8 @@ theorem nextCoeff_X_add_C [Semiring S] (c : S) [MulSemiringAction (Multiplicativ
   nontriviality S
   simp [nextCoeff_of_natDegree_pos]
 
-theorem degree_X_pow_add_C {n : ℕ} (hn : 0 < n) (a : R) : degree ((X : SkewPolynomial R) ^ n + C a) = n := by
+theorem degree_X_pow_add_C {n : ℕ} (hn : 0 < n) (a : R) :
+    degree ((X : SkewPolynomial R) ^ n + C a) = n := by
   have : degree (C a) < degree ((X : SkewPolynomial R) ^ n) := degree_C_le.trans_lt <| by
     rwa [degree_X_pow, Nat.cast_pos]
   rw [degree_add_eq_left_of_degree_lt this, degree_X_pow]
@@ -548,7 +634,8 @@ alias zero_nmem_multiset_map_X_add_C := zero_notMem_multiset_map_X_add_C
 theorem natDegree_X_pow_add_C {n : ℕ} {r : R} : (X ^ n + C r).natDegree = n := by
   simp
 
-theorem X_pow_add_C_ne_one {n : ℕ} (hn : 0 < n) (a : R) : (X : SkewPolynomial R) ^ n + C a ≠ 1 := fun h =>
+theorem X_pow_add_C_ne_one {n : ℕ} (hn : 0 < n) (a : R) :
+    (X : SkewPolynomial R) ^ n + C a ≠ 1 := fun h =>
   hn.ne' <| by simpa only [natDegree_X_pow_add_C, natDegree_one] using congr_arg natDegree h
 
 theorem X_add_C_ne_one (r : R) : X + C r ≠ 1 :=
@@ -576,13 +663,17 @@ theorem leadingCoeff_X_add_C [Semiring S] (r : S) [MulSemiringAction (Multiplica
   rw [← pow_one (X : SkewPolynomial S), leadingCoeff_X_pow_add_C zero_lt_one]
 
 @[simp]
-theorem leadingCoeff_X_pow_add_one {n : ℕ} (hn : 0 < n) : (X ^ n + 1 : SkewPolynomial R).leadingCoeff = 1 :=
-  leadingCoeff_X_pow_add_C hn
+theorem leadingCoeff_X_pow_add_one {n : ℕ} (hn : 0 < n) :
+    (X ^ n + 1 : SkewPolynomial R).leadingCoeff = 1 := leadingCoeff_X_pow_add_C hn
 
--- @[simp]
--- theorem leadingCoeff_pow_X_add_C (r : R) (i : ℕ) : leadingCoeff ((X + C r) ^ i) = 1 := by
---   nontriviality
---   rw [leadingCoeff_pow'] <;> simp
+@[simp]
+theorem leadingCoeff_pow_X_add_C (r : R) (i : ℕ) : leadingCoeff ((X + C r) ^ i) = 1 := by
+  nontriviality
+  induction i with
+  | zero => simp
+  | succ i hi =>
+    rw [pow_succ, leadingCoeff_mul' (by simp [hi]), hi, one_mul]
+    simp only [leadingCoeff_X_add_C, iterate_map_one]
 
 variable [NoZeroDivisors R] {p q : SkewPolynomial R}
 
@@ -653,43 +744,34 @@ instance [NoZeroSMulDivisors' (Multiplicative ℕ) R] : NoZeroDivisors (SkewPoly
     · exact Or.inl hp
     · exact Or.inr (NoZeroSMulDivisors'.eq_zero_of_smul_eq_zero hq)
 
--- /-- `Polynomial.leadingCoeff` bundled as a `MonoidHom` when `R` has `NoZeroDivisors`, and thus
---   `leadingCoeff` is multiplicative -/
--- def leadingCoeffHom : SkewPolynomial R →* R where
---   toFun := leadingCoeff
---   map_one' := by simp
---   map_mul' := leadingCoeff_mul
-
--- @[simp]
--- lemma leadingCoeffHom_apply (p : SkewPolynomial R) : leadingCoeffHom p = leadingCoeff p :=
---   rfl
-
--- @[simp]
--- lemma leadingCoeff_pow (p : SkewPolynomial R) (n : ℕ) : leadingCoeff (p ^ n) = leadingCoeff p ^ n :=
---   (leadingCoeffHom : SkewPolynomial R →* R).map_pow p n
 
 -- lemma leadingCoeff_dvd_leadingCoeff {a p : SkewPolynomial R} (hap : a ∣ p) :
 --     a.leadingCoeff ∣ p.leadingCoeff :=
 --   map_dvd leadingCoeffHom hap
 
--- lemma degree_le_mul_left (p : SkewPolynomial R) (hq : q ≠ 0) : degree p ≤ degree (p * q) := by
---   classical
---   obtain rfl | hp := eq_or_ne p 0
---   · simp
---   · rw [degree_mul, degree_eq_natDegree hp, degree_eq_natDegree hq]
---     exact WithBot.coe_le_coe.2 (Nat.le_add_right _ _)
+lemma degree_le_mul_left {R : Type*} [Ring R] [NoZeroDivisors R]
+    [MulSemiringAction (Multiplicative ℕ) R] [NoZeroSMulDivisors' (Multiplicative ℕ) R]
+    (p q : SkewPolynomial R) (hq : q ≠ 0) : degree p ≤ degree (p * q) := by
+  classical
+  obtain rfl | hp := eq_or_ne p 0
+  · simp
+  · have := degree_mul p q
+    rw [degree_mul, degree_eq_natDegree hp, degree_eq_natDegree hq]
+    exact WithBot.coe_le_coe.2 (Nat.le_add_right _ _)
 
 end Semiring
 
 section CommSemiring
-variable [CommSemiring R] {a p : SkewPolynomial R} (hp : p.Monic)
+variable [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R] {a p : SkewPolynomial R}
+  (hp : p.Monic)
+
 include hp
 
--- lemma Monic.natDegree_pos : 0 < natDegree p ↔ p ≠ 1 :=
---   Nat.pos_iff_ne_zero.trans hp.natDegree_eq_zero.not
+lemma Monic.natDegree_pos : 0 < natDegree p ↔ p ≠ 1 :=
+  Nat.pos_iff_ne_zero.trans hp.natDegree_eq_zero.not
 
--- lemma Monic.degree_pos : 0 < degree p ↔ p ≠ 1 :=
---   natDegree_pos_iff_degree_pos.symm.trans hp.natDegree_pos
+lemma Monic.degree_pos : 0 < degree p ↔ p ≠ 1 :=
+  natDegree_pos_iff_degree_pos.symm.trans hp.natDegree_pos
 
 end CommSemiring
 
@@ -707,7 +789,8 @@ theorem leadingCoeff_X_pow_sub_C {n : ℕ} (hn : 0 < n) {r : R} :
   rw [sub_eq_add_neg, ← map_neg C r, leadingCoeff_X_pow_add_C hn]
 
 @[simp]
-theorem leadingCoeff_X_pow_sub_one {n : ℕ} (hn : 0 < n) : (X ^ n - 1 : SkewPolynomial R).leadingCoeff = 1 :=
+theorem leadingCoeff_X_pow_sub_one {n : ℕ} (hn : 0 < n) :
+    (X ^ n - 1 : SkewPolynomial R).leadingCoeff = 1 :=
   leadingCoeff_X_pow_sub_C hn
 
 variable [Nontrivial R]
@@ -724,10 +807,12 @@ theorem nextCoeff_X_sub_C [Ring S] (c : S) [MulSemiringAction (Multiplicative �
     nextCoeff (X - C c) = -c := by
   rw [sub_eq_add_neg, ← map_neg C c, nextCoeff_X_add_C]
 
-theorem degree_X_pow_sub_C {n : ℕ} (hn : 0 < n) (a : R) : degree ((X : SkewPolynomial R) ^ n - C a) = n := by
+theorem degree_X_pow_sub_C {n : ℕ} (hn : 0 < n) (a : R) :
+    degree ((X : SkewPolynomial R) ^ n - C a) = n := by
   rw [sub_eq_add_neg, ← map_neg C a, degree_X_pow_add_C hn]
 
-theorem X_pow_sub_C_ne_zero {n : ℕ} (hn : 0 < n) (a : R) : (X : SkewPolynomial R) ^ n - C a ≠ 0 := by
+theorem X_pow_sub_C_ne_zero {n : ℕ} (hn : 0 < n) (a : R) :
+    (X : SkewPolynomial R) ^ n - C a ≠ 0 := by
   rw [sub_eq_add_neg, ← map_neg C a]
   exact X_pow_add_C_ne_zero hn _
 

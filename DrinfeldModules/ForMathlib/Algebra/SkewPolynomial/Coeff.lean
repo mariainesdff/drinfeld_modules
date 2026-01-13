@@ -325,9 +325,9 @@ theorem coeff_mul_X_pow' (p : SkewPolynomial R) (n d : ℕ) :
 --     (X ^ n * p).coeff d = ite (n ≤ d) (p.coeff (d - n)) 0 := by
 --   rw [(commute_X_pow p n).eq, coeff_mul_X_pow']
 
--- @[simp]
--- theorem coeff_mul_X (p : SkewPolynomial R) (n : ℕ) : coeff (p * X) (n + 1) = coeff p n := by
---   simpa only [pow_one] using coeff_mul_X_pow p 1 n
+@[simp]
+theorem coeff_mul_X (p : SkewPolynomial R) (n : ℕ) : coeff (p * X) (n + 1) = coeff p n := by
+  simpa only [pow_one] using coeff_mul_X_pow p 1 n
 
 -- @[simp]
 -- theorem coeff_X_mul (p : SkewPolynomial R) (n : ℕ) : coeff (X * p) (n + 1) = coeff p n := by
