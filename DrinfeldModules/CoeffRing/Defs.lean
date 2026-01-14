@@ -123,9 +123,9 @@ lemma isCoeffRingEquivCoeffRing_apply (A : Type u) [CommRing A] [Algebra A F] [F
     isCoeffRingEquivCoeffRing Fq v A a =
       RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1 a := rfl
 
-open IntermediateField
+section pole
 
-variable (Fq A : Type*) [Field Fq] [CommRing A] [Algebra A F] [FaithfulSMul A F]
+variable (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
 
 /-  Should we use [IsNontrivial v] or (hv : ∃ x : F, v x ≠ 0 ∧ v x ≠ 1) instead
 of IsRankOneDiscrete? -/
@@ -138,7 +138,22 @@ open IsCoeffRing.ExistsPole
 
 -- TODO Show this instance for concrete examples. `Fq[X]` and other easy examples?
 
-variable [IsCoeffRing.ExistsPole v A] [Algebra Fq F]
+section IsCoeffRing
 
-noncomputable abbrev coeffRing.pole [p : IsCoeffRing.ExistsPole v A] := p.pole
-noncomputable abbrev coeffRing.pole_spec [p : IsCoeffRing.ExistsPole v A] := p.spec
+variable [p : IsCoeffRing.ExistsPole v A]
+
+noncomputable abbrev IsCoeffRing.pole := p.pole
+noncomputable abbrev IsCoeffRing.pole_spec:= p.spec
+
+end IsCoeffRing
+
+section coeffRing
+
+variable [p : IsCoeffRing.ExistsPole v (coeffRing Fq v)]
+
+noncomputable abbrev coeffRing.pole := p.pole
+noncomputable abbrev coeffRing.pole_spec := p.spec
+
+end coeffRing
+
+end pole

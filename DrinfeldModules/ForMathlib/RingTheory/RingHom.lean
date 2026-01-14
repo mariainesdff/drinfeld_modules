@@ -1,0 +1,72 @@
+import DrinfeldModules.ForMathlib.RingTheory.Noetherian.Basic
+import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.RingTheory.DedekindDomain.Dvr
+
+-- PR these to the RingHom folder of Mathlib.
+section Ring
+
+local instance {R S : Type*} [CommRing S] [CommRing R] (e : R ≃+* S) :
+    RingHomInvPair e.toRingHom e.symm.toRingHom where
+  comp_eq := by simp
+  comp_eq₂ := by simp
+
+def RingHom.toLinearMap {R S : Type*} [CommRing S] [CommRing R] (e : R ≃+* S) :
+    R ≃ₛₗ[e.toRingHom] S where
+  toFun r        := e r
+  map_add' r r'  := by simp
+  map_smul' r r' := by simp
+  invFun s       := e.symm s
+  left_inv r     := by simp
+  right_inv s    := by simp
+
+-- TODO: PR
+lemma Ring.dimensionLEOne_iff {R : Type*} [CommRing R] :
+    Ring.DimensionLEOne R ↔ ∀ {p : Ideal R}, p ≠ ⊥ → p.IsPrime → p.IsMaximal :=
+  ⟨fun _ _ a a_1 ↦ Ring.DimensionLEOne.maximalOfPrime a a_1, fun h ↦ ⟨h⟩⟩
+
+theorem RingEquiv.dimensionLEOne {R S : Type*} [CommRing R] [CommRing S]
+    [hS : Ring.DimensionLEOne S] (e : R ≃+* S) :
+    Ring.DimensionLEOne R where
+  maximalOfPrime {P} hP_ne hP_prime := by
+    rw [← Ideal.map_comap_eq_self_of_equiv e.symm P,
+      Ideal.isMaximal_map_iff_of_bijective _ e.symm.bijective]
+    apply (Ring.dimensionLEOne_iff.mp hS) ?_ (P.comap_isPrime e.symm)
+    simp [Ideal.map_eq_bot_iff_of_injective e.injective, hP_ne]
+
+theorem RingEquiv.isNoetherianRing {R S : Type*} [CommRing R] [CommRing S]
+    [hS : IsNoetherianRing S] (e : R ≃+* S) :
+    IsNoetherianRing R := by
+  rw [isNoetherianRing_iff, LinearEquiv.isNoetherian_iff' e.toRingHom (RingHom.toLinearMap e)]
+  exact hS
+
+theorem RingEquiv.isIntegral_of {R S : Type*} [CommRing R] [CommRing S]
+    (hS : ∀ {x : FractionRing S}, IsIntegral S x → ∃ y, (algebraMap S (FractionRing S)) y = x)
+    (e : R ≃+* S) {x : FractionRing R} (hx : IsIntegral R x) :
+    ∃ y, (algebraMap R (FractionRing R)) y = x := by
+  set e' : FractionRing R ≃+* FractionRing S := IsFractionRing.ringEquivOfRingEquiv e with he'
+  have hx' : IsIntegral S (e' x) := by
+    let : Algebra R S := e.toRingHom.toAlgebra
+    have heq (r : R) : (algebraMap R S) r = e r := rfl
+    have (r : R) : (algebraMap R (FractionRing S)) r =
+        (algebraMap S (FractionRing S)) (algebraMap R S r) := rfl
+    rw [he', RingEquiv.isIntegral_iff e.symm]
+    · let f : FractionRing R ≃ₐ[R] FractionRing S :=
+      { e' with
+        commutes' r := by  simp [he', this, heq] }
+      exact (isIntegral_algEquiv f).mpr hx
+    · ext s
+      simp [this, heq, apply_symm_apply]
+  obtain ⟨y', hy'⟩ := hS hx'
+  use e.symm y'
+  rw [← IsFractionRing.ringEquivOfRingEquiv_algebraMap (K := FractionRing S) e.symm, hy', he',
+    ← IsFractionRing.ringEquivOfRingEquiv_symm, symm_apply_apply]
+
+theorem RingEquiv.isDedekindDomain {R S : Type*} [CommRing S] [hS : IsDedekindDomain S]
+    [CommRing R] (e : R ≃+* S) : IsDedekindDomain R := by
+  rw [isDedekindDomain_iff R (FractionRing R)]
+  refine ⟨MulEquiv.isDomain _ (e : R ≃* S), RingEquiv.isNoetherianRing e,
+    RingEquiv.dimensionLEOne e, ?_⟩
+  rw [isDedekindDomain_iff S (FractionRing S)] at hS
+  exact RingEquiv.isIntegral_of hS.2.2.2 e
+
+end Ring
