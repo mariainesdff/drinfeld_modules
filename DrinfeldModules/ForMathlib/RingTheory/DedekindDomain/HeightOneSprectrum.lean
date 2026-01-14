@@ -6,6 +6,8 @@ import Mathlib.RingTheory.DedekindDomain.AdicValuation
 
 noncomputable section
 
+section ofPrimeOfIsDedekindDomain
+
 open IsDedekindDomain
 
 open Localization IsDedekindDomain.HeightOneSpectrum
@@ -33,3 +35,27 @@ def ValuationSubring.ofPrimeOfIsDedekindDomain : ValuationSubring K := Valuation
     (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors).toSubring (fun x ↦
       by simpa [IsLocalization.IsInteger] using ValuationRing.isInteger_or_isInteger
           (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) x)
+
+end ofPrimeOfIsDedekindDomain
+
+/-
+Note: Ideally, we would refactor `ValuationSubring.ofPrime`, to unify it with
+  `ValuationSubring.ofPrimeOfIsDedekindDomain`. This would be the proposed refactor:
+-/
+
+variable {R : Type*} (K : Type*) [Field K] [CommRing R] [NoZeroDivisors R]
+  (P : Ideal R) [hp : P.IsPrime] [Algebra R K] [IsFractionRing R K]
+
+-- I think this is the right name?
+abbrev Localization.Subalgebra.atPrime := subalgebra.ofField K _ P.primeCompl_le_nonZeroDivisors
+
+open Localization Subalgebra
+
+def ValuationSubring.ofPrime' [ValuationRing (atPrime K P)] : ValuationSubring K :=
+  ValuationSubring.ofSubring (atPrime K P).toSubring (fun x ↦
+    by simpa [IsLocalization.IsInteger] using ValuationRing.isInteger_or_isInteger
+        (subalgebra.ofField K _ P.primeCompl_le_nonZeroDivisors) x)
+
+instance (A : ValuationSubring K) (P : Ideal A) [P.IsPrime] : ValuationRing (atPrime K P) :=
+  -- this would need to change of course.
+  inferInstanceAs (ValuationRing (ValuationSubring.ofPrime A P))
