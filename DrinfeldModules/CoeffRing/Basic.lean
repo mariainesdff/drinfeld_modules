@@ -10,10 +10,12 @@ import Mathlib.RingTheory.DedekindDomain.Dvr
 import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.RingTheory.DedekindDomain.AdicValuation
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ValuationSubring
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 
 /-
 TODO :
-- PR : add `Algebra.self_mem_adjoin_singleton` to simp set (see #33008)
+- PR : add `Algebra.self_mem_adjoin_singleton` to simp set (Done in #33008)
 -/
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
@@ -25,6 +27,7 @@ section ValuationSubring
 
 variable {K : Type*} [Field K] (R : Subring K)
 
+-- TODO : PR
 @[simp]
 theorem ValuationSubring.ofSubring_toSubring  (hR : ∀ (x : K), x ∈ R ∨ x⁻¹ ∈ R) :
   (ValuationSubring.ofSubring R hR).toSubring = R := rfl
@@ -32,90 +35,68 @@ theorem ValuationSubring.ofSubring_toSubring  (hR : ∀ (x : K), x ∈ R ∨ x�
 end ValuationSubring
 
 -- TODO : PR (See : #33010)
-section AdicValuation
+-- section AdicValuation
 
-open IsDedekindDomain
+-- open IsDedekindDomain
 
-variable {R : Type*} (K : Type*) [CommRing R] [IsDedekindDomain R] [Field K] [Algebra R K]
-  [IsFractionRing R K] (v : HeightOneSpectrum R)
+-- variable {R : Type*} (K : Type*) [CommRing R] [IsDedekindDomain R] [Field K] [Algebra R K]
+--   [IsFractionRing R K] (v : HeightOneSpectrum R)
 
--- This is in Mathlib
-open scoped algebraMap in
-theorem IsDedekindDomain.HeightOneSpectrum.valuation_div_le_one_iff
-    (a : R) {b : R} (hb : b ≠ 0) (h : b ∈ v.asIdeal → a ∉ v.asIdeal) :
-    (valuation K v) (a / b) ≤ 1 ↔ b ∉ v.asIdeal := sorry
-
-open scoped algebraMap in
-theorem IsDedekindDomain.HeightOneSpectrum.valuation_exists_uniformizer' :
-    ∃ (π : R), (valuation K v) π = WithZero.exp (-1) := by
-  have ⟨π, hπ⟩ := IsDedekindDomain.HeightOneSpectrum.intValuation_exists_uniformizer v
-  use π
-  grind [IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap]
-
-open Localization HeightOneSpectrum
-
-instance : IsDedekindDomain (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) :=
-  IsLocalization.AtPrime.isDedekindDomain R v.asIdeal
-    (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors)
-
-instance : IsLocalRing (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) :=
-  IsLocalization.AtPrime.isLocalRing
-    (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) v.asIdeal
-
-/-- Given a Dedekind domain `R` in `K`, its field of fractions, the localization of `R` at
-a prime is a valuation subring of `K`. -/
-def IsDedekindDomain.ValuationSubring.ofPrime : ValuationSubring K := ValuationSubring.ofSubring
-    (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors).toSubring (fun x ↦
-      by simpa [IsLocalization.IsInteger] using ValuationRing.isInteger_or_isInteger
-          (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) x)
-
-open ValuationSubring
-
-open scoped algebraMap in
-theorem ofPrime_le_valuationValuationSubring : ofPrime K v ≤ (valuation K v).valuationSubring := by
-  rintro x ⟨a, s, hs, rfl⟩
-  suffices (valuation K v) (a / (s : K)) ≤ 1 by rwa [division_def (a : K) s] at this
-  rwa [valuation_div_le_one_iff (K := K) v a (by aesop) (fun _ ↦ by contradiction)]
-
-instance : Algebra R (ofPrime K v) :=
-  (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors).algebra'
-
-instance : IsScalarTower R (ofPrime K v) K := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
-
-instance : NoZeroSMulDivisors R (ofPrime K v) := Subalgebra.noZeroSMulDivisors_bot _
-
-instance : IsDedekindDomain (ofPrime K v) :=
-  IsLocalization.AtPrime.isDedekindDomain R v.asIdeal
-  (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors)
-
--- open WithZero in
+-- -- This is in Mathlib
 -- open scoped algebraMap in
--- theorem ofPrimeIdealOfLE_valuationSubring_eq : (ofPrime K v).idealOfLE (valuation K v).valuationSubring
---     (ofPrime_le_valuationValuationSubring ..) = IsLocalRing.maximalIdeal (ofPrime K v) := by
---   let π : IsDedekindDomain.HeightOneSpectrum (ofPrime K v) := {
---     asIdeal := (ofPrime K v).idealOfLE (valuation K v).valuationSubring
---       (ofPrime_le_valuationValuationSubring ..)
---     isPrime := ValuationSubring.prime_idealOfLE _ _ (ofPrime_le_valuationValuationSubring ..)
---     ne_bot := by
---       simp only [ValuationSubring.idealOfLE, Submodule.ne_bot_iff, Ideal.mem_comap]
---       obtain ⟨π, hπ⟩ := IsDedekindDomain.HeightOneSpectrum.valuation_exists_uniformizer' K v
---       use (algebraMap R (ofPrime K v) π)
---       constructor
---       · rw [Valuation.mem_maximalIdeal_iff K (valuation K v)]
---         change (valuation K v) π < 1
---         rw [hπ, ← WithZero.exp_zero]
---         grind [WithZero.exp_lt_exp]
---       · have := (WithZero.exp_ne_zero (a := (1 : ℤ))).symm
---         aesop
---   }
---   simpa only [IsLocalRing.isMaximal_iff, ValuationSubring.idealOfLE] using π.isMaximal
+-- theorem IsDedekindDomain.HeightOneSpectrum.valuation_div_le_one_iff
+--     (a : R) {b : R} (hb : b ≠ 0) (h : b ∈ v.asIdeal → a ∉ v.asIdeal) :
+--     (valuation K v) (a / b) ≤ 1 ↔ b ∉ v.asIdeal := sorry
 
-theorem ofPrime_eq_valuationSubring : ofPrime K v = (valuation K v).valuationSubring := by
-  apply ValuationSubring.eq_of_le_of_ne_top (ofPrime_le_valuationValuationSubring ..)
-  simp
-  exact Valuation.IsRankOneDiscrete.instIsNontrivial (HeightOneSpectrum.valuation K v)
+-- Unused but could be PRed
+-- open scoped algebraMap in
+-- theorem IsDedekindDomain.HeightOneSpectrum.valuation_exists_uniformizer' :
+--     ∃ (π : R), (valuation K v) π = WithZero.exp (-1) := by
+--   have ⟨π, hπ⟩ := IsDedekindDomain.HeightOneSpectrum.intValuation_exists_uniformizer v
+--   use π
+--   grind [IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap]
 
-end AdicValuation
+-- open Localization HeightOneSpectrum
+
+-- instance : IsDedekindDomain (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) :=
+--   IsLocalization.AtPrime.isDedekindDomain R v.asIdeal
+--     (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors)
+
+-- instance : IsLocalRing (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) :=
+--   IsLocalization.AtPrime.isLocalRing
+--     (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) v.asIdeal
+
+-- /-- Given a Dedekind domain `R` in `K`, its field of fractions, the localization of `R` at
+-- a prime is a valuation subring of `K`. -/
+-- def IsDedekindDomain.ValuationSubring.ofPrime : ValuationSubring K := ValuationSubring.ofSubring
+--     (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors).toSubring (fun x ↦
+--       by simpa [IsLocalization.IsInteger] using ValuationRing.isInteger_or_isInteger
+--           (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) x)
+
+-- open ValuationSubring
+
+-- open scoped algebraMap in
+-- theorem ofPrime_le_valuationValuationSubring : ofPrime K v ≤ (valuation K v).valuationSubring := by
+--   rintro x ⟨a, s, hs, rfl⟩
+--   suffices (valuation K v) (a / (s : K)) ≤ 1 by rwa [division_def (a : K) s] at this
+--   rwa [valuation_div_le_one_iff (K := K) v a (by aesop) (fun _ ↦ by contradiction)]
+
+-- instance : Algebra R (ofPrime K v) :=
+--   (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors).algebra'
+
+-- instance : IsScalarTower R (ofPrime K v) K := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
+
+-- instance : NoZeroSMulDivisors R (ofPrime K v) := Subalgebra.noZeroSMulDivisors_bot _
+
+-- instance : IsDedekindDomain (ofPrime K v) :=
+--   IsLocalization.AtPrime.isDedekindDomain R v.asIdeal
+--   (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors)
+
+-- theorem ofPrime_eq_valuationSubring : ofPrime K v = (valuation K v).valuationSubring := by
+--   apply ValuationSubring.eq_of_le_of_ne_top (ofPrime_le_valuationValuationSubring ..)
+--   simp [Valuation.IsRankOneDiscrete.instIsNontrivial (HeightOneSpectrum.valuation K v)]
+
+-- end AdicValuation
 
 -- X : Should these be PRed?
 -- They are not strictly needed because one can use `SetLike.coe_injective <| by simp` instead.
@@ -158,80 +139,35 @@ open Multiplicative WithZero Valuation IsRankOneDiscrete
 variable (F : Type*) [Field F] (v₁ v₂ : Valuation F ℤᵐ⁰) (h : v₁.IsEquiv v₂)
 variable [v₁.IsRankOneDiscrete] [v₂.IsRankOneDiscrete]
 
--- This is not used but maybe could be PRed? What do you think?
+-- This is not used but could be PRed?
 -- TODO : Golf
-open IsFractionRing in
-theorem exists_pow_Uniformizer' {K : Type*} [Field K]
-    {v : Valuation K ℤᵐ⁰} [hv : v.IsRankOneDiscrete] {r : K} (hr : r ≠ 0)
-    (π : v.Uniformizer) : ∃ (n : ℤ), ∃ (u : v.valuationSubringˣ), ↑r = (π.val : K) ^ n * ↑↑u := by
-  have : IsFractionRing v.valuationSubring K :=
-    ValuationSubring.instIsFractionRingSubtypeMem v.valuationSubring
-  obtain heq := IsFractionRing.mk'_num_den' v.valuationSubring r
-  rw [← heq]
-  obtain ⟨n₁, u₁, h₁⟩ := Valuation.exists_pow_Uniformizer (r := num v.valuationSubring r) (by simp [hr]) π
-  obtain ⟨n₂, u₂, h₂⟩ := Valuation.exists_pow_Uniformizer (r := den v.valuationSubring r) (by simp) π
-  change ∃ (n : ℤ), ∃ (u : v.valuationSubringˣ), (num (↥v.valuationSubring) r) / ((den (↥v.valuationSubring) r) : K) = ↑π.val ^ n * ↑u
-  rw [h₁, h₂]
-  simp only [SubmonoidClass.coe_pow]
-  use n₁ - (n₂ : ℤ)
-  use (u₁ * u₂⁻¹)
-  push_cast
-  field_simp
-  rw [mul_comm]
-  field_simp
-  rw [← Subring.coe_mul v.valuationSubring.toSubring ↑u₂⁻¹ ↑u₂]
-  rw [← Units.val_mul u₂⁻¹ u₂]
-  rw [inv_mul_cancel u₂]
-  simp only [Units.val_one, OneMemClass.coe_one, one_mul]
-  refine Eq.symm (zpow_natCast_sub_natCast₀ ?_ n₁ n₂)
-  exact Uniformizer.ne_zero π
+-- open IsFractionRing in
+-- theorem exists_pow_Uniformizer' {K : Type*} [Field K]
+--     {v : Valuation K ℤᵐ⁰} [hv : v.IsRankOneDiscrete] {r : K} (hr : r ≠ 0)
+--     (π : v.Uniformizer) : ∃ (n : ℤ), ∃ (u : v.valuationSubringˣ), ↑r = (π.val : K) ^ n * ↑↑u := by
+--   have : IsFractionRing v.valuationSubring K :=
+--     ValuationSubring.instIsFractionRingSubtypeMem v.valuationSubring
+--   obtain heq := IsFractionRing.mk'_num_den' v.valuationSubring r
+--   rw [← heq]
+--   obtain ⟨n₁, u₁, h₁⟩ := Valuation.exists_pow_Uniformizer (r := num v.valuationSubring r) (by simp [hr]) π
+--   obtain ⟨n₂, u₂, h₂⟩ := Valuation.exists_pow_Uniformizer (r := den v.valuationSubring r) (by simp) π
+--   change ∃ (n : ℤ), ∃ (u : v.valuationSubringˣ), (num (↥v.valuationSubring) r) / ((den (↥v.valuationSubring) r) : K) = ↑π.val ^ n * ↑u
+--   rw [h₁, h₂]
+--   simp only [SubmonoidClass.coe_pow]
+--   use n₁ - (n₂ : ℤ)
+--   use (u₁ * u₂⁻¹)
+--   push_cast
+--   field_simp
+--   rw [mul_comm]
+--   field_simp
+--   rw [← Subring.coe_mul v.valuationSubring.toSubring ↑u₂⁻¹ ↑u₂]
+--   rw [← Units.val_mul u₂⁻¹ u₂]
+--   rw [inv_mul_cancel u₂]
+--   simp only [Units.val_one, OneMemClass.coe_one, one_mul]
+--   refine Eq.symm (zpow_natCast_sub_natCast₀ ?_ n₁ n₂)
+--   exact Uniformizer.ne_zero π
 
 end Valuation.IsRankOneDiscrete
-
-section adjoin
-
-noncomputable section
-
--- TODO : PR this (`A[a] → A(↑a)`) with the other two maps (`A[a] → A[↑a]`) and (`A(a) → A(↑a)`).
--- See #33016
-
-open IntermediateField
-
-variable {A B C : Type*} [Field A] [CommRing B] [Field C] [Algebra A B] [Algebra B C] [Algebra A C]
-
-variable [IsScalarTower A B C] (a : B)
-
-variable (C) in
-def RingHom.adjoin_algebraMapEquiv [FaithfulSMul B C] :
-    Algebra.adjoin A {a} ≃+* Algebra.adjoin A {(algebraMap B C) a} := by
-  apply RingEquiv.ofBijective (RingHom.ofAlgebra.adjoin_algebraMap a)
-     ((Function.bijective_iff_existsUnique (ofAlgebra.adjoin_algebraMap a)).mpr (fun y ↦ ?_))
-  induction y using Algebra.adjoin_singleton_induction with | f p =>
-  use ⟨p.aeval a, by simp⟩
-  aesop (add norm [Polynomial.aeval_algebraMap_apply, Subtype.eq_iff])
-
--- These are in other files
--- `A[a] → A[↑a]`
--- `A(a) → A(↑a)`
-
--- `A[a] → A(↑a)`
-noncomputable def RingHom.algebraAdjoinAdjoinAlgebraMap :
-    Algebra.adjoin A {a} →+* A⟮((algebraMap B C) a)⟯ :=
-  RingHom.comp (Subalgebra.inclusion <|
-    algebra_adjoin_le_adjoin A {((algebraMap B C) a)}).toRingHom (ofAlgebra.adjoin_algebraMap a)
-
-instance algebraAdjoinAdjoin.algebraMap : Algebra (Algebra.adjoin A {a}) A⟮(algebraMap B C) a⟯ :=
-  RingHom.toAlgebra (RingHom.algebraAdjoinAdjoinAlgebraMap _)
-
-instance : SMul (Algebra.adjoin A {a}) A⟮(algebraMap B C) a⟯ :=
-  (algebraAdjoinAdjoin.algebraMap _).toSMul
-
-instance : IsScalarTower (Algebra.adjoin A {a}) A⟮(algebraMap B C) a⟯ C :=
-  IsScalarTower.of_algebraMap_eq' rfl
-
-end
-
-end adjoin
 
 -- TODO: PR this section
 section Polynomial
@@ -715,20 +651,6 @@ theorem R_𝔭_le_valuationSubring : (R_𝔭 Fq v w hw) ≤ w.valuationSubring :
   rw [one_le_val_iff w (by intro h; simp [h] at h1le)] at h1le
   apply mul_le_one' hle1 (by simpa using h1le)
 
--- theorem idealOfLE_eq : (R_𝔭 Fq v w hw).idealOfLE w.valuationSubring
---     (R_𝔭_le_valuationSubring ..) = IsLocalRing.maximalIdeal (R_𝔭 Fq v w hw) := by
---   obtain myLE : (R_𝔭 Fq v w hw) ≤ w.valuationSubring := (R_𝔭_le_valuationSubring Fq v w hw)
---   let π : IsDedekindDomain.HeightOneSpectrum (R_𝔭 Fq v w hw) := {
---     asIdeal := (R_𝔭 Fq v w hw).idealOfLE w.valuationSubring myLE
---     isPrime := ValuationSubring.prime_idealOfLE _ _ myLE
---     ne_bot := by
---       rw [ValuationSubring.idealOfLE, Submodule.ne_bot_iff]
---       obtain ⟨x, hx, h0⟩ := by simpa only [Submodule.ne_bot_iff] using 𝔭_ne_bot Fq v w hw
---       use (algebraMap (R Fq v) _ x)
---       aesop
---   }
---   simpa only [IsLocalRing.isMaximal_iff, ValuationSubring.idealOfLE] using π.isMaximal
-
 theorem localization_at_𝔭_eq_valuationSubring : (R_𝔭 Fq v w hw) = w.valuationSubring := by
   apply ValuationSubring.eq_of_le_of_ne_top (R_𝔭_le_valuationSubring ..)
   simp
@@ -739,7 +661,8 @@ theorem IsEquiv_val_R_p_w : IsEquiv (R_𝔭 Fq v w hw).valuation w :=
     (localization_at_𝔭_eq_valuationSubring Fq v w hw))
 
 theorem IsEquiv_val_R_p_val_p : IsEquiv (R_𝔭 Fq v w hw).valuation (valuation F (𝔭 Fq v w hw)) :=
-  (isEquiv_iff_valuationSubring _ _).mpr (by simpa using ofPrime_eq_valuationSubring ..)
+  (isEquiv_iff_valuationSubring _ _).mpr
+    (by simpa using ofPrimeOfIsDedekindDomain_eq_valuationSubring ..)
 
 theorem IsEquiv_w_val_p : IsEquiv w (valuation F (𝔭 Fq v w hw)) :=
   IsEquiv.trans (IsEquiv_val_R_p_w Fq v w hw).symm (IsEquiv_val_R_p_val_p Fq v w hw)
@@ -766,13 +689,14 @@ theorem prime_not_IsEquiv
 theorem prime_surj (p : IsDedekindDomain.HeightOneSpectrum (integralClosure (R_aux Fq v) F)) :
     Function.Surjective (p.valuation F):= valuation_surjective F p
 
-theorem Valuation.isNontrivial_ofIsEquiv {v₁ v₂ : Valuation F Γ} (h : v₁.IsEquiv v₂)
-    [h₁ : IsNontrivial v₁] : IsNontrivial v₂ where
-  exists_val_nontrivial := by
-    obtain ⟨x, h0, h1⟩ := h₁
-    use x
-    simp only [ne_eq, map_eq_zero] at h0
-    simp [← h.eq_one_iff_eq_one, h1, h0]
+-- see #33604
+-- theorem Valuation.isNontrivial_ofIsEquiv {v₁ v₂ : Valuation F Γ} (h : v₁.IsEquiv v₂)
+--     [h₁ : IsNontrivial v₁] : IsNontrivial v₂ where
+--   exists_val_nontrivial := by
+--     obtain ⟨x, h0, h1⟩ := h₁
+--     use x
+--     simp only [ne_eq, map_eq_zero] at h0
+--     simp [← h.eq_one_iff_eq_one, h1, h0]
 
 end integralClosure
 
@@ -787,40 +711,48 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [Algebra Fq F]
   [IsScalarTower Fq (RatFunc Fq) F] [IsTrivialOnConstants Fq v]
   [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
-instance Valuation.setoidIsEquiv : Setoid (Valuation F (WithZero (Multiplicative ℤ))) where
-  r := IsEquiv
-  iseqv := ⟨fun _ ↦ IsEquiv.refl, (IsEquiv.symm ·), (IsEquiv.trans · ·)⟩
+-- instance Valuation.setoidIsEquiv : Setoid (Valuation F ℤᵐ⁰) where
+--   r := IsEquiv
+--   iseqv := ⟨fun _ ↦ IsEquiv.refl, (IsEquiv.symm ·), (IsEquiv.trans · ·)⟩
 
--- Combine the two previous lemmas.
-theorem Valuation.isRankOneDiscrete_ofIsEquiv {v₁ v₂ : Valuation F ℤᵐ⁰} (h : v₁.IsEquiv v₂)
-    [h₁ : IsRankOneDiscrete v₁] : IsRankOneDiscrete v₂ :=
-  have := isNontrivial_ofIsEquiv h
-  inferInstance
+-- -- Combine the two previous lemmas.
+-- theorem Valuation.isRankOneDiscrete_ofIsEquiv {v₁ v₂ : Valuation F ℤᵐ⁰} (h : v₁.IsEquiv v₂)
+--     [h₁ : IsRankOneDiscrete v₁] : IsRankOneDiscrete v₂ :=
+--   have := isNontrivial_ofIsEquiv h
+--   inferInstance
 
 local instance (p : IsDedekindDomain.HeightOneSpectrum (integralClosure (R_aux Fq v) F)) :
-    (⟦valuation F p⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete := isRankOneDiscrete_ofIsEquiv
-  ((Quotient.mk_out (valuation F p) : (⟦(valuation F p)⟧.out).IsEquiv _)).symm
+    (⟦valuation F p⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete :=
+  isRankOneDiscrete_ofIsEquiv
+    ((Quotient.mk_out (s := Valuation.setoidIsEquiv) (valuation F p) :
+      Valuation.IsEquiv (⟦(valuation F p)⟧.out) (valuation F p))).symm
 
 variable [Fintype Fq]
 
-theorem iInf_valuationSubring_eq_coeffRing :
-    ⨅ (x : {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧ w ≠ ⟦v⟧}),
-       x.val.out.valuationSubring.toSubring = (coeffRing Fq v).toSubring := by
-  ext x
-  constructor
-  · intro hx
-    rw [Subring.mem_iInf] at hx
-    intro w ht hd hw
-    have hEquiv : w.IsEquiv ⟦w⟧.out := Setoid.symm (Quotient.mk_out w)
-    simpa [Valuation.IsEquiv.le_one_iff_le_one hEquiv] using hx ⟨⟦w⟧,
-      isRankOneDiscrete_ofIsEquiv hEquiv, by simpa [Quotient.eq]⟩
-  · aesop (add norm [Subring.mem_iInf, Quotient.eq_mk_iff_out])
+-- omit [Algebra (RatFunc Fq)
+--   F] [FunctionField Fq
+--   F] [IsScalarTower Fq (RatFunc Fq)
+--   F] [IsTrivialOnConstants Fq v] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+--   [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] in
+-- theorem iInf_valuationSubring_eq_coeffRing :
+--     ⨅ (x : {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧ w ≠ ⟦v⟧}),
+--        x.val.out.valuationSubring.toSubring = (coeffRing Fq v).toSubring := by
+--   ext x
+--   constructor
+--   · intro hx
+--     rw [Subring.mem_iInf] at hx
+--     intro w ht hd hw
+--     have hEquiv : w.IsEquiv ⟦w⟧.out := Setoid.symm (Quotient.mk_out w)
+--     simpa [Valuation.IsEquiv.le_one_iff_le_one hEquiv] using hx ⟨⟦w⟧,
+--       isRankOneDiscrete_ofIsEquiv hEquiv, by simpa [Quotient.eq]⟩
+--   · aesop (add norm [Subring.mem_iInf, Quotient.eq_mk_iff_out])
 
 def valuation_equiv_primes :
     {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧ w ≠ ⟦v⟧}
     ≃ IsDedekindDomain.HeightOneSpectrum (integralClosure (R_aux Fq v) F) where
   toFun := fun ⟨w, hD, hw⟩ ↦ (𝔭 Fq v w.out (by simpa [Quotient.eq_mk_iff_out] using hw))
-  invFun p := ⟨⟦p.valuation F⟧, isRankOneDiscrete_ofIsEquiv ((Quotient.mk_out (valuation F p)
+  invFun p := ⟨⟦p.valuation F⟧, isRankOneDiscrete_ofIsEquiv (
+    (Quotient.mk_out (s := Valuation.setoidIsEquiv) (valuation F p)
     : (⟦(valuation F p)⟧.out).IsEquiv _)).symm, by simpa using prime_not_IsEquiv Fq v p⟩
   left_inv := fun ⟨w, hD, hw⟩ ↦ by
     simpa [Quotient.mk_eq_iff_out] using
@@ -829,7 +761,8 @@ def valuation_equiv_primes :
     simpa using IsDedekindDomain.HeightOneSpectrum.eq_of_valuation_isEquiv_valuation (K := F)
       (Valuation.IsEquiv.trans (IsEquiv_w_val_p Fq v ⟦valuation F p⟧.out
         (fun h ↦ (prime_not_IsEquiv Fq v p) (Valuation.IsEquiv.trans (Setoid.symm
-          (Quotient.mk_out (valuation F p))) h))).symm (Quotient.mk_out (valuation F p)))
+          (Quotient.mk_out (valuation F p))) h))).symm
+            (Quotient.mk_out (s := Valuation.setoidIsEquiv) (valuation F p)))
 
 theorem coeffRing_eq_R : R Fq v = (coeffRing Fq v).toSubring := by
   have heq : (⨅ v' : IsDedekindDomain.HeightOneSpectrum (R Fq v),
@@ -838,7 +771,8 @@ theorem coeffRing_eq_R : R Fq v = (coeffRing Fq v).toSubring := by
     rw [← IsDedekindDomain.HeightOneSpectrum.iInf_localization_eq_bot (R Fq v) F]
     ext x
     simp
-  rw [← Subalgebra.bot_toSubring _ (R Fq v), ← heq, ← iInf_valuationSubring_eq_coeffRing]
+  rw [← Subalgebra.bot_toSubring _ (R Fq v), ← heq,
+    ← coeffRing_toSubring_eq_iInf_quotient_of_Fintype]
   symm
   apply Equiv.iInf_congr (valuation_equiv_primes Fq v) (fun ⟨w, hD, hw⟩ ↦ ?_)
   simp [← localization_at_𝔭_eq_valuationSubring Fq v w.out

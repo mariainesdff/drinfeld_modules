@@ -3,6 +3,7 @@ import Mathlib.Algebra.Algebra.IsSimpleRing
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -33,8 +34,34 @@ def coeffRing [Algebra Fq F] : Subalgebra Fq F where
     · simp [hx]
     · exact le_of_eq (IsTrivialOnConstants.trivial _ hx)
 
--- Q : Is this the right universal property?
--- Q : Why not extend `FaithfulSMul A F`?
+theorem coeffRing_toSubring_eq_iInf [Algebra Fq F] (v : Valuation F Γ) :
+    (coeffRing Fq v).toSubring = ⨅ (x : {w : Valuation F Γ //
+      IsTrivialOnConstants Fq w ∧ w.IsRankOneDiscrete ∧ ¬ w.IsEquiv v}),
+      x.val.valuationSubring.toSubring := by
+  aesop (add norm [Subring.mem_iInf])
+
+theorem coeffRing_toSubring_eq_iInf_quotient [Algebra Fq F] (v : Valuation F ℤᵐ⁰) :
+      ⨅ (x : {w : Quotient setoidIsEquiv // w.out.IsRankOneDiscrete ∧
+        IsTrivialOnConstants Fq w.out ∧ w ≠ ⟦v⟧}),
+       x.val.out.valuationSubring.toSubring = (coeffRing Fq v).toSubring := by
+  ext x
+  constructor
+  · intro hx
+    rw [Subring.mem_iInf] at hx
+    intro w ht hd hw
+    have hEquiv : w.IsEquiv ⟦w⟧.out := Setoid.symm (Quotient.mk_out w)
+    replace ht : IsTrivialOnConstants Fq (⟦w⟧ : Quotient setoidIsEquiv).out :=
+      isTrivialOn_ofIsEquiv Fq hEquiv
+    simpa [Valuation.IsEquiv.le_one_iff_le_one hEquiv] using hx
+      ⟨⟦w⟧, isRankOneDiscrete_ofIsEquiv hEquiv, ht, by simpa [Quotient.eq]⟩
+  · aesop (add norm [Subring.mem_iInf, Quotient.eq_mk_iff_out])
+
+theorem coeffRing_toSubring_eq_iInf_quotient_of_Fintype [Fintype Fq] [Algebra Fq F]
+  (v : Valuation F ℤᵐ⁰) : ⨅ (x : {w : Quotient setoidIsEquiv // w.out.IsRankOneDiscrete ∧ w ≠ ⟦v⟧}),
+    x.val.out.valuationSubring.toSubring = (coeffRing Fq v).toSubring := by
+  rw [← coeffRing_toSubring_eq_iInf_quotient]
+  aesop (add norm [Subring.mem_iInf])
+
 class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     [Algebra Fq F] : Prop where
   /- Regularity condition. -/
@@ -91,15 +118,12 @@ noncomputable def isCoeffRingEquivCoeffRing (A : Type u) [CommRing A] [Algebra A
     ext x
     simpa only [comp_apply, id_eq, SetLike.coe_eq_coe] using (this x).symm
 
-
 lemma isCoeffRingEquivCoeffRing_apply (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     [hA : IsCoeffRing Fq v A] (a : A) :
     isCoeffRingEquivCoeffRing Fq v A a =
       RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1 a := rfl
 
 open IntermediateField
-
--- variable [v.IsRankOneDiscrete]
 
 variable (Fq A : Type*) [Field Fq] [CommRing A] [Algebra A F] [FaithfulSMul A F]
 
@@ -113,13 +137,6 @@ class IsCoeffRing.ExistsPole   where
 open IsCoeffRing.ExistsPole
 
 -- TODO Show this instance for concrete examples. `Fq[X]` and other easy examples?
-
--- instance [IsRankOneDiscrete v] (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
---       [IsCoeffRing Fq v A] : IsCoeffRing.ExistsPole v Fq A := sorry
-
--- lemma IsCoeffRing.exists_pole (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
---       [IsCoeffRing Fq v A] :
---     ∃ a : A, v (algebraMap A F a) > 1 := ⟨pole v Fq, spec⟩
 
 variable [IsCoeffRing.ExistsPole v A] [Algebra Fq F]
 

@@ -77,3 +77,35 @@ instance : Nontrivial (MonoidWithZeroHom.valueGroup v) := by
   simpa [Units.ext_iff] using h1
 
 end IsNontrivial
+
+section IsEquiv
+
+open WithZero
+
+variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+
+variable (A : Type*) [CommSemiring A] {F : Type*} [Field F]
+
+instance Valuation.setoidIsEquiv : Setoid (Valuation F Γ) where
+  r := IsEquiv
+  iseqv := ⟨fun _ ↦ IsEquiv.refl, (IsEquiv.symm ·), (IsEquiv.trans · ·)⟩
+
+-- see #33604
+theorem Valuation.isNontrivial_ofIsEquiv {v₁ v₂ : Valuation F Γ} (h : v₁.IsEquiv v₂)
+    [h₁ : IsNontrivial v₁] : IsNontrivial v₂ where
+  exists_val_nontrivial := by
+    obtain ⟨x, h0, h1⟩ := h₁
+    use x
+    simp only [ne_eq, map_eq_zero] at h0
+    simp [← h.eq_one_iff_eq_one, h1, h0]
+
+-- TODO : Generalize `[Field F]`.
+theorem Valuation.isTrivialOn_ofIsEquiv [Algebra A F]
+    {v₁ v₂ : Valuation F Γ} (h : v₁.IsEquiv v₂)
+    [h₁ : IsTrivialOnConstants A v₁] : IsTrivialOnConstants A v₂ where
+  trivial := by
+    intro a h0
+    rw [← h.eq_one_iff_eq_one]
+    apply IsTrivialOnConstants.trivial _ h0
+
+end IsEquiv
