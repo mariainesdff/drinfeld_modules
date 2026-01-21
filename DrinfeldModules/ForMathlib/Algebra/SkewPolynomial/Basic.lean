@@ -396,19 +396,19 @@ theorem support_C_subset (a : R) : (C a).support ⊆ singleton 0 :=
   support_monomial' 0
 
 theorem support_C_mul_X [MulSemiringAction (Multiplicative ℕ) R] {c : R} (h : c ≠ 0) :
-    SkewPolynomial.support (C c * X) = singleton 1 := by
+    support (C c * X) = singleton 1 := by
   rw [C_mul_X_eq_monomial, support_monomial 1 h]
 
 theorem support_C_mul_X' [MulSemiringAction (Multiplicative ℕ) R] (c : R) :
-    SkewPolynomial.support (C c * X) ⊆ singleton 1 := by
+    support (C c * X) ⊆ singleton 1 := by
   simpa only [C_mul_X_eq_monomial] using support_monomial' 1
 
 theorem support_C_mul_X_pow [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) {c : R} (h : c ≠ 0) :
-    SkewPolynomial.support (C c * X ^ n) = singleton n := by
+    support (C c * X ^ n) = singleton n := by
   rw [C_mul_X_pow_eq_monomial, support_monomial n h]
 
 theorem support_C_mul_X_pow' [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) (c : R) :
-    SkewPolynomial.support (C c * X ^ n) ⊆ singleton n := by
+    support (C c * X ^ n) ⊆ singleton n := by
   simpa only [C_mul_X_pow_eq_monomial] using support_monomial' n
 
 lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
@@ -446,7 +446,6 @@ lemma monomial_left_inj {R : Type*} [Semiring R] {a : R} (ha : a ≠ 0) {i j : �
 lemma nat_cast_mul {R : Type*} [Semiring R] (n : ℕ) (p : SkewPolynomial R)
     [MulSemiringAction (Multiplicative ℕ) R] : (n : SkewPolynomial R) * p = n • p :=
   (nsmul_eq_mul _ _).symm
-
 section sum
 
 theorem sum_eq_of_subset {S : Type*} [AddCommMonoid S] {p : SkewPolynomial R} (f : ℕ → R → S)

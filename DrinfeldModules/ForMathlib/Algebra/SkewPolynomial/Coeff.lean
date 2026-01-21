@@ -388,6 +388,37 @@ theorem coeff_X_mul (p : SkewPolynomial R) (n : ℕ) : coeff (X * p) (n + 1) = �
     · have hnk' : ¬ n = k + 1 := by omega
       simp [hnk']
 
+@[simp]
+theorem coeff_X_mul' (p : SkewPolynomial R) (n : ℕ) :
+    coeff (X * p) n = if n = 0 then 0 else φ (coeff p (n - 1)) := by
+  split_ifs with hn
+  . sorry
+  · have hn' : n = (n-1) + 1 := by omega
+    nth_rw 1 [hn', coeff_X_mul]
+
+lemma mem_support_X_mul [MulSemiringAction (Multiplicative ℕ) R]
+    (hinj : Function.Injective (φ : R →+* R)) (p : SkewPolynomial R) (d : ℕ) :
+    (d + 1) ∈ support (X * p) ↔ d ∈ support p := by
+  simp only [mem_support_iff, coeff_X_mul, MulSemiringAction.toRingHom_apply, ne_eq]
+  sorry
+
+--TODO: move
+def _root_.Nat.succ_embedding : ℕ ↪ ℕ where
+  toFun n := n + 1
+  inj' := add_left_injective 1
+
+lemma support_X_mul [MulSemiringAction (Multiplicative ℕ) R]
+    (hinj : Function.Injective (φ : R →+* R)) (p : SkewPolynomial R) :
+    support (X * p) = (support p).map Nat.succ_embedding := by
+  ext n
+  simp only [mem_support_iff, ne_eq, Nat.succ_embedding, mem_map, Function.Embedding.coeFn_mk,
+    coeff_X_mul']
+  simp only [ite_eq_left_iff, Classical.not_imp]
+  refine ⟨fun h ↦ ?_, fun ⟨a, ha⟩ ↦ ?_⟩
+  · use (n-1)
+    sorry
+  · sorry
+
 -- theorem coeff_mul_monomial (p : SkewPolynomial R) (n d : ℕ) (r : R) :
 --     coeff (p * monomial n r) (d + n) = coeff p d * r := by
 --   rw [← C_mul_X_pow_eq_monomial, ← X_pow_mul, ← mul_assoc, coeff_mul_C, coeff_mul_X_pow]
