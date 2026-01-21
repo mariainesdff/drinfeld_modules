@@ -113,29 +113,6 @@ variable [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C] (a : B)
 
 open Algebra
 
-def RingHom.ofAlgebra.adjoin_algebraMap :
-    Algebra.adjoin A {a} →+* Algebra.adjoin A {(algebraMap B C) a} :=
-  RingHom.codRestrict (((Algebra.ofId B C).restrictScalars A).comp
-    (Subalgebra.val (Algebra.adjoin A {a}))) _
-    (fun x ↦ by induction x using adjoin_singleton_induction with
-      | f p => aesop (add norm [adjoin_singleton_eq_range_aeval, aeval_algebraMap_apply]))
-
-@[simp]
-theorem RingHom.ofAlgebra.adjoin_algebraMap_apply (x : Algebra.adjoin A {a}) :
-    (RingHom.ofAlgebra.adjoin_algebraMap a x (C := C) : C) = algebraMap B C x := rfl
-
-theorem RingHom.ofAlgebra.adjoin_algebraMap_surjective :
-    Surjective (RingHom.ofAlgebra.adjoin_algebraMap (A := A) a (C := C)) := by
-  intro b
-  obtain ⟨p, hp⟩ := adjoin_eq_exists_aeval A (algebraMap B C a) b
-  aesop (add safe ((aeval_algebraMap_apply C a p).symm))
-
-instance : Algebra (Algebra.adjoin A {a}) (Algebra.adjoin A {(algebraMap B C) a}) :=
-  RingHom.toAlgebra (RingHom.ofAlgebra.adjoin_algebraMap a)
-
-instance : IsScalarTower (Algebra.adjoin A {a}) (Algebra.adjoin A {(algebraMap B C) a}) C :=
-  IsScalarTower.of_algebraMap_eq' (by rfl)
-
 def quotientSpanXAlgEquiv : (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] A :=
   (Ideal.quotientEquivAlg _ _ (AlgEquiv.refl)
     (by rw [← Ideal.map_id (Ideal.span {X - Polynomial.C 0})]; congr; simp)).trans

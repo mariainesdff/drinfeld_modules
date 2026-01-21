@@ -2,6 +2,7 @@ import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Polynomial.Bivariate
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+import DrinfeldModules.ForMathlib.FieldTheory.Adjoin.Algebra
 
 /-
 We formalise here the second step of the set up in Rosen's "Number Theory in Function Fields".
@@ -223,28 +224,6 @@ theorem Bivariate.alg_adjoin' (x y : A) (hx : Transcendental R x) (hy : Transcen
 end CommRing
 
 end Polynomial
-
-namespace IntermediateField
-
-variable {A B C : Type*} [Field A] [Field B] [Field C] [Algebra A B] [Algebra B C] [Algebra A C]
-
-variable [IsScalarTower A B C] (a : B)
-
-def RingHom.adjoinAlgebraMap : A⟮a⟯ →+* A⟮((algebraMap B C) a)⟯ :=
-  RingHom.codRestrict (((Algebra.ofId B C).restrictScalars A).comp (IntermediateField.val A⟮a⟯)) _
-   (fun x ↦ by
-    rw [show (algebraMap B C) a = (Algebra.ofId B C).restrictScalars A a by rfl,
-      ← Set.image_singleton, ← IntermediateField.adjoin_map A {a}]
-    use x
-    simp)
-
-instance instAlgebraAdjoin_algebraMap : Algebra A⟮a⟯ A⟮(algebraMap B C) a⟯ :=
-  RingHom.toAlgebra (RingHom.adjoinAlgebraMap _)
-
-instance instIsScalarTowerAdjoin_algebraMap : IsScalarTower A⟮a⟯ A⟮(algebraMap B C) a⟯ C :=
-  IsScalarTower.of_algebraMap_eq' (by rfl)
-
-end IntermediateField
 
 section FunctionField
 
