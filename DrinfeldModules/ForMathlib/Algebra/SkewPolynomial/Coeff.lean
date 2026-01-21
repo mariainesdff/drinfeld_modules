@@ -306,7 +306,39 @@ theorem coeff_mul_X_pow (p : SkewPolynomial R) (n d : ℕ) :
   rw [coeff_mul, Finset.sum_eq_single (d, n), coeff_X_pow, if_pos rfl] <;>
     aesop
 
--- TODO : Adjust statement
+--TODO: move to more basic file
+lemma C_mul_X : C (φ a) * X = X * (C a) := by
+  rw [← pow_one X, X_pow_eq_monomial, C_mul_monomial, monomial_mul_C]
+  simp
+
+@[simp]
+theorem coeff_X_pow_mul (p : SkewPolynomial R) (n d : ℕ) :
+    coeff (X * p) (d + n) = φ^[d] (coeff p n) := by
+  sorry
+ /-  induction p using SkewPolynomial.induction_on generalizing n with
+  | C a =>
+    simp [← C_mul_X, coeff_mul_X, coeff_C]
+  | add p q hp hq =>  simp [mul_add, hp, hq]
+  | monomial k r h =>
+    by_cases hn : n = 0
+    · simp only [hn, zero_add, mul_coeff_zero, coeff_C_zero, coeff_X_pow, Nat.right_eq_add,
+        Nat.add_eq_zero, one_ne_zero, and_false, ↓reduceIte, mul_zero,
+        MulSemiringAction.toRingHom_apply, smul_zero]
+      rw [← mul_assoc, ← C_mul_X]
+      nth_rw 1 [← pow_one X, mul_assoc, ← pow_add, coeff_C_mul_X_pow]
+      simp
+    conv_lhs => simp only [pow_add, pow_one, ← mul_assoc, coeff_mul_X]
+    specialize h (n-1)
+    simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
+      MulSemiringAction.toRingHom_apply, smul_ite, smul_zero] at h
+    rw [Nat.sub_add_cancel (by omega)] at h
+    rw [mul_assoc, h]
+    split_ifs with hnk
+    · have hnk' : n = k + 1 := by omega
+      rw [← hnk', coeff_C_mul_X_pow, if_pos rfl]
+      rfl
+    · have hnk' : ¬ n = k + 1 := by omega
+      simp [hnk'] -/
 
 -- @[simp]
 -- theorem coeff_X_pow_mul (p : SkewPolynomial R) (n d : ℕ) :
@@ -315,23 +347,46 @@ theorem coeff_mul_X_pow (p : SkewPolynomial R) (n d : ℕ) :
 
 theorem coeff_mul_X_pow' (p : SkewPolynomial R) (n d : ℕ) :
     (p * X ^ n).coeff d = ite (n ≤ d) (p.coeff (d - n)) 0 := by
-   split_ifs with h
-   · rw [← tsub_add_cancel_of_le h, coeff_mul_X_pow, add_tsub_cancel_right]
-   · refine (coeff_mul _).trans (Finset.sum_eq_zero fun x hx => ?_)
-     rw [coeff_X_pow, if_neg, iterate_map_zero, mul_zero]
-     exact ((le_of_add_le_right (mem_antidiagonal.mp hx).le).trans_lt <| not_le.mp h).ne
+  split_ifs with h
+  · rw [← tsub_add_cancel_of_le h, coeff_mul_X_pow, add_tsub_cancel_right]
+  · refine (coeff_mul _).trans (Finset.sum_eq_zero fun x hx => ?_)
+    rw [coeff_X_pow, if_neg, iterate_map_zero, mul_zero]
+    exact ((le_of_add_le_right (mem_antidiagonal.mp hx).le).trans_lt <| not_le.mp h).ne
 
--- theorem coeff_X_pow_mul' (p : SkewPolynomial R) (n d : ℕ) :
---     (X ^ n * p).coeff d = ite (n ≤ d) (p.coeff (d - n)) 0 := by
---   rw [(commute_X_pow p n).eq, coeff_mul_X_pow']
+theorem coeff_X_pow_mul' (p : SkewPolynomial R) (n d : ℕ) :
+     (X ^ n * p).coeff d = ite (n ≤ d) (φ^[d] (p.coeff (d - n))) 0 := by
+  sorry
 
 @[simp]
 theorem coeff_mul_X (p : SkewPolynomial R) (n : ℕ) : coeff (p * X) (n + 1) = coeff p n := by
   simpa only [pow_one] using coeff_mul_X_pow p 1 n
 
--- @[simp]
--- theorem coeff_X_mul (p : SkewPolynomial R) (n : ℕ) : coeff (X * p) (n + 1) = coeff p n := by
---   rw [(commute_X p).eq, coeff_mul_X]
+@[simp]
+theorem coeff_X_mul (p : SkewPolynomial R) (n : ℕ) : coeff (X * p) (n + 1) = φ (coeff p n) := by
+  induction p using SkewPolynomial.induction_on generalizing n with
+  | C a =>
+    simp [← C_mul_X, coeff_mul_X, coeff_C]
+  | add p q hp hq =>  simp [mul_add, hp, hq]
+  | monomial k r h =>
+    by_cases hn : n = 0
+    · simp only [hn, zero_add, mul_coeff_zero, coeff_C_zero, coeff_X_pow, Nat.right_eq_add,
+        Nat.add_eq_zero, one_ne_zero, and_false, ↓reduceIte, mul_zero,
+        MulSemiringAction.toRingHom_apply, smul_zero]
+      rw [← mul_assoc, ← C_mul_X]
+      nth_rw 1 [← pow_one X, mul_assoc, ← pow_add, coeff_C_mul_X_pow]
+      simp
+    conv_lhs => simp only [pow_add, pow_one, ← mul_assoc, coeff_mul_X]
+    specialize h (n-1)
+    simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
+      MulSemiringAction.toRingHom_apply, smul_ite, smul_zero] at h
+    rw [Nat.sub_add_cancel (by omega)] at h
+    rw [mul_assoc, h]
+    split_ifs with hnk
+    · have hnk' : n = k + 1 := by omega
+      rw [← hnk', coeff_C_mul_X_pow, if_pos rfl]
+      rfl
+    · have hnk' : ¬ n = k + 1 := by omega
+      simp [hnk']
 
 -- theorem coeff_mul_monomial (p : SkewPolynomial R) (n d : ℕ) (r : R) :
 --     coeff (p * monomial n r) (d + n) = coeff p d * r := by

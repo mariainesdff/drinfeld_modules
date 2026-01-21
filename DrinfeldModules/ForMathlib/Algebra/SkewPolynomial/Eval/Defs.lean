@@ -56,9 +56,9 @@ variable (f : R →+* S) (x : S)
 /-- Evaluate a polynomial `p` given a ring hom `f` from the scalar ring
   to the target and a value `x` for the variable in the target -/
 irreducible_def eval₂ (p : SkewPolynomial R) : S :=
-  p.sum fun e a => f a * (φ x) ^ e
+  p.sum fun e a => f a * φ^[e] x
 
-theorem eval₂_eq_sum {f : R →+* S} {x : S} : p.eval₂ f x = p.sum fun e a => f a * (φ x) ^ e := by
+theorem eval₂_eq_sum {f : R →+* S} {x : S} : p.eval₂ f x = p.sum fun e a => f a * φ^[e] x := by
   rw [eval₂_def]
 
 theorem eval₂_congr {f g : R →+* S} {s t : S}
@@ -69,7 +69,8 @@ theorem eval₂_congr {f g : R →+* S} {s t : S}
 theorem eval₂_zero : (0 : SkewPolynomial R).eval₂ f x = 0 := by simp [eval₂_eq_sum]
 
 @[simp]
-theorem eval₂_C : (C a).eval₂ f x = f a := by simp [eval₂_eq_sum]
+theorem eval₂_C : (C a).eval₂ f x = f a * x := by
+  simp [eval₂_eq_sum]
 
 @[simp]
 theorem eval₂_X : X.eval₂ f x = φ x := by simp [eval₂_eq_sum]
@@ -624,7 +625,6 @@ instance: MulSemiringAction (Multiplicative ℕ) (SkewPolynomial R) where
 -- TODO: rename, move
 lemma phi_X : φ (X : SkewPolynomial R) = X := by
   simp [MulSemiringAction.toRingHom_apply, smul_X]
-
 section Comp
 
 /-- The composition of polynomials as a polynomial. -/
