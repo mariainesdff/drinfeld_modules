@@ -45,6 +45,18 @@ theorem IsTrivialOnConstants.le_valuationSubring {B : Type*} [Field B] [Algebra 
 
 end IsTrivialOnConstants
 
+section Integers
+
+variable {O R : Type*} [CommRing R] [Field O] [Algebra O R] (v : Valuation R Γ)
+
+theorem IsTrivialOnConstants.of_le_one (hle : ∀ (x : O), v ((algebraMap O R) x) ≤ 1) :
+    IsTrivialOnConstants O v where
+  trivial a ha := Valuation.Integers.one_of_isUnit' (IsUnit.mk0 a ha) hle
+
+end Integers
+
+section
+
 namespace FiniteField
 
 variable {Fq A : Type*} [Field Fq] [Fintype Fq] [Ring A] [Algebra Fq A] (v : Valuation A Γ)
