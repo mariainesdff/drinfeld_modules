@@ -531,6 +531,14 @@ theorem C_neg : C (-a) = -C a :=
 theorem C_sub : C (a - b) = C a - C b :=
   RingHom.map_sub CRingHom a b
 
+theorem sum_neg {S : Type*} [Ring S] (p : SkewPolynomial R) (f : ℕ → R → S) :
+    (p.sum fun n x => - f n x) = - p.sum f := by
+  simp [sum_def, Finset.sum_neg_distrib]
+
+theorem sum_sub {S : Type*} [Ring S] (p : SkewPolynomial R) (f g : ℕ → R → S) :
+    (p.sum fun n x => f n x - g n x) = p.sum f - p.sum g := by
+  simp only [sub_eq_add_neg, sum_add, sum_neg]
+
 end Ring
 
 section NonzeroSemiring
