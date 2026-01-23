@@ -1,6 +1,7 @@
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.RingTheory.Valuation.Extension
 
@@ -89,6 +90,8 @@ variable {R : Type u} (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] 
 
 -- TODO: maybe `IsCoeffRing` should extend `FaithfulSMul`.
 
+-- TODO: replace `γ : A →+* R` by [Algebra A R] and use the algebraMap
+
 /-- Let `R` be a commutative ring of characteristic `p`, and let `A` be a coefficient ring for
   a valuation `v` on an `Fq`-algebra `F`, and let `γ : A →+* R` be a ring homomorphism.
   A Drinfeld `A`-module over `R` is an `Fq`-algebra morphism from `A` to `SkewPolynomial R` such
@@ -136,11 +139,12 @@ instance : AlgHomClass (DrinfeldModule p k Fq v γ) Fq A (SkewPolynomial R) wher
   map_add  := by simp [← toFun_apply]
   commutes := by simp [← toFun_apply]
 
-variable [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+--variable [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
 
 -- TODO : optimize
 open RingHom in
-lemma injective [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R]
+lemma injective [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [NoZeroDivisors R]
+    [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R]
     [v.IsRankOneDiscrete] [Algebra.IsSeparable (K_aux Fq v) F] [Algebra (RatFunc Fq) F]
     [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
     Injective ϕ := by
@@ -190,7 +194,7 @@ instance : (vA v A).HasExtension v where
 variable [DecidableEq (SkewPolynomial R)]
 
 /- MI : I am removing the aesop from this proof because it is very slow.
-  The simp_all is quite slow too, it might be wort it to also remove it. -/
+  The simp_all is quite slow too, it might be worth it to also remove it. -/
 
 /-- The valuation on `A` associated to the Drinfeld module `ϕ`, defined by sending `a : A` to
   `exp ((ϕ a).natDegree : ℤ)`. -/
@@ -204,7 +208,7 @@ def deg_tau_valuation' : Valuation A ℤᵐ⁰ where
         (iterateFrobenius_inj R p k).iterate (ϕ a).natDegree
       contrapose! hb
       rw [← leadingCoeff_eq_zero, ← hinj.eq_iff, iterate_map_zero φ (ϕ a).natDegree, hb]
-    split_ifs <;> simp_all
+    split_ifs <;> simp_all;
   map_add_le_max' a b := by
     --aesop (add norm [natDegree_add_le_or]) --takes about 2 seconds longer
     split_ifs with hab _ _ _ ha hb hb
@@ -229,7 +233,8 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [v.IsRankOneDiscrete] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+  [v.IsRankOneDiscrete] [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+  [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.deg_tau_valuation'.supp.primeCompl := by
@@ -283,19 +288,98 @@ lemma deg_tau_valuation_equiv_vA :
   specialize hreg hnEquiv
   grind only
 
+
 end Valuation
 
 section Torsion
 
-instance : Module A (AlgebraicClosure F) := by sorry
+variable (S : Type*) [CommRing S] [Algebra R S] [CharP S p] [RingFrobData S p k]
 
--- We need evaluation of `SkewPolynomial`s.
-def torsion (I : Ideal A) : AddSubgroup (AlgebraicClosure F) where
-  carrier   := sorry
-  add_mem'  := sorry
-  zero_mem' := sorry
-  neg_mem'  := sorry
+def torsion (I : Ideal A) : AddSubgroup S where
+  carrier   := {x | ∀ a : I, eval₂ (algebraMap _ _ ) x (ϕ a) = 0}
+  add_mem' {x} {y} hx hy := by
+    simp only [Subtype.forall, mem_setOf_eq] at *
+    intro a ha
+    simp only [eval₂_def] at *
+    simp [iterate_map_add, mul_add, sum_add, hx a ha, hy a ha]
+  zero_mem' := by simp [eval₂_def]
+  neg_mem' {x} hx  := by
+    simp only [Subtype.forall, mem_setOf_eq] at hx ⊢
+    intro a ha
+    simp only [eval₂_def] at *
+    simp [iterate_map_neg, sum_neg, hx a ha]
 
+@[simps]
+def smul (ϕ : DrinfeldModule p k Fq v γ) :
+    SMul A S where
+  smul a s  := eval₂ (algebraMap _ _ ) s (ϕ a)
+
+variable {S}
+
+lemma smul_def (ϕ : DrinfeldModule p k Fq v γ) (a : A) (s : S) :
+    (smul S ϕ).smul a s = eval₂ (algebraMap _ _ ) s (ϕ a) := rfl
+
+lemma one_smul (ϕ : DrinfeldModule p k Fq v γ) (s : S) :
+    (smul S ϕ).smul 1 s = s := by simp [smul_def]
+
+lemma zero_smul (ϕ : DrinfeldModule p k Fq v γ) (s : S) :
+    (smul S ϕ).smul 0 s = 0 := by simp [smul_def]
+
+lemma smul_zero (ϕ : DrinfeldModule p k Fq v γ) (a : A) :
+    (smul S ϕ).smul a 0 = 0 := by simp [smul_def, eval₂_def]
+
+theorem mul_smul [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
+    (ϕ : DrinfeldModule p k Fq v γ) (a b : A) (s : S) :
+    (smul S ϕ).smul (a * b) s = (smul S ϕ).smul a ((smul S ϕ).smul b s) := by
+  simp only [smul_def, map_mul]
+  rw [eval₂_mul]
+  · exact (faithfulSMul_iff_algebraMap_injective R S).mp inferInstance
+  · intro n r
+    simp [RingFrobData.smul_def, iterateFrobenius, powMonoidHom]
+  · exact (iterateFrobenius_inj R p k)
+
+theorem smul_add (ϕ : DrinfeldModule p k Fq v γ) (a : A) (s t : S) :
+    (smul S ϕ).smul a (s + t) = (smul S ϕ).smul a s + (smul S ϕ).smul a t := by simp [smul_def]
+
+theorem add_smul (ϕ : DrinfeldModule p k Fq v γ) (a b : A) (s : S) :
+    (smul S ϕ).smul (a + b) s = (smul S ϕ).smul a s + (smul S ϕ).smul b s := by simp [smul_def]
+
+variable (S) in
+--TODO: rename
+def mod' [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
+    (ϕ : DrinfeldModule p k Fq v γ) : Module A S where
+  smul a s  := (smul S ϕ).smul a s
+  one_smul  := one_smul ϕ
+  mul_smul  := mul_smul ϕ
+  smul_zero := smul_zero ϕ
+  smul_add  := smul_add ϕ
+  add_smul  := add_smul ϕ
+  zero_smul := zero_smul ϕ
+
+instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
+    SMul A (torsion ϕ S I) where
+  smul a s := ⟨(smul S ϕ).smul a s, by
+    letI : Module A S := mod' S ϕ
+    have hs := s.2
+    simp only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
+      AddSubsemigroup.mem_mk, mem_setOf_eq] at hs ⊢
+    intro b hb
+    simp_rw [← smul_smul] at hs ⊢
+    rw [SMul.smul_eq_hSMul, ← smul_assoc, smul_eq_mul, mul_comm, ← smul_eq_mul, smul_assoc, hs b hb]
+    convert smul_zero ϕ a⟩
+
+lemma smul_coe [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A)
+    (a : A) (s : torsion ϕ S I) :
+    (a • s).1 = (smul S ϕ).smul a s := rfl
+
+instance torsionModule [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
+    (I : Ideal A) : Module A (torsion ϕ S I) where
+  one_smul s     := by ext; rw [smul_coe, one_smul ϕ s.1]
+  mul_smul a b s := by ext; simp [smul_coe, mul_smul ϕ a b s.1]
+  smul_zero a    := by ext; simp [smul_coe, smul_zero ϕ a]
+  smul_add a s t := by ext; simp [smul_coe,  smul_add ϕ a s.1 t.1]
+  add_smul a b s := by ext; simp [smul_coe,  add_smul ϕ a b s.1]
+  zero_smul s    := by ext; simp [smul_coe, zero_smul ϕ s.1]
 
 end Torsion
 
@@ -312,10 +396,10 @@ def deg_v : ℕ := Valuation.degree Fq v.valuationSubring
 lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
-  [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+  [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
-lemma exists_nonzero_rank  :
+lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
       ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (deg_v Fq v)) := by
   have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
@@ -363,3 +447,5 @@ end Rank
 end DrinfeldModule
 
 end DrinfeldModule
+
+#min_imports
