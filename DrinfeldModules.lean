@@ -1,7 +1,8 @@
-import DrinfeldModules.Basic
-import DrinfeldModules.CoeffRing.Basic
+import DrinfeldModules.Basic -- Uses sorry
+import DrinfeldModules.CoeffRing.Basic -- Uses sorry
 import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
+import DrinfeldModules.ForMathlib.Algebra.Algebra.Subalgebra.Lattice
 import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
@@ -13,21 +14,32 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Lemmas -- Uses sorry
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations -- Uses sorry
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
+import DrinfeldModules.ForMathlib.FieldTheory.Adjoin.Algebra
+import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PseudoDivisorDimension
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PseudoDivisorDimension -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ValuationSubring
+import DrinfeldModules.ForMathlib.RingTheory.Noetherian.Basic
+import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.Morphism
