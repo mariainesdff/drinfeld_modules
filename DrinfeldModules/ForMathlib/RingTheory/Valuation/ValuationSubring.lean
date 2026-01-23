@@ -1,4 +1,4 @@
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSprectrum
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
 import Mathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.RingTheory.DedekindDomain.Basic
 import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas

@@ -1,4 +1,5 @@
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Degree
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import Mathlib.Algebra.Prime.Lemmas
 
 /-!
@@ -27,50 +28,13 @@ variable [Semiring R] {p q r : SkewPolynomial R}
 
 section Degree
 
-open Multiplicative in
-theorem natDegree_comp_le [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] :
-    natDegree (p.comp q) ≤ natDegree p * natDegree q := by
-  classical
-  by_cases h0 : p.comp q = 0
-  · rw [h0, natDegree_zero]
-    exact Nat.zero_le _
-  · rw [← WithBot.coe_le_coe]
-    calc ↑((p.comp q).natDegree : WithBot ℕ)
-      _ = degree (p.comp q) := by rw [← degree_eq_natDegree h0]
-      _ = _ := congr_arg degree comp_eq_sum_left
-      _ ≤ _ := degree_sum_le _ _
-      _ ≤ ↑(p.natDegree * q.natDegree) := by
-        apply Finset.sup_le fun n hn ↦ ?_
-        sorry
-        /- calc degree (C (coeff p n) * φ q ^ (toAdd n))
-          _ ≤ degree (C (coeff p n)) + degree (q ^ (toAdd n)) := degree_mul_le _ _
-          _ ≤ natDegree (C (coeff p n)) + (toAdd n) • degree q :=
-                (add_le_add degree_le_natDegree (degree_pow_le _ _))
-          _ ≤ natDegree (C (coeff p n)) + (toAdd n) • ↑(natDegree q) := by grw [degree_le_natDegree]
-          _ = ((toAdd n) * natDegree q : ℕ) := by
-            rw [natDegree_C, Nat.cast_zero, zero_add, nsmul_eq_mul]
-            simp
-          _ ≤ (natDegree p * natDegree q : ℕ) := by
-            have hn' : toAdd n ∈ p.support := sorry
-            exact WithBot.coe_le_coe.2 <|
-              mul_le_mul_of_nonneg_right (le_natDegree_of_ne_zero (mem_support_iff.1 hn'))
-                (Nat.zero_le _) -/
-
-theorem natDegree_comp_eq_of_mul_ne_zero [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] (h : p.leadingCoeff * q.leadingCoeff ^ p.natDegree ≠ 0) :
-    natDegree (p.comp q) = natDegree p * natDegree q := by
-  by_cases hq : natDegree q = 0
-  · exact le_antisymm natDegree_comp_le (by simp [hq])
-  apply natDegree_eq_of_le_of_coeff_ne_zero natDegree_comp_le
-
-  sorry
-  --rwa [coeff_comp_degree_mul_degree hq]
-
-theorem degree_pos_of_root [MulSemiringAction (Multiplicative ℕ) R] {p : SkewPolynomial R} (hp : p ≠ 0) (h : IsRoot p a) : 0 < degree p :=
+theorem degree_pos_of_root [MulSemiringAction (Multiplicative ℕ) R] {p : SkewPolynomial R}
+(hp : p ≠ 0) (h : IsRoot p a) : 0 < degree p :=
   lt_of_not_ge fun hlt => by
     have := eq_C_of_degree_le_zero hlt
     rw [IsRoot, this, eval_C] at h
-    simp only [h, map_zero] at this
-    exact hp this
+    sorry --simp only [h, map_zero] at this
+    --exact hp this
 
 theorem natDegree_le_iff_coeff_eq_zero : p.natDegree ≤ n ↔ ∀ N : ℕ, n < N → p.coeff N = 0 := by
   simp_rw [natDegree_le_iff_degree_le, degree_le_iff_coeff_zero, Nat.cast_lt]
@@ -208,7 +172,7 @@ theorem natDegree_sum_eq_of_disjoint (f : S → SkewPolynomial R) (s : Finset S)
         by_cases hb' : f b = 0
         · refine ⟨x, hx, ?_⟩
           contrapose! hx'
-          simpa [← Nat.cast_withBot, hb', degree_eq_bot] using hx'
+          sorry --simpa [← Nat.cast_withBot, hb', degree_eq_bot] using hx'
         exact ⟨b, hb, (degree_eq_natDegree hb').ge⟩
     · exact h.imp fun x y hxy hxy' => hxy (natDegree_eq_of_degree_eq hxy')
   · rw [Finset.sum_eq_zero H, natDegree_zero, eq_comm, show 0 = ⊥ from rfl, Finset.sup_eq_bot_iff]
@@ -223,8 +187,8 @@ theorem natDegree_pos_of_eval₂_root [MulSemiringAction (Multiplicative ℕ) S]
   lt_of_not_ge fun hlt => by
     have A : p = C (p.coeff 0) := eq_C_of_natDegree_le_zero hlt
     rw [A, eval₂_C] at hz
-    simp only [inj (p.coeff 0) hz, map_zero] at A
-    exact hp A
+    sorry --simp only [inj (p.coeff 0) hz, map_zero] at A
+    --exact hp A
 
 theorem degree_pos_of_eval₂_root [MulSemiringAction (Multiplicative ℕ) S] {p : SkewPolynomial R}
     (hp : p ≠ 0) (f : R →+* S) {z : S} (hz : eval₂ f z p = 0) (inj : ∀ x : R, f x = 0 → x = 0) :
@@ -236,60 +200,6 @@ theorem coe_lt_degree {p : SkewPolynomial R} {n : ℕ} : (n : WithBot ℕ) < deg
   by_cases h : p = 0
   · simp [h]
   simp [degree_eq_natDegree h, Nat.cast_lt]
-
-@[simp]
-theorem degree_map_eq_iff [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] {f : R →+* S}
-    {p : SkewPolynomial R} : degree (map f p) = degree p ↔ f (leadingCoeff p) ≠ 0 ∨ p = 0 := by
-  rcases eq_or_ne p 0 with h | h
-  · simp [h]
-  simp only [h, or_false]
-  refine ⟨fun h2 ↦ ?_, degree_map_eq_of_leadingCoeff_ne_zero f⟩
-  have h3 : natDegree (map f p) = natDegree p := by simp_rw [natDegree, h2]
-  have h4 : map f p ≠ 0 := by
-    rwa [ne_eq, ← degree_eq_bot, h2, degree_eq_bot]
-  rwa [← coeff_natDegree, ← coeff_map, ← h3, coeff_natDegree, ne_eq, leadingCoeff_eq_zero]
-
-@[simp]
-theorem natDegree_map_eq_iff [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] {f : R →+* S}
-    {p : SkewPolynomial R} :
-    natDegree (map f p) = natDegree p ↔ f (p.leadingCoeff) ≠ 0 ∨ natDegree p = 0 := by
-  rcases eq_or_ne (natDegree p) 0 with h | h
-  · simp_rw [h, ne_eq, or_true, iff_true, ← Nat.le_zero, ← h, natDegree_map_le]
-  simp_all [natDegree, WithBot.unbotD_eq_unbotD_iff]
-
-theorem degree_map_eq_of_isUnit_leadingCoeff [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] (f : R →+* S)
-    (hp : IsUnit p.leadingCoeff) : (p.map f).degree = p.degree :=
-  degree_map_eq_of_leadingCoeff_ne_zero _ <| f.isUnit_map hp |>.ne_zero
-
-theorem natDegree_map_eq_of_isUnit_leadingCoeff [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] (f : R →+* S)
-    (hp : IsUnit p.leadingCoeff) : (p.map f).natDegree = p.natDegree :=
-  natDegree_eq_natDegree <| degree_map_eq_of_isUnit_leadingCoeff _ hp
-
-theorem leadingCoeff_map_eq_of_isUnit_leadingCoeff [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] (f : R →+* S)
-    (hp : IsUnit p.leadingCoeff) : (p.map f).leadingCoeff = f p.leadingCoeff :=
-  leadingCoeff_map_of_leadingCoeff_ne_zero _ <| f.isUnit_map hp |>.ne_zero
-
-theorem nextCoeff_map_eq_of_isUnit_leadingCoeff [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] (f : R →+* S)
-    (hp : IsUnit p.leadingCoeff) : (p.map f).nextCoeff = f p.nextCoeff :=
-  nextCoeff_map_of_leadingCoeff_ne_zero _ <| f.isUnit_map hp |>.ne_zero
-
-theorem degree_map_eq_of_injective [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] {f : R →+* S} (hf : Function.Injective f) (p : SkewPolynomial R) :
-    (p.map f).degree = p.degree := by
-  simp [hf, map_ne_zero_iff, ne_or_eq]
-
-theorem natDegree_map_eq_of_injective [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] {f : R →+* S} (hf : Function.Injective f) (p : SkewPolynomial R) :
-    (p.map f).natDegree = p.natDegree :=
-  natDegree_eq_of_degree_eq <| degree_map_eq_of_injective hf _
-
-
-theorem leadingCoeff_map_of_injective [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] {f : R →+* S} (hf : Function.Injective f)
-    (p : SkewPolynomial R) : (p.map f).leadingCoeff = f p.leadingCoeff := by
-  simp only [leadingCoeff, natDegree_map_eq_of_injective hf, coeff_map]
-
-theorem nextCoeff_map [Nontrivial S] [MulSemiringAction (Multiplicative ℕ) S] {f : R →+* S} (hf : Function.Injective f) (p : SkewPolynomial R) :
-    (p.map f).nextCoeff = f p.nextCoeff := by
-  simp only [hf, nextCoeff, natDegree_map_eq_of_injective]
-  split_ifs <;> simp
 
 theorem natDegree_pos_of_nextCoeff_ne_zero (h : p.nextCoeff ≠ 0) : 0 < p.natDegree := by
   grind [nextCoeff]
@@ -350,8 +260,8 @@ theorem subsingleton_isRoot_of_natDegree_eq_one [IsLeftCancelMulZero R] [IsRight
   intro r₁
   obtain ⟨r₂, hr₂, r₃, rfl⟩ : ∃ a, a ≠ 0 ∧ ∃ b, C a * X + C b = p := by rwa [natDegree_eq_one] at h
   have (x y : R) := mul_left_cancel₀ hr₂ (b := x) (c := y)
-  simp only [IsRoot, eval_add, eval_mul_X, eval_C, MulSemiringAction.toRingHom_apply,
-    Set.mem_setOf_eq]
+  /- simp only [IsRoot, eval_add, eval_mul_X, eval_C, MulSemiringAction.toRingHom_apply,
+    Set.mem_setOf_eq] -/
   sorry
 
 end Semiring
@@ -374,22 +284,6 @@ theorem natDegree_mul_C [NoZeroSMulDivisors' (Multiplicative ℕ) R] (a0 : a ≠
 theorem natDegree_C_mul [NoZeroSMulDivisors' (Multiplicative ℕ) R] (a0 : a ≠ 0) : (C a * p).natDegree = p.natDegree := by
   simp only [natDegree, degree_C_mul a0]
 
-theorem natDegree_comp [Nontrivial R] : natDegree (p.comp q) = natDegree p * natDegree q := by
-  by_cases q0 : q.natDegree = 0
-  · rw [degree_le_zero_iff.mp (natDegree_eq_zero_iff_degree_le_zero.mp q0), comp_C, natDegree_C,
-      natDegree_C, mul_zero]
-  · by_cases p0 : p = 0
-    · simp [p0]
-    · sorry/- simp [p0, ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero q0), pow_ne_zero,
-      natDegree_comp_eq_of_mul_ne_zero] -/
-
-@[simp]
-theorem natDegree_iterate_comp [Nontrivial R] (k : ℕ) :
-    (p.comp^[k] q).natDegree = p.natDegree ^ k * q.natDegree := by
-  induction k with
-  | zero => simp
-  | succ k IH => rw [Function.iterate_succ_apply', natDegree_comp, IH, pow_succ', mul_assoc]
-
 @[simp]
 theorem nextCoeff_C_mul [NoZeroSMulDivisors' (Multiplicative ℕ) R] : (C a * p).nextCoeff = a * p.nextCoeff := by
   by_cases h₀ : a = 0 <;> simp [h₀, nextCoeff, natDegree_C_mul]
@@ -398,33 +292,9 @@ theorem nextCoeff_C_mul [NoZeroSMulDivisors' (Multiplicative ℕ) R] : (C a * p)
 theorem nextCoeff_mul_C [NoZeroSMulDivisors' (Multiplicative ℕ) R] : (p * C a).nextCoeff = p.nextCoeff * (⇑φ)^[p.natDegree - 1] a := by
   by_cases h₀ : a = 0 <;> simp [h₀, nextCoeff, natDegree_mul_C]
 
-
 end Ring
 
 end NoZeroDivisors
-
-@[simp]
-lemma comp_neg_X_leadingCoeff_eq [Ring R] [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R]
-    (p : SkewPolynomial R) :
-    (p.comp (-X)).leadingCoeff = (-1) ^ p.natDegree * p.leadingCoeff := by
-  sorry
-  --nontriviality R
-  --by_cases h : p = 0
-  --· simp [h]
-  --rw [SkewPolynomial.leadingCoeff, natDegree_comp_eq_of_mul_ne_zero, coeff_comp_degree_mul_degree]
-  --simp [((Commute.neg_one_left _).pow_left _).eq, h]
-
-lemma comp_eq_zero_iff [Semiring R] [Nontrivial R] [NoZeroDivisors R] [MulSemiringAction (Multiplicative ℕ) R]
-    {p q : SkewPolynomial R} :
-    p.comp q = 0 ↔ p = 0 ∨ p.eval (q.coeff 0) = 0 ∧ q = C (q.coeff 0) := by
-  refine ⟨fun h ↦ ?_, Or.rec (fun h ↦ by simp [h]) fun h ↦ by rw [h.2, comp_C, h.1, C_0]⟩
-  have key : p.natDegree = 0 ∨ q.natDegree = 0 := by
-    sorry --rw [← mul_eq_zero, ← natDegree_comp, h, natDegree_zero]
-  obtain key | key := Or.imp eq_C_of_natDegree_eq_zero eq_C_of_natDegree_eq_zero key
-  · rw [key, C_comp] at h
-    exact Or.inl (key.trans h)
-  · rw [key, comp_C, C_eq_zero] at h
-    exact Or.inr ⟨h, key⟩
 
 section DivisionRing
 

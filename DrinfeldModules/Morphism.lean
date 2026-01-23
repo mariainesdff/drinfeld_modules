@@ -15,8 +15,8 @@ section Morphism
 variable {R : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   {Fq : Type u} [Field Fq] [Fintype Fq] [Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} {A : Type u} [CommRing A]
-  [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] [Algebra Fq A] [IsScalarTower Fq A F]
-  {γ : A →+* R} (ϕ₁ ϕ₂ : DrinfeldModule p k Fq v γ)
+  [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] [Algebra Fq A] --[IsScalarTower Fq A F]
+  [Algebra A R] (ϕ₁ ϕ₂ : DrinfeldModule A R p k Fq v)
 
 /-- A morphism between two Drinfeld modules `ϕ₁` and `ϕ₂` is a skew polynomial `P` such that
   `∀ a : A, P * ϕ₁ a = ϕ₂ a * P.` [Goss, Definition 4.4.3]. -/
@@ -26,7 +26,6 @@ structure Morphism where
   poly : SkewPolynomial R
   comm (a : A) : poly * ϕ₁ a = ϕ₂ a * poly
 
--- I am not sure of whether this structure will be usefule
 /-- A nonzero morphism of Drinfeld modules is called an isogeny. -/
 structure Isogeny extends Morphism ϕ₁ ϕ₂ where
   nonzero : poly ≠ 0
@@ -46,9 +45,9 @@ lemma ne_zero_iff {P : Morphism ϕ₁ ϕ₂} : P ≠ 0 ↔ P.poly ≠ 0 := by
   rw [ne_eq, Morphism.ext_iff, poly_zero]
 
 
-variable [Algebra (RatFunc Fq) F]  [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [DecidableEq (SkewPolynomial R)] [Nontrivial R] [v.IsRankOneDiscrete]
-  [Algebra.IsSeparable (K_aux Fq v) F]
+  [hpole : IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [Algebra.IsSeparable (K_aux Fq v) F]
 
 open SkewPolynomial
 

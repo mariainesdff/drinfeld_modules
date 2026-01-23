@@ -123,13 +123,27 @@ lemma isCoeffRingEquivCoeffRing_apply (A : Type u) [CommRing A] [Algebra A F] [F
     isCoeffRingEquivCoeffRing Fq v A a =
       RingHom.codRestrict (algebraMap A F) (coeffRing Fq v) hA.1 a := rfl
 
+lemma algebraMap_isCoeffRingEquivCoeffRing (A : Type u) [CommRing A] [Algebra A F]
+    [FaithfulSMul A F] [hA : IsCoeffRing Fq v A] (a : A) :
+    algebraMap (coeffRing Fq v) F (isCoeffRingEquivCoeffRing Fq v A a) =
+      algebraMap A F a := rfl
+
+lemma algebraMap_isCoeffRingEquivCoeffRing_symm (A : Type u) [CommRing A] [Algebra A F]
+    [FaithfulSMul A F] [hA : IsCoeffRing Fq v A] (c : coeffRing Fq v) :
+    algebraMap A F ((isCoeffRingEquivCoeffRing Fq v A).symm c) =
+      algebraMap (coeffRing Fq v) F c := by
+  have hc : c = isCoeffRingEquivCoeffRing Fq v A ((isCoeffRingEquivCoeffRing Fq v A).symm c) := by
+    simp
+  nth_rw 2 [hc]
+  rw [algebraMap_isCoeffRingEquivCoeffRing Fq v A]
+
 section pole
 
-variable (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+variable (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
 
 /-  Should we use [IsNontrivial v] or (hv : ∃ x : F, v x ≠ 0 ∧ v x ≠ 1) instead
 of IsRankOneDiscrete? -/
-class IsCoeffRing.ExistsPole   where
+class IsCoeffRing.ExistsPole where
   pole : A
   spec : v (algebraMap A F pole) > 1
   -- pole : ∃ a : A, v (algebraMap A F a) > 1
@@ -149,10 +163,18 @@ end IsCoeffRing
 
 section coeffRing
 
+-- TODO: discuss next week
+
 variable [p : IsCoeffRing.ExistsPole v (coeffRing Fq v)]
 
 noncomputable abbrev coeffRing.pole := p.pole
 noncomputable abbrev coeffRing.pole_spec := p.spec
+
+noncomputable def IsCoeffRing.exists_pole [hcr : IsCoeffRing Fq v A] :
+    IsCoeffRing.ExistsPole v A where
+  pole := (isCoeffRingEquivCoeffRing Fq v A).symm p.pole
+  spec := by simp only [algebraMap_isCoeffRingEquivCoeffRing_symm, p.spec]
+
 
 end coeffRing
 

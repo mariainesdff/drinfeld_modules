@@ -3,7 +3,6 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdj
 import Mathlib.Analysis.Normed.Ring.Lemmas
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
 
-
 noncomputable section
 
 open Multiplicative

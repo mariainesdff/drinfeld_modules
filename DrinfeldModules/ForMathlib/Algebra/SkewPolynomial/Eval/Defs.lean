@@ -202,32 +202,7 @@ theorem eval₂_finset_sum (s : Finset ι) (g : ι → SkewPolynomial R) (x : S)
     (∑ i ∈ s, g i).eval₂ f x = ∑ i ∈ s, (g i).eval₂ f x :=
   map_sum (eval₂AddMonoidHom f x) _ _
 
-/-
--- TODO (maybe): fix statement. I don't see a simple closed formula to express this.
-theorem eval₂_mul_noncomm [MulSemiringAction (Multiplicative ℕ) R]
-    (hf : ∀ k, Commute (f <| q.coeff k) x) :
-    eval₂ f x (p * q) = eval₂ f x p * eval₂ f x (q.map φ) := by
-  --simp only [eval₂_def, sum_def, coeff_mul, _root_.map_sum, map_mul]
-  simp only [eval₂_def, map, RingHom.coe_comp,Function.comp_apply]
 
-  simp only [sum_def,  CRingHom_eq_C, finset_sum_coeff, coeff_C_mul, coeff_X_pow,
-    mul_ite, mul_one, mul_zero, sum_ite_eq, mem_support_iff, ne_eq]
-
-  --simp? [coeff_mul]
-
-  calc
-    ∑ n ∈ (p * q).support, f ((p * q).coeff n) * x ^ n
-    _ = ∑ n ∈ p.support ∪ q.support, f ((p * q).coeff n) * x ^ n := by
-      simp only [coeff_mul, _root_.map_sum, map_mul]
-      sorry
-    _ = ∑ x_1 ∈ p.support ∪ q.support, (∑ x ∈ antidiagonal x_1, f (p.coeff x.1) *
-        f ((⇑φ)^[x.1] (q.coeff x.2))) * x ^ x_1 := sorry
-    _ = (∑ n ∈ p.support, f (p.coeff n) * x ^ n) *
-          ∑ x_1 ∈ (∑ n ∈ q.support, C (Multiplicative.ofAdd 1 • q.coeff n) * X ^ n).support,
-            f (if x_1 ∈ q.support then Multiplicative.ofAdd 1 • q.coeff x_1 else 0) * x ^ x_1 :=
-      by sorry
-  sorry
--/
 
 /- @[simp]
 theorem eval₂_mul_X_pow [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) :
