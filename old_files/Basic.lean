@@ -1,10 +1,6 @@
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.PhiEval.Defs
---import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.RingTheory.Valuation.Extension
 
@@ -93,8 +89,6 @@ variable {R : Type u} (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] 
 
 -- TODO: maybe `IsCoeffRing` should extend `FaithfulSMul`.
 
--- TODO: replace `γ : A →+* R` by [Algebra A R] and use the algebraMap
-
 /-- Let `R` be a commutative ring of characteristic `p`, and let `A` be a coefficient ring for
   a valuation `v` on an `Fq`-algebra `F`, and let `γ : A →+* R` be a ring homomorphism.
   A Drinfeld `A`-module over `R` is an `Fq`-algebra morphism from `A` to `SkewPolynomial R` such
@@ -176,8 +170,6 @@ lemma injective [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] 
     replace heq := by simpa using heq 0
     aesop
 
-#print axioms IsCoeffRing.isDedekindDomain
-
 section Valuation
 
 variable [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R]
@@ -212,7 +204,7 @@ def deg_tau_valuation' : Valuation A ℤᵐ⁰ where
         (iterateFrobenius_inj R p k).iterate (ϕ a).natDegree
       contrapose! hb
       rw [← leadingCoeff_eq_zero, ← hinj.eq_iff, iterate_map_zero φ (ϕ a).natDegree, hb]
-    split_ifs <;> simp_all;
+    split_ifs <;> simp_all
   map_add_le_max' a b := by
     --aesop (add norm [natDegree_add_le_or]) --takes about 2 seconds longer
     split_ifs with hab _ _ _ ha hb hb
@@ -222,7 +214,6 @@ def deg_tau_valuation' : Valuation A ℤᵐ⁰ where
     · simp [hb]
     · simp [natDegree_add_le_or]
 
-omit [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] in
 theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := by
   simp only [deg_tau_valuation', coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
   by_contra! hle
@@ -292,190 +283,21 @@ lemma deg_tau_valuation_equiv_vA :
   specialize hreg hnEquiv
   grind only
 
-
 end Valuation
 
 section Torsion
 
-variable (S : Type*) [CommRing S] [Algebra R S] [CharP S p] [RingFrobData S p k]
+instance : Module A (AlgebraicClosure F) := by sorry
 
-def torsion (I : Ideal A) : AddSubgroup S where
-  carrier   := {x | ∀ a : I, eval₂ (algebraMap _ _ ) x (ϕ a) = 0}
-  add_mem' {x} {y} hx hy := by
-    simp only [Subtype.forall, mem_setOf_eq] at *
-    intro a ha
-    simp only [eval₂_def] at *
-    simp [iterate_map_add, mul_add, sum_add, hx a ha, hy a ha]
-  zero_mem' := by simp [eval₂_def]
-  neg_mem' {x} hx  := by
-    simp only [Subtype.forall, mem_setOf_eq] at hx ⊢
-    intro a ha
-    simp only [eval₂_def] at *
-    simp [iterate_map_neg, sum_neg, hx a ha]
+-- We need evaluation of `SkewPolynomial`s.
+def torsion (I : Ideal A) : AddSubgroup (AlgebraicClosure F) where
+  carrier   := sorry
+  add_mem'  := sorry
+  zero_mem' := sorry
+  neg_mem'  := sorry
 
-@[simps]
-def smul (ϕ : DrinfeldModule p k Fq v γ) :
-    SMul A S where
-  smul a s  := eval₂ (algebraMap _ _ ) s (ϕ a)
-
-variable {S}
-
-omit [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] in
-lemma smul_def (ϕ : DrinfeldModule p k Fq v γ) (a : A) (s : S) :
-    (smul S ϕ).smul a s = eval₂ (algebraMap _ _ ) s (ϕ a) := rfl
-
-omit [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] in
-lemma one_smul (ϕ : DrinfeldModule p k Fq v γ) (s : S) :
-    (smul S ϕ).smul 1 s = s := by
-  simp [smul_def]
-
-omit [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] in
-lemma zero_smul (ϕ : DrinfeldModule p k Fq v γ) (s : S) :
-    (smul S ϕ).smul 0 s = 0 := by
-  simp [smul_def]
-
-omit [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] in
-lemma smul_zero (ϕ : DrinfeldModule p k Fq v γ) (a : A) :
-    (smul S ϕ).smul a 0 = 0 := by
-  simp [smul_def, eval₂_def]
-
-theorem  _root_.SkewPolynomial.eval₂_mul [Nontrivial R] {f : R →+* S}
-   (hf : ∀ (n : Multiplicative ℕ) (r : R), f (n • r) = n • f r)
-   (hinj : Injective (φ : R →+* R)) (p q : SkewPolynomial R) (s : S) :
-    eval₂ f s (p * q) = eval₂ f (eval₂ f s q) p := by
-  --simp only [eval₂_def]
-  induction p using SkewPolynomial.induction_on with
-  | C a =>
-    --simp? [C_mul'] TODO: Add eval₂_smul ?
-    simp only [eval₂_def, C_mul', map_zero, iterate_zero, id_eq, zero_mul, sum_C_index]
-    rw [sum_smul_index _ _ _ (by simp)]
-    simp only [map_mul, mul_assoc]
-    simp [sum_def, Finset.mul_sum] --TODO: add mul_sum
-  | add p p' hp hp' => simp [add_mul, hp, hp']
-  | monomial n r h =>
-    by_cases hr : r = 0
-    · simp [hr]
-    · have : C (φ r) * X = X * (C r) := by -- TODO: add lemma
-        rw [← pow_one X, X_pow_eq_monomial, C_mul_monomial, monomial_mul_C]
-        simp
-      --simp only [add_comm n, pow_add, pow_one, ← mul_assoc]
-      simp only [mul_assoc] at h ⊢
-      simp only [C_mul', eval₂_def] at h ⊢
-      rw [sum_smul_index _ _ _ (by simp)] at h ⊢
-      rw [sum_smul_index _ _ _ (by simp)] at h ⊢
-      simp only [add_comm n, pow_add, pow_one, mul_assoc]
-      simp only [map_mul, sum_def, coeff_X_mul', iterate_map_sum,
-        iterate_map_mul, coeff_X_pow, MonoidWithZeroHom.map_ite_one_zero]
-      rw [support_X_mul]
-      --rw [support_C_mul_X]
-      · simp only [Finset.sum_map,]
-        --simp_rw [if_neg (hsucc _)]
-        simp only [Nat.succ_embedding, Embedding.coeFn_mk, Nat.add_eq_zero,
-          one_ne_zero, and_false,
-          ↓reduceIte, add_tsub_cancel_right,]
-        simp only [map_mul, sum_def, iterate_map_sum, iterate_map_mul, coeff_X_pow,
-          MonoidWithZeroHom.map_ite_one_zero, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
-          Finset.sum_ite_eq', mem_support_iff, ↓reduceIte, ne_eq] at h
-        rw [if_pos] at h
-        · have hsupp : ((X : SkewPolynomial R) * X ^ n).support = {n + 1} := sorry
-          simp only [ hsupp,
-            Finset.sum_singleton, Nat.add_eq_zero, one_ne_zero, and_false, ↓reduceIte,
-            add_tsub_cancel_right, map_one, mul_one]
-          simp only [mul_assoc] at h ⊢
-          rw [← Finset.mul_sum] at h ⊢
-          have : f r ≠ 0 := sorry -- TODO: add hypothesis
-          have h' : ∑ i ∈ (X ^ n * q).support, f ((X ^ n * q).coeff i) * (⇑φ)^[i] s =
-             ∑ x ∈ q.support, (⇑φ)^[n] (f (q.coeff x)) * (⇑φ)^[n] ((⇑φ)^[x] s) := sorry --TODO: add hypothesis
-          congr 1
-          simp only [iterate_succ', comp_apply, ← map_mul, ← map_sum, ← h']
-          simp only [map_sum, map_mul]
-          apply Finset.sum_congr rfl
-          intro d hd
-          congr
-          simp only [MulSemiringAction.toRingHom_apply]
-          rw [hf]
-        · simp
-      exact hinj
-
-omit [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] in
-theorem mul_smul [Nontrivial R] [IsReduced R] (ϕ : DrinfeldModule p k Fq v γ) (a b : A) (s : S) :
-    (smul S ϕ).smul (a * b) s = (smul S ϕ).smul a ((smul S ϕ).smul b s) := by
-  simp only [smul_def, map_mul]
-  rw [eval₂_mul]
-  · intro n r
-    simp [RingFrobData.smul_def, iterateFrobenius, powMonoidHom]
-  · exact (iterateFrobenius_inj R p k)
-
---TODO: move
-@[simp]
-theorem _root_.SkewPolynomial.eval₂_add' (f : R →+* S) (p : SkewPolynomial R) (s t : S) :
-    eval₂ f (s + t) p = eval₂ f s p + eval₂ f t p := by
-  simp [eval₂_def, iterate_map_add, ← SkewPolynomial.sum_add, mul_add]
-
-omit [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] in
-theorem smul_add (ϕ : DrinfeldModule p k Fq v γ) (a : A) (s t : S) :
-    (smul S ϕ).smul a (s + t) = (smul S ϕ).smul a s + (smul S ϕ).smul a t := by
-  simp [smul_def]
-
-omit [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] in
-theorem add_smul (ϕ : DrinfeldModule p k Fq v γ) (a b : A) (s : S) :
-    (smul S ϕ).smul (a + b) s = (smul S ϕ).smul a s + (smul S ϕ).smul b s := by
-  simp [smul_def]
-
-variable (S) in
---TODO: rename
-def mod' [Nontrivial R] [IsReduced R] (ϕ : DrinfeldModule p k Fq v γ) :
-    Module A S where
-  smul a s  := (smul S ϕ).smul a s
-  one_smul  := one_smul ϕ
-  mul_smul  := mul_smul ϕ
-  smul_zero := smul_zero ϕ
-  smul_add  := smul_add ϕ
-  add_smul  := add_smul ϕ
-  zero_smul := zero_smul ϕ
-
-instance [Nontrivial R] [IsReduced R] (I : Ideal A) :
-    Module A (torsion ϕ S I) where
-  smul a s := ⟨(smul S ϕ).smul a s, by
-    letI : Module A S := mod' S ϕ
-    have hs := s.2
-    simp only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
-      AddSubsemigroup.mem_mk, mem_setOf_eq] at hs ⊢
-    intro b hb
-    simp_rw [← smul_smul] at hs ⊢
-    rw [SMul.smul_eq_hSMul, ← smul_assoc, smul_eq_mul, mul_comm, ← smul_eq_mul, smul_assoc, hs b hb]
-    convert smul_zero ϕ a⟩
-  one_smul s := by
-    ext
-
-    sorry
-  mul_smul  := sorry
-  smul_zero := sorry
-  smul_add  := sorry
-  add_smul  := sorry
-  zero_smul := sorry
-
--- Option 2 (probably worse)
-
-def torsion' (S : Type*) [Ring S] [Algebra R S] [MulSemiringAction (Multiplicative ℕ) S]
-    (I : Ideal A) :
-    letI : Module A S := mod' ϕ S
-    Submodule A S :=
-  letI : Module A S := mod' ϕ S
-  { carrier   := {x | ∀ a : I, eval₂ (algebraMap _ _ ) x (ϕ a) = 0}
-    add_mem' {x} {y} hx hy := by
-      simp only [Subtype.forall, mem_setOf_eq] at *
-      intro a ha
-      simp only [eval₂_def] at *
-      simp [iterate_map_add, mul_add, sum_add, hx a ha, hy a ha]
-    zero_mem' := by simp [eval₂_def]
-    smul_mem' a s hs  := by
-      simp only [Subtype.forall, mem_setOf_eq, smul_smul] at hs ⊢
-      intro b hb
-      sorry }
 
 end Torsion
-
 
 section Rank
 
@@ -493,15 +315,13 @@ variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
   [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
-lemma exists_nonzero_rank :
+lemma exists_nonzero_rank  :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
       ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (deg_v Fq v)) := by
   have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
   obtain ⟨n, d, hn, hd, h⟩ :=
     Valuation.isEquiv_iff.mp (deg_tau_valuation_equiv_vA ϕ)
   exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
-
---#print axioms exists_nonzero_rank
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
 -- See also proof of Theorem 13.1 in Rosen
