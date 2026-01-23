@@ -69,4 +69,28 @@ theorem RingEquiv.isDedekindDomain {R S : Type*} [CommRing S] [hS : IsDedekindDo
   rw [isDedekindDomain_iff S (FractionRing S)] at hS
   exact RingEquiv.isIntegral_of hS.2.2.2 e
 
+def Equiv.EuclideanDomain {R S : Type*} [EuclideanDomain S] [Nontrivial R] [CommRing R]
+    (f : R ≃+* S) : EuclideanDomain R :=
+  EuclideanDomain.mk (fun s s' ↦ f.symm (EuclideanDomain.quotient (f s) (f s')))
+    (fun _ ↦ by simp only [_root_.map_zero, EuclideanDomain.quotient_zero])
+    (fun s s' ↦ f.symm (EuclideanDomain.remainder (f s) (f s')))
+    (by
+      intro s s'
+      have hs : s = f.symm (f s) := EquivLike.inv_apply_eq.mp rfl
+      have hs' : s' = f.symm (f s') := EquivLike.inv_apply_eq.mp rfl
+      nth_rewrite 1 [hs']
+      nth_rewrite 3 [hs]
+      simp only [← _root_.map_mul, ← _root_.map_add, EuclideanDomain.quotient_mul_add_remainder_eq])
+    (fun s s' ↦ EuclideanDomain.r (f s) (f s'))
+    (RelEmbedding.wellFounded (RelEmbedding.mk f.toEquiv.toEmbedding (by aesop))
+      (EuclideanDomain.r_wellFounded))
+    (by
+      intro _ _ hs'
+      rw [RingEquiv.apply_symm_apply]
+      exact EuclideanDomain.remainder_lt _ ((RingEquiv.map_ne_zero_iff f).mpr hs'))
+    (by
+      simp only [map_mul]
+      exact fun _ _ h ↦ EuclideanDomain.mul_left_not_lt _ ((RingEquiv.map_ne_zero_iff f).mpr h))
+
+
 end Ring

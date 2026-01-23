@@ -102,8 +102,6 @@ lemma Polynomial.aeval_pole_injective :
     simpa [aeval_C, _root_.map_eq_zero, C_eq_zero] using hp
   · by_contra hp0
     have hp_val : v ((aeval x.val).toRingHom p) = 0 := by simp_all
-    have h1 : v ((algebraMap Fq F) p.leadingCoeff) = 1 :=
-      IsTrivialOnConstants.trivial _ (leadingCoeff_ne_zero.mpr hp0)
     have hpv0 : v x ≠ 0 := ne_of_gt (lt_trans zero_lt_one (pole_spec Fq v))
     have hvd : ∀ {d : ℕ} (hd : d ∈ p.support),
         v ((algebraMap Fq F) (p.coeff d) * x ^ d) = v x ^ d := by
@@ -245,7 +243,7 @@ theorem pole_mem_R : (pole Fq v).val ∈ (integralClosure (R_aux Fq v) F) := by
 -- instances fail to synthesize.
 def R : Subring F := (integralClosure (R_aux Fq v) F).toSubring
 
-local instance : Algebra Fq (R Fq v) := (integralClosure (↥(R_aux Fq v)) F).algebra'
+local instance : Algebra Fq (R Fq v) := (integralClosure (R_aux Fq v) F).algebra'
 
 def g : R Fq v →+* w.valuationSubring where
   toFun x := ⟨x, integralClosure_R_aux_le_valuationSubring Fq v w hw (SetLike.coe_mem x)⟩
@@ -269,8 +267,7 @@ local instance : Algebra.IsAlgebraic (R_aux Fq v) F :=
 instance : IsFractionRing (R Fq v) F := integralClosure.isFractionRing_of_algebraic (by simp)
 
 open IsLocalRing in
-theorem 𝔭_ne_bot [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [FunctionField Fq F] :
-    (RingHom.ker ((residue w.valuationSubring).comp (g Fq v w hw))) ≠ ⊥ := by
+theorem 𝔭_ne_bot : (RingHom.ker ((residue w.valuationSubring).comp (g Fq v w hw))) ≠ ⊥ := by
   by_contra! hinj
   rw [← RingHom.injective_iff_ker_eq_bot] at hinj
   let f := IsFractionRing.lift (A := (R Fq v)) hinj (K := F)
@@ -283,8 +280,8 @@ theorem 𝔭_ne_bot [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [
   have : ¬ Algebra.IsAlgebraic Fq F := by
     refine Algebra.transcendental_iff_not_isAlgebraic.mp ?_
     use (algebraMap _ _ (RatFunc.X : RatFunc Fq))
-    -- Xavier : I think this follows from Finite, but should we consider this more general case?
-    sorry -- Transcendental Fq ((algebraMap (RatFunc Fq) F) RatFunc.X)
+    exact (transcendental_algebraMap_iff (FaithfulSMul.algebraMap_injective (RatFunc Fq) F)).mpr
+      RatFunc.transcendental_X
   apply this (@Algebra.IsAlgebraic.of_finite _ _ _ _ _ _ ?_)
   let : Algebra F (ResidueField (w.valuationSubring)) := f.toAlgebra
   have : IsScalarTower Fq F (ResidueField (w.valuationSubring)) := by
@@ -402,21 +399,33 @@ local instance (p : IsDedekindDomain.HeightOneSpectrum (R Fq v)) :
     ((Quotient.mk_out (s := Valuation.setoidIsEquiv) (valuation F p) :
       Valuation.IsEquiv (⟦(valuation F p)⟧.out) (valuation F p))).symm
 
-variable [Fintype Fq]
-
 section integralClosure
 
+local instance : Algebra Fq (R Fq v) := (integralClosure (R_aux Fq v) F).algebra'
+
+instance (p : HeightOneSpectrum (R Fq v)) : IsTrivialOnConstants Fq (p.valuation F) := by
+  apply IsTrivialOnConstants.of_le_one
+  intro x
+  rw [IsScalarTower.algebraMap_apply Fq (R Fq v) F]
+  apply IsDedekindDomain.HeightOneSpectrum.valuation_le_one
+
 def valuation_equiv_primes :
-    {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧ w ≠ ⟦v⟧}
-    ≃ IsDedekindDomain.HeightOneSpectrum (R Fq v) where
-  toFun := fun ⟨w, hD, hw⟩ ↦ (𝔭 Fq v w.out (by simpa [Quotient.eq_mk_iff_out] using hw))
-  invFun p := ⟨⟦p.valuation F⟧, isRankOneDiscrete_ofIsEquiv (
-    (Quotient.mk_out (s := Valuation.setoidIsEquiv) (valuation F p)
-    : (⟦(valuation F p)⟧.out).IsEquiv _)).symm, by simpa using prime_not_IsEquiv Fq v p⟩
-  left_inv := fun ⟨w, hD, hw⟩ ↦ by
+    {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧
+      (IsTrivialOnConstants Fq w.out) ∧ w ≠ ⟦v⟧} ≃ IsDedekindDomain.HeightOneSpectrum (R Fq v) where
+  toFun := fun ⟨w, hD, ht, hw⟩ ↦ (𝔭 Fq v w.out (by simpa [Quotient.eq_mk_iff_out] using hw))
+  invFun p := by
+    refine ⟨⟦p.valuation F⟧, ?_, ?_ ,?_⟩
+    · exact isRankOneDiscrete_ofIsEquiv
+        (Quotient.mk_out (s := Valuation.setoidIsEquiv) (valuation F p)).symm
+    · exact Valuation.isTrivialOn_ofIsEquiv Fq
+        (Quotient.mk_out (s := Valuation.setoidIsEquiv) (HeightOneSpectrum.valuation F p)).symm
+    · simpa using prime_not_IsEquiv Fq v p
+  left_inv := fun ⟨w, hD, ht, hw⟩ ↦ by
     simpa [Quotient.mk_eq_iff_out] using
       (IsEquiv_w_val_p Fq v w.out (by simpa [Quotient.eq_mk_iff_out] using hw)).symm
   right_inv p := by
+    letI := Valuation.isTrivialOn_ofIsEquiv Fq
+        (Quotient.mk_out (s := Valuation.setoidIsEquiv) (HeightOneSpectrum.valuation F p)).symm
     simpa using IsDedekindDomain.HeightOneSpectrum.eq_of_valuation_isEquiv_valuation (K := F)
       (Valuation.IsEquiv.trans (IsEquiv_w_val_p Fq v ⟦valuation F p⟧.out
         (fun h ↦ (prime_not_IsEquiv Fq v p) (Valuation.IsEquiv.trans (Setoid.symm
@@ -430,9 +439,9 @@ theorem coeffRing_eq_R : R Fq v = (coeffRing Fq v).toSubring := by
     ext x
     simp [← IsDedekindDomain.HeightOneSpectrum.iInf_localization_eq_bot (R Fq v) F]
   rw [← Subalgebra.bot_toSubring _ (R Fq v), ← heq,
-    ← coeffRing_toSubring_eq_iInf_quotient_of_Fintype]
+    ← coeffRing_toSubring_eq_iInf_quotient]
   symm
-  apply Equiv.iInf_congr (valuation_equiv_primes Fq v) (fun ⟨w, hD, hw⟩ ↦ ?_)
+  apply Equiv.iInf_congr (valuation_equiv_primes Fq v) (fun ⟨w, hD, ht, hw⟩ ↦ ?_)
   simp [← localization_at_𝔭_eq_valuationSubring Fq v w.out
     (by simpa [Quotient.eq_mk_iff_out] using hw), R_𝔭, valuation_equiv_primes]
 
@@ -465,35 +474,15 @@ instance : Algebra.IsIntegral ↥(R_aux Fq v) ↥(coeffRing Fq v) :=
 instance inst_isAlgebraic :
     Algebra.IsAlgebraic (R_aux Fq v) (coeffRing Fq v) := Algebra.IsIntegral.isAlgebraic
 
-def Equiv.EuclideanDomain {R S : Type*} [EuclideanDomain S] [Nontrivial R] [CommRing R]
-    (f : R ≃+* S) : EuclideanDomain R :=
-  EuclideanDomain.mk (fun s s' ↦ f.symm (EuclideanDomain.quotient (f s) (f s')))
-    (fun _ ↦ by simp only [_root_.map_zero, EuclideanDomain.quotient_zero])
-    (fun s s' ↦ f.symm (EuclideanDomain.remainder (f s) (f s')))
-    (by
-      intro s s'
-      have hs : s = f.symm (f s) := EquivLike.inv_apply_eq.mp rfl
-      have hs' : s' = f.symm (f s') := EquivLike.inv_apply_eq.mp rfl
-      nth_rewrite 1 [hs']
-      nth_rewrite 3 [hs]
-      simp only [← _root_.map_mul, ← _root_.map_add, EuclideanDomain.quotient_mul_add_remainder_eq])
-    (fun s s' ↦ EuclideanDomain.r (f s) (f s'))
-    (RelEmbedding.wellFounded (RelEmbedding.mk f.toEquiv.toEmbedding (by aesop))
-      (EuclideanDomain.r_wellFounded))
-    (by
-      intro _ _ hs'
-      rw [RingEquiv.apply_symm_apply]
-      exact EuclideanDomain.remainder_lt _ ((RingEquiv.map_ne_zero_iff f).mpr hs'))
-    (by
-      simp only [map_mul]
-      exact fun _ _ h ↦ EuclideanDomain.mul_left_not_lt _ ((RingEquiv.map_ne_zero_iff f).mpr h))
-
 open Polynomial
 
 instance : EuclideanDomain ↥(R_aux Fq v) :=
   Equiv.EuclideanDomain (S := Fq[X]) (Polynomial.algEquiv_R_aux Fq v).symm
 
+-- I don't know this comment refers to which theorem anymore - sorry.
 -- TODO: generalize to R ≃+* S
+
+variable [Fintype Fq]
 
 def abv : AbsoluteValue ↥(R_aux Fq v) ℤ where
   toFun r  := Polynomial.cardPowDegree ((Polynomial.algEquiv_R_aux Fq v).symm r)
