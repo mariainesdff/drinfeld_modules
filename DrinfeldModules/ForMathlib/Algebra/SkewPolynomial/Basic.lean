@@ -289,6 +289,11 @@ lemma coeff_monomial : coeff (monomial n a) m = if n = m then a else 0 :=
 @[simp] lemma coeff_one_zero [MulSemiringAction (Multiplicative ℕ) R] :
     coeff (1 : SkewPolynomial R) 0 = 1 := coeff_monomial
 
+lemma coeff_one [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) :
+    coeff (1 : SkewPolynomial R) n = if 0 = n then 1 else 0 := by
+  have : (1 : SkewPolynomial R) = monomial 0 1 := by simp [← CRingHom_eq_C]
+  rw [this, coeff_monomial]
+
 @[simp] lemma coeff_X_one : coeff (X : SkewPolynomial R) 1 = 1 := coeff_monomial
 
 @[simp] lemma coeff_X_zero : coeff (X : SkewPolynomial R) 0 = 0 := coeff_monomial
@@ -411,6 +416,27 @@ theorem support_C_mul_X_pow' [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ
     support (C c * X ^ n) ⊆ singleton n := by
   simpa only [C_mul_X_pow_eq_monomial] using support_monomial' n
 
+open Finset
+theorem support_binomial' [MulSemiringAction (Multiplicative ℕ) R] (k m : ℕ) (x y : R) :
+    support (C x * X ^ k + C y * X ^ m) ⊆ {k, m} :=
+  support_add.trans
+    (union_subset
+      ((support_C_mul_X_pow' k x).trans (singleton_subset_iff.mpr (mem_insert_self k {m})))
+      ((support_C_mul_X_pow' m y).trans
+        (singleton_subset_iff.mpr (mem_insert_of_mem (mem_singleton_self m)))))
+
+theorem support_trinomial' [MulSemiringAction (Multiplicative ℕ) R] (k m n : ℕ) (x y z : R) :
+    support (C x * X ^ k + C y * X ^ m + C z * X ^ n) ⊆ {k, m, n} :=
+  support_add.trans
+    (union_subset
+      (support_add.trans
+        (union_subset
+          ((support_C_mul_X_pow' k x).trans (singleton_subset_iff.mpr (mem_insert_self k {m, n})))
+          ((support_C_mul_X_pow' m y).trans
+            (singleton_subset_iff.mpr (mem_insert_of_mem (mem_insert_self m {n}))))))
+      ((support_C_mul_X_pow' n z).trans
+        (singleton_subset_iff.mpr (mem_insert_of_mem (mem_insert_of_mem (mem_singleton_self n))))))
+
 lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
     X ^ n = monomial n (1:R) := by
   induction n with
@@ -530,10 +556,12 @@ theorem C_neg : C (-a) = -C a :=
 theorem C_sub : C (a - b) = C a - C b :=
   RingHom.map_sub CRingHom a b
 
+omit [MulSemiringAction (Multiplicative ℕ) R] in
 theorem sum_neg {S : Type*} [Ring S] (p : SkewPolynomial R) (f : ℕ → R → S) :
     (p.sum fun n x => - f n x) = - p.sum f := by
   simp [sum_def, Finset.sum_neg_distrib]
 
+omit [MulSemiringAction (Multiplicative ℕ) R] in
 theorem sum_sub {S : Type*} [Ring S] (p : SkewPolynomial R) (f g : ℕ → R → S) :
     (p.sum fun n x => f n x - g n x) = p.sum f - p.sum g := by
   simp only [sub_eq_add_neg, sum_add, sum_neg]

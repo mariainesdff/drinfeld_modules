@@ -6,6 +6,8 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Defs
 import Mathlib.Data.Finset.NatAntidiagonal
+import Mathlib.Algebra.CharP.Defs
+import Mathlib.Data.Nat.Choose.Sum
 
 /-!
 # Theory of univariate polynomials
@@ -112,15 +114,6 @@ protected theorem induction_on'
   SkewPolynomial.induction_on p (monomial 0) add fun n a _h =>
     by rw [C_mul_X_pow_eq_monomial]; exact monomial _ _
 
-
--- open scoped Pointwise in
--- theorem card_support_mul_le : #(p * q).support ≤ #p.support * #q.support := by
---   calc #(p * q).support
---     _ = #(p.toFinsupp * q.toFinsupp).support := by rw [← support_toFinsupp, toFinsupp_mul]
---     _ ≤ #(p.toFinsupp.support + q.toFinsupp.support) :=
---       Finset.card_le_card (AddMonoidAlgebra.support_mul p.toFinsupp q.toFinsupp)
---     _ ≤ #p.support * #q.support := Finset.card_image₂_le ..
-
 /-- `SkewPolynomial.sum` as a linear map. -/
 @[simps]
 def lsum {R A M : Type*} [Semiring R] [Semiring A] [AddCommMonoid M] [Module R A] [Module R M]
@@ -168,7 +161,6 @@ lemma mem_ofAdd_antidiagonal_iff_toAdd_mem_antidiagonal {p : Multiplicative A ×
 
 end Antidiagonal
 
--- TODO: check RHS
 /-- Decomposes the coefficient of the product `p * q` as a sum
 over `antidiagonal`. A version which sums over `range (n + 1)` can be obtained
 by using `Finset.Nat.sum_antidiagonal_eq_sum_range_succ`. -/
@@ -217,45 +209,25 @@ theorem coeff_mul_X_zero (p : SkewPolynomial R) : coeff (p * X) 0 = 0 := by simp
 
 theorem coeff_X_mul_zero (p : SkewPolynomial R) : coeff (X * p) 0 = 0 := by simp
 
-theorem coeff_C_mul_X_pow (x : R) (k n : ℕ) :
-    coeff (C x * X ^ k : SkewPolynomial R) n = if n = k then x else 0 := by
+theorem coeff_C_mul_X_pow (r : R) (k n : ℕ) :
+    coeff (C r * X ^ k : SkewPolynomial R) n = if n = k then r else 0 := by
   rw [C_mul_X_pow_eq_monomial, coeff_monomial]
   simp [eq_comm]
 
-theorem coeff_C_mul_X (x : R) (n : ℕ) : coeff (C x * X : SkewPolynomial R) n = if n = 1 then x else 0 := by
+theorem coeff_C_mul_X (r : R) (n : ℕ) :
+    coeff (C r * X : SkewPolynomial R) n = if n = 1 then r else 0 := by
   rw [← pow_one X, coeff_C_mul_X_pow]
 
 @[simp]
 theorem coeff_C_mul (p : SkewPolynomial R) : coeff (C a * p) n = a * coeff p n := by
-  rcases p with ⟨p⟩
-  sorry
+  induction p using SkewPolynomial.induction_on with
+  | C b => simp [← C_mul, coeff_C]
+  | add p q hp hq => simp [mul_add, hp, hq]
+  | monomial m b h => simp [← mul_assoc, ← C_mul, coeff_C_mul_X_pow]
 
 theorem C_mul' (a : R) (f : SkewPolynomial R) : C a * f = a • f := by
   ext
   rw [coeff_C_mul, coeff_smul, smul_eq_mul]
-
-@[simp]
-theorem coeff_mul_C (p : SkewPolynomial R) (n : ℕ) (a : R) :
-    coeff (p * C a) n = coeff p n * φ^[n] a := by
-  sorry
-
--- @[simp] lemma coeff_mul_natCast {a k : ℕ} :
---     coeff (p * (a : SkewPolynomial R)) k = coeff p k * (↑a : R) := coeff_mul_C _ _ _
-
--- @[simp] lemma coeff_natCast_mul {a k : ℕ} :
---     coeff ((a : SkewPolynomial R) * p) k = a * coeff p k := coeff_C_mul _
-
--- @[simp] lemma coeff_mul_ofNat {a k : ℕ} [Nat.AtLeastTwo a] :
---     coeff (p * (ofNat(a) : SkewPolynomial R)) k = coeff p k * ofNat(a) := coeff_mul_C _ _ _
-
--- @[simp] lemma coeff_ofNat_mul {a k : ℕ} [Nat.AtLeastTwo a] :
---     coeff ((ofNat(a) : SkewPolynomial R) * p) k = ofNat(a) * coeff p k := coeff_C_mul _
-
--- @[simp] lemma coeff_mul_intCast [Ring S] {p : SkewPolynomial S} {a : ℤ} {k : ℕ} :
---     coeff (p * (a : SkewPolynomial S)) k = coeff p k * (↑a : S) := coeff_mul_C _ _ _
-
--- @[simp] lemma coeff_intCast_mul [Ring S] {p : SkewPolynomial S} {a : ℤ} {k : ℕ} :
---     coeff ((a : SkewPolynomial S) * p) k = a * coeff p k := coeff_C_mul _
 
 @[simp]
 theorem coeff_X_pow (k n : ℕ) : coeff (X ^ k : SkewPolynomial R) n = if n = k then 1 else 0 := by
@@ -263,29 +235,82 @@ theorem coeff_X_pow (k n : ℕ) : coeff (X ^ k : SkewPolynomial R) n = if n = k 
 
 theorem coeff_X_pow_self (n : ℕ) : coeff (X ^ n : SkewPolynomial R) n = 1 := by simp
 
+--TODO: move to more basic file
+lemma C_mul_X_pow (n : ℕ) : C (φ^[n] a) * X ^ n = X ^ n * (C a) := by
+  simp [X_pow_eq_monomial, C_mul_monomial, monomial_mul_C]
+
+lemma C_mul_X : C (φ a) * X = X * (C a) := by
+  rw[← pow_one X, ← C_mul_X_pow, Function.iterate_one]
+
+theorem coeff_X_pow_mul_C (r : R) (k n : ℕ) :
+    coeff ((X ^ k : SkewPolynomial R) * C r) n = if n = k then φ^[n] r else 0 := by
+  rw [← C_mul_X_pow, coeff_C_mul_X_pow]
+  split_ifs with h
+  · simp [h]
+  · rfl
+
+theorem coeff_X_mul_C (x : R) (n : ℕ) : coeff (C x * X : SkewPolynomial R) n = if n = 1 then x else 0 := by
+  rw [← pow_one X, coeff_C_mul_X_pow]
+
+@[simp]
+theorem coeff_mul_C (p : SkewPolynomial R) :
+    coeff (p * C a) n = coeff p n * φ^[n] a := by
+  induction p using SkewPolynomial.induction_on with
+  | C b =>
+    simp only [← C_mul, coeff_C, ite_mul, zero_mul]
+    split_ifs with hn
+    · simp [hn]
+    · rfl
+  | add p q hp hq => simp [add_mul, hp, hq]
+  | monomial m b h => simp [mul_assoc, coeff_C_mul, coeff_X_pow_mul_C, coeff_X_pow]
+
+@[simp] lemma coeff_mul_natCast {a k : ℕ} :
+    coeff (p * (a : SkewPolynomial R)) k = coeff p k * ((⇑φ)^[k] a : R) := by
+  rw [← C_eq_natCast, coeff_mul_C]
+
+@[simp] lemma coeff_natCast_mul {a k : ℕ} :
+    coeff ((a : SkewPolynomial R) * p) k = a * coeff p k := by
+  rw [← C_eq_natCast, coeff_C_mul]
+
+@[simp] lemma coeff_mul_ofNat {a k : ℕ} [Nat.AtLeastTwo a] :
+    coeff (p * (ofNat(a) : SkewPolynomial R)) k = coeff p k * (⇑φ)^[k] ofNat(a) := by
+  convert coeff_mul_C _
+  exact Eq.symm (map_ofNat' C rfl a)
+
+@[simp] lemma coeff_ofNat_mul {a k : ℕ} [Nat.AtLeastTwo a] :
+    coeff ((ofNat(a) : SkewPolynomial R) * p) k = ofNat(a) * coeff p k := by
+  convert coeff_C_mul _
+  exact Eq.symm (map_ofNat' C rfl a)
+
+@[simp] lemma coeff_mul_intCast [Ring S] [MulSemiringAction (Multiplicative ℕ) S]
+    {p : SkewPolynomial S} {a : ℤ} {k : ℕ} :
+    coeff (p * (a : SkewPolynomial S)) k = coeff p k * ((⇑φ)^[k] a : S) := by
+  rw [← C_eq_intCast, coeff_mul_C]
+
+@[simp] lemma coeff_intCast_mul [Ring S] [MulSemiringAction (Multiplicative ℕ) S]
+    {p : SkewPolynomial S} {a : ℤ} {k : ℕ} :
+    coeff ((a : SkewPolynomial S) * p) k = a * coeff p k := by
+  rw [← C_eq_intCast, coeff_C_mul]
+
 section Fewnomials
 
 open Finset
 
--- TODO : add `support_binomial'` and `support_trinomial'` to SkewPolynomial.Basic
-
 theorem support_binomial {k m : ℕ} (hkm : k ≠ m) {x y : R} (hx : x ≠ 0) (hy : y ≠ 0) :
     support (C x * X ^ k + C y * X ^ m) = {k, m} := by
-  sorry
-  -- apply subset_antisymm (support_binomial' k m x y)
-  -- simp_rw [insert_subset_iff, singleton_subset_iff, mem_support_iff, coeff_add, coeff_C_mul,
-  --   coeff_X_pow_self, mul_one, coeff_X_pow, if_neg hkm, if_neg hkm.symm, mul_zero, zero_add,
-  --   add_zero, Ne, hx, hy, not_false_eq_true, and_true]
+  apply subset_antisymm (support_binomial' k m x y)
+  simp_rw [insert_subset_iff, singleton_subset_iff, mem_support_iff, coeff_add, coeff_C_mul,
+     coeff_X_pow_self, mul_one, coeff_X_pow, if_neg hkm, if_neg hkm.symm, mul_zero, zero_add,
+     add_zero, Ne, hx, hy, not_false_eq_true, and_true]
 
 theorem support_trinomial {k m n : ℕ} (hkm : k < m) (hmn : m < n) {x y z : R} (hx : x ≠ 0)
     (hy : y ≠ 0) (hz : z ≠ 0) :
     support (C x * X ^ k + C y * X ^ m + C z * X ^ n) = {k, m, n} := by
-  sorry
-  -- apply subset_antisymm (support_trinomial' k m n x y z)
-  -- simp_rw [insert_subset_iff, singleton_subset_iff, mem_support_iff, coeff_add, coeff_C_mul,
-  --   coeff_X_pow_self, mul_one, coeff_X_pow, if_neg hkm.ne, if_neg hkm.ne', if_neg hmn.ne,
-  --   if_neg hmn.ne', if_neg (hkm.trans hmn).ne, if_neg (hkm.trans hmn).ne', mul_zero, add_zero,
-  --   zero_add, Ne, hx, hy, hz, not_false_eq_true, and_true]
+  apply subset_antisymm (support_trinomial' k m n x y z)
+  simp_rw [insert_subset_iff, singleton_subset_iff, mem_support_iff, coeff_add, coeff_C_mul,
+    coeff_X_pow_self, mul_one, coeff_X_pow, if_neg hkm.ne, if_neg hkm.ne', if_neg hmn.ne,
+    if_neg hmn.ne', if_neg (hkm.trans hmn).ne, if_neg (hkm.trans hmn).ne', mul_zero, add_zero,
+    zero_add, Ne, hx, hy, hz, not_false_eq_true, and_true]
 
 theorem card_support_binomial {k m : ℕ} (h : k ≠ m) {x y : R} (hx : x ≠ 0) (hy : y ≠ 0) :
     #(support (C x * X ^ k + C y * X ^ m)) = 2 := by
@@ -303,59 +328,41 @@ end Fewnomials
 @[simp]
 theorem coeff_mul_X_pow (p : SkewPolynomial R) (n d : ℕ) :
     coeff (p * SkewPolynomial.X ^ n) (d + n) = coeff p d := by
-  rw [coeff_mul, Finset.sum_eq_single (d, n), coeff_X_pow, if_pos rfl] <;>
-    aesop
-
---TODO: move to more basic file
-lemma C_mul_X : C (φ a) * X = X * (C a) := by
-  rw [← pow_one X, X_pow_eq_monomial, C_mul_monomial, monomial_mul_C]
-  simp
-
-@[simp]
-theorem coeff_X_pow_mul (p : SkewPolynomial R) (n d : ℕ) :
-    coeff (X * p) (d + n) = φ^[d] (coeff p n) := by
-  sorry
- /-  induction p using SkewPolynomial.induction_on generalizing n with
-  | C a =>
-    simp [← C_mul_X, coeff_mul_X, coeff_C]
-  | add p q hp hq =>  simp [mul_add, hp, hq]
-  | monomial k r h =>
-    by_cases hn : n = 0
-    · simp only [hn, zero_add, mul_coeff_zero, coeff_C_zero, coeff_X_pow, Nat.right_eq_add,
-        Nat.add_eq_zero, one_ne_zero, and_false, ↓reduceIte, mul_zero,
-        MulSemiringAction.toRingHom_apply, smul_zero]
-      rw [← mul_assoc, ← C_mul_X]
-      nth_rw 1 [← pow_one X, mul_assoc, ← pow_add, coeff_C_mul_X_pow]
-      simp
-    conv_lhs => simp only [pow_add, pow_one, ← mul_assoc, coeff_mul_X]
-    specialize h (n-1)
-    simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
-      MulSemiringAction.toRingHom_apply, smul_ite, smul_zero] at h
-    rw [Nat.sub_add_cancel (by omega)] at h
-    rw [mul_assoc, h]
-    split_ifs with hnk
-    · have hnk' : n = k + 1 := by omega
-      rw [← hnk', coeff_C_mul_X_pow, if_pos rfl]
-      rfl
-    · have hnk' : ¬ n = k + 1 := by omega
-      simp [hnk'] -/
-
--- @[simp]
--- theorem coeff_X_pow_mul (p : SkewPolynomial R) (n d : ℕ) :
---     coeff (SkewPolynomial.X ^ n * p) (d + n) = coeff p d := by
---   rw [(commute_X_pow p n).eq, coeff_mul_X_pow]
+  rw [coeff_mul, Finset.sum_eq_single (d, n), coeff_X_pow, if_pos rfl] <;> aesop
 
 theorem coeff_mul_X_pow' (p : SkewPolynomial R) (n d : ℕ) :
-    (p * X ^ n).coeff d = ite (n ≤ d) (p.coeff (d - n)) 0 := by
+    (p * X ^ n).coeff d = if n ≤ d then (p.coeff (d - n)) else 0 := by
   split_ifs with h
   · rw [← tsub_add_cancel_of_le h, coeff_mul_X_pow, add_tsub_cancel_right]
   · refine (coeff_mul _).trans (Finset.sum_eq_zero fun x hx => ?_)
     rw [coeff_X_pow, if_neg, iterate_map_zero, mul_zero]
     exact ((le_of_add_le_right (mem_antidiagonal.mp hx).le).trans_lt <| not_le.mp h).ne
 
+@[simp]
+theorem coeff_X_pow_mul (p : SkewPolynomial R) (n d : ℕ) :
+    coeff (X ^ n * p) (d + n) = φ^[n] (coeff p d) := by
+  induction p using SkewPolynomial.induction_on generalizing n with
+  | C a =>
+    simp [← C_mul_X_pow, coeff_C]
+    split_ifs with hd
+    · rfl
+    · simp
+  | add p q hp hq =>  simp [mul_add, hp, hq]
+  | monomial k r h =>
+    simp only [← mul_assoc, ← C_mul_X_pow, coeff_C_mul, coeff_X_pow, mul_ite, mul_one,
+        mul_zero]
+    simp only [mul_assoc, ← pow_add, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
+    by_cases hdk : d = k + 1
+    · rw [if_pos hdk, if_pos (by omega)]
+    · rw [if_neg hdk, if_neg (by omega), iterate_map_zero]
+
 theorem coeff_X_pow_mul' (p : SkewPolynomial R) (n d : ℕ) :
-     (X ^ n * p).coeff d = ite (n ≤ d) (φ^[d] (p.coeff (d - n))) 0 := by
-  sorry
+     (X ^ n * p).coeff d = if n ≤ d then (φ^[n] (p.coeff (d - n))) else 0 := by
+  split_ifs with h
+  · nth_rw 1 [← tsub_add_cancel_of_le h, coeff_X_pow_mul]
+  · refine (coeff_mul _).trans (Finset.sum_eq_zero fun x hx => ?_)
+    rw [coeff_X_pow, if_neg, zero_mul]
+    exact ((le_of_add_le_left (mem_antidiagonal.mp hx).le).trans_lt <| not_le.mp h).ne
 
 @[simp]
 theorem coeff_mul_X (p : SkewPolynomial R) (n : ℕ) : coeff (p * X) (n + 1) = coeff p n := by
@@ -363,108 +370,88 @@ theorem coeff_mul_X (p : SkewPolynomial R) (n : ℕ) : coeff (p * X) (n + 1) = c
 
 @[simp]
 theorem coeff_X_mul (p : SkewPolynomial R) (n : ℕ) : coeff (X * p) (n + 1) = φ (coeff p n) := by
-  induction p using SkewPolynomial.induction_on generalizing n with
-  | C a =>
-    simp [← C_mul_X, coeff_mul_X, coeff_C]
-  | add p q hp hq =>  simp [mul_add, hp, hq]
-  | monomial k r h =>
-    by_cases hn : n = 0
-    · simp only [hn, zero_add, mul_coeff_zero, coeff_C_zero, coeff_X_pow, Nat.right_eq_add,
-        Nat.add_eq_zero, one_ne_zero, and_false, ↓reduceIte, mul_zero,
-        MulSemiringAction.toRingHom_apply, smul_zero]
-      rw [← mul_assoc, ← C_mul_X]
-      nth_rw 1 [← pow_one X, mul_assoc, ← pow_add, coeff_C_mul_X_pow]
-      simp
-    conv_lhs => simp only [pow_add, pow_one, ← mul_assoc, coeff_mul_X]
-    specialize h (n-1)
-    simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
-      MulSemiringAction.toRingHom_apply, smul_ite, smul_zero] at h
-    rw [Nat.sub_add_cancel (by omega)] at h
-    rw [mul_assoc, h]
-    split_ifs with hnk
-    · have hnk' : n = k + 1 := by omega
-      rw [← hnk', coeff_C_mul_X_pow, if_pos rfl]
-      rfl
-    · have hnk' : ¬ n = k + 1 := by omega
-      simp [hnk']
+  simpa only [pow_one] using coeff_X_pow_mul p 1 n
 
 @[simp]
 theorem coeff_X_mul' (p : SkewPolynomial R) (n : ℕ) :
     coeff (X * p) n = if n = 0 then 0 else φ (coeff p (n - 1)) := by
   split_ifs with hn
-  . sorry
-  · have hn' : n = (n-1) + 1 := by omega
+  . simp [hn]
+  · have hn' : n = (n - 1) + 1 := by omega
     nth_rw 1 [hn', coeff_X_mul]
 
-lemma mem_support_X_mul [MulSemiringAction (Multiplicative ℕ) R]
-    (hinj : Function.Injective (φ : R →+* R)) (p : SkewPolynomial R) (d : ℕ) :
-    (d + 1) ∈ support (X * p) ↔ d ∈ support p := by
-  simp only [mem_support_iff, coeff_X_mul, MulSemiringAction.toRingHom_apply, ne_eq]
-  sorry
+lemma mem_support_X_mul_of_injective (hinj : Function.Injective (φ : R →+* R))
+    (p : SkewPolynomial R) (d : ℕ) : (d + 1) ∈ support (X * p) ↔ d ∈ support p := by
+  simp only [mem_support_iff, coeff_X_mul, ne_eq]
+  nth_rw 1 [← map_zero φ, hinj.eq_iff]
 
---TODO: move
-def _root_.Nat.succ_embedding : ℕ ↪ ℕ where
-  toFun n := n + 1
-  inj' := add_left_injective 1
-
-lemma support_X_mul [MulSemiringAction (Multiplicative ℕ) R]
-    (hinj : Function.Injective (φ : R →+* R)) (p : SkewPolynomial R) :
-    support (X * p) = (support p).map Nat.succ_embedding := by
+lemma support_X_mul_of_injective (hinj : Function.Injective (φ : R →+* R)) (p : SkewPolynomial R) :
+    support (X * p) = (support p).map ⟨fun n ↦ n + 1, add_left_injective 1⟩ := by
   ext n
-  simp only [mem_support_iff, ne_eq, Nat.succ_embedding, mem_map, Function.Embedding.coeFn_mk,
+  simp only [mem_support_iff, ne_eq, mem_map, Function.Embedding.coeFn_mk,
     coeff_X_mul']
   simp only [ite_eq_left_iff, Classical.not_imp]
-  refine ⟨fun h ↦ ?_, fun ⟨a, ha⟩ ↦ ?_⟩
-  · use (n-1)
-    sorry
-  · sorry
+  refine ⟨fun h ↦ ⟨n - 1, by rw [← hinj.eq_iff, map_zero]; exact h.2, by omega⟩,  fun ⟨a, ha⟩ ↦ ?_⟩
+  simp only [← ha.2, Nat.add_eq_zero, one_ne_zero, and_false, not_false_eq_true,
+    add_tsub_cancel_right, true_and]
+  rw [← map_zero φ, hinj.eq_iff]
+  exact ha.1
 
--- theorem coeff_mul_monomial (p : SkewPolynomial R) (n d : ℕ) (r : R) :
---     coeff (p * monomial n r) (d + n) = coeff p d * r := by
---   rw [← C_mul_X_pow_eq_monomial, ← X_pow_mul, ← mul_assoc, coeff_mul_C, coeff_mul_X_pow]
+theorem coeff_mul_monomial (p : SkewPolynomial R) (n d : ℕ) (r : R) :
+    coeff (p * monomial n r) (d + n) = coeff p d * (⇑φ)^[d] r := by
+  rw [← C_mul_X_pow_eq_monomial, ← mul_assoc, coeff_mul_X_pow, coeff_mul_C]
 
--- theorem coeff_monomial_mul (p : SkewPolynomial R) (n d : ℕ) (r : R) :
---     coeff (monomial n r * p) (d + n) = r * coeff p d := by
---   rw [← C_mul_X_pow_eq_monomial, mul_assoc, coeff_C_mul, X_pow_mul, coeff_mul_X_pow]
+theorem coeff_monomial_mul (p : SkewPolynomial R) (n d : ℕ) (r : R) :
+    coeff (monomial n r * p) (d + n) = r * (⇑φ)^[n] (coeff p d) := by
+  rw [← C_mul_X_pow_eq_monomial, mul_assoc, coeff_C_mul, coeff_X_pow_mul]
 
--- -- This can already be proved by `simp`.
--- theorem coeff_mul_monomial_zero (p : SkewPolynomial R) (d : ℕ) (r : R) :
---     coeff (p * monomial 0 r) d = coeff p d * r :=
---   coeff_mul_monomial p 0 d r
+-- This can already be proved by `simp`.
+theorem coeff_mul_monomial_zero (p : SkewPolynomial R) (d : ℕ) (r : R) :
+     coeff (p * monomial 0 r) d = coeff p d * (⇑φ)^[d] r := by
+  simp
 
--- -- This can already be proved by `simp`.
--- theorem coeff_monomial_zero_mul (p : SkewPolynomial R) (d : ℕ) (r : R) :
---     coeff (monomial 0 r * p) d = r * coeff p d :=
---   coeff_monomial_mul p 0 d r
+-- This can already be proved by `simp`.
+theorem coeff_monomial_zero_mul (p : SkewPolynomial R) (d : ℕ) (r : R) :
+    coeff (monomial 0 r * p) d = r * coeff p d := by simp
 
--- theorem mul_X_pow_eq_zero {p : SkewPolynomial R} {n : ℕ} (H : p * X ^ n = 0) : p = 0 :=
---   ext fun k => (coeff_mul_X_pow p n k).symm.trans <| ext_iff.1 H (k + n)
+theorem mul_X_pow_eq_zero {p : SkewPolynomial R} {n : ℕ} (H : p * X ^ n = 0) : p = 0 :=
+  ext fun k => (coeff_mul_X_pow p n k).symm.trans <| ext_iff.1 H (k + n)
 
--- theorem isRegular_X_pow (n : ℕ) : IsRegular (X ^ n : SkewPolynomial R) := by
---   suffices IsLeftRegular (X^n : SkewPolynomial R) from
---     ⟨this, this.right_of_commute (fun p => commute_X_pow p n)⟩
---   intro P Q (hPQ : X^n * P = X^n * Q)
---   ext i
---   rw [← coeff_X_pow_mul P n i, hPQ, coeff_X_pow_mul Q n i]
+theorem isRightRegular_X_pow (n : ℕ) : IsRightRegular (X ^ n : SkewPolynomial R) := by
+  intro P Q (hPQ : P * X ^ n = Q * X ^ n)
+  ext i
+  rw [← coeff_mul_X_pow P n i, hPQ, ← coeff_mul_X_pow Q n i]
 
--- @[simp] theorem isRegular_X : IsRegular (X : SkewPolynomial R) := pow_one (X : SkewPolynomial R) ▸ isRegular_X_pow 1
+theorem isRegular_X_pow_of_injective (hinj : Function.Injective (φ : R →+* R)) (n : ℕ) :
+    IsRegular (X ^ n : SkewPolynomial R) := by
+  refine ⟨?_, ?_⟩
+  · have hinj' : Function.Injective (φ^[n] : R → R) := Function.Injective.iterate hinj n
+    intro P Q (hPQ : X ^ n * P = X ^ n * Q)
+    ext i
+    rw [← hinj'.eq_iff, ← coeff_X_pow_mul P n i, hPQ, ← coeff_mul_X_pow Q n i, coeff_X_pow_mul,
+      coeff_mul_X_pow]
+  · exact isRightRegular_X_pow n
 
--- theorem coeff_X_add_C_pow (r : R) (n k : ℕ) :
---     ((X + C r) ^ n).coeff k = r ^ (n - k) * (n.choose k : R) := by
---   rw [(commute_X (C r : SkewPolynomial R)).add_pow, ← lcoeff_apply, map_sum]
---   simp only [lcoeff_apply, ← C_eq_natCast, ← C_pow, coeff_mul_C]
---   rw [Finset.sum_eq_single k, coeff_X_pow_self, one_mul]
---   · intro _ _ h
---     simp [coeff_X_pow, h.symm]
---   · simp only [coeff_X_pow_self, one_mul, not_lt, Finset.mem_range]
---     intro h
---     rw [Nat.choose_eq_zero_of_lt h, Nat.cast_zero, mul_zero]
+@[simp] theorem isRightRegular_X : IsRightRegular (X : SkewPolynomial R) :=
+  pow_one (X : SkewPolynomial R) ▸ isRightRegular_X_pow 1
 
--- theorem coeff_X_add_one_pow (R : Type*) [Semiring R] (n k : ℕ) :
---     ((X + 1) ^ n).coeff k = (n.choose k : R) := by rw [← C_1, coeff_X_add_C_pow, one_pow, one_mul]
+@[simp] theorem isRegular_X_of_injective (hinj : Function.Injective (φ : R →+* R)) :
+    IsRegular (X : SkewPolynomial R) :=
+  pow_one (X : SkewPolynomial R) ▸ isRegular_X_pow_of_injective hinj 1
 
--- theorem coeff_one_add_X_pow (R : Type*) [Semiring R] (n k : ℕ) :
---     ((1 + X) ^ n).coeff k = (n.choose k : R) := by rw [add_comm _ X, coeff_X_add_one_pow]
+theorem coeff_X_add_one_pow (n k : ℕ) :
+    ((X + 1 : SkewPolynomial R) ^ n).coeff k = (n.choose k : R) := by
+  rw [Commute.add_pow (by simp)]
+  simp only [one_pow, mul_one, finset_sum_coeff, coeff_mul_natCast, coeff_X_pow, ite_mul, one_mul,
+    zero_mul, Finset.sum_ite_eq, mem_range]
+  split_ifs with h
+  · exact Function.iterate_fixed (map_natCast φ _) k
+  · suffices n.choose k = 0 by simp [this]
+    rw [Nat.choose_eq_zero_iff]; omega
+
+theorem coeff_one_add_X_pow (n k : ℕ) :
+    ((1 + X : SkewPolynomial R) ^ n).coeff k = (n.choose k : R) := by
+  rw [add_comm, coeff_X_add_one_pow ]
 
 theorem C_dvd_iff_dvd_coeff (r : R) (φ : SkewPolynomial R) : C r ∣ φ ↔ ∀ i, r ∣ φ.coeff i := by
   constructor
@@ -498,46 +485,46 @@ end Coeff
 
 section cast
 
--- theorem natCast_coeff_zero {n : ℕ} {R : Type*} [Semiring R]
---     [MulSemiringAction (Multiplicative ℕ) R] : (n : SkewPolynomial R).coeff 0 = n := by
---   exact SkewMonoidAlgebra.natCast_coeff_zero
---   simp [coeff_zero]
---   rw?
+theorem natCast_coeff_zero {n : ℕ} {R : Type*} [Semiring R]
+    [MulSemiringAction (Multiplicative ℕ) R] : (n : SkewPolynomial R).coeff 0 = n := by
+  simp
 
--- @[norm_cast]
--- theorem natCast_inj {m n : ℕ} {R : Type*} [Semiring R] [CharZero R]
---     [MulSemiringAction (Multiplicative ℕ) R] :
---     (↑m : SkewPolynomial R) = ↑n ↔ m = n := by
---   constructor
---   · intro h
---     apply_fun fun p => p.coeff 0 at h
---     simpa using h
---   · rintro rfl
---     rfl
+@[norm_cast]
+theorem natCast_inj {m n : ℕ} {R : Type*} [Semiring R] [CharZero R]
+    [MulSemiringAction (Multiplicative ℕ) R] :
+    (↑m : SkewPolynomial R) = ↑n ↔ m = n := by
+  constructor
+  · intro h
+    apply_fun fun p => p.coeff 0 at h
+    simpa using h
+  · rintro rfl
+    rfl
 
--- @[simp]
--- theorem intCast_coeff_zero {i : ℤ} {R : Type*} [Ring R] [MulSemiringAction (Multiplicative ℕ) R] :
---     (i : SkewPolynomial R).coeff 0 = i := by
---   cases i <;> simp
+@[simp]
+theorem intCast_coeff_zero {i : ℤ} {R : Type*} [Ring R] [MulSemiringAction (Multiplicative ℕ) R] :
+    (i : SkewPolynomial R).coeff 0 = i := by
+  cases i <;> simp
 
--- @[norm_cast]
--- theorem intCast_inj {m n : ℤ} {R : Type*} [Ring R] [CharZero R]
---     [MulSemiringAction (Multiplicative ℕ) R] : (↑m : SkewPolynomial R) = ↑n ↔ m = n := by
---   constructor
---   · intro h
---     apply_fun fun p => p.coeff 0 at h
---     simpa using h
---   · rintro rfl
---     rfl
+@[norm_cast]
+theorem intCast_inj {m n : ℤ} {R : Type*} [Ring R] [CharZero R]
+    [MulSemiringAction (Multiplicative ℕ) R] : (↑m : SkewPolynomial R) = ↑n ↔ m = n := by
+  constructor
+  · intro h
+    apply_fun fun p => p.coeff 0 at h
+    simpa using h
+  · rintro rfl
+    rfl
 
 end cast
 
--- instance charZero [CharZero R] [MulSemiringAction (Multiplicative ℕ) R] :
---     CharZero (SkewPolynomial R) where cast_injective _x _y := natCast_inj.mp
+instance charZero [CharZero R] [MulSemiringAction (Multiplicative ℕ) R] :
+    CharZero (SkewPolynomial R) where cast_injective _x _y := natCast_inj.mp
 
--- instance charP {p : ℕ} [MulSemiringAction (Multiplicative ℕ) R] [CharP R p] :
---     CharP SkewPolynomial R p where
---   cast_eq_zero_iff n := by
---     rw [← CharP.cast_eq_zero_iff R, ← C_inj (R := R), map_natCast, C_0]
+instance charP {p : ℕ} [MulSemiringAction (Multiplicative ℕ) R] [CharP R p] :
+    CharP (SkewPolynomial R) p where
+  cast_eq_zero_iff n := by
+    rw [← CharP.cast_eq_zero_iff R, ← C_inj (R := R), ← CRingHom_eq_C, map_natCast, C_0]
 
 end SkewPolynomial
+
+--#lint
