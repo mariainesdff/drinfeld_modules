@@ -84,38 +84,37 @@ section DrinfeldModule
 
 open SkewPolynomial
 
-variable {R : Type u} (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
+variable (A R : Type u) (p k : ℕ) [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
+  [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type u) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
-  {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
+  {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰) [Algebra Fq A] [Algebra A F]
+  [FaithfulSMul A F]
+  --[IsScalarTower Fq A F]
 
 -- TODO: maybe `IsCoeffRing` should extend `FaithfulSMul`.
-
--- TODO: replace `γ : A →+* R` by [Algebra A R] and use the algebraMap
 
 /-- Let `R` be a commutative ring of characteristic `p`, and let `A` be a coefficient ring for
   a valuation `v` on an `Fq`-algebra `F`, and let `γ : A →+* R` be a ring homomorphism.
   A Drinfeld `A`-module over `R` is an `Fq`-algebra morphism from `A` to `SkewPolynomial R` such
   that for all `a : A` `(ϕ a).coeff 0 = γ a`, and which is different from the map `C.comp γ`. -/
 @[ext]
-structure DrinfeldModule {A : Type u} [CommRing A] [Algebra Fq A] [Algebra A F]
-    [IsScalarTower Fq A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] (γ : A →+* R) extends
+structure DrinfeldModule [IsCoeffRing Fq v A] extends
     A →ₐ[Fq] (SkewPolynomial R) where
-  coeff_zero' : (coeff · 0).comp toFun = γ
-  nontrivial : toFun ≠ C.comp γ
+  coeff_zero' : (coeff · 0).comp toFun = algebraMap A R
+  nontrivial : toFun ≠ C.comp (algebraMap A R)
 
 namespace DrinfeldModule
 
-variable {A : Type u} [CommRing A] [Algebra Fq A] [Algebra A F] [IsScalarTower Fq A F]
-  [FaithfulSMul A F] [IsCoeffRing Fq v A] {γ : A →+* R} (ϕ : DrinfeldModule p k Fq v γ)
+variable {A R} [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R p k Fq v)
 
 variable {Fq p k v}
 
-instance : FunLike (DrinfeldModule p k Fq v γ) A (SkewPolynomial R) where
+instance : FunLike (DrinfeldModule A R p k Fq v) A (SkewPolynomial R) where
   coe ϕ := ϕ.toFun
   coe_injective' ϕ₁ ϕ₂ h := by ext; simp at h; simp [h];
 
 @[simp]
-theorem coeff_zero (a : A) : (ϕ a).coeff 0 = γ a := funext_iff.mp ϕ.coeff_zero' a
+theorem coeff_zero (a : A) : (ϕ a).coeff 0 = algebraMap A R a := funext_iff.mp ϕ.coeff_zero' a
 
 -- TODO: check if needed
 --initialize_simps_projections DrinfeldModule (toFun → apply)
@@ -123,7 +122,7 @@ theorem coeff_zero (a : A) : (ϕ a).coeff 0 = γ a := funext_iff.mp ϕ.coeff_zer
 attribute [coe] DrinfeldModule.toAlgHom
 
 -- TODO: check if needed
-/- instance : CoeOut (DrinfeldModule p k Fq v γ) (A →ₐ[Fq] SkewPolynomial R) :=
+/- instance : CoeOut (DrinfeldModule A R p k Fq v) (A →ₐ[Fq] SkewPolynomial R) :=
   ⟨DrinfeldModule.toAlgHom⟩ -/
 
 lemma toFun_apply (a : A) : ϕ.toFun a = ϕ a := rfl
@@ -132,7 +131,7 @@ lemma toRingHom_apply (a : A) : ϕ.toRingHom a = ϕ a := rfl
 
 lemma toAlgHom_apply (a : A) : ϕ.toAlgHom a = ϕ a := rfl
 
-instance : AlgHomClass (DrinfeldModule p k Fq v γ) Fq A (SkewPolynomial R) where
+instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) where
   map_zero := by simp [← toFun_apply]
   map_one  := by simp [← toFun_apply]
   map_mul  := by simp [← toFun_apply]
@@ -188,7 +187,7 @@ def vA : Valuation A ℤᵐ⁰ where
   map_mul'  := by simp
   map_add_le_max' := by simp
 
-instance : (vA v A).HasExtension v where
+instance : (vA A v).HasExtension v where
   val_isEquiv_comap := by simp [vA, Valuation.IsEquiv]
 
 variable [DecidableEq (SkewPolynomial R)]
@@ -221,7 +220,7 @@ def deg_tau_valuation' : Valuation A ℤᵐ⁰ where
 theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := by
   simp only [deg_tau_valuation', coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
   by_contra! hle
-  have heq (a : A) : ϕ a = (C ∘ γ) a := by
+  have heq (a : A) : ϕ a = (C ∘ (algebraMap A R)) a := by
     ext n
     by_cases h0 : ϕ a = 0
     · by_cases hn : n = 0
@@ -310,26 +309,26 @@ def torsion (I : Ideal A) : AddSubgroup S where
     simp [iterate_map_neg, sum_neg, hx a ha]
 
 @[simps]
-def smul (ϕ : DrinfeldModule p k Fq v γ) :
+def smul (ϕ : DrinfeldModule A R p k Fq v) :
     SMul A S where
   smul a s  := eval₂ (algebraMap _ _ ) s (ϕ a)
 
 variable {S}
 
-lemma smul_def (ϕ : DrinfeldModule p k Fq v γ) (a : A) (s : S) :
+lemma smul_def (ϕ : DrinfeldModule A R p k Fq v) (a : A) (s : S) :
     (smul S ϕ).smul a s = eval₂ (algebraMap _ _ ) s (ϕ a) := rfl
 
-lemma one_smul (ϕ : DrinfeldModule p k Fq v γ) (s : S) :
+lemma one_smul (ϕ : DrinfeldModule A R p k Fq v) (s : S) :
     (smul S ϕ).smul 1 s = s := by simp [smul_def]
 
-lemma zero_smul (ϕ : DrinfeldModule p k Fq v γ) (s : S) :
+lemma zero_smul (ϕ : DrinfeldModule A R p k Fq v) (s : S) :
     (smul S ϕ).smul 0 s = 0 := by simp [smul_def]
 
-lemma smul_zero (ϕ : DrinfeldModule p k Fq v γ) (a : A) :
+lemma smul_zero (ϕ : DrinfeldModule A R p k Fq v) (a : A) :
     (smul S ϕ).smul a 0 = 0 := by simp [smul_def, eval₂_def]
 
 theorem mul_smul [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
-    (ϕ : DrinfeldModule p k Fq v γ) (a b : A) (s : S) :
+    (ϕ : DrinfeldModule A R p k Fq v) (a b : A) (s : S) :
     (smul S ϕ).smul (a * b) s = (smul S ϕ).smul a ((smul S ϕ).smul b s) := by
   simp only [smul_def, map_mul]
   rw [eval₂_mul]
@@ -338,16 +337,16 @@ theorem mul_smul [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulS
     simp [RingFrobData.smul_def, iterateFrobenius, powMonoidHom]
   · exact (iterateFrobenius_inj R p k)
 
-theorem smul_add (ϕ : DrinfeldModule p k Fq v γ) (a : A) (s t : S) :
+theorem smul_add (ϕ : DrinfeldModule A R p k Fq v) (a : A) (s t : S) :
     (smul S ϕ).smul a (s + t) = (smul S ϕ).smul a s + (smul S ϕ).smul a t := by simp [smul_def]
 
-theorem add_smul (ϕ : DrinfeldModule p k Fq v γ) (a b : A) (s : S) :
+theorem add_smul (ϕ : DrinfeldModule A R p k Fq v) (a b : A) (s : S) :
     (smul S ϕ).smul (a + b) s = (smul S ϕ).smul a s + (smul S ϕ).smul b s := by simp [smul_def]
 
 variable (S) in
 --TODO: rename
 def mod' [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
-    (ϕ : DrinfeldModule p k Fq v γ) : Module A S where
+    (ϕ : DrinfeldModule A R p k Fq v) : Module A S where
   smul a s  := (smul S ϕ).smul a s
   one_smul  := one_smul ϕ
   mul_smul  := mul_smul ϕ
@@ -447,5 +446,3 @@ end Rank
 end DrinfeldModule
 
 end DrinfeldModule
-
-#min_imports
