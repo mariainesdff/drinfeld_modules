@@ -48,7 +48,6 @@ lemma exists_nat_rank' :
     have charR_prime : charR.IsPrime  := by refine RingHom.ker_isPrime (algebraMap A R)
     obtain ⟨P, hP⟩ : ∃ (P : HeightOneSpectrum A), P.asIdeal ≠ charR := sorry -- X
     obtain ⟨a, ha⟩ : ∃ (a : A), P.asIdeal ^ h = Ideal.span {a} := sorry -- MI
-
     -- It might be easier to just use deg a.
     have hct1 : (Nat.card (torsion ϕ R (Ideal.span {a}))) ^ d.toNat =
       q ^ (n.toNat * (WithZero.log (v (algebraMap A F a))).toNat * (deg_v Fq v)) := sorry -- hard
