@@ -415,41 +415,6 @@ lemma exists_nonzero_rank :
     Valuation.isEquiv_iff.mp (deg_tau_valuation_equiv_vA ϕ)
   exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
 
--- Goss, Proposition 4.5.3. This seems hard to formalize.
--- See also proof of Theorem 13.1 in Rosen
-lemma exists_nat_rank' :
-    ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : F), deg_tau_valuation ϕ a = v a ^ (r * deg_v Fq v) := by
-  have : IsDomain A := sorry
-  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank ϕ
-  have hd1 : d = 1 := by -- Goss, Proposition 4.5.3.
-    let h := IsCoeffRing.classNumber Fq v A
-    sorry
-  use n.toNat, by simp [hn0]
-  simp only [hd1, zpow_one] at hndA
-  simp only [hndA, ← zpow_natCast, Nat.cast_mul, Int.ofNat_toNat]
-  rw [max_eq_left_of_lt hn0]
-  exact fun a ↦ rfl
-
--- Goss, Proposition 4.5.3/ Theorem 13.1 in Rosen (textbook formulation)
--- TODO: think whether we should just use the version above everywhere.
-lemma exists_nat_rank :
-    ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : A), deg_tau_valuation' ϕ a = v (algebraMap A F a) ^ (r * deg_v Fq v) := by
-  obtain ⟨r, hr, h⟩ := exists_nat_rank' ϕ
-  exact ⟨r, hr, fun _ ↦ by rw [← h, deg_tau_valuation_apply_algebraMap]⟩
-
-/-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
-  in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a)`, where `addv` denotes the additive
-  valuation associated to `v`. -/
-def rank : ℕ := (exists_nat_rank ϕ).choose
-
-lemma rank_pos : 0 < rank ϕ := (exists_nat_rank ϕ).choose_spec.1
-
-lemma deg_tau_valuation_eq_valuation_pow_rank :
-    ∀ (a : A), deg_tau_valuation' ϕ a = v (algebraMap A F a) ^ (rank ϕ * deg_v Fq v) :=
-  (exists_nat_rank ϕ).choose_spec.2
-
 end Rank
 
 end DrinfeldModule

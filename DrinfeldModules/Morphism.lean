@@ -1,4 +1,4 @@
-import DrinfeldModules.Basic
+import DrinfeldModules.Rank
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
