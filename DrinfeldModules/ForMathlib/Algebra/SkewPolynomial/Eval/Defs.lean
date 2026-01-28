@@ -113,7 +113,7 @@ theorem eval₂_mul [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] [I
   | monomial n r h =>
     by_cases hr : r = 0
     · simp [hr]
-    · have : C (φ r) * X = X * (C r) := by -- TODO: add lemma
+    · have : C (φ r) * X = X * (C r) := by -- TODO: use lemma
         rw [← pow_one X, X_pow_eq_monomial, C_mul_monomial, monomial_mul_C]
         simp
       simp only [mul_assoc] at h ⊢

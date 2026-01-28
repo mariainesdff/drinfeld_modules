@@ -249,7 +249,8 @@ theorem coeff_X_pow_mul_C (r : R) (k n : ℕ) :
   · simp [h]
   · rfl
 
-theorem coeff_X_mul_C (x : R) (n : ℕ) : coeff (C x * X : SkewPolynomial R) n = if n = 1 then x else 0 := by
+theorem coeff_X_mul_C (x : R) (n : ℕ) :
+    coeff (C x * X : SkewPolynomial R) n = if n = 1 then x else 0 := by
   rw [← pow_one X, coeff_C_mul_X_pow]
 
 @[simp]

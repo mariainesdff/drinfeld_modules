@@ -295,7 +295,7 @@ section Torsion
 variable (S : Type*) [CommRing S] [Algebra R S] [CharP S p] [RingFrobData S p k]
 
 def torsion (I : Ideal A) : AddSubgroup S where
-  carrier   := {x | ∀ a : I, eval₂ (algebraMap _ _ ) x (ϕ a) = 0}
+  carrier := {x | ∀ a : I, eval₂ (algebraMap _ _ ) x (ϕ a) = 0}
   add_mem' {x} {y} hx hy := by
     simp only [Subtype.forall, mem_setOf_eq] at *
     intro a ha
@@ -376,10 +376,19 @@ instance torsionModule [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [Fai
   one_smul s     := by ext; rw [smul_coe, one_smul ϕ s.1]
   mul_smul a b s := by ext; simp [smul_coe, mul_smul ϕ a b s.1]
   smul_zero a    := by ext; simp [smul_coe, smul_zero ϕ a]
-  smul_add a s t := by ext; simp [smul_coe,  smul_add ϕ a s.1 t.1]
-  add_smul a b s := by ext; simp [smul_coe,  add_smul ϕ a b s.1]
+  smul_add a s t := by ext; simp [smul_coe, smul_add ϕ a s.1 t.1]
+  add_smul a b s := by ext; simp [smul_coe, add_smul ϕ a b s.1]
   zero_smul s    := by ext; simp [smul_coe, zero_smul ϕ s.1]
 
+-- TODO: golf
+instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
+    (I : Ideal A) : Module.IsTorsionBySet A (torsion ϕ S I) I := by
+  intro x a
+  ext
+  simp only [smul_coe, smul_def, ZeroMemClass.coe_zero]
+  have := x.2
+  simpa only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
+    AddSubsemigroup.mem_mk, mem_setOf_eq] using this a
 end Torsion
 
 section Rank
