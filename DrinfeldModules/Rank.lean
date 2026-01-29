@@ -1,6 +1,8 @@
 import DrinfeldModules.Basic
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.RingTheory.Ideal.Quotient.Index
+--import Mathlib.RingTheory.Localization.AtPrime.Basic
+import Mathlib.RingTheory.Trace.Quotient --TODO: replace by the above.
 import Mathlib.RingTheory.Noetherian.Defs
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
@@ -66,11 +68,26 @@ lemma _root_.Ideal.fg_of_isNoetherianRing {R : Type*} [Semiring R] [IsNoetherian
     I.FG :=
   IsNoetherian.noetherian _
 
-lemma cor2 [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsPrime] (hP : P ≠ ⊥) (n : ℕ) :
+lemma fin [IsDomain A] [IsDedekindDomain A] (P : HeightOneSpectrum A) :
+    Finite (Localization.AtPrime P.asIdeal ⧸
+       IsLocalRing.maximalIdeal (Localization.AtPrime P.asIdeal)) := by
+  sorry
+
+lemma cor2 [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P ≠ ⊥) (n : ℕ) :
     Module.finrank Fq (A ⧸ P ^ n) = n * (Module.finrank Fq (A ⧸ P)) := by
   have := foo hP n
   have hfin0 : Finite (A ⧸ P) := by
-    sorry
+    have := equivQuotMaximalIdealOfIsLocalization P (Localization.AtPrime P)
+    have : Finite (Localization.AtPrime P ⧸ IsLocalRing.maximalIdeal (Localization.AtPrime P)) := by
+      have P' : HeightOneSpectrum A := by
+        apply HeightOneSpectrum.ofPrime (p := P)
+        rw [propext (Ideal.prime_iff_isPrime hP)]
+        infer_instance
+      --TODO: unify variables with fin
+      sorry
+    exact Finite.of_equiv
+      (Localization.AtPrime P ⧸ IsLocalRing.maximalIdeal (Localization.AtPrime P))
+      (equivQuotMaximalIdealOfIsLocalization P (Localization.AtPrime P)).toEquiv.symm
   have hfin : Module.Finite Fq (A ⧸ P) := by
     rw [Module.finite_iff_finite] --(P.finiteQuotientOfFreeOfNeBot hP)
     exact hfin0
