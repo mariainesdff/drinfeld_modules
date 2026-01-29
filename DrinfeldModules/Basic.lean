@@ -381,7 +381,7 @@ instance torsionModule [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [Fai
   zero_smul s    := by ext; simp [smul_coe, zero_smul ϕ s.1]
 
 -- TODO: golf
-instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
+instance isTorsionBySet [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
     (I : Ideal A) : Module.IsTorsionBySet A (torsion ϕ S I) I := by
   intro x a
   ext
