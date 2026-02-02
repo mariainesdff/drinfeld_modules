@@ -152,7 +152,7 @@ namespace FunctionField
 
 variable {k F Γ₀ : Type*} [Field k] [Field F] [Algebra k F] [Algebra (RatFunc k) F]
   [FunctionField k F]
-  [∀ (x : F), Decidable (IsUnit x)] [LinearOrderedCommGroupWithZero Γ₀]
+  [∀ (x : F), Decidable (IsUnit x)] [LinearOrderedCommGroupWithZero Γ₀] [Fintype k]
 
 variable (F) in
 def Place := {vr : ValuativeRel F // IsRankOneDiscrete vr.valuation}
@@ -163,12 +163,12 @@ instance  (v : Valuation F Γ₀) [IsRankOneDiscrete v] : Algebra k v.valuationS
 
 /-- The norm of a maximal ideal is `> 1` -/
 lemma one_lt_absNorm (v : Valuation F Γ₀) [IsRankOneDiscrete v] :
-    1 < Valuation.degree k v.valuationSubring := by
+    1 < (Nat.card k) ^ (Valuation.degree k v.valuationSubring) := by
   sorry
 
 /-- The norm of a maximal ideal as an element of `ℝ≥0` is `> 1` -/
 lemma one_lt_absNorm_nnreal (v : Valuation F Γ₀) [hv : IsRankOneDiscrete v]  :
-1 < (Valuation.degree k v.valuationSubring : ℝ≥0) := mod_cast one_lt_absNorm v
+1 < ((Nat.card k) ^ (Valuation.degree k v.valuationSubring) : ℝ≥0) := mod_cast one_lt_absNorm v
 
 -- Product formula
 
