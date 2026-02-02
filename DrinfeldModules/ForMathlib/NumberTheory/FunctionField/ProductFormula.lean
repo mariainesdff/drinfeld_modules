@@ -4,6 +4,7 @@ import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.RingTheory.Valuation.ValuativeRel.Basic
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 
 /-!
 # The Product Formula for function fields
@@ -63,60 +64,38 @@ lemma norm_def (hv : RankOne v) (x : L) : v.norm hv x = hv.hom (ValueGroup₀.mk
 
 end norm
 
-example {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [Nontrivial Γˣ] :
-  Infinite Γˣ := NoMaxOrder.infinite
-
-example {G : Type*} [CommGroup G] [Infinite G] [IsCyclic G] {H : Subgroup G} [Nontrivial H] :
-  IsCyclic H := Subgroup.isCyclic H
-
 variable {e : NNReal} (he : 1 < e)
 
 open Function WithZero WithZeroMulInt
 
-def foo {G : Type*} [CommGroup G] (g : G) :
-    Multiplicative ℤ →* G :=
-  zpowersHom G g
+-- TODO: move
+def mulIntCyclicMulEquiv {G : Type*} [CommGroup G] [Infinite G] {g : G}
+    (hg : Subgroup.zpowers g = ⊤) : Multiplicative ℤ ≃* G := by
+  refine MulEquiv.ofBijective (zpowersHom G g) ?_
+  refine ⟨?_, MonoidHom.range_eq_top.mp hg⟩
+  apply (MonoidHom.ker_eq_bot_iff ((zpowersHom G) g)).mp
+  simp only [zpowersHom_ker_eq, Subgroup.zpowers_eq_bot, ofAdd_eq_one, Int.natCast_eq_zero,
+      orderOf_eq_zero_iff]
+  rw [← infinite_zpowers, hg]
+  exact Set.infinite_univ
 
-lemma surjective_foo (G : Type*) [CommGroup G] [LinearOrder G] [IsOrderedMonoid G] [Nontrivial G]
-    {g : G} (hg : Subgroup.zpowers g = ⊤) : Surjective (foo g) := by
-  intro h
-  simp only [foo, zpowersHom_apply, Multiplicative.exists, toAdd_ofAdd]
-  have hh : h ∈  Subgroup.zpowers g := by simp [hg]
-  simp only [Subgroup.mem_zpowers_iff] at hh
-  exact hh
-
-lemma injective_foo (G : Type*) [CommGroup G] [LinearOrder G] [IsOrderedMonoid G] [Nontrivial G]
-    {g : G} (hg1 : 1 < g) : Injective (foo g) := by
+lemma mulIntCyclicMulEquiv_strictMono {G : Type*} [CommGroup G] [LinearOrder G] [IsOrderedMonoid G]
+    [Nontrivial G] {g : G} (hg : Subgroup.zpowers g = ⊤) (hg1 : 1 < g) :
+    StrictMono (mulIntCyclicMulEquiv hg) := by
   intro x y hxy
-  simp only [foo, zpowersHom_apply] at hxy
-  refine Multiplicative.ext ?_
-  rwa [zpow_right_inj hg1] at hxy
+  simp only [mulIntCyclicMulEquiv, MulEquiv.ofBijective_apply, zpowersHom_apply]
+  exact zpow_lt_zpow_right hg1 hxy
 
-lemma bijective_foo (G : Type*) [CommGroup G] [LinearOrder G] [IsOrderedMonoid G] [Nontrivial G]
-    {g : G} (hg : Subgroup.zpowers g = ⊤) (hg1 : 1 < g) :
-    Bijective (foo g) := sorry
 
-def fooInv (G : Type*) [CommGroup G] [LinearOrder G] [IsOrderedMonoid G] [Nontrivial G]
-    {g : G} (hg : Subgroup.zpowers g = ⊤) (hg1 : 1 < g) :
-    G →* Multiplicative ℤ := by
-
-  sorry
-
-/- def bar [IsCyclic Γ₀ˣ] [Infinite Γ₀ˣ] : Γ₀ →*₀ ℤᵐ⁰ := by
-  sorry -/
-
--- TODO: generalize?
+instance [hv : v.IsRankOneDiscrete] : Infinite (↥(valueGroup v))ˣ := sorry
 
 def bar [hv : v.IsRankOneDiscrete] : (ValueGroup₀ v) →*₀ ℤᵐ⁰ := by
   refine map' ?_
   set γ := hv.exists_generator_lt_one.choose
   set g : (valueGroup v) := by
     use γ; sorry with hg
-  set u : (valueGroup v)ˣ := by
-    use g; sorry; sorry; sorry with hu
-  refine fooInv (G := valueGroup v) (g := u.inv) ?_ ?_
-  · sorry
-  · sorry
+  have hg : Subgroup.zpowers g = ⊤ := sorry
+  exact (mulIntCyclicMulEquiv hg).symm.toMonoidHom
 
 /- instance : LinearOrderedCommGroupWithZero (ValueGroup₀ v) where
   zero_le_one := by simp
@@ -171,7 +150,8 @@ end Preliminaries
 
 namespace FunctionField
 
-variable {k F Γ₀ : Type*} [Field k] [Field F] [Algebra (RatFunc k) F] [FunctionField k F]
+variable {k F Γ₀ : Type*} [Field k] [Field F] [Algebra k F] [Algebra (RatFunc k) F]
+  [FunctionField k F]
   [∀ (x : F), Decidable (IsUnit x)] [LinearOrderedCommGroupWithZero Γ₀]
 
 variable (F) in
@@ -179,23 +159,22 @@ def Place := {vr : ValuativeRel F // IsRankOneDiscrete vr.valuation}
 
 open Ideal
 
--- Missing. Generality?
-instance  (v : Valuation F Γ₀) [IsRankOneDiscrete v] : Module.Free ℤ v.valuationSubring := sorry
+instance  (v : Valuation F Γ₀) [IsRankOneDiscrete v] : Algebra k v.valuationSubring := sorry
 
 /-- The norm of a maximal ideal is `> 1` -/
 lemma one_lt_absNorm (v : Valuation F Γ₀) [IsRankOneDiscrete v] :
-    1 < absNorm (IsLocalRing.maximalIdeal v.valuationSubring) := by
+    1 < Valuation.degree k v.valuationSubring := by
   sorry
 
 /-- The norm of a maximal ideal as an element of `ℝ≥0` is `> 1` -/
 lemma one_lt_absNorm_nnreal (v : Valuation F Γ₀) [hv : IsRankOneDiscrete v]  :
-1 < (absNorm (IsLocalRing.maximalIdeal v.valuationSubring) : ℝ≥0) := mod_cast one_lt_absNorm v
+1 < (Valuation.degree k v.valuationSubring : ℝ≥0) := mod_cast one_lt_absNorm v
 
 -- Product formula
 
 theorem prod_abs_eq_one {x : F} (hx : x ≠ 0) :
     (∏ᶠ w : Place F, w.1.valuation.norm
-      (w.2.rankOne (one_lt_absNorm_nnreal w.1.valuation (hv := w.2))) x) = 1 := by
+      (w.2.rankOne (one_lt_absNorm_nnreal (k := k) w.1.valuation (hv := w.2))) x) = 1 := by
   sorry
 
 end FunctionField
