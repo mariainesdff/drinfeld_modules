@@ -1,6 +1,7 @@
 import DrinfeldModules.ForMathlib.RingTheory.Noetherian.Basic
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.RingTheory.DedekindDomain.Dvr
+import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 
 -- PR these to the RingHom folder of Mathlib.
 section Ring
@@ -23,6 +24,34 @@ def RingHom.toLinearMap {R S : Type*} [CommRing S] [CommRing R] (e : R ≃+* S) 
 lemma Ring.dimensionLEOne_iff {R : Type*} [CommRing R] :
     Ring.DimensionLEOne R ↔ ∀ {p : Ideal R}, p ≠ ⊥ → p.IsPrime → p.IsMaximal :=
   ⟨fun _ _ a a_1 ↦ Ring.DimensionLEOne.maximalOfPrime a a_1, fun h ↦ ⟨h⟩⟩
+
+-- TODO: move
+theorem Ideal.comap_eq_bot_of_eq_bot {R S F : Type*} [Ring R] [Semiring S] [FunLike F R S]
+    [RingHomClass F R S] (f : F) (hf : Function.Injective f) (I : Ideal S) (h : I = ⊥) :
+    I.comap f = ⊥ := by
+  aesop
+
+-- Fix theorem in mathlib
+theorem Ideal.eq_bot_of_comap_eq_bot' {R S F : Type*} [Ring R] [Semiring S] [FunLike F R S]
+    [RingHomClass F R S] (f : F) (hf : Function.Surjective f) (I : Ideal S) (h : I.comap f = ⊥) :
+    I = ⊥ := by
+  ext x
+  obtain ⟨y, hy⟩ := hf x
+  aesop (add norm [Submodule.eq_bot_iff])
+
+open IsDedekindDomain in
+theorem RingEquiv.nontrivial {R S : Type*} [CommRing R] [CommRing S]
+    [hS : Nontrivial (HeightOneSpectrum S)] (e : R ≃+* S) : Nontrivial (HeightOneSpectrum R) := by
+  obtain ⟨P, Q, hpq⟩ := hS
+  have : P.asIdeal.comap e ≠ ⊥ := (Ideal.eq_bot_of_comap_eq_bot' e e.surjective _).mt P.ne_bot
+  use ⟨P.asIdeal.comap e, P.asIdeal.comap_isPrime e,
+      (Ideal.eq_bot_of_comap_eq_bot' e e.surjective _).mt P.ne_bot⟩,
+    ⟨Q.asIdeal.comap e, Q.asIdeal.comap_isPrime e,
+      (Ideal.eq_bot_of_comap_eq_bot' e e.surjective _).mt Q.ne_bot⟩
+  contrapose! hpq
+  simp only [HeightOneSpectrum.mk.injEq] at hpq
+  replace hpq := congr(Ideal.map e $hpq)
+  simpa [Ideal.map_comap_of_surjective _ (e.surjective), HeightOneSpectrum.ext_iff] using hpq
 
 theorem RingEquiv.dimensionLEOne {R S : Type*} [CommRing R] [CommRing S]
     [hS : Ring.DimensionLEOne S] (e : R ≃+* S) :

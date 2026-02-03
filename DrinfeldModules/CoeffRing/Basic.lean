@@ -7,6 +7,7 @@ import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.Algebra.Polynomial.Degree.CardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -462,7 +463,7 @@ local instance : FiniteDimensional (K_aux Fq v) F :=
 instance coeffRing_isDedekindDomain : IsDedekindDomain (coeffRing Fq v) :=
   IsIntegralClosure.isDedekindDomain (R_aux Fq v) (K_aux Fq v) F (coeffRing Fq v)
 
-lemma IsCoeffRing.isDedekindDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A]
+lemma IsCoeffRing.isDedekindDomain (A : Type u) [CommRing A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDedekindDomain A :=
   (isCoeffRingEquivCoeffRing Fq v A).isDedekindDomain
 
@@ -551,8 +552,15 @@ def IsCoeffRing.classNumber [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsD
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] : ℕ :=
   Nat.card (ClassGroup A)
 
+theorem IsCoeffRing.classNumber_ne_zero [IsRankOneDiscrete v] (A : Type u) [CommRing A]
+    [IsDomain A] [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
+    IsCoeffRing.classNumber Fq v A ≠ 0 := by
+  unfold classNumber
+  refine Nat.card_ne_zero.mpr ?_
+  refine ⟨instNonemptyOfInhabited, finite_classGroup Fq v A⟩
+
 -- I am surprised we do not have this.
-def IsCoeffRing.isDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F]
+theorem IsCoeffRing.isDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F]
   [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDomain A := sorry
 
 end ClassGroup
@@ -565,18 +573,19 @@ open WithZero
 
 variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F ℤᵐ⁰)
 variable [Fintype Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-    [IsScalarTower Fq (RatFunc Fq) F] [v.IsRankOneDiscrete] {A : Type u} [CommRing A] [Algebra A F]
-    [FaithfulSMul A F] [IsCoeffRing Fq v A] [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
-    [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+    [IsScalarTower Fq (RatFunc Fq) F] {A : Type u} [CommRing A] [Algebra A F]
+    [FaithfulSMul A F] [IsCoeffRing Fq v A]
 
 variable {Fq v} in
-instance inst_isFractionRing : IsFractionRing (coeffRing Fq v) F :=
+instance inst_isFractionRing [IsCoeffRing.ExistsPole v (coeffRing Fq v)]
+    [Algebra.IsSeparable (K_aux Fq v) F] : IsFractionRing (coeffRing Fq v) F :=
   letI : FiniteDimensional (↥(K_aux Fq v)) F := by exact
     instFiniteDimensionalSubtypeMemIntermediateFieldK_aux Fq v
   IsIntegralClosure.isFractionRing_of_finite_extension
     (R_aux Fq v) (K_aux Fq v) F (coeffRing Fq v)
 
-def IsCoeffRing.isFractionRing : IsFractionRing A F := by
+theorem IsCoeffRing.isFractionRing [IsCoeffRing.ExistsPole v (coeffRing Fq v)]
+    [Algebra.IsSeparable (K_aux Fq v) F] : IsFractionRing A F := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
   convert inst_isFractionRing
   congr 1
@@ -591,3 +600,93 @@ def IsCoeffRing.isFractionRing : IsFractionRing A F := by
   all_goals aesop
 
 end IsFractionRing
+
+section HeightOneSpectrum
+
+open WithZero IsDedekindDomain coeffRing
+
+variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F ℤᵐ⁰)
+variable [Fintype Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+    [IsScalarTower Fq (RatFunc Fq) F] --[v.IsRankOneDiscrete]
+    [IsCoeffRing.ExistsPole v (coeffRing Fq v)] [Algebra.IsSeparable (K_aux Fq v) F]
+
+instance : Algebra (R_aux Fq v) (R Fq v) := (integralClosure (R_aux Fq v) F).algebra
+
+attribute [-instance]  Subalgebra.instSMulSubtypeMem -- This instance is quite problematic..
+
+instance : Algebra (↥(R_aux Fq v)) (↥(integralClosure (R_aux Fq v) F)) :=
+  Subalgebra.algebra _
+
+instance : FaithfulSMul (R_aux Fq v) (integralClosure (R_aux Fq v) F) := by
+  sorry -- FaithfulSMul.tower_bot (In new mathlib)
+
+instance : NoZeroSMulDivisors ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) :=
+  NoZeroSMulDivisors.instOfFaithfulSMul
+
+-- TODO: Fix this proof - Because we are using `subalgebra`, the instances are taking forever.
+set_option maxHeartbeats 0 in
+open Polynomial in
+instance : Nontrivial (HeightOneSpectrum (coeffRing Fq v)) := by
+  let x : HeightOneSpectrum (R_aux Fq v) := {
+    asIdeal := Ideal.span {(⟨pole Fq v,
+      Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩ : R_aux Fq v)}
+    isPrime := by
+      letI := (Ideal.span_singleton_prime (X_ne_zero)).mpr (prime_X (R := Fq))
+      have := Ideal.map_isPrime_of_equiv (I := (Ideal.span {(X : Polynomial Fq)}))
+        (Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v))
+      simpa [Ideal.map_span] using this
+    ne_bot := by
+      rw [ne_eq, Ideal.span_singleton_eq_bot, Subtype.ext_iff]
+      simpa using coeffRing.pole_ne_zero Fq v
+  }
+  let x1 : HeightOneSpectrum (R_aux Fq v) := {
+    asIdeal := Ideal.span {(⟨pole Fq v + 1, by
+      have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X + 1) (pole Fq v)
+      simpa using this⟩ : R_aux Fq v)}
+    isPrime := by
+      letI : (Ideal.span {(X : Polynomial Fq) + 1 }).IsPrime := (Ideal.span_singleton_prime (Polynomial.X_add_C_ne_zero 1)).mpr
+        (Monic.prime_of_degree_eq_one (degree_X_add_C 1) (Monic.add_of_left (monic_X) (by simp)))
+      have := Ideal.map_isPrime_of_equiv (I := (Ideal.span {(X + 1 : Polynomial Fq)}))
+        (Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v))
+      simpa [Ideal.map_span] using this
+    ne_bot := by
+      rw [ne_eq, Ideal.span_singleton_eq_bot, Subtype.ext_iff]
+      simpa using coeffRing.pole_add_cst_ne_zero Fq v 1
+  }
+  have : x ≠ x1 := by
+    intro h
+    apply Ideal.IsPrime.one_notMem x.isPrime
+    let p : R_aux Fq v := ⟨pole Fq v, Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩
+    let p1 : R_aux Fq v := ⟨pole Fq v + 1, by
+      have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X + 1) (pole Fq v)
+      simpa using this⟩
+    have hsub : p1 - p = 1 := by simp [Subtype.ext_iff, p, p1]
+    have := Ideal.sub_mem x.asIdeal
+      (by rw [h]; exact Ideal.mem_span_singleton_self p1 : p1 ∈ x.asIdeal)
+      (Ideal.mem_span_singleton_self p : p ∈ x.asIdeal)
+    simpa [hsub] using this
+  have h_max : x.asIdeal.IsMaximal := x.isMaximal
+  have h1_max : x1.asIdeal.IsMaximal := x1.isMaximal
+  have ⟨Q, hQ⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral x.asIdeal
+    (S := (integralClosure (R_aux Fq v) F))
+  have ⟨Q1, hQ1⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral x1.asIdeal
+    (S := (integralClosure (R_aux Fq v) F))
+  have : Q ≠ Q1 := by
+    intro h_eq
+    simp_all only [ne_eq, HeightOneSpectrum.mk.injEq, Ideal.liesOver_iff, true_and,
+      not_true_eq_false, x, x1]
+  have hQb : Q ≠ ⊥ := by
+    intro h
+    simp_all only [ne_eq, Ideal.liesOver_iff, Ideal.under_bot, x.ne_bot, and_false]
+  have hQ1b : Q1 ≠ ⊥ := by
+    intro h
+    simp_all only [ne_eq, Ideal.liesOver_iff, Ideal.under_bot, x1.ne_bot, and_false]
+  rw [coeffRing_eq_integralClosure]
+  use ⟨Q, hQ.1.isPrime, hQb⟩, ⟨Q1, hQ1.1.isPrime, hQ1b⟩
+  simp_all
+
+theorem IsCoeffRing.HeightOneSpectrum.Nontrivial (A : Type u) [CommRing A] [Algebra A F]
+    [FaithfulSMul A F] [IsCoeffRing Fq v A] : Nontrivial (HeightOneSpectrum A) :=
+  (isCoeffRingEquivCoeffRing Fq v A).nontrivial
+
+end HeightOneSpectrum

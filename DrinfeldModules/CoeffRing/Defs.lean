@@ -170,11 +170,27 @@ variable [p : IsCoeffRing.ExistsPole v (coeffRing Fq v)]
 noncomputable abbrev coeffRing.pole := p.pole
 noncomputable abbrev coeffRing.pole_spec := p.spec
 
+theorem coeffRing.pole_ne_zero : (coeffRing.pole Fq v) ≠ 0 := by
+  have := coeffRing.pole_spec Fq v
+  aesop
+
+theorem coeffRing.pole_add_cst_ne_zero (a : Fq) [IsTrivialOnConstants Fq v] :
+    (coeffRing.pole Fq v) + algebraMap Fq _ a ≠ 0 := by
+  intro h
+  replace h := congr(v $h)
+  simp [-map_eq_zero] at h
+  rw [map_add_eq_of_lt_left v (by
+    by_cases h0 : a = 0
+    · simp_all [coeffRing.pole_ne_zero]
+    · simp [IsTrivialOnConstants.trivial _ h0]
+      apply (coeffRing.pole_spec Fq v))] at h
+  simp at h
+  apply coeffRing.pole_ne_zero _ _ h
+
 noncomputable def IsCoeffRing.exists_pole [hcr : IsCoeffRing Fq v A] :
     IsCoeffRing.ExistsPole v A where
   pole := (isCoeffRingEquivCoeffRing Fq v A).symm p.pole
   spec := by simp only [algebraMap_isCoeffRingEquivCoeffRing_symm, p.spec]
-
 
 end coeffRing
 
