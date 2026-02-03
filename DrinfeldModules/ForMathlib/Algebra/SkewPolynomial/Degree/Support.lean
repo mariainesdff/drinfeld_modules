@@ -113,6 +113,8 @@ theorem card_supp_le_succ_natDegree (p : SkewPolynomial R) : #p.support ≤ p.na
 theorem le_degree_of_mem_supp (a : ℕ) : a ∈ p.support → ↑a ≤ degree p :=
   le_degree_of_ne_zero ∘ mem_support_iff.mp
 
+-- Note : There exists `Polynomial.nonempty_support_iff` and `Polynomial.support_nonempty`
+-- (Duplicate thms)
 theorem nonempty_support_iff : p.support.Nonempty ↔ p ≠ 0 := by
   rw [Ne, nonempty_iff_ne_empty, Ne, ← support_eq_empty]
 
