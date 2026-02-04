@@ -1,9 +1,5 @@
 import DrinfeldModules.CoeffRing.Basic
-import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
-import Mathlib.RingTheory.Valuation.Extension
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.ToLinear
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -12,43 +8,6 @@ universe u
 noncomputable section
 
 open Function Multiplicative Set Valuation WithZero
-
-/-- An auxiliary class packing together a type `R` and two natural numbers `p` and `k`, which
-allows a ring `R` to be endowed with a `MulSemiringAction` instance induced by the `k`th iterated
-Frobenius map (see `RingFrobData.mulSemiringAction`). -/
-class RingFrobData (R : Type*) (p k : outParam ℕ) where
-
-namespace RingFrobData
-
-variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type*) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)] [Algebra Fq R]
-
-/-- The `MulSemiringAction` of `Multiplicative ℕ` on `R` induced by the `k`th iterated
-  Frobenius map. -/
-@[nolint unusedArguments]
-instance mulSemiringAction [RingFrobData R p k] :
-    MulSemiringAction (Multiplicative ℕ) R :=
-  MulSemiringAction.compHom _ (powersHom _ (iterateFrobenius R p k))
-
-lemma smul_def {c : Multiplicative ℕ} {x : R} :
-    c • x = (iterateFrobenius R p k)^[toAdd c] x := rfl
-
-instance [RingFrobData R p k] [IsReduced R] : NoZeroSMulDivisors' (Multiplicative ℕ) R where
-  eq_zero_of_smul_eq_zero {c} {x} h := by
-    rwa [smul_def, ← iterate_map_zero (iterateFrobenius R p k) (toAdd c),
-      (Function.Injective.iterate (iterateFrobenius_inj R p k) (toAdd c) ).eq_iff] at h
-
-instance : SMulCommClass (Multiplicative ℕ) Fq R where
-  smul_comm m a r := by
-    simp_all only [Algebra.smul_def, smul_mul', smul_def]
-    congr
-    rw [← iterateFrobenius_mul_apply, iterateFrobenius_def, ← RingHom.map_pow]
-    congr
-    rw [pow_mul]
-    convert FiniteField.pow_card_pow (Multiplicative.toAdd m) a
-    simp [h_card.out]
-
-end RingFrobData
 
 section FiniteDimensional
 
@@ -144,7 +103,7 @@ instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) whe
 open RingHom in
 lemma injective [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [NoZeroDivisors R]
     [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R]
-    [v.IsRankOneDiscrete] [Algebra.IsSeparable (K_aux Fq v) F] [Algebra (RatFunc Fq) F]
+    [Algebra.IsSeparable (K_aux Fq v) F] [Algebra (RatFunc Fq) F]
     [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
     Injective ϕ := by
   by_contra!
@@ -383,13 +342,105 @@ instance torsionModule [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [Fai
 -- TODO: golf
 instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
     (I : Ideal A) : Module.IsTorsionBySet A (torsion ϕ S I) I := by
-  intro x a
+  intro ⟨x, hx⟩ a
   ext
   simp only [smul_coe, smul_def, ZeroMemClass.coe_zero]
-  have := x.2
   simpa only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
-    AddSubsemigroup.mem_mk, mem_setOf_eq] using this a
+    AddSubsemigroup.mem_mk, mem_setOf_eq] using hx a
+
+theorem Ideal.span_smul_eq (a : A) (x : S) [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
+    [FaithfulSMul R S] : (∀ b : Ideal.span {a}, (smul S ϕ).smul b x = (0 : S))
+    ↔ (smul S ϕ).smul a x = (0 : S) := by
+  constructor
+  · exact fun hb ↦ hb ⟨a, Ideal.mem_span_singleton_self _⟩
+  · intro ha ⟨b, hmem⟩
+    rw [Ideal.mem_span_singleton'] at hmem
+    obtain ⟨q, rfl⟩ := hmem
+    rw [mul_smul, ha, smul_zero]
+
+theorem Ideal.span_eval₂_eq (a : A) (x : S) [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
+    [FaithfulSMul R S] : (∀ b ∈ Ideal.span {a}, eval₂ (algebraMap R S) x (ϕ b) = 0)
+      ↔ eval₂ (algebraMap R S) x (ϕ a) = 0 := by simpa using Ideal.span_smul_eq ϕ a x
+
+theorem Ideal.span_eval_set_eq (a : A) [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero R] :
+    {x : R | ∀ b ∈ Ideal.span {a}, SkewPolynomial.eval x (ϕ b) = 0}
+      = {x | eval x (ϕ a) = 0} := by
+  ext x
+  simpa using Ideal.span_smul_eq ϕ a x
+
 end Torsion
+
+section Roots
+
+variable {M : Type*} [Field M]  [Algebra R M] [FaithfulSMul R M]
+variable [CharP M p] [RingFrobData M p k] --Is this redundant?
+
+variable [NoZeroDivisors R] [Nontrivial R] [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+  [v.IsRankOneDiscrete] [Algebra.IsSeparable (↥(K_aux Fq v)) F] [Algebra (RatFunc Fq) F]
+  [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+
+theorem torsion_principal_eq_rootSet_toPolynomialOfFrob [NeZero k] (b : A) (h0 : b ≠ 0)  :
+    (torsion ϕ M (Ideal.span {b})) = (SkewPolynomial.toPolynomialOfFrob (ϕ b)).rootSet M := by
+  unfold torsion
+  have : ϕ b ≠ 0 := by
+    contrapose! h0
+    apply DrinfeldModule.injective ϕ
+    simp [h0]
+  ext x
+  simp only [Subtype.forall, AddSubgroup.coe_set_mk, AddSubmonoid.coe_set_mk,
+    AddSubsemigroup.coe_set_mk, mem_setOf_eq]
+  rw [Polynomial.mem_rootSet, Ideal.span_eval₂_eq, SkewPolynomial.eval₂_eq_toPolynomialOfFrob]
+  simp_all [Polynomial.aeval]
+
+variable [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M]
+variable [IsAlgClosed M]
+
+omit [Fact (Nat.Prime p)] in
+variable (p k Fq) in
+theorem k_neZero [h_card : Fact (Fintype.card Fq = p ^ k)] : NeZero k := by
+  have : 2 ≤ p ^ k := by
+    rw [← h_card.out]
+    refine IsPrimePow.two_le ?_
+    exact FiniteField.isPrimePow_card Fq
+  refine { out := ?_ }
+  by_cases k = 0 <;> aesop
+
+-- TODO move
+theorem _root_.Polynomial.rootSet_algebraMap {R S : Type*} (R' : Type*) [CommRing R] [CommRing R']
+    [CommRing S] [IsDomain S] [Algebra R S] [FaithfulSMul R S] [Algebra R' S]
+    [FaithfulSMul R' S] [Algebra R R'] [FaithfulSMul R R'] [IsScalarTower R R' S]
+    {p : Polynomial R} : p.rootSet S = (p.map (algebraMap R R')).rootSet S := by
+  by_cases hp : p = 0
+  · aesop
+  · have hfp : p.map (algebraMap R R') ≠ 0 := by
+      simp [Polynomial.map_eq_zero_iff (FaithfulSMul.algebraMap_injective R R') (p := p), hp]
+    aesop (add norm Polynomial.mem_rootSet_of_ne)
+
+theorem card_torsion_principal (b : A) (hb : b ∉ RingHom.ker (algebraMap A R)) :
+    Nat.card (torsion ϕ M (Ideal.span {b})) = (p ^ k) ^ (ϕ b).natDegree := by
+  let := k_neZero p k Fq
+  have h0 : b ≠ 0 := by contrapose! hb; simp [hb]
+  have : ϕ b ≠ 0 := by
+    contrapose! h0
+    apply DrinfeldModule.injective ϕ
+    simp [h0]
+  rw [show Nat.card (ϕ.torsion M (Ideal.span {b})) =
+    Nat.card (ϕ.torsion M (Ideal.span {b}) : Set M) by simp,
+    torsion_principal_eq_rootSet_toPolynomialOfFrob _ _ h0,
+    ← SkewPolynomial.toPolynomialOfFrob_degree _ this,
+    Polynomial.rootSet_algebraMap (FractionRing R)]
+  have hdeg : ((ϕ b).toPolynomialOfFrob.map (algebraMap R (FractionRing R))).natDegree
+      = ((ϕ b).toPolynomialOfFrob).natDegree := by aesop
+  simp only [Nat.card_eq_fintype_card, ← hdeg]
+  apply Polynomial.card_rootSet_eq_natDegree
+  · use 0, Polynomial.C (algebraMap R (FractionRing R) ((algebraMap A R) b))⁻¹
+    simp only [zero_mul, Polynomial.derivative_map, zero_add,
+      SkewPolynomial.toPolynomialOfFrob_derivative (ϕ b), coeff_zero, Polynomial.map_C]
+    rw [← Polynomial.C_mul, inv_mul_cancel₀ (by simp_all), map_one]
+  · exact IsAlgClosed.splits_codomain
+      (.map (algebraMap R (FractionRing R)) (ϕ b).toPolynomialOfFrob)
+
+end Roots
 
 section Rank
 
