@@ -191,7 +191,7 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [v.IsRankOneDiscrete] [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+  [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
   [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
@@ -376,7 +376,7 @@ variable {M : Type*} [Field M]  [Algebra R M] [FaithfulSMul R M]
 variable [CharP M p] [RingFrobData M p k] --Is this redundant?
 
 variable [NoZeroDivisors R] [Nontrivial R] [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
-  [v.IsRankOneDiscrete] [Algebra.IsSeparable (↥(K_aux Fq v)) F] [Algebra (RatFunc Fq) F]
+  [Algebra.IsSeparable (↥(K_aux Fq v)) F] [Algebra (RatFunc Fq) F]
   [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 theorem torsion_principal_eq_rootSet_toPolynomialOfFrob [NeZero k] (b : A) (h0 : b ≠ 0)  :
