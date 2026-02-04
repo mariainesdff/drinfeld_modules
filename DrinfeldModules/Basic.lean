@@ -368,6 +368,13 @@ theorem Ideal.span_eval_set_eq (a : A) [Nontrivial R] [IsReduced R] [IsLeftCance
   ext x
   simpa using Ideal.span_smul_eq ϕ a x
 
+theorem torsion_le_torsion_principal [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
+    [FaithfulSMul R S] (P : Ideal A) (b : A) (hmem: b ∈ P) :
+    ϕ.torsion S P ≤ ϕ.torsion S (Ideal.span {b}) := by
+  simp [torsion, Ideal.span_eval₂_eq]
+  intro x hx
+  exact hx b hmem
+
 end Torsion
 
 section Roots
@@ -439,6 +446,15 @@ theorem card_torsion_principal (b : A) (hb : b ∉ RingHom.ker (algebraMap A R))
     rw [← Polynomial.C_mul, inv_mul_cancel₀ (by simp_all), map_one]
   · exact IsAlgClosed.splits_codomain
       (.map (algebraMap R (FractionRing R)) (ϕ b).toPolynomialOfFrob)
+
+theorem torsion_principal_finite (b : A) (hb : b ∉ RingHom.ker (algebraMap A R)) :
+    Finite (torsion ϕ M (Ideal.span {b})) := by
+  apply Nat.finite_of_card_ne_zero
+  rw [card_torsion_principal _ _ hb]
+  simp
+  intro h
+  exfalso
+  apply Nat.Prime.ne_zero (n := p) (Fact.out) h
 
 end Roots
 

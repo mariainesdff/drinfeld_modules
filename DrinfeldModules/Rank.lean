@@ -148,18 +148,14 @@ lemma exists_nat_rank' :
         intro x hx
         have : x ^ h ∈ charR := this (by simpa using Ideal.pow_mem_pow hx h)
         exact charR_prime.mem_of_pow_mem h this
-      apply Ideal.IsMaximal.eq_of_le _ _ this
-      · apply P.isMaximal
-      · exact RingHom.ker_ne_top (algebraMap A R)
+      exact Ideal.IsMaximal.eq_of_le P.isMaximal (RingHom.ker_ne_top (algebraMap A R)) this
     have ha0 : a ≠ 0 := by aesop
     have haϕ0 : ϕ a ≠ 0 := by
       simp_all only [ne_eq, M, q, charR, h]
-      apply Aesop.BuiltinRules.not_intro
-      intro a_1
-      have fwd : Function.Injective (α := A) (β := SkewPolynomial R) ⇑ϕ := injective ϕ
+      intro hϕ
+      have := injective ϕ
       simp_all only [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero, map_zero,
         Ideal.span_singleton_zero, not_true_eq_false]
-
     -- It might be easier to just use deg a.
     have hct1 : (Nat.card (torsion ϕ M (Ideal.span {a}))) ^ d.toNat =
         q ^ (n.toNat * (WithZero.log (v (algebraMap A F a))).toNat * (deg_v Fq v)) := by
@@ -180,22 +176,19 @@ lemma exists_nat_rank' :
       · rw [le_log_iff_exp_le ?_]
         · simp
           -- need product formula
-          sorry
+          sorry -- 1 ≤ v ((algebraMap A F) a)
         · simp_all
-
     have : Module (A ⧸ P.asIdeal) ↥(ϕ.torsion M P.asIdeal) :=
       Module.IsTorsionBySet.module (isTorsionBySet ϕ P.asIdeal)
     have hfin : Module.Finite (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal) := by
-      have ⟨b, hb0, hbmem⟩ : ∃ b, b ≠ 0 ∧ b ∈ P.asIdeal := by
-        suffices P.asIdeal ≠ ⊥ by
-          contrapose! this
-          rw [Submodule.eq_bot_iff P.asIdeal]
-          grind
-        exact P.ne_bot
-      have hle : (torsion ϕ M P.asIdeal) ≤ (torsion ϕ M (Ideal.span {b})) := by
-        sorry -- this is not so bad
-      have : Finite (torsion ϕ M (Ideal.span {b})) := by
-        sorry
+      have hamem : a ∈ P.asIdeal := by
+        apply Ideal.pow_le_self (IsCoeffRing.classNumber_ne_zero Fq v A)
+        rw [ha]
+        exact Ideal.mem_span_singleton_self a
+      have hle : (torsion ϕ M P.asIdeal) ≤ (torsion ϕ M (Ideal.span {a})) :=
+        torsion_le_torsion_principal ϕ P.asIdeal a hamem
+      have : Finite (torsion ϕ M (Ideal.span {a})) :=
+        torsion_principal_finite ϕ a hnCharP
       have : Finite (torsion ϕ M P.asIdeal) :=
         Finite.of_injective (AddSubgroup.inclusion hle) (AddSubgroup.inclusion_injective hle)
       exact Module.Finite.of_finite
