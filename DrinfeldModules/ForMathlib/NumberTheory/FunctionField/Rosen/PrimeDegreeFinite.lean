@@ -87,9 +87,9 @@ theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R 
     y ∈ IsLocalRing.maximalIdeal R ∧ Transcendental Fq y := by
   obtain ⟨a, ha1, ha2⟩ := Valuation.IsNontrivial.exists_lt_one (v := valuation R F)
   obtain ⟨b, hb⟩ := (ValuationRing.mem_integer_iff R F a).mp
-    (by simp_all only [ne_eq, map_eq_zero, Valuation.mem_integer_iff]; order)
+    (by simp_all only [ne_eq, Valuation.mem_integer_iff]; order)
   subst hb
-  simp_all only [ne_eq, ValuationSubring.algebraMap_apply, map_eq_zero, ZeroMemClass.coe_eq_zero,
+  simp_all only [ne_eq, ValuationSubring.algebraMap_apply, ZeroMemClass.coe_eq_zero,
     ValuationSubring.valuation_lt_one_iff, Subtype.exists, exists_and_left]
   obtain ⟨val, property⟩ := b
   simp_all only
@@ -322,7 +322,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     have cancel_pow_sum : ∑ x ∈ s, f' x • Quotient.out (b x) = 0 := by
       have : ∀ i ∈ s, f i • Quotient.out (b i) = y' ^ n • f' i • Quotient.out (b i) :=
         (fun i hi ↦ by simp [hfdiv i hi, mul_smul])
-      simp only [(Finset.sum_congr rfl this), ← Finset.smul_sum, smul_eq_zero (c := y' ^ n),
+      simp only [(Finset.sum_congr rfl this), ← Finset.smul_sum, smul_eq_zero (r := y' ^ n),
         pow_eq_zero_iff', ne_eq] at hf
       obtain ⟨h, _⟩ | h := hf <;> tauto
     exact this f' (cancel_pow i hi1 hi2) cancel_pow_sum
@@ -366,7 +366,7 @@ theorem FunctionField.residueField_finite_aux (y : R) (h0 : y ≠ 0)
     have ⟨b₀, hb⟩ :=
       lift_LinearIndependent_family R y (ι := j) h0 hy hv b' (Module.Basis.linearIndependent b')
     LinearIndependent.finite hb
-  exact FiniteDimensional.of_fintype_basis b'
+  exact Module.Basis.finiteDimensional_of_finite b'
 
 variable [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [FunctionField Fq F]
   [IsDiscreteValuationRing R]

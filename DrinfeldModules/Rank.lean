@@ -11,19 +11,6 @@ universe u
 
 noncomputable section
 
-section Mathlib
-
--- Copied from mathlib
-lemma FaithfulSMul.trans (R S T : Type*) [Monoid S] [MulOneClass T]
-    [SMul R S] [IsScalarTower R S S] [MulAction S T] [IsScalarTower S T T]
-    [SMul R T] [IsScalarTower R T T] [IsScalarTower R S T] [FaithfulSMul R S]
-    [FaithfulSMul S T] : FaithfulSMul R T := by
-  simpa [faithfulSMul_iff_injective_smul_one, Function.comp_def] using
-    ((faithfulSMul_iff_injective_smul_one S T).mp ‹_›).comp
-      ((faithfulSMul_iff_injective_smul_one R S).mp ‹_›)
-
-end Mathlib
-
 open IsDedekindDomain Multiplicative Valuation WithZero
 
 namespace DrinfeldModule
@@ -76,11 +63,6 @@ lemma foo [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsPrime] (hP : P �
     Nat.card (A ⧸ P ^ n) = (Nat.card (A ⧸ P))^ n := by
   simp only [← Submodule.cardQuot_apply, cardQuot_pow_of_prime hP]
 
--- Copied from Mathlib (todo: update)
-lemma _root_.Ideal.fg_of_isNoetherianRing {R : Type*} [Semiring R] [IsNoetherianRing R] (I : Ideal R) :
-    I.FG :=
-  IsNoetherian.noetherian _
-
 lemma fin [IsDomain A] [IsDedekindDomain A] (P : HeightOneSpectrum A) :
     Finite (Localization.AtPrime P.asIdeal ⧸
        IsLocalRing.maximalIdeal (Localization.AtPrime P.asIdeal)) := by
@@ -90,7 +72,7 @@ lemma cor2 [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P
     Module.finrank Fq (A ⧸ P ^ n) = n * (Module.finrank Fq (A ⧸ P)) := by
   have := foo hP n
   have hfin0 : Finite (A ⧸ P) := by
-    have := equivQuotMaximalIdealOfIsLocalization P (Localization.AtPrime P)
+    have := IsLocalization.AtPrime.equivQuotMaximalIdeal P (Localization.AtPrime P)
     have : Finite (Localization.AtPrime P ⧸ IsLocalRing.maximalIdeal (Localization.AtPrime P)) := by
       have P' : HeightOneSpectrum A := by
         apply HeightOneSpectrum.ofPrime (p := P)
@@ -100,7 +82,7 @@ lemma cor2 [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P
       sorry
     exact Finite.of_equiv
       (Localization.AtPrime P ⧸ IsLocalRing.maximalIdeal (Localization.AtPrime P))
-      (equivQuotMaximalIdealOfIsLocalization P (Localization.AtPrime P)).toEquiv.symm
+      (IsLocalization.AtPrime.equivQuotMaximalIdeal P (Localization.AtPrime P)).toEquiv.symm
   have hfin : Module.Finite Fq (A ⧸ P) := by
     rw [Module.finite_iff_finite] --(P.finiteQuotientOfFreeOfNeBot hP)
     exact hfin0

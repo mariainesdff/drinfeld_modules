@@ -51,13 +51,13 @@ variable {A B C : Type*} [Field A] [Field B] [Field C] [Algebra A B] [Algebra B 
 
 variable [IsScalarTower A B C] (a : B)
 
-def RingHom.adjoinAlgebraMap : A⟮a⟯ →+* A⟮((algebraMap B C) a)⟯ :=
-  RingHom.codRestrict (((Algebra.ofId B C).restrictScalars A).comp (IntermediateField.val A⟮a⟯)) _
-   (fun x ↦ by
-    rw [show (algebraMap B C) a = (Algebra.ofId B C).restrictScalars A a by rfl,
-      ← Set.image_singleton, ← IntermediateField.adjoin_map A {a}]
-    use x
-    simp)
+-- def RingHom.adjoinAlgebraMap : A⟮a⟯ →+* A⟮((algebraMap B C) a)⟯ :=
+--   RingHom.codRestrict (((Algebra.ofId B C).restrictScalars A).comp (IntermediateField.val A⟮a⟯)) _
+--    (fun x ↦ by
+--     rw [show (algebraMap B C) a = (Algebra.ofId B C).restrictScalars A a by rfl,
+--       ← Set.image_singleton, ← IntermediateField.adjoin_map A {a}]
+--     use x
+--     simp)
 
 instance instAlgebraAdjoin_algebraMap : Algebra A⟮a⟯ A⟮(algebraMap B C) a⟯ :=
   RingHom.toAlgebra (RingHom.adjoinAlgebraMap _)

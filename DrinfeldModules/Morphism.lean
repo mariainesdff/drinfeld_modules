@@ -52,7 +52,7 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
 open SkewPolynomial
 
 -- Goss, Remarks. 4.5.5 - 3
-lemma rank_eq_of_nonzero_morphism [NoZeroDivisors R] {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
+lemma rank_eq_of_nonzero_morphism [IsDomain R] {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
     ϕ₁.rank = ϕ₂.rank  := by
   have h₁ := deg_tau_valuation_eq_valuation_pow_rank ϕ₁
   have h₂ := deg_tau_valuation_eq_valuation_pow_rank ϕ₂

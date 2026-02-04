@@ -420,7 +420,7 @@ def valuation_equiv_primes :
         (Quotient.mk_out (s := Valuation.setoidIsEquiv) (valuation F p)).symm
     · exact Valuation.isTrivialOn_ofIsEquiv Fq
         (Quotient.mk_out (s := Valuation.setoidIsEquiv) (HeightOneSpectrum.valuation F p)).symm
-    · simpa using prime_not_IsEquiv Fq v p
+    · simpa [Quotient.eq_iff_equiv] using prime_not_IsEquiv Fq v p
   left_inv := fun ⟨w, hD, ht, hw⟩ ↦ by
     simpa [Quotient.mk_eq_iff_out] using
       (IsEquiv_w_val_p Fq v w.out (by simpa [Quotient.eq_mk_iff_out] using hw)).symm
@@ -612,16 +612,32 @@ variable [Fintype Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq 
 
 instance : Algebra (R_aux Fq v) (R Fq v) := (integralClosure (R_aux Fq v) F).algebra
 
-attribute [-instance]  Subalgebra.instSMulSubtypeMem -- This instance is quite problematic..
+attribute [-instance] Subalgebra.instSMulSubtypeMem -- This instance is quite problematic..
+
+-- The instance search situation here got way worse with the update.
 
 instance : Algebra (↥(R_aux Fq v)) (↥(integralClosure (R_aux Fq v) F)) :=
   Subalgebra.algebra _
 
-instance : FaithfulSMul (R_aux Fq v) (integralClosure (R_aux Fq v) F) := by
-  sorry -- FaithfulSMul.tower_bot (In new mathlib)
+instance : Monoid ↥(integralClosure (↥(R_aux Fq v)) F) :=
+  SubmonoidClass.toMonoid (integralClosure (↥(R_aux Fq v)) F)
 
-instance : NoZeroSMulDivisors ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) :=
-  NoZeroSMulDivisors.instOfFaithfulSMul
+instance : IsScalarTower (R_aux Fq v) (integralClosure (R_aux Fq v) F) F :=
+  IsScalarTower.subalgebra' (↥(R_aux Fq v)) F F (integralClosure (↥(R_aux Fq v)) F)
+
+instance : FaithfulSMul (R_aux Fq v) (integralClosure (R_aux Fq v) F) :=
+  FaithfulSMul.tower_bot (R_aux Fq v) (integralClosure (R_aux Fq v) F) F
+
+instance : AddCommMonoid ↥(integralClosure (↥(R_aux Fq v)) F) :=
+  AddSubmonoidClass.toAddCommMonoid (integralClosure (↥(R_aux Fq v)) F)
+
+instance : Module ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) := Algebra.toModule
+
+instance :  Module.IsTorsionFree (↥(R_aux Fq v)) F :=
+  FaithfulSMul.to_isTorsionFree (↥(R_aux Fq v)) F
+
+instance : Module.IsTorsionFree ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) :=
+  Subalgebra.instIsTorsionFree (integralClosure (↥(R_aux Fq v)) F)
 
 -- TODO: Fix this proof - Because we are using `subalgebra`, the instances are taking forever.
 set_option maxHeartbeats 0 in

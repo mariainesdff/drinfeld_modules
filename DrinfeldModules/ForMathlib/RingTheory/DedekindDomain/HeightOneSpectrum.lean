@@ -15,12 +15,6 @@ open Localization IsDedekindDomain.HeightOneSpectrum
 variable {R : Type*} (K : Type*) [CommRing R] [IsDedekindDomain R] [Field K] [Algebra R K]
   [IsFractionRing R K] (v : HeightOneSpectrum R)
 
--- This is in Mathlib
-open scoped algebraMap in
-theorem IsDedekindDomain.HeightOneSpectrum.valuation_div_le_one_iff
-    (a : R) {b : R} (hb : b ≠ 0) (h : b ∈ v.asIdeal → a ∉ v.asIdeal) :
-    (valuation K v) (a / b) ≤ 1 ↔ b ∉ v.asIdeal := sorry
-
 instance : IsDedekindDomain (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) :=
   IsLocalization.AtPrime.isDedekindDomain R v.asIdeal
     (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors)

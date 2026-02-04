@@ -687,6 +687,7 @@ lemma NoZeroDivisors.degree_mul (h : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
     · simp only [hq0, degree_zero, mul_zero, WithBot.add_bot]
     · refine degree_mul' <| mul_ne_zero (mt leadingCoeff_eq_zero.1 hp0) h
 
+-- TODO: Think about the name/statment since we no longer use `NoZeroSMulDivisors` since #33873.
 -- TODO: move. Can we avoid it?
 class _root_.NoZeroSMulDivisors' (M R : Type*) [Zero R] [SMul M R] : Prop where
   /-- If scalar multiplication yields zero, the vector was zero. -/

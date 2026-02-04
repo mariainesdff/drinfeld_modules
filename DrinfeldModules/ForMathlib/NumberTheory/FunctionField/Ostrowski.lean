@@ -112,11 +112,11 @@ theorem setOf_polynomial_valuation_lt_one_and_ne_zero_nonempty [v.IsNontrivial]
     (h : ∀ a : Fq, a ≠ 0 → v (algebraMap Fq (RatFunc Fq) a) = 1) (hle : v RatFunc.X ≤ 1) :
     {p : Fq[X] | v p < 1 ∧ p ≠ 0}.Nonempty := by
   obtain ⟨w , h0, h1⟩ := IsNontrivial.exists_lt_one (v := v)
-  rw [Valuation.ne_zero_iff] at h0
+  rw [← Valuation.ne_zero_iff v] at h0
   induction w using RatFunc.induction_on with
   | f p q =>
-    simp only [ne_eq, RatFunc.algebraMap_eq_C, _root_.div_eq_zero_iff,
-      FaithfulSMul.algebraMap_eq_zero_iff, not_or, map_div₀] at *
+    simp only [ne_eq, algebraMap_eq_C, map_div₀, div_eq_zero_iff, map_eq_zero,
+      FaithfulSMul.algebraMap_eq_zero_iff, not_or, coe_polynomial_eq_algebraMap] at *
     have hor : ¬v ↑p = 1 ∨ ¬v ↑q = 1 := by rw [← not_and_or]; aesop
     suffices ∀ r : Fq[X], v (↑r) ≠ 1 → r ≠ 0 → {p : Fq[X] | v ↑p < 1 ∧ ¬p = 0}.Nonempty by
       exact Or.elim hor (fun hp ↦ this p hp h0.1) (fun hq ↦ this q hq h0.2)

@@ -42,7 +42,7 @@ instance : Algebra R (ofPrimeOfIsDedekindDomain K v) :=
 instance : IsScalarTower R (ofPrimeOfIsDedekindDomain K v) K :=
   IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
 
-instance : NoZeroSMulDivisors R (ofPrimeOfIsDedekindDomain K v) := Subalgebra.noZeroSMulDivisors_bot _
+instance : Module.IsTorsionFree R (ofPrimeOfIsDedekindDomain K v) := Subalgebra.instIsTorsionFree ..
 
 instance : IsDedekindDomain (ofPrimeOfIsDedekindDomain K v) :=
   IsLocalization.AtPrime.isDedekindDomain R v.asIdeal

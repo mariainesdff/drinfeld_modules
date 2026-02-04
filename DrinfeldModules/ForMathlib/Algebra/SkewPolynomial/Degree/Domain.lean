@@ -60,13 +60,15 @@ lemma natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
 
 omit [NoZeroDivisors R] in
 variable (p) in
-lemma natDegree_smul {S : Type*} [Zero S] [SMulZeroClass S R] [NoZeroSMulDivisors S R] {a : S}
+lemma natDegree_smul {S : Type*} [Semiring S] [Module S R] [Module.IsTorsionFree S R]
+    [IsCancelMulZero S] {a : S}
     (ha : a ≠ 0) : (a • p).natDegree = p.natDegree := by
   by_cases hp : p = 0
   · simp only [hp, smul_zero]
   · apply natDegree_eq_of_le_of_coeff_ne_zero
     · exact (natDegree_smul_le _ _).trans (le_refl _)
     · simp only [coeff_smul]
+      simp_all [← ne_eq]
       apply smul_ne_zero ha
       simp [hp]
 

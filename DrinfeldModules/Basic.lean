@@ -382,7 +382,7 @@ section Roots
 variable {M : Type*} [Field M]  [Algebra R M] [FaithfulSMul R M]
 variable [CharP M p] [RingFrobData M p k] --Is this redundant?
 
-variable [NoZeroDivisors R] [Nontrivial R] [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+variable [IsDomain R] [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
   [Algebra.IsSeparable (↥(K_aux Fq v)) F] [Algebra (RatFunc Fq) F]
   [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
@@ -414,7 +414,7 @@ theorem k_neZero [h_card : Fact (Fintype.card Fq = p ^ k)] : NeZero k := by
 
 -- TODO move
 theorem _root_.Polynomial.rootSet_algebraMap {R S : Type*} (R' : Type*) [CommRing R] [CommRing R']
-    [CommRing S] [IsDomain S] [Algebra R S] [FaithfulSMul R S] [Algebra R' S]
+    [CommRing S] [IsDomain R] [IsDomain R'] [IsDomain S] [Algebra R S] [FaithfulSMul R S] [Algebra R' S]
     [FaithfulSMul R' S] [Algebra R R'] [FaithfulSMul R R'] [IsScalarTower R R' S]
     {p : Polynomial R} : p.rootSet S = (p.map (algebraMap R R')).rootSet S := by
   by_cases hp : p = 0
@@ -444,8 +444,10 @@ theorem card_torsion_principal (b : A) (hb : b ∉ RingHom.ker (algebraMap A R))
     simp only [zero_mul, Polynomial.derivative_map, zero_add,
       SkewPolynomial.toPolynomialOfFrob_derivative (ϕ b), coeff_zero, Polynomial.map_C]
     rw [← Polynomial.C_mul, inv_mul_cancel₀ (by simp_all), map_one]
-  · exact IsAlgClosed.splits_codomain
-      (.map (algebraMap R (FractionRing R)) (ϕ b).toPolynomialOfFrob)
+  · exact
+    IsAlgClosed.splits
+      (Polynomial.map (algebraMap (FractionRing R) M)
+        (Polynomial.map (algebraMap R (FractionRing R)) (ϕ b).toPolynomialOfFrob))
 
 theorem torsion_principal_finite (b : A) (hb : b ∉ RingHom.ker (algebraMap A R)) :
     Finite (torsion ϕ M (Ideal.span {b})) := by
