@@ -30,6 +30,7 @@ import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
+--import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula -- Can't be imported with `Valuation.Discrete.Equiv`. Wait for #26872
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite

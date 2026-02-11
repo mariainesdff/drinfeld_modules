@@ -39,7 +39,7 @@ namespace Valuation
 variable {R Γ₀ : Type*} [Ring R] [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation R Γ₀)
 
 -- NOTE: this needs to be fixed in Mathlib, see #26588 and #26872.
-class RankOne (v : Valuation R Γ₀) extends Valuation.IsNontrivial v where
+class RankOne' (v : Valuation R Γ₀) extends Valuation.IsNontrivial v where
   /-- The inclusion morphism from `ValueGroup₀ v` to `ℝ≥0`. -/
   hom (v) : ValueGroup₀ v →*₀ ℝ≥0
   strictMono' : StrictMono hom
@@ -55,12 +55,12 @@ def ValueGroup₀.mk' (x : Lˣ) : ValueGroup₀ v :=  WithZero.coe
 def ValueGroup₀.mk (x : L) [Decidable (IsUnit x)] : ValueGroup₀ v :=
   if hx : IsUnit x then ValueGroup₀.mk' v hx.unit else 0
 
-def norm (hv : RankOne v) [∀ (x : L), Decidable (IsUnit x)] : L → ℝ :=
+def norm (hv : RankOne' v) [∀ (x : L), Decidable (IsUnit x)] : L → ℝ :=
   fun x : L => hv.hom (ValueGroup₀.mk v x)
 
 variable [∀ (x : L), Decidable (IsUnit x)]
 
-lemma norm_def (hv : RankOne v) (x : L) : v.norm hv x = hv.hom (ValueGroup₀.mk v x) := rfl
+lemma norm_def (hv : RankOne' v) (x : L) : v.norm hv x = hv.hom (ValueGroup₀.mk v x) := rfl
 
 end norm
 
@@ -111,8 +111,8 @@ lemma bar_strictMono {K : Type*} [Field K] (v : Valuation K Γ₀)
 -- NOTE: This will generalize our current `IsRankOneDiscrete.rankOne` from the file
 -- `ForMathlib.RingTheory.Valuation.Discrete.Equiv` (TODO: move to `Discrete.Basic`).
 @[simps]
-noncomputable def IsRankOneDiscrete.rankOne {K : Type*} [Field K] (v : Valuation K Γ₀)
-    [hv : IsRankOneDiscrete v] : RankOne v where
+noncomputable def IsRankOneDiscrete.rankOne' {K : Type*} [Field K] (v : Valuation K Γ₀)
+    [hv : IsRankOneDiscrete v] : RankOne' v where
   exists_val_nontrivial := by
     obtain ⟨x, hx⟩ := v.exists_isUniformizer_of_isCyclic_of_nontrivial
     exact ⟨x, hx.val_ne_zero, ne_of_lt hx.val_lt_one⟩
@@ -127,7 +127,7 @@ noncomputable def IsRankOneDiscrete.rankOne {K : Type*} [Field K] (v : Valuation
 noncomputable def IsRankOneDiscrete.absoluteValue {K : Type*} [Field K]
     [∀ (x : K), Decidable (IsUnit x)] (v : Valuation K Γ₀) [hv : IsRankOneDiscrete v] :
     AbsoluteValue K ℝ :=
-  letI hv' : v.RankOne := hv.rankOne he
+  letI hv' : v.RankOne' := hv.rankOne' he
   { toFun    := v.norm hv'
     map_mul' := by
       --simp [v.norm_def, bar]
@@ -174,7 +174,7 @@ lemma one_lt_absNorm_nnreal (v : Valuation F Γ₀) [hv : IsRankOneDiscrete v]  
 
 theorem prod_abs_eq_one {x : F} (hx : x ≠ 0) :
     (∏ᶠ w : Place F, w.1.valuation.norm
-      (w.2.rankOne (one_lt_absNorm_nnreal (k := k) w.1.valuation (hv := w.2))) x) = 1 := by
+      (w.2.rankOne' (one_lt_absNorm_nnreal (k := k) w.1.valuation (hv := w.2))) x) = 1 := by
   sorry
 
 end FunctionField

@@ -8,6 +8,8 @@ import Mathlib.RingTheory.Valuation.RankOne
 --     {n : ℤ} (hn : 0 < n) : a ^ n ≤ b ^ n ↔ a ≤ b :=
 --   (zpow_left_strictMonoOn₀ (G₀ := G₀) hn).le_iff_le ha hb
 
+-- TODO: generalize away from ℤᵐ⁰ after #26872
+
 namespace Valuation
 
 section norm
