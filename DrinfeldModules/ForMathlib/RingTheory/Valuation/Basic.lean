@@ -8,33 +8,6 @@ set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 namespace Valuation
-section IsTrivialOn
-
-variable {B : Type*} (A : Type*) [CommSemiring A] [Ring B] [Algebra A B] (v : Valuation B Γ)
-  [IsTrivialOn A v]
-
-@[simp]
-theorem IsTrivialOn.integer : ∀ a : A, v (algebraMap A B a) ≤ 1 := by
-  intro a
-  by_cases a = 0 <;> grind [zero_le']
-
--- I did not PR these two because it was hard to find a section for them.
-@[simp]
-theorem IsTrivialOn.le_integer : Set.range (algebraMap A B) ≤ (v.integer : Set B) := by
-  intro a
-  rcases em (a = 0) with rfl | h
-  · simp
-  · rintro ⟨a, rfl⟩
-    simp [Valuation.integer]
-
-@[simp]
-theorem IsTrivialOn.le_valuationSubring {B : Type*} [Field B] [Algebra A B]
-    (v : Valuation B Γ) [IsTrivialOn A v] :
-    Set.range (algebraMap A B) ≤ (v.valuationSubring : Set B) :=
-  IsTrivialOn.le_integer ..
-
-end IsTrivialOn
-
 section Integers
 
 variable {O R : Type*} [CommRing R] [Field O] [Algebra O R] (v : Valuation R Γ)
