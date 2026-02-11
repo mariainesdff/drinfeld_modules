@@ -47,7 +47,7 @@ lemma ne_zero_iff {P : Morphism ϕ₁ ϕ₂} : P ≠ 0 ↔ P.poly ≠ 0 := by
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [DecidableEq (SkewPolynomial R)] [Nontrivial R] [v.IsRankOneDiscrete]
-  [hpole : IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [Algebra.IsSeparable (K_aux Fq v) F]
+  [hpole : v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (K_aux Fq v) F]
 
 open SkewPolynomial
 
@@ -68,7 +68,7 @@ lemma rank_eq_of_nonzero_morphism [IsDomain R] {P : Morphism ϕ₁ ϕ₂} (hP : 
     · rw [h2, degree_zero, degree_eq_bot] at h
       exact absurd h h1
     · rw [natDegree_eq_of_degree_eq h]
-  obtain ⟨a, ha⟩ := IsCoeffRing.exists_pole Fq v A
+  obtain ⟨a, ha⟩ := IsCoeffRing.existsPole Fq v A
   -- aesop proves ha0, but it is slow
   have ha0 : 0 < v (algebraMap A F a) := gt_trans ha zero_lt_one
   specialize h₂ a

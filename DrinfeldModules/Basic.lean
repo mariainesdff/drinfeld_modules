@@ -97,11 +97,11 @@ instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) whe
   map_add  := by simp [← toFun_apply]
   commutes := by simp [← toFun_apply]
 
---variable [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+--variable [v.ExistsPole ↥(coeffRing Fq v)]
 
 -- TODO : optimize
 open RingHom in
-lemma injective [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [NoZeroDivisors R]
+lemma injective [v.ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
     [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R]
     [Algebra.IsSeparable (K_aux Fq v) F] [Algebra (RatFunc Fq) F]
     [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
@@ -191,7 +191,7 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+  [v.ExistsPole ↥(coeffRing Fq v)]
   [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
@@ -385,7 +385,7 @@ section Roots
 variable {M : Type*} [Field M]  [Algebra R M] [FaithfulSMul R M]
 variable [CharP M p] [RingFrobData M p k] --Is this redundant?
 
-variable [IsDomain R] [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)]
+variable [IsDomain R] [v.ExistsPole ↥(coeffRing Fq v)]
   [Algebra.IsSeparable (↥(K_aux Fq v)) F] [Algebra (RatFunc Fq) F]
   [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
@@ -476,7 +476,7 @@ def deg_v : ℕ := Valuation.degree Fq v.valuationSubring
 lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
-  [IsCoeffRing.ExistsPole v ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+  [v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :
