@@ -201,7 +201,10 @@ lemma nonZeroDivisors_le_supp_primeCompl :
     MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ite_eq_left_iff, exp_ne_zero, imp_false,
     Decidable.not_not]
   suffices ¬ϕ x = ϕ 0 by simp_all
-  have : Nontrivial A := IsCoeffRing.nontrivial F A
+  have : Nontrivial A := by
+    use 0, 1
+    have : algebraMap A F 0 ≠ algebraMap A F 1 := by simp
+    exact fun a => this (congrArg (⇑(algebraMap A F)) a)
   exact Injective.ne (DrinfeldModule.injective ..) (nonZeroDivisors.ne_zero hx)
 
 /-- The `deg_tau_valuation` of `x = r/s ∈ K` is the `deg_tau_valuation'` of r divided by the
