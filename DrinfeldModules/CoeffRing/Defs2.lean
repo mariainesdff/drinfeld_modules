@@ -57,7 +57,7 @@ class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
         ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
 instance coeffRing_isCoeffRing [Algebra k F] : IsCoeffRing k v (coeffRing k v) where
-  reg x w _ _ hwv := x.prop w hwv
+  reg x w _ _ _ hwv := x.prop w hwv
   univ := fun B _ _ hB ↦ ⟨RingHom.codRestrict (algebraMap B F) (coeffRing k v) hB, rfl⟩
 
 section IsCoeffRing
