@@ -23,16 +23,16 @@ theorem Ring.isNontrivial_iff (h : v.IsEquiv v') :
   ⟨fun hv ↦ isNontrivial_of_isEquiv h hv, fun hv ↦ Ring.isNontrivial_of_isEquiv h.symm hv⟩
 
 -- Wait for #26872 API
-def Valuation.IsEquiv.valueGroup_monoidHom {v: Valuation F Γ} {w : Valuation F Γ'} (h : v.IsEquiv w) :
-    valueGroup v →* valueGroup w where
+def Valuation.IsEquiv.valueGroup_monoidHom {v: Valuation F Γ} {w : Valuation F Γ'}
+    (h : v.IsEquiv w) : valueGroup v →* valueGroup w where
   toFun x := by
     sorry
   map_one' := sorry
   map_mul' := sorry
 
 /-- The order preserving isomorphism between the `valueGroup`s of two equivalent valuations. -/
-def Valuation.IsEquiv.valueGroup_mulEquiv {v: Valuation F Γ} {w : Valuation F Γ'} (h : v.IsEquiv w) :
-    valueGroup v ≃* valueGroup w := by
+def Valuation.IsEquiv.valueGroup_mulEquiv {v: Valuation F Γ} {w : Valuation F Γ'}
+    (h : v.IsEquiv w) : valueGroup v ≃* valueGroup w := by
   refine MulEquiv.ofBijective h.valueGroup_monoidHom ?_
   sorry
 

@@ -21,13 +21,13 @@ section CoeffRing
 such that `w x ≤ 1` for every discrete valuation on `F` which is trivial on constants and not
 equivalent to `v`. -/
 def coeffRing [Algebra k F] : Subalgebra k F where
-  carrier   := {x : F | ∀ (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne] [w.IsDiscrete]
-    (_ : ¬ w.valuation.IsEquiv v), w.valuation F x ≤ 1}
+  carrier   := {x : F | ∀ (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne]
+    [w.IsDiscrete] (_ : ¬ w.valuation.IsEquiv v), w.valuation F x ≤ 1}
   mul_mem'  := fun hx hy w hwt hw1 hwd hwv ↦ by
     simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
     exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
   one_mem'  := by simp [mem_setOf_eq, _root_.map_one, le_refl, implies_true]
-  add_mem' ha hb w hwt hw1 hwd hwv := le_trans (w.valuation.map_add _ _) (max_le (ha w hwv) (hb w hwv))
+  add_mem' ha hb w _ _ _ hwv := le_trans (w.valuation.map_add _ _) (max_le (ha w hwv) (hb w hwv))
   zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
   algebraMap_mem' x w _ _ _ _ := by
     by_cases hx : x = 0
@@ -36,12 +36,14 @@ def coeffRing [Algebra k F] : Subalgebra k F where
 
 theorem coeffRing_toSubring_eq_iInf [Algebra k F] (v : Valuation F Γ) :
     (coeffRing k v).toSubring = ⨅ (x : {w : ValuativeRel F //
-      IsTrivialOn k w.valuation ∧ w.IsRankLeOne ∧ w.IsDiscrete ∧ ¬ w.valuation.IsEquiv v}), x.val.valuation.valuationSubring.toSubring := by
+      IsTrivialOn k w.valuation ∧ w.IsRankLeOne ∧ w.IsDiscrete ∧ ¬ w.valuation.IsEquiv v}),
+        x.val.valuation.valuationSubring.toSubring := by
   aesop (add norm [Subring.mem_iInf])
 
 theorem coeffRing_toSubring_eq_iInf_of_Fintype [Fintype k] [Algebra k F] (v : Valuation F ℤᵐ⁰) :
     (coeffRing k v).toSubring = ⨅ (x : {w : ValuativeRel F //
-      w.IsRankLeOne ∧ w.IsDiscrete ∧ ¬ w.valuation.IsEquiv v}), x.val.valuation.valuationSubring.toSubring := by
+      w.IsRankLeOne ∧ w.IsDiscrete ∧ ¬ w.valuation.IsEquiv v}),
+        x.val.valuation.valuationSubring.toSubring := by
   rw [coeffRing_toSubring_eq_iInf]
   aesop (add norm [Subring.mem_iInf])
 
@@ -62,7 +64,8 @@ instance coeffRing_isCoeffRing [Algebra k F] : IsCoeffRing k v (coeffRing k v) w
 
 section IsCoeffRing
 
-variable [Algebra k F] (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F] [hA : IsCoeffRing k v A] (a : A)
+variable [Algebra k F] (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+  [hA : IsCoeffRing k v A] (a : A)
 
 -- NOTE: `Type u` is required.
 noncomputable def isCoeffRingEquivCoeffRing :
@@ -76,7 +79,8 @@ noncomputable def isCoeffRingEquivCoeffRing :
   refine bijective_iff_has_inverse.mpr ⟨g, ?_, ?_⟩
   · have : g.comp f = RingHom.id _ := by
       nth_rewrite 1 [hg, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap A F)] at hf
-      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp hf).symm
+      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp
+        hf).symm
     rw [Function.leftInverse_iff_comp]
     simp only [RingHom.ext_iff, RingHom.coe_comp, comp_apply, RingHom.id_apply] at this
     ext x
@@ -90,14 +94,16 @@ noncomputable def isCoeffRingEquivCoeffRing :
     simpa only [comp_apply, id_eq, SetLike.coe_eq_coe] using (this x).symm
 
 lemma isCoeffRingEquivCoeffRing_apply :
-    isCoeffRingEquivCoeffRing k v A a = RingHom.codRestrict (algebraMap A F) (coeffRing k v) hA.1 a := rfl
+    isCoeffRingEquivCoeffRing k v A a =
+      RingHom.codRestrict (algebraMap A F) (coeffRing k v) hA.1 a := rfl
 
 lemma algebraMap_isCoeffRingEquivCoeffRing :
     algebraMap (coeffRing k v) F (isCoeffRingEquivCoeffRing k v A a) = algebraMap A F a := rfl
 
 lemma algebraMap_isCoeffRingEquivCoeffRing_symm (c : coeffRing k v) :
-    algebraMap A F ((isCoeffRingEquivCoeffRing k v A).symm c) =  algebraMap (coeffRing k v) F c := by
-  have hc : c = isCoeffRingEquivCoeffRing k v A ((isCoeffRingEquivCoeffRing k v A).symm c) := by simp
+    algebraMap A F ((isCoeffRingEquivCoeffRing k v A).symm c) = algebraMap (coeffRing k v) F c := by
+  have hc : c = isCoeffRingEquivCoeffRing k v A ((isCoeffRingEquivCoeffRing k v A).symm c) := by
+    simp
   nth_rw 2 [hc]
   rw [algebraMap_isCoeffRingEquivCoeffRing k v A]
 
@@ -125,7 +131,8 @@ theorem coeffRing.pole_ne_zero : (coeffRing.pole k v) ≠ 0 := by
 
 variable {k}
 
-theorem coeffRing.pole_ne_algebraMap (a : k) [IsTrivialOn k v] : (coeffRing.pole k v) ≠ algebraMap k _ a := by
+theorem coeffRing.pole_ne_algebraMap (a : k) [IsTrivialOn k v] :
+    (coeffRing.pole k v) ≠ algebraMap k _ a := by
   intro h
   replace h := congr(v $h)
   simp [-map_eq_zero] at h
@@ -135,7 +142,8 @@ theorem coeffRing.pole_ne_algebraMap (a : k) [IsTrivialOn k v] : (coeffRing.pole
     exact (coeffRing.pole_spec k v).ne h.symm
 
 -- This seems too specific, I would remove it.
-theorem coeffRing.pole_add_algebraMap_ne_zero (a : k) [IsTrivialOn k v] : (coeffRing.pole k v) + algebraMap k _ a ≠ 0 := by
+theorem coeffRing.pole_add_algebraMap_ne_zero (a : k) [IsTrivialOn k v] :
+    (coeffRing.pole k v) + algebraMap k _ a ≠ 0 := by
   rw [← sub_neg_eq_add, ne_eq, sub_eq_zero, ← _root_.map_neg]
   exact coeffRing.pole_ne_algebraMap v _
 
@@ -144,7 +152,8 @@ variable (k)
 noncomputable def IsCoeffRing.existsPole [FaithfulSMul A F] [hcr : IsCoeffRing k v A] :
     Valuation.ExistsPole v A where
   pole := (isCoeffRingEquivCoeffRing k v A).symm p.pole
-  one_lt_valuation_pole := by simp only [algebraMap_isCoeffRingEquivCoeffRing_symm, p.one_lt_valuation_pole]
+  one_lt_valuation_pole := by simp only [algebraMap_isCoeffRingEquivCoeffRing_symm,
+    p.one_lt_valuation_pole]
 
 end coeffRing
 

@@ -13,7 +13,7 @@ section Integers
 variable {O R : Type*} [CommRing R] [Field O] [Algebra O R] (v : Valuation R Γ)
 
 theorem IsTrivialOn.of_le_one (hle : ∀ (x : O), v ((algebraMap O R) x) ≤ 1) :
-    IsTrivialOn O v where
+    v.IsTrivialOn O where
   eq_one a ha := Valuation.Integers.one_of_isUnit' (IsUnit.mk0 a ha) hle
 
 end Integers
@@ -55,12 +55,12 @@ instance Valuation.setoidIsEquiv : Setoid (Valuation F Γ) where
   r := IsEquiv
   iseqv := ⟨fun _ ↦ IsEquiv.refl, (IsEquiv.symm ·), (IsEquiv.trans · ·)⟩
 
-theorem Valuation.IsEquiv.isTrivialOn [Algebra A F] {v₁ : Valuation F Γ} {v₂ : Valuation F Γ'} (h : v₁.IsEquiv v₂)
-    (h₁ : IsTrivialOn A v₁) : IsTrivialOn A v₂ where
+theorem Valuation.IsEquiv.isTrivialOn [Algebra A F] {v₁ : Valuation F Γ} {v₂ : Valuation F Γ'}
+    (h : v₁.IsEquiv v₂) (h₁ : IsTrivialOn A v₁) : IsTrivialOn A v₂ where
   eq_one _ ha := h.eq_one_iff_eq_one.mp (IsTrivialOn.eq_one _ ha)
 
-theorem Valuation.IsEquiv.isTrivialOn_iff [Algebra A F] {v₁ : Valuation F Γ} {v₂ : Valuation F Γ'} (h : v₁.IsEquiv v₂) :
-    IsTrivialOn A v₁ ↔ IsTrivialOn A v₂ :=
+theorem Valuation.IsEquiv.isTrivialOn_iff [Algebra A F] {v₁ : Valuation F Γ}
+    {v₂ : Valuation F Γ'} (h : v₁.IsEquiv v₂) : IsTrivialOn A v₁ ↔ IsTrivialOn A v₂ :=
   ⟨fun h₁ ↦ h.isTrivialOn A h₁, fun h₂ ↦ h.symm.isTrivialOn A h₂⟩
 
 end IsEquiv
