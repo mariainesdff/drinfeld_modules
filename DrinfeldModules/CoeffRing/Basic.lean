@@ -484,6 +484,10 @@ open Polynomial
 instance : EuclideanDomain ↥(R_aux Fq v) :=
   Equiv.EuclideanDomain (S := Fq[X]) (Polynomial.algEquiv_R_aux Fq v).symm
 
+theorem IsCoeffRing.isDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F]
+    [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDomain A :=
+  (IsCoeffRing.isDedekindDomain Fq v A).toIsDomain
+
 -- I don't know this comment refers to which theorem anymore - sorry.
 -- TODO: generalize to R ≃+* S
 
@@ -628,8 +632,6 @@ instance : FaithfulSMul (R_aux Fq v) (integralClosure (R_aux Fq v) F) :=
 
 instance : AddCommMonoid ↥(integralClosure (↥(R_aux Fq v)) F) :=
   AddSubmonoidClass.toAddCommMonoid (integralClosure (↥(R_aux Fq v)) F)
-
-instance : Module ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) := Algebra.toModule
 
 instance :  Module.IsTorsionFree (↥(R_aux Fq v)) F :=
   FaithfulSMul.to_isTorsionFree (↥(R_aux Fq v)) F

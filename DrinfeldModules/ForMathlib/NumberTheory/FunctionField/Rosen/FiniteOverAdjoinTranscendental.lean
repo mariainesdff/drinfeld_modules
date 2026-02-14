@@ -60,26 +60,26 @@ example (x : A)[Semiring A] [Algebra R A] : (aeval (R := R) x).range ≃ₐ[R] a
   map_add' x y:= by simp
   commutes' x := by simp
 
-section CommSemiring
+-- section CommSemiring
 
-variable [CommSemiring A] [Algebra R A] {B : Type*} [Semiring B] [Algebra A B]
+-- variable [CommSemiring A] [Algebra R A] {B : Type*} [Semiring B] [Algebra A B]
 
--- See #27637
-@[simp]
-theorem Subalgebra.algebraMap_apply_mk {S : Subalgebra R A} (a : A) (ha : a ∈ S) :
-  algebraMap S B (⟨a, ha⟩ : S) = algebraMap A B a := rfl
+-- -- See #27637
+-- @[simp]
+-- theorem Subalgebra.algebraMap_apply_mk {S : Subalgebra R A} (a : A) (ha : a ∈ S) :
+--   algebraMap S B (⟨a, ha⟩ : S) = algebraMap A B a := rfl
 
--- See #27637
-@[simp]
-theorem Subalgebra.mk_algebraMap_apply
-    {S : Subalgebra A B} (a : A) (ha : algebraMap A B a ∈ S) :
-  ⟨(algebraMap A B) a, ha⟩ = (algebraMap A S) a := rfl
+-- -- See #27637
+-- @[simp]
+-- theorem Subalgebra.mk_algebraMap_apply
+--     {S : Subalgebra A B} (a : A) (ha : algebraMap A B a ∈ S) :
+--   ⟨(algebraMap A B) a, ha⟩ = (algebraMap A S) a := rfl
 
--- See #27637
-theorem Subalgebra.algebraMap_def {S : Subalgebra R A} (a : S) :
-  algebraMap S B a = algebraMap A B a := rfl
+-- -- See #27637
+-- theorem Subalgebra.algebraMap_def {S : Subalgebra R A} (a : S) :
+--   algebraMap S B a = algebraMap A B a := rfl
 
-end CommSemiring
+-- end CommSemiring
 
 variable [Semiring A] [Algebra R A]
 
@@ -286,11 +286,11 @@ lemma FunctionField.finiteDimensional_of_transcendental (hy : Transcendental Fq 
   let Fqxy := restrictScalars Fq Fq⟮x⟯⟮y⟯
   -- Recalling instance to speed up search
   let : Algebra Fq⟮y⟯ Fqyx := instAlgebraSubtypeMem_1 Fq⟮y⟯⟮x⟯
-  let : Module Fq⟮y⟯ Fqyx := Algebra.toModule
-  let : SMul Fq⟮y⟯ Fqyx := Algebra.toSMul
+  -- let : Module Fq⟮y⟯ Fqyx := Algebra.toModule
+  -- let : SMul Fq⟮y⟯ Fqyx := Algebra.toSMul
   let : Algebra Fq⟮x⟯ Fqxy := instAlgebraSubtypeMem_1 Fq⟮x⟯⟮y⟯
-  let : Module Fq⟮x⟯ Fqxy := Algebra.toModule
-  let : SMul Fq⟮x⟯ Fqxy := Algebra.toSMul
+  -- let : Module Fq⟮x⟯ Fqxy := Algebra.toModule
+  -- let : SMul Fq⟮x⟯ Fqxy := Algebra.toSMul
   let : FiniteDimensional Fq⟮y⟯ Fqyx := by
     exact adjoin.finiteDimensional
       (isAlgebraic_iff_isIntegral.mp (IsAlgebraic_X_over_adjoin_Transcendental hy))

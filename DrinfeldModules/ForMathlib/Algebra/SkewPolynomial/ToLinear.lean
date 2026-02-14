@@ -8,7 +8,7 @@ import Mathlib.RingTheory.Valuation.Extension
 
 /-
 TODO:
-  - Where should `RingFrobData` go?
+  - Split this between general (in SkewPolynomial) and more specific to Frob (in DrinfeldModule)
 -/
 
 universe u
@@ -77,7 +77,7 @@ theorem SkewPolynomial.induction {M : Type*} [Semiring M]
 
 end SkewPolynomial
 
-
+-- TODO : Generalize
 variable {R : Type u} {p k : ℕ} [CommRing R]
 /-
 Note:
@@ -108,7 +108,7 @@ theorem SkewPolynomial.toPolynomialOfFrob_monomial (a : R) (n : ℕ) :
 
 @[simp]
 theorem SkewPolynomial.toPolynomialOfFrob_add (a b : SkewPolynomial R) :
-    toPolynomialOfFrob (a + b) = toPolynomialOfFrob a + toPolynomialOfFrob b := by
+    (a + b).toPolynomialOfFrob = toPolynomialOfFrob a + toPolynomialOfFrob b := by
   simp only [toPolynomialOfFrob_def]
   apply sum_add_index <;> simp [add_mul]
 
