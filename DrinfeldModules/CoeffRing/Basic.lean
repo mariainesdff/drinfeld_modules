@@ -484,10 +484,6 @@ open Polynomial
 instance : EuclideanDomain ↥(R_aux Fq v) :=
   Equiv.EuclideanDomain (S := Fq[X]) (Polynomial.algEquiv_R_aux Fq v).symm
 
-theorem IsCoeffRing.isDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F]
-    [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDomain A :=
-  (IsCoeffRing.isDedekindDomain Fq v A).toIsDomain
-
 -- I don't know this comment refers to which theorem anymore - sorry.
 -- TODO: generalize to R ≃+* S
 
