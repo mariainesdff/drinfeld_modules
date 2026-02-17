@@ -5,6 +5,8 @@ import Mathlib.RingTheory.DiscreteValuationRing.Basic
 
 noncomputable section
 
+universe u
+
 open Multiplicative
 
 variable {Fq F : Type*} [Field Fq] [Field F]
@@ -68,7 +70,7 @@ or we figure out the definition.
 section DiscreteValuationSubring
 
 -- This is probably not ok, but why not?
-structure DiscreteValuationSubring.{u} (F : Type u) [Field F] extends ValuationSubring F where
+structure DiscreteValuationSubring (F : Type u) [Field F] extends ValuationSubring F where
   isDiscrete : IsDiscreteValuationRing (toValuationSubring)
 
 instance : SetLike (DiscreteValuationSubring F) F where

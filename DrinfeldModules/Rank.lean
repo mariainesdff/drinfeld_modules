@@ -5,8 +5,6 @@ import Mathlib.RingTheory.Ideal.Quotient.Index
 import Mathlib.RingTheory.Trace.Quotient --TODO: replace by the above.
 import Mathlib.RingTheory.Noetherian.Defs
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 universe u
 
 noncomputable section
@@ -56,7 +54,8 @@ lemma _root_.ClassGroup.pow_card_isPrincipal {R : Type*} [CommRing R] [IsDedekin
       rw [this, pow_card_eq_one']
 
 lemma cor1 [IsDomain A] (a : A) :
-  (v ((algebraMap A F) a)).log.toNat * deg_v Fq v = Module.finrank Fq (A ⧸ (Ideal.span {a})) := sorry
+    (v ((algebraMap A F) a)).log.toNat * deg_v Fq v = Module.finrank Fq (A ⧸ (Ideal.span {a})) :=
+  sorry
 
 -- TODO: use Submodule.cardQuot to define degree?
 lemma foo [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsPrime] (hP : P ≠ ⊥) (n : ℕ) :
@@ -115,7 +114,7 @@ lemma exists_nat_rank' :
     let charR := RingHom.ker (algebraMap A R)
     have charR_prime : charR.IsPrime  := by refine RingHom.ker_isPrime (algebraMap A R)
     obtain ⟨P, hP⟩ : ∃ (P : HeightOneSpectrum A), P.asIdeal ≠ charR := by
-      obtain ⟨x, y, hxy⟩ := IsCoeffRing.HeightOneSpectrum.Nontrivial Fq v A
+      obtain ⟨x, y, hxy⟩ := IsCoeffRing.nontrivial_heightOneSpectrum  Fq v A
       by_cases h : x.asIdeal = charR
       · use y; aesop (add norm IsDedekindDomain.HeightOneSpectrum.ext_iff)
       · use x

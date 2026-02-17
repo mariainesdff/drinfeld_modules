@@ -307,7 +307,7 @@ theorem toFinsupp_erase (f : SkewMonoidAlgebra M α) (a : α) :
 --   simp only [support, erase, Finset.mem_erase, Finsupp.mem_support_iff]
 
 @[simp]
-theorem erase_same [DecidableEq α] {f : SkewMonoidAlgebra M α} :
+theorem erase_same [DecidableEq α] {f : SkewMonoidAlgebra M α} (a : α) :
     (f.erase a).coeff a = 0 := by
   rcases f with ⟨⟩
   simp [erase]
