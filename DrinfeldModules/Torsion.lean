@@ -12,9 +12,11 @@ TODO:
 - Figure out a better way to take the max `n` for `∀ x ∈ s, ∃ n, ...`.
 - Why does this proof work with `simp` but not `rfl`.
   ```
-    show ↥(Ideal.Primary.map P (mulByUnifπ M e π)).ker =
-      (Ideal.Primary.map P (mulByUnifπ M e π)).toAddMonoidHom.ker by simp
+    show ↥(Ideal.primary.map P (mulByUnifπ M e π)).ker =
+      (Ideal.primary.map P (mulByUnifπ M e π)).toAddMonoidHom.ker by simp
   ```
+- Would it be possible to have a somewhat confluent simp set for `WithZero.exp`?
+  It is actually quite annoying to have to manually suply proofs everytime...
 
 Note :
 - Aesop was pretty useful in this file - because the proofs use set-like objects.
@@ -22,14 +24,34 @@ Note :
 
 -/
 
-section Valuation
+-- Note should be `Finset.supIndep`
+section Finset.SupIndep
 
--- theorem Valuation.Uniformizer.ne_zero{Γ : Type u_1} [LinearOrderedCommGroupWithZero Γ] {A : Type u_2} [Ring A] {v : Valuation A Γ} [hv : v.IsRankOneDiscrete] (π : v.Uniformizer) :
--- ↑π.val ≠ 0
+variable  {α ι : Type*}
 
-end Valuation
+#check iSupIndep_iff_supIndep_of_injOn
 
-section PPRimaryComponent
+-- TODO : PR
+-- The Mathlib version has the extra hypothesis `Set.InjOn f {i : ι | f i ≠ ⊥}` which is a bit
+-- inconvenient.
+open Classical
+theorem iSupIndep_iff_supIndep' {α ι : Type*} [CompleteLattice α] [IsCompactlyGenerated α]
+    {f : ι → α} : iSupIndep f ↔ ∀ (s : Finset ι), s.SupIndep f := by
+  by_cases hf : Set.InjOn f {i : ι | f i ≠ ⊥}
+  · exact iSupIndep_iff_supIndep_of_injOn hf
+  · refine ⟨fun h ↦ h.supIndep', fun h ↦ ?_⟩
+    unfold Set.InjOn at hf
+    push_neg at hf
+    obtain ⟨x₁, hx₁, x₂, hx₂, hfeq, hneq⟩ := hf
+    exfalso
+    simp_all
+    specialize h ({x₁, x₂} : Finset ι)
+    rw [Finset.supIndep_pair hneq, disjoint_iff, hfeq, inf_idem (f x₂)] at h
+    contradiction
+
+end Finset.SupIndep
+
+section Pprimary
 
 variable {A M K : Type*} [CommRing A] [Field K] [Algebra A K]
   [IsFractionRing A K] (P : IsDedekindDomain.HeightOneSpectrum A)
@@ -41,6 +63,11 @@ section AddCommMonoid
 variable [AddCommMonoid M] [Module A M]
 
 open Set Function Submodule Module
+
+theorem IsTorsion.torsionBySet [IsDomain A] (I : Ideal A) (hbot : I ≠ ⊥) :
+    IsTorsion A ↥(torsionBySet A M I) := by
+  classical
+  aesop (add norm Submodule.eq_bot_iff)
 
 theorem Submodule.sup_torsionBySet_ideal_eq_torsionBySet_inf {R M : Type*} [CommSemiring R]
     [AddCommMonoid M] [Module R M] (P Q : Ideal R) (hc : P ⊔ Q = ⊤) :
@@ -73,7 +100,7 @@ theorem Ideal.mul_eq_inf_of_coprime_finset {R ι : Type*} [CommSemiring R] {p : 
     obtain ⟨hp1, hp2⟩ := hp
     rw [Ideal.mul_eq_inf_of_coprime (sup_iInf_eq_top (fun i hi ↦ (hp2 i hi (by grind)).1))]
 
-theorem pi_mul_pow_mem_π (e : ℕ) {π : A} (x : torsionBySet A M ↑(Ideal.span {π ^ (e + 1)})) :
+theorem torsionBySet.mul_mem_span_singleton (e : ℕ) {π : A} (x : torsionBySet A M ↑(Ideal.span {π ^ (e + 1)})) :
     (π • (x : M)) ∈ (torsionBySet A M ↑(Ideal.span {π ^ (e)})) := by
   obtain ⟨x, hx⟩ := x
   simp_all only [mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall]
@@ -83,21 +110,19 @@ theorem pi_mul_pow_mem_π (e : ℕ) {π : A} (x : torsionBySet A M ↑(Ideal.spa
   refine hx ⟨a * π, ?_⟩
   simpa [← Ideal.span_singleton_pow] using Ideal.mul_mem_mul ha (Ideal.mem_span_singleton_self π)
 
-theorem torsion_prime_pow_le (i j : ℕ) (h : i ≤ j) :
-    torsionBySet A M ↑(P.asIdeal ^ i) ≤ torsionBySet A M ↑(P.asIdeal ^ j) := by
-  refine torsionBySet_le_torsionBySet_of_subset ?_
-  simpa using Ideal.pow_le_pow_right h
+theorem torsionBySet_le_torsionBySet_pow (i j : ℕ) (h : i ≤ j) (I : Ideal A) :
+    torsionBySet A M ↑(I ^ i) ≤ torsionBySet A M ↑(I ^ j) :=
+  torsionBySet_le_torsionBySet_of_subset (Ideal.pow_le_pow_right h)
 
---  TODO rename to `primary`.
 variable (M)
 /--
 The `P`-primary component of a module `M`. -/
-def IsDedekindDomain.HeightOneSpectrum.Primary := (⨆ i : ℕ, torsionBySet A M ↑(P.asIdeal ^ i))
+def IsDedekindDomain.HeightOneSpectrum.primary := (⨆ i : ℕ, torsionBySet A M ↑(P.asIdeal ^ i))
 
 @[simp]
-theorem IsDedekindDomain.HeightOneSpectrum.Primary_mem (x : M) :
-    x ∈ P.Primary M ↔ ∃ n, x ∈ torsionBySet A M ↑(P.asIdeal ^ n) := by
-  simp only [Primary, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall]
+theorem IsDedekindDomain.HeightOneSpectrum.primary_mem (x : M) :
+    x ∈ P.primary M ↔ ∃ n, x ∈ torsionBySet A M ↑(P.asIdeal ^ n) := by
+  simp only [primary, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall]
   constructor
   · intro a
     rw [Submodule.mem_iSup_of_directed] at a
@@ -105,35 +130,53 @@ theorem IsDedekindDomain.HeightOneSpectrum.Primary_mem (x : M) :
     · simp [Directed]
       intro x y
       use max x y
-      aesop (add safe torsion_prime_pow_le)
+      aesop (add safe torsionBySet_le_torsionBySet_pow)
   · aesop (add norm Submodule.mem_iSup)
 
-theorem IsDedekindDomain.HeightOneSpectrum.Primary_map_mem
+theorem IsDedekindDomain.HeightOneSpectrum.primary_map_mem
     {M₂ M₃ : Type*} [AddCommGroup M₂] [AddCommGroup M₃] [Module A M₂]
-    [Module A M₃] (φ : M₂ →ₗ[A] M₃) (c : Primary M₂ P) : φ c ∈ Primary M₃ P := by
-  simp_all only [Primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe,
-  Subtype.forall]
-  obtain ⟨val, property⟩ := c
-  simp_all only
-  simp_all only [Primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall]
-  obtain ⟨w, h⟩ := property
-  use w
-  intro a ha
-  specialize h a ha
-  rw [← LinearMap.map_smul φ a val]
+    [Module A M₃] (φ : M₂ →ₗ[A] M₃) (c : primary M₂ P) : φ c ∈ primary M₃ P := by
+  obtain ⟨c, hc⟩ := c
+  simp only [primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
+    ← map_smul] at ⊢ hc
+  obtain ⟨n, hn⟩ := hc
+  use n
   simp_all
 
--- TODO rename
-def IsDedekindDomain.HeightOneSpectrum.Primary.map {M₂ M₃ : Type*} [AddCommGroup M₂] [AddCommGroup M₃] [Module A M₂]
-    [Module A M₃] (φ : M₂ →ₗ[A] M₃) : P.Primary M₂ →ₗ[A] P.Primary M₃ :=
-  (φ.domRestrict (P.Primary M₂)).codRestrict (P.Primary M₃) (fun c ↦
-    by simpa only [LinearMap.domRestrict_apply] using Primary_map_mem P φ c)
+def IsDedekindDomain.HeightOneSpectrum.primary.map {M₂ M₃ : Type*} [AddCommGroup M₂] [AddCommGroup M₃] [Module A M₂]
+    [Module A M₃] (φ : M₂ →ₗ[A] M₃) : P.primary M₂ →ₗ[A] P.primary M₃ :=
+  (φ.domRestrict (P.primary M₂)).codRestrict (P.primary M₃) (fun c ↦
+    by simpa only [LinearMap.domRestrict_apply] using primary_map_mem P φ c)
 
-theorem IsDedekindDomain.HeightOneSpectrum.Primary.map_ker_eq  (M₂ M₃ : Type*) [AddCommGroup M₂]
+theorem IsDedekindDomain.HeightOneSpectrum.primary.map_ker_eq  (M₂ M₃ : Type*) [AddCommGroup M₂]
     [AddCommGroup M₃] [Module A M₂] [Module A M₃] (φ : M₂ →ₗ[A] M₃) :
-    (Primary.map P φ).ker.map (Primary M₂ P).subtype =
-      (P.Primary φ.ker).map φ.ker.subtype := by
+    (primary.map P φ).ker.map (primary M₂ P).subtype =
+      (P.primary φ.ker).map φ.ker.subtype := by
   aesop (add norm [map, Subtype.ext_iff])
+
+theorem IsDedekindDomain.HeightOneSpectrum.primary_of_torsion_eq_inf (I : Ideal A) :
+    (P.primary (torsionBySet A M ↑I)).map (Submodule.subtype _) =
+    (P.primary M) ⊓ (torsionBySet A M ↑I) := by
+  ext x : 1
+  simp_all only [mem_map, primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
+    subtype_apply, Subtype.exists, SetLike.mk_smul_mk, mk_eq_zero, exists_and_left, exists_prop,
+    exists_eq_right_right, mem_inf]
+
+theorem IsDedekindDomain.HeightOneSpectrum.primary_torsion_of_coprime (I : Ideal A)
+    (hD : P.asIdeal ⊔ I = ⊤) : P.primary (torsionBySet A M ↑I) = ⊥ := by
+  apply Submodule.map_injective_of_injective (Submodule.subtype_injective (torsionBySet A M ↑I))
+  simp [primary_of_torsion_eq_inf]
+  have (n : ℕ) : Disjoint (torsionBySet A M ↑(P.asIdeal ^ n)) (torsionBySet A M ↑I) :=
+    Submodule.disjoint_torsionBySet_ideal _ _ (M := M) (Ideal.pow_sup_eq_top hD)
+  ext x
+  simp only [mem_inf, primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
+    mem_bot]
+  constructor
+  · rintro ⟨⟨n, hn⟩, h₂⟩
+    specialize this n
+    simp_all only [disjoint_def, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
+      smul_zero, implies_true]
+  · simp_all
 
 end AddCommMonoid
 
@@ -141,26 +184,54 @@ section AddCommGroup
 
 variable [AddCommGroup M] [Module A M]
 
-@[simp]
-theorem Submodule.disjoint_add_eq_zero {N₁ N₂ : Submodule A M} (hD : Disjoint N₁ N₂)
-    (x y : M) (hx : x ∈ N₁) (hy : y ∈ N₂) : x + y = 0 ↔ x = 0 ∧ y = 0 := by
-  aesop (add norm [disjoint_def, add_eq_zero_iff_eq_neg])
+/-- Version of `AddSubgroup.disjoint_iff_add_eq_zero` for submodules. -/
+theorem Submodule.disjoint_iff_add_eq_zero {N₁ N₂ : Submodule A M} :
+    Disjoint N₁ N₂ ↔ ∀ {x y : M}, x ∈ N₁ → y ∈ N₂ → x + y = 0 → x = 0 ∧ y = 0 := by
+  simp only [← Submodule.mem_toAddSubgroup, ← AddSubgroup.disjoint_iff_add_eq_zero]
+  aesop (add norm [disjoint_def', AddSubgroup.disjoint_def'])
 
-theorem Submodule.disjoint_sum_eq_zero {ι : Type*} [DecidableEq ι] {n : ι → Submodule A M}
-    {m : ι → M} (s : Finset ι) (hD : s.SupIndep fun i => n i) (hmem : ∀ i ∈ s, m i ∈ n i) :
-    ∑ x ∈ s, m x = 0 ↔ ∀ x ∈ s, m x = 0 := by
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s hns ih =>
-    rw [Finset.sum_insert hns]
-    specialize ih (Finset.SupIndep.subset hD (by simp : s ⊆ insert a s)) (by simp_all)
-    simp_all only [Finset.mem_insert, forall_eq_or_imp, ← ih]
-    rw [Submodule.disjoint_add_eq_zero (A := A)
-      (N₂ := ⨆ x ∈ s, n x) ?_ (m a) (∑ x ∈ s, m x) (hmem.1) (sum_mem_biSup hmem.2)]
-    rw [Finset.supIndep_iff_disjoint_erase] at hD
-    specialize hD a (by simp)
-    rwa [Finset.erase_insert hns, Finset.sup_eq_iSup s fun i => n i] at hD
-
+open Submodule in
+set_option maxHeartbeats 0 in
+theorem IsDedekindDomain.HeightOneSpectrum.primary_sup (N₁ N₂ : Submodule A M) (hD : Disjoint N₁ N₂) :
+    (P.primary ↥(N₁ ⊔ N₂)).map (N₁ ⊔ N₂).subtype = ((P.primary N₁).map
+      N₁.subtype) ⊔ (P.primary N₂).map N₂.subtype := by
+  ext x
+  simp_all only [ mem_map, primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
+    subtype_apply, Subtype.exists, SetLike.mk_smul_mk, mk_eq_zero, exists_and_left, exists_prop,
+    exists_eq_right_right]
+  apply Iff.intro
+  · intro a
+    obtain ⟨left, right⟩ := a
+    obtain ⟨w, h⟩ := left
+    rw [Submodule.mem_sup] at ⊢ right
+    obtain ⟨y, hy, z, hz, rfl⟩ := right
+    simp at h
+    refine ⟨y, ?_, z, ?_, rfl⟩
+    · simp [hy]
+      use w
+      intro a ha
+      specialize h a ha
+      replace h := (Submodule.disjoint_iff_add_eq_zero.mp hD) (Submodule.smul_mem N₁ a hy) (Submodule.smul_mem N₂ a hz) h
+      simp_all
+    · simp [hz]
+      use w
+      intro a ha
+      specialize h a ha
+      replace h := (Submodule.disjoint_iff_add_eq_zero.mp hD) (Submodule.smul_mem N₁ a hy) (Submodule.smul_mem N₂ a hz) h
+      simp_all
+  · intro a
+    rw [Submodule.mem_sup] at a
+    obtain ⟨y, hy, z, hz, rfl⟩ := a
+    simp at hz hy
+    obtain ⟨⟨n₁, hy⟩, hymem⟩ := hy
+    obtain ⟨⟨n₂, hz⟩, hzmem⟩ := hz
+    apply And.intro
+    · use (max n₁ n₂)
+      intro a ha
+      specialize hy a (Ideal.pow_le_pow_right (by simp : n₁ ≤ max n₁ n₂) ha)
+      specialize hz a (Ideal.pow_le_pow_right (by simp : n₂ ≤ max n₁ n₂) ha)
+      simp_all
+    · rw [Submodule.mem_sup]; use y, hymem, z, hzmem
 
 end AddCommGroup
 
@@ -171,12 +242,66 @@ section IsDedekindDomain
 variable [AddCommGroup M] [Module A M]
 variable [IsDedekindDomain A]
 
--- Maybe this is in the updated version
--- (π : (P.intValuation).Uniformizer)
-
--- #synth Valuation.IsRankOneDiscrete (P.valuation K)
-
 open Function Submodule Module IsDedekindDomain
+
+-- This is needed for `IsRankOneDiscrete`
+-- TODO : PR
+instance {R : Type*} [CommRing R] [IsDedekindDomain R] (v : HeightOneSpectrum R) :
+    (v.intValuation).IsNontrivial :=
+  have ⟨π, hπ⟩ := v.intValuation_exists_uniformizer
+  ⟨π, by aesop⟩
+
+theorem WithZero.exp_int (n : ℤ) : WithZero.exp (n : ℤ) = WithZero.exp (1 : ℤ) ^ n := by
+  simp only [← exp_zsmul, Int.zsmul_eq_mul, mul_one]
+
+open WithZero MonoidWithZeroHom Subgroup Submonoid LinearOrderedCommGroup in
+theorem  Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
+    (v : Valuation A ℤᵐ⁰) (hπ : ∃ π, v π = WithZero.exp (-1)) :
+    letI : v.IsNontrivial :=
+      have ⟨π, hπ⟩ := hπ
+      ⟨π, by aesop⟩
+    generator v = exp (-1 : ℤ) := by
+  rw [← Valuation.IsRankOneDiscrete.valueGroup_genLTOne_eq_generator]
+  letI : v.IsNontrivial :=
+      have ⟨π, hπ⟩ := hπ
+      ⟨π, by aesop⟩
+  suffices Units.mk0 (exp (-1)) (by simp) = (Subgroup.genLTOne (valueGroup v)) by simp [← this]
+  apply LinearOrderedCommGroup.Subgroup.genLTOne_unique
+  · exact compareOfLessAndEq_eq_lt.mp rfl
+  · ext n
+    simp_all only [Int.reduceNeg, exp_neg, Subgroup.mem_zpowers_iff, mem_valueGroup_iff_of_comm,
+      ne_eq]
+    refine ⟨fun ⟨k, h⟩ ↦ ?_ , fun _ ↦ ⟨-WithZero.log n, by aesop⟩⟩
+    rw [← h]
+    have ⟨π, hπ⟩ := hπ
+    cases k with
+    | ofNat n => refine ⟨1, ?_, π ^ n, ?_⟩ <;> simp [hπ]
+    | negSucc n => refine ⟨π ^ (n + 1), ?_, 1, ?_⟩ <;> simp [hπ, Int.negSucc_eq, mul_assoc]
+
+theorem IsDedekindDomain.HeightOneSpectrum.intValuation_val_uniformizer_eq
+    (π : P.intValuation.Uniformizer) : P.intValuation (π.val : A) = WithZero.exp (-1) := by
+  simp only [Valuation.IsUniformizer.val π.valuation_gt_one, Int.reduceNeg]
+  exact Valuation.IsRankOneDiscrete.generator_Zm0 _ P.intValuation_exists_uniformizer
+
+@[simp]
+theorem IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer_mem
+    (π : P.intValuation.Uniformizer) : (π.val : A) ∈ P.asIdeal := by
+  rw [← intValuation_lt_one_iff_mem P ↑π.val]
+  apply Valuation.IsUniformizer.val_lt_one π.valuation_gt_one
+
+@[simp]
+theorem IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer_not_mem_square
+    (π : P.intValuation.Uniformizer) : (π.val : A) ∉ P.asIdeal ^ 2 := by
+  rw [← intValuation_le_pow_iff_mem P (↑π.val) 2, intValuation_val_uniformizer_eq]
+  simp only [Int.reduceNeg, WithZero.exp_neg, Nat.cast_ofNat, not_le]
+  exact compareOfLessAndEq_eq_lt.mp rfl
+
+noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
+    P.intValuation.Uniformizer :=
+  have := P.intValuation_exists_uniformizer
+  ⟨⟨this.choose, by simp [this.choose_spec, Valuation.mem_integer_iff]; decide⟩, by
+    simp [Valuation.IsUniformizer.iff, this.choose_spec,
+    Valuation.IsRankOneDiscrete.generator_Zm0 _ this]⟩
 
 @[simp]
 theorem IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top (P Q : HeightOneSpectrum A)
@@ -204,8 +329,8 @@ theorem Ideal.iInf_heightOneSpectrum_factorization (I : Ideal A) (h0 : I ≠ 0) 
     apply IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top _ _ hxy
 
 set_option maxHeartbeats 0 in
-theorem iSup_Primary_eq_top (h : IsTorsion A M) :
-    ⨆ P : HeightOneSpectrum A, P.Primary M = ⊤ := by
+theorem iSup_primary_eq_top (h : IsTorsion A M) :
+    ⨆ P : HeightOneSpectrum A, P.primary M = ⊤ := by
   rw [eq_top_iff']
   intro x
   unfold IsTorsion at h
@@ -237,44 +362,38 @@ open Classical
 
 variable (A M) in
 theorem primary_iSupIndep :
-    iSupIndep fun P : HeightOneSpectrum A => Primary M P := by
+    iSupIndep fun P : HeightOneSpectrum A => primary M P := by
   rw [iSupIndep_iff_finset_sum_eq_zero_imp_eq_zero]
   intro s p h d
   by_cases hNempt : s.Nonempty
-  · simp only [Primary_mem] at h
+  · simp only [primary_mem] at h
     have (n : ℕ) := supIndep_torsionBySet_ideal (S := s) (R := A) (M := M) (p := fun P => P.asIdeal ^ n) ?_
-    · intro i hs
-      rw [Subtype.forall'] at h
+    · rw [Subtype.forall'] at h
       rw [Classical.skolem] at h
       obtain ⟨f, hf⟩ := h
       let m := (s.attach.sup fun i => f i)
       have m_prop : ∀ i : s, f i ≤ m := by
         intro i
         apply Finset.le_sup (s.mem_attach i)
-      rw [← Finset.sum_attach s p,
-        Submodule.disjoint_sum_eq_zero (M := M) (A := A)
-          (n := (fun Pr : HeightOneSpectrum A ↦ torsionBySet A M ↑(Pr.asIdeal ^ m)) ∘
-          (Function.Embedding.subtype (fun x ↦ x ∈ s)))] at d
-      · simpa using d ⟨i, hs⟩
-      · specialize this m
-        rw [Finset.supIndep_iff_disjoint_erase] at ⊢ this
-        simp only [Finset.mem_attach, forall_const, Subtype.forall]
-        intro a b
-        convert this a b
-        rw [← Finset.sup_map,
-          Finset.map_erase, Embedding.subtype_apply, Finset.attach_map_val]
-      · simp only [Subtype.forall, Finset.mem_attach, forall_const] at ⊢ hf
-        intro P hP
-        specialize hf P hP
-        apply torsion_prime_pow_le P (f ⟨P, hP⟩) m (m_prop _) hf
+      intro i
+      apply (iSupIndep_iff_finset_sum_eq_zero_imp_eq_zero
+        (fun i ↦ torsionBySet A M ↑(i.asIdeal ^ m : Ideal A)) (R := A)).mp
+      · rw [iSupIndep_iff_supIndep']
+        intro t
+        apply Submodule.supIndep_torsionBySet_ideal
+        intro P hP Q hQ HPQ
+        exact pow_sup_pow_eq_top P Q HPQ m m
+      · exact fun P hP ↦
+          torsionBySet_le_torsionBySet_pow (f ⟨P, hP⟩) m (m_prop _) P.asIdeal (hf ⟨P, hP⟩)
+      · exact d
     · intro P hP Q hQ hPQ
       rw [IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top P Q hPQ]
   · simp_all
 
 theorem primary_isInternal (h : IsTorsion A M) :
-    IsInternal (fun P : HeightOneSpectrum A ↦ P.Primary M) := by
-  rw [isInternal_submodule_iff_iSupIndep_and_iSup_eq_top fun P => Primary M P]
-  refine ⟨primary_iSupIndep A M, iSup_Primary_eq_top h⟩
+    IsInternal (fun P : HeightOneSpectrum A ↦ P.primary M) := by
+  rw [isInternal_submodule_iff_iSupIndep_and_iSup_eq_top fun P => primary M P]
+  refine ⟨primary_iSupIndep A M, iSup_primary_eq_top h⟩
 
 open Classical
 
@@ -293,13 +412,13 @@ theorem Finset.prod_eq_mul_prod_diff_singleton' {ι M : Type*} [CommMonoid M] [D
 open Classical
 
 -- TODO: Think about and clean this proof
-theorem IsDedekindDomain.HeightOneSpectrum.Primary.map_surjective (M₂ M₃ : Type*)
+theorem IsDedekindDomain.HeightOneSpectrum.primary.map_surjective (M₂ M₃ : Type*)
     [AddCommGroup M₂] [AddCommGroup M₃] [Module A M₂] [Module A M₃]
     (hM₂ : IsTorsion A M₂) (hM₃ : IsTorsion A M₃) (φ : M₂ →ₗ[A] M₃) (hf : Surjective φ) :
-    Surjective (Primary.map P φ) := by
+    Surjective (primary.map P φ) := by
   rintro ⟨y, hy⟩
   obtain ⟨b, rfl⟩ := hf y
-  simp only [Primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall] at hy
+  simp only [primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall] at hy
   obtain ⟨n, hn⟩ := hy
   obtain ⟨h1, h2⟩ := by simpa [isInternal_submodule_iff_iSupIndep_and_iSup_eq_top, eq_top_iff']
     using primary_isInternal hM₂
@@ -325,9 +444,9 @@ theorem IsDedekindDomain.HeightOneSpectrum.Primary.map_surjective (M₂ M₃ : T
     obtain hf' := congr(φ $hf)
     simp [DFinsupp.lsum_apply_apply, DFinsupp.sumAddHom_apply, DFinsupp.sum] at hf'
     rw [hf']
-    apply Submodule.sub_mem _ hy (Primary_map_mem _ _ _)
+    apply Submodule.sub_mem _ hy (primary_map_mem _ _ _)
   · rw [Submodule.mem_biSup_iff_exists_dfinsupp]
-    use (DFinsupp.mapRange (fun Q : HeightOneSpectrum A ↦ Primary.map Q φ) (by simp) f)
+    use (DFinsupp.mapRange (fun Q : HeightOneSpectrum A ↦ primary.map Q φ) (by simp) f)
     rw [DFinsupp.lsum_apply_apply]
     rw [DFinsupp.sumAddHom_apply, DFinsupp.sum]
     simp
@@ -344,114 +463,43 @@ theorem IsDedekindDomain.HeightOneSpectrum.Primary.map_surjective (M₂ M₃ : T
     · simp
       intro a ha hne hnfa
       by_contra!
-      suffices ¬(Primary.map a φ) (f a) = 0 by grind
+      suffices ¬(primary.map a φ) (f a) = 0 by grind
       rw [Subtype.ext_iff]
-      simpa [Primary.map, LinearMap.codRestrict_apply, LinearMap.domRestrict_apply]
+      simpa [primary.map, LinearMap.codRestrict_apply, LinearMap.domRestrict_apply]
     · simp
       intro a ha hne hnfa hne
       rw [if_neg hne]
       rfl
 
--- #check (valuation K P).integer
--- #check π.val
+variable (π : P.intValuation.Uniformizer)
 
 -- TODO : add `Ideal.span_singleton_le_iff_mem` to simp set.
 @[simp]
-theorem uniformizer_count (π : A) (hπ : π ∈ P.asIdeal) (hπ2 : π ∉ P.asIdeal ^ 2) :
-    Multiset.count P.asIdeal (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {(π : A)})) = 1 := by
-  rw [Ideal.count_normalizedFactors_eq] <;> aesop (add norm Ideal.span_singleton_le_iff_mem)
-
--- Do we need this?
-theorem primary_of_torsion_eq_inf (I : Ideal A) :
-    (P.Primary (torsionBySet A M ↑I)).map (Submodule.subtype _) =
-    (P.Primary M) ⊓ (torsionBySet A M ↑I) := by
-  ext x : 1
-  simp_all only [mem_map, Primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
-    subtype_apply, Subtype.exists, SetLike.mk_smul_mk, mk_eq_zero, exists_and_left, exists_prop,
-    exists_eq_right_right, mem_inf]
-
-theorem primary_torsion_disjoin (I : Ideal A) (hD : P.asIdeal ⊔ I = ⊤) :
-    P.Primary (torsionBySet A M ↑I) = ⊥ := by
-  apply Submodule.map_injective_of_injective (Submodule.subtype_injective (torsionBySet A M ↑I))
-  simp [primary_of_torsion_eq_inf]
-  have (n : ℕ) : Disjoint (torsionBySet A M ↑(P.asIdeal ^ n)) (torsionBySet A M ↑I) :=
-    Submodule.disjoint_torsionBySet_ideal _ _ (M := M) (Ideal.pow_sup_eq_top hD)
-  ext x
-  simp only [mem_inf, Primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
-    mem_bot]
-  constructor
-  · rintro ⟨⟨n, hn⟩, h₂⟩
-    specialize this n
-    simp_all only [disjoint_def, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
-      smul_zero, implies_true]
-  · simp_all
-
-set_option maxHeartbeats 0 in
-theorem primary_sup (N₁ N₂ : Submodule A M) (hD : Disjoint N₁ N₂) :
-    (P.Primary ↥(N₁ ⊔ N₂)).map (N₁ ⊔ N₂).subtype = ((P.Primary N₁).map
-      N₁.subtype) ⊔ (P.Primary N₂).map N₂.subtype := by
-  ext x
-  simp_all only [ mem_map, Primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
-    subtype_apply, Subtype.exists, SetLike.mk_smul_mk, mk_eq_zero, exists_and_left, exists_prop,
-    exists_eq_right_right]
-  apply Iff.intro
-  · intro a
-    obtain ⟨left, right⟩ := a
-    obtain ⟨w, h⟩ := left
-    rw [Submodule.mem_sup] at ⊢ right
-    obtain ⟨y, hy, z, hz, rfl⟩ := right
-    simp at h
-    refine ⟨y, ?_, z, ?_, rfl⟩
-    · simp [hy]
-      use w
-      intro a ha
-      specialize h a ha
-      rw [Submodule.disjoint_add_eq_zero hD (a • y) (a • z) ?_ ?_] at h
-      · simp_all
-      · exact Submodule.smul_mem N₁ a hy
-      · exact Submodule.smul_mem N₂ a hz
-    · simp [hz]
-      use w
-      intro a ha
-      specialize h a ha
-      rw [Submodule.disjoint_add_eq_zero hD (a • y) (a • z) ?_ ?_] at h
-      · simp_all
-      · exact Submodule.smul_mem N₁ a hy
-      · exact Submodule.smul_mem N₂ a hz
-  · intro a
-    rw [Submodule.mem_sup] at a
-    obtain ⟨y, hy, z, hz, rfl⟩ := a
-    simp at hz hy
-    obtain ⟨⟨n₁, hy⟩, hymem⟩ := hy
-    obtain ⟨⟨n₂, hz⟩, hzmem⟩ := hz
-    apply And.intro
-    · use (max n₁ n₂)
-      intro a ha
-      specialize hy a (Ideal.pow_le_pow_right (by simp : n₁ ≤ max n₁ n₂) ha)
-      specialize hz a (Ideal.pow_le_pow_right (by simp : n₂ ≤ max n₁ n₂) ha)
-      simp_all
-    · rw [Submodule.mem_sup]; use y, hymem, z, hzmem
-
+theorem uniformizer_count  :
+    Multiset.count P.asIdeal (UniqueFactorizationMonoid.normalizedFactors
+      (Ideal.span {(π.val : A)})) = 1 := by
+  rw [Ideal.count_normalizedFactors_eq] <;> aesop (add norm [Ideal.span_singleton_le_iff_mem])
 
 /--
 Let `P` be a maximal ideal of `A` and `π ∈ P - P²`, then
-`torsionBySet A M ↑(P ^ e) = P.Primary (torsionBySet A M ↑(Ideal.span π ^ e))` -/
-theorem l135 [IsDedekindDomain A] (π : A) (hP : π ∈ P.asIdeal) (hP2 : π ∉ P.asIdeal ^ 2) :
-    torsionBySet A M ↑(P.asIdeal ^ e) = (P.Primary (torsionBySet A M ↑(Ideal.span {π ^ e}))).map
-      (torsionBySet A M ↑(Ideal.span {π ^ e})).subtype := by
-  have hnbot : (Ideal.span {π ^ e}) ≠ ⊥ := by simp [uniformizer_ne_zero _ _ hP hP2]
+`torsionBySet A M ↑(P ^ e) = P.primary (torsionBySet A M ↑(Ideal.span π ^ e))` -/
+theorem l135 [IsDedekindDomain A] :
+    torsionBySet A M ↑(P.asIdeal ^ e) = (P.primary (torsionBySet A M
+      ↑(Ideal.span {(π.val : A) ^ e}))).map
+      (torsionBySet A M ↑(Ideal.span {(π.val : A) ^ e})).subtype := by
+  have hnbot : (Ideal.span {(π.val : A) ^ e}) ≠ ⊥ := by simp [Valuation.Uniformizer.ne_zero π]
   have := Ideal.eq_prime_pow_mul_coprime hnbot P.asIdeal
-  simp [← Ideal.span_singleton_pow, uniformizer_count P hP hP2] at this
+  simp [← Ideal.span_singleton_pow] at this
   obtain ⟨Q, hcoprime, heq⟩ := this
   rw [← Ideal.span_singleton_pow, heq]
   ext x
   rw [Ideal.mul_eq_inf_of_coprime (Ideal.pow_sup_eq_top hcoprime)]
   rw [← Submodule.sup_torsionBySet_ideal_eq_torsionBySet_inf _ _ (Ideal.pow_sup_eq_top hcoprime)]
-  rw [primary_sup, primary_torsion_disjoin M P Q hcoprime]
+  rw [primary_sup, primary_torsion_of_coprime M P Q hcoprime]
   · simp_all only [ne_eq, Ideal.span_singleton_eq_bot, pow_eq_zero_iff', not_and, Decidable.not_not,
-      mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall, Submodule.map_bot, bot_le, sup_of_le_left, mem_map,
-      Ideal.Primary_mem, subtype_apply, Subtype.exists, SetLike.mk_smul_mk, mk_eq_zero, exists_and_left, exists_prop,
-      exists_eq_right_right, iff_and_self]
+      mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall, Submodule.map_bot, bot_le,
+      sup_of_le_left, mem_map, primary_mem, subtype_apply, Subtype.exists, SetLike.mk_smul_mk,
+      mk_eq_zero, exists_and_left, exists_prop, exists_eq_right_right, iff_and_self]
     intro a
     apply Exists.intro
     · intro a_1 b
@@ -465,21 +513,20 @@ theorem l135 [IsDedekindDomain A] (π : A) (hP : π ∈ P.asIdeal) (hP2 : π ∉
 --   map_add' x y := by simp
 --   map_smul' a x := by simpa using smul_comm π a (x : M)
 
-variable {π : A}
-
 -- TODO : rename
-variable (π e M) in
-def mulByUnifπ : torsionBySet A M ↑(Ideal.span {π ^ (e + 1)}) →ₗ[A] torsionBySet A M ↑(Ideal.span {π ^ (e)}) where
-  toFun x := ⟨π • x, pi_mul_pow_mem_π e x⟩
+variable (e M) in
+def mulByUnifπ : torsionBySet A M ↑(Ideal.span {(π.val : A) ^ (e + 1)}) →ₗ[A]
+    torsionBySet A M ↑(Ideal.span {(π.val : A) ^ (e)}) where
+  toFun x := ⟨(π.val : A) • x, torsionBySet.mul_mem_span_singleton e x⟩
   map_add' x y := by simp
-  map_smul' a x := by simpa using smul_comm π a (x : M)
+  map_smul' a x := by simpa using smul_comm π.val a (x : M)
 
 set_option maxHeartbeats 0 in
-theorem mulByUnifπ_surj (hπ : π ∈ P.asIdeal) (hπ2 : π ∉ P.asIdeal^2) [DivisibleBy M A] :
-    Surjective ⇑(mulByUnifπ M e π) := by
+theorem mulByUnifπ_surj [DivisibleBy M A] :
+    Surjective ⇑(mulByUnifπ M P e π) := by
   unfold mulByUnifπ
   intro y
-  have := smul_right_surj_of_divisibleBy M A (n := π) (uniformizer_ne_zero P π hπ hπ2)
+  have := smul_right_surj_of_divisibleBy M A (n := π.val) (π.ne_zero)
   specialize this y
   obtain ⟨a, ha⟩ := this
   use ⟨a, ?_⟩
@@ -495,11 +542,12 @@ theorem mulByUnifπ_surj (hπ : π ∈ P.asIdeal) (hπ2 : π ∉ P.asIdeal^2) [D
     obtain ⟨w, rfl⟩ := hb
     rw [pow_succ]
     rw [← mul_assoc]
-    specialize hy (w * π ^ e) (Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self (π ^ e)))
+    specialize hy (w * (π.val : A) ^ e) (Ideal.mul_mem_left _ _
+      (Ideal.mem_span_singleton_self ((π.val : A) ^ e)))
     rwa [mul_smul]
 
-theorem mulByUnifπ_ker_eq : ((mulByUnifπ M e π)).ker.map (Submodule.subtype _) =
-    torsionBySet A M (Ideal.span {π}) := by
+theorem mulByUnifπ_ker_eq : ((mulByUnifπ M P e π)).ker.map (Submodule.subtype _) =
+    torsionBySet A M (Ideal.span {(π.val : A)}) := by
   ext x
   simp_all only [mulByUnifπ, mem_map, LinearMap.mem_ker, LinearMap.coe_mk, AddHom.coe_mk, mk_eq_zero, subtype_apply,
     Subtype.exists, mem_torsionBySet_iff, Subtype.forall, Ideal.mem_span_singleton', forall_exists_index,
@@ -510,11 +558,12 @@ theorem mulByUnifπ_ker_eq : ((mulByUnifπ M e π)).ker.map (Submodule.subtype _
     specialize h 1
     cases e <;> simp_all [pow_succ, mul_smul]
 
-theorem Ideal.Primary.map_ker_mulByUnifπ [IsDedekindDomain A] : (((Primary.map P (mulByUnifπ M e π)).ker).map (Submodule.subtype _)).map (Submodule.subtype _) =
-    (Primary (↥(torsionBySet A M ↑(Ideal.span {π}))) P).map (Submodule.subtype _) := by
-  rw [Primary.map_ker_eq, ← mulByUnifπ_ker_eq (e := e) (π := π)]
+theorem primary.map_ker_mulByUnifπ :
+    (((primary.map P (mulByUnifπ M P e π)).ker).map (Submodule.subtype _)).map (Submodule.subtype _) =
+    (primary (↥(torsionBySet A M ↑(Ideal.span {(π.val : A)}))) P).map (Submodule.subtype _) := by
+  rw [primary.map_ker_eq, ← mulByUnifπ_ker_eq (e := e) (π := π)]
   ext x
-  simp_all only [mem_map, Primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
+  simp_all only [mem_map, primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
     subtype_apply, Subtype.exists, SetLike.mk_smul_mk, mk_eq_zero, LinearMap.mem_ker, exists_and_left, exists_prop,
     exists_eq_right_right, exists_and_right, exists_eq_right]
 
@@ -523,46 +572,34 @@ theorem Nat.card_submodule_map_subtype (N₁ : Submodule A M) (N₂ : Submodule 
   rw [← coe_setOf, SetLike.setOf_mem_eq, map_coe, card_image_of_injective (by simp),
     SetLike.coe_sort_coe]
 
-theorem Ideal.Primary.map_ker_mulByUnifπ_card [IsDedekindDomain A] : Nat.card (Primary.map P (mulByUnifπ M e π)).ker =
-    Nat.card (Primary (↥(torsionBySet A M ↑(Ideal.span {π}))) P) := by
+theorem primary.map_ker_mulByUnifπ_card : Nat.card (primary.map P (mulByUnifπ M P e π)).ker =
+    Nat.card (primary (↥(torsionBySet A M ↑(Ideal.span {(π.val : A)}))) P) := by
   simpa only [Nat.card_submodule_map_subtype] using
-    congr(Nat.card $(Ideal.Primary.map_ker_mulByUnifπ (M := M) P (e := e) (π := π)))
+    congr(Nat.card $(primary.map_ker_mulByUnifπ (M := M) P (e := e) (π := π)))
 
-attribute [-simp] Primary_mem mem_torsionBySet_iff mem_map
+attribute [-simp] primary_mem mem_torsionBySet_iff mem_map
 
--- surely there is a better proof of this (or it alreayd exsits)
-theorem IsTorsion.torsionBySet [IsDomain A] (I : Ideal A) (hs : I ≠ ⊥) :
-    IsTorsion A ↥(torsionBySet A M I) := by
-  rintro ⟨a, ha⟩
-  simp only [Submodule.torsionBySet, mem_sInf, mem_image, SetLike.mem_coe, forall_exists_index,
-    and_imp, forall_apply_eq_imp_iff₂, mem_torsionBy_iff, ne_eq, SetLike.mk_smul_of_tower_mk,
-    mk_eq_zero, Subtype.exists, Submonoid.mk_smul, mem_nonZeroDivisors_iff_ne_zero,
-    exists_prop, Submodule.eq_bot_iff] at ha hs ⊢
-  push_neg at hs
-  obtain ⟨y, hmem, h0⟩ := hs
-  use y, h0, ha y hmem
-
-theorem torsionBySet.prime_pow_succ_card (e : ℕ) [IsDedekindDomain A] [DivisibleBy M A] :
+theorem torsionBySet.prime_pow_succ_card (e : ℕ) [DivisibleBy M A] :
     Nat.card (torsionBySet A M ↑(P.asIdeal ^ (e + 1))) =
     Nat.card (torsionBySet A M ↑(P.asIdeal ^ e)) * Nat.card (torsionBySet A M ↑P.asIdeal) := by
-  obtain ⟨π, hπ, hπ2⟩ := exists_uniformizer P
-  rw [l135 M P hπ hπ2]
-  rw [l135 M P hπ hπ2]
-  have := l135 M P hπ hπ2 (e := 1)
+  let π := P.intValuation_Uniformizer
+  rw [l135 P π]
+  rw [l135 P π]
+  have := l135 P π (e := 1) (M:= M)
   rw [pow_one, pow_one] at this
   rw [this]
   clear this
   simp only [Nat.card_submodule_map_subtype]
-  rw [← Ideal.Primary.map_ker_mulByUnifπ_card M P (e := e) (π := π)]
+  rw [← primary.map_ker_mulByUnifπ_card P (e := e) (π := π)]
   rw [← Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective
-    ((Ideal.Primary.map P (mulByUnifπ M e π)).toAddMonoidHom) _).toEquiv]
+    ((primary.map P (mulByUnifπ M P e π)).toAddMonoidHom) _).toEquiv]
   · -- Note: replacing `simp` by `rfl` here breaks this!! This is quite weird.
-    rw [show ↥(Ideal.Primary.map P (mulByUnifπ M e π)).ker =
-      ((Ideal.Primary.map P (mulByUnifπ M e π)).toAddMonoidHom).ker by simp,
+    rw [show ↥(primary.map P (mulByUnifπ M P e π)).ker =
+      ((primary.map P (mulByUnifπ M P e π)).toAddMonoidHom).ker by simp,
       ← AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup]
   · simp only [LinearMap.toAddMonoidHom_coe]
-    apply Ideal.Primary.map_surjective _ _ _ ?_ ?_ _ (mulByUnifπ_surj M P hπ hπ2) <;>
-      exact IsTorsion.torsionBySet _ _ (by simp [uniformizer_ne_zero _ _ hπ hπ2])
+    apply primary.map_surjective _ _ _ ?_ ?_ _ (mulByUnifπ_surj P π) <;>
+      exact IsTorsion.torsionBySet _ (by simp [Valuation.Uniformizer.ne_zero π])
 
 -- GOAL:
 example [IsDedekindDomain A] (e : ℕ) (h0 : e ≠ 0) [DivisibleBy M A] :
@@ -579,4 +616,4 @@ example [IsDedekindDomain A] (e : ℕ) (h0 : e ≠ 0) [DivisibleBy M A] :
 
 end IsDedekindDomain
 
-end PPRimaryComponent
+end Pprimary
