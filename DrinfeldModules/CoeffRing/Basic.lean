@@ -43,7 +43,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
   rw [eq_of_le_of_ge (valuation_le_one mp _) this, one_mul,
     one_lt_inv₀ (by simp [Valuation.pos_iff, hb0]), valuation_lt_one_iff_dvd, hmp,
     span_singleton_dvd_span_singleton_iff_dvd]
-  exact ⟨inferInstance, isRankOneDiscrete_valuation _ mp,
+  exact ⟨inferInstance, inferInstance,
     RatFunc.adicValuation_not_isEquiv_infty_valuation mp, hp_dvd⟩
 
 theorem polynomial_isCoeffRing : IsCoeffRing Fq (FunctionField.inftyValuation Fq) Fq[X] where
