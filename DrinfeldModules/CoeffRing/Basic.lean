@@ -3,13 +3,12 @@ import DrinfeldModules.ForMathlib.Algebra.Algebra.Subalgebra.Lattice
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
+import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.Algebra.Polynomial.Degree.CardPowDegree
-import Mathlib.NumberTheory.ClassNumber.Finite
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
-import Mathlib.Algebra.Module.LinearMap.Defs
+import Mathlib.NumberTheory.ClassNumber.Finite
 
 set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
 
@@ -183,7 +182,8 @@ section integralClosure
 
 open coeffRing
 
-variable [v.ExistsPole (coeffRing Fq v)] (w : Valuation F Γ) [w.IsRankOneDiscrete] [IsTrivialOn Fq w]
+variable [v.ExistsPole (coeffRing Fq v)] (w : Valuation F Γ) [w.IsRankOneDiscrete]
+  [IsTrivialOn Fq w]
 
 lemma val_le_one_of_not_isEquiv (hw : ¬w.IsEquiv v)
     (x : Algebra.adjoin Fq {(pole Fq v).val} ) :
@@ -470,7 +470,8 @@ lemma IsCoeffRing.isDedekindDomain (A : Type u) [CommRing A]
   (isCoeffRingEquivCoeffRing Fq v A).isDedekindDomain
 
 theorem IsCoeffRing.isDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F]
-  [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDomain A := (IsCoeffRing.isDedekindDomain Fq v A).toIsDomain
+    [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDomain A :=
+  (IsCoeffRing.isDedekindDomain Fq v A).toIsDomain
 
 -- X: For me `IsIntegralClosure.isIntegral_algebra _ F` is a bit faster.
 instance : Algebra.IsIntegral ↥(R_aux Fq v) ↥(coeffRing Fq v) :=
@@ -521,7 +522,8 @@ def habv : (abv Fq v).IsAdmissible (R := R_aux Fq v) where
     specialize ht n m h
     simp only [AlgEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe, EquivLike.coe_coe, Function.comp_apply,
       zsmul_eq_mul, B, c] at ht
-    simp_rw [abv, AbsoluteValue.coe_mk, MulHom.coe_mk, _root_.map_sub, zsmul_eq_mul] --simp only times out
+    simp_rw [abv, AbsoluteValue.coe_mk, MulHom.coe_mk, _root_.map_sub, zsmul_eq_mul]
+    --simp only times out
     convert ht
     · exact (AlgEquiv.symm_apply_eq (algEquiv_R_aux Fq v)).mpr rfl
     · exact (AlgEquiv.symm_apply_eq (algEquiv_R_aux Fq v)).mpr rfl
@@ -545,170 +547,6 @@ instance fintype_classGroup' :
   classical
   exact ClassGroup.fintypeOfAdmissibleOfFinite (K_aux Fq v) F (habv Fq v)
 
-/- def AlgEquiv.classGroupEquiv  {R P P' : Type*} [CommRing R] {S : Submonoid R} [CommRing P]
-    [IsDomain P] [Algebra R P] [CommRing P'] [IsDomain P'] [Algebra R P'] (g : P ≃ₐ[R] P')  :
-    ClassGroup P ≃* ClassGroup P' := by
-  let f : FractionalIdeal S P ≃+* FractionalIdeal S P' := FractionalIdeal.mapEquiv g
-  let f : FractionalIdeal (nonZeroDivisors P) P ≃+* FractionalIdeal (nonZeroDivisors P') P' := by
-    sorry
-  sorry
-  /- simp only [ClassGroup]
-  refine
-    QuotientGroup.congr (toPrincipalIdeal R (FractionRing R)).range
-      (toPrincipalIdeal S (FractionRing S)).range ?e ?he
-  · exact Units.mapEquiv (FractionalIdeal.equiv_of_ringEquiv f)
-  · sorry
-  --refine Units.mapEquiv ?e.h -/ -/
-
-/- def FractionalIdeal.equiv_of_ringEquiv {R S : Type*} [CommRing R] [IsDomain R] [CommRing S]
-    [IsDomain S] (f : R ≃+* S) :
-    FractionalIdeal (nonZeroDivisors R) (FractionRing R) ≃*
-      FractionalIdeal (nonZeroDivisors S) (FractionRing S) where
-  toFun I := FractionalIdeal.mapEquiv f I
-  invFun := sorry
-  left_inv := sorry
-  right_inv := sorry
-  map_mul' := sorry -/
-
-instance RingHomInvPair.ofRingEquiv {R S : Type*} [CommRing R] [CommRing S] (f : R ≃+* S) :
-    RingHomInvPair f.toRingHom f.symm.toRingHom where
-  comp_eq := by simp
-  comp_eq₂ := by simp_all
-
--- TODO: make K, L explicit
-noncomputable def IsFractionRing.semilinearEquivOfRingEquiv {A K B L : Type*} [CommRing A] [CommRing B] [CommRing K] [CommRing L]
-    [Algebra A K] [IsFractionRing A K] [Algebra B L] [IsFractionRing B L] (f : A ≃+* B) :
-    K ≃ₛₗ[f.toRingHom] L :=
-  { IsFractionRing.ringEquivOfRingEquiv f with
-    map_smul' r x := by simp [Algebra.smul_def] }
-
-lemma IsFractionRing.semilinearEquivOfRingEquiv_symm_apply {A K B L : Type*} [CommRing A] [CommRing B] [CommRing K] [CommRing L]
-    [Algebra A K] [IsFractionRing A K] [Algebra B L] [IsFractionRing B L] (f : A ≃+* B) (x : L) :
-    (IsFractionRing.semilinearEquivOfRingEquiv (K := K) f).symm x = (IsFractionRing.ringEquivOfRingEquiv f).symm x := rfl
-
-/- noncomputable def IsFractionRing.semilinearHomOfRingEquiv {A K B L : Type*} [CommRing A] [CommRing B] [CommRing K] [CommRing L]
-    [Algebra A K] [IsFractionRing A K] [Algebra B L] [IsFractionRing B L] (f : A ≃+* B) :
-    K →ₛₗ[f.toRingHom] L :=
-  { IsFractionRing.ringEquivOfRingEquiv f with
-    map_smul' r x := by simp [Algebra.smul_def] } -/
-
--- TODO: clean, move, generalize to IsFractionRing, add API
-def FractionalIdeal.ringHom_of_ringEquiv {R S : Type*} [CommRing R] [IsDomain R] [CommRing S]
-    [IsDomain S] (f : R ≃+* S) :
-    FractionalIdeal (nonZeroDivisors R) (FractionRing R) →+*
-      FractionalIdeal (nonZeroDivisors S) (FractionRing S) where
-  toFun I := by
-    letI : Algebra R (FractionRing S) := (RingHom.comp (algebraMap _ _) f.toRingHom).toAlgebra
-    -- TODO: extract def
-    let g : FractionRing R ≃ₛₗ[f.toRingHom] FractionRing S := IsFractionRing.semilinearEquivOfRingEquiv f
-    have h := I.prop
-    haveI :  RingHomSurjective f.toRingHom := ⟨f.surjective⟩
-    have : Submodule S (FractionRing S) := Submodule.map (IsFractionRing.semilinearEquivOfRingEquiv f).1 I.val
-    use Submodule.map (IsFractionRing.semilinearEquivOfRingEquiv f).toLinearMap I.val
-    -- TODO: extract lemma
-    simp only [IsFractional, mem_nonZeroDivisors_iff_ne_zero, ne_eq, val_eq_coe, mem_coe,
-      RingEquiv.toRingHom_eq_coe, Submodule.mem_map, forall_exists_index, and_imp,
-      forall_apply_eq_imp_iff₂] at h ⊢
-    obtain ⟨r, hr0, hr⟩ := h
-    use f r
-    refine ⟨by simp [hr0], ?_⟩
-    intro x hx
-    specialize hr x hx
-    simp only [IsLocalization.IsInteger, RingHom.mem_rangeS] at hr ⊢
-    obtain ⟨r', hr'⟩ := hr
-    use f r'
-    --simp [hr']
-    simp only [LinearEquiv.coe_coe]
-    let := IsFractionRing.ringEquivOfRingEquiv f (K := FractionRing R) (L := FractionRing S)
-    have : (IsFractionRing.ringEquivOfRingEquiv f (K := FractionRing R) (L := FractionRing S)) (algebraMap _ _ r) =
-      algebraMap _ _ (f r) := by simp only [IsFractionRing.ringEquivOfRingEquiv_algebraMap]
-    simp only [IsFractionRing.semilinearEquivOfRingEquiv, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe, EquivLike.coe_coe, Equiv.invFun_as_coe,
-      LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk]
-    rw [Algebra.smul_def, ← IsFractionRing.ringEquivOfRingEquiv_algebraMap f (K := FractionRing R) (L := FractionRing S) r,
-      ← map_mul, ← Algebra.smul_def, ← hr', IsFractionRing.ringEquivOfRingEquiv_algebraMap]
-  map_one' := by
-    simp only [RingEquiv.toRingHom_eq_coe, val_eq_coe, coe_one]
-    rw [Subtype.ext_iff]
-    --have := Submodule.map_one (IsFractionRing.algEquivOfAlgEquiv (f.toRingHom.toAlgebra.algHom R R S) (K := FractionRing R) (L := FractionRing S)).toAlgHom
-    sorry
-  map_mul' := by sorry
-  map_zero' := by
-    simp only [RingEquiv.toRingHom_eq_coe, val_eq_coe, coe_zero, Submodule.map_bot]
-    exact coeToSubmodule_eq_bot.mp rfl
-  map_add' := sorry
-
-def FractionalIdeal.ringEquiv_of_ringEquiv {R S : Type*} [CommRing R] [IsDomain R] [CommRing S]
-    [IsDomain S] (f : R ≃+* S) :
-    FractionalIdeal (nonZeroDivisors R) (FractionRing R) ≃+*
-      FractionalIdeal (nonZeroDivisors S) (FractionRing S) :=
-  { FractionalIdeal.ringHom_of_ringEquiv f with
-    invFun := FractionalIdeal.ringHom_of_ringEquiv f.symm
-    left_inv := sorry
-    right_inv := sorry }
-
-lemma FractionalIdeal.ringEquiv_of_ringEquiv_spanSingleton {R S : Type*} [CommRing R] [IsDomain R] [CommRing S]
-    [IsDomain S] (f : R ≃+* S) (x : FractionRing R) :
-    FractionalIdeal.ringEquiv_of_ringEquiv f (spanSingleton (nonZeroDivisors R) x) =
-      spanSingleton (nonZeroDivisors S) (IsFractionRing.ringEquivOfRingEquiv f x) := by
-  simp only [ringEquiv_of_ringEquiv, ringHom_of_ringEquiv, RingEquiv.toRingHom_eq_coe, val_eq_coe,
-    RingHom.toMonoidHom_eq_coe, RingHom.coe_monoidHom_mk, OneHom.toFun_eq_coe, OneHom.coe_mk,
-    RingEquiv.symm_symm, RingHom.coe_mk, MonoidHom.coe_mk, RingEquiv.coe_mk, Equiv.coe_fn_mk,
-    coe_spanSingleton]
-  rw [Subtype.ext_iff]
-  simp only [val_eq_coe, coe_spanSingleton]
-  ext I
-  simp only [Submodule.mem_map_equiv]
-  simp only [Submodule.mem_span_singleton]
-  refine ⟨fun ⟨r, hr⟩ ↦ ?_, fun ⟨s, hs⟩ ↦ ?_⟩
-  · use f r
-    sorry
-  · use f.symm s
-    simp only [Algebra.smul_def, ← hs]
-    rw [IsFractionRing.semilinearEquivOfRingEquiv_symm_apply]
-    simp only [ map_mul, RingEquiv.symm_apply_apply]
-    simp only [IsFractionRing.ringEquivOfRingEquiv_symm, IsFractionRing.ringEquivOfRingEquiv_algebraMap]
-
-lemma FractionalIdeal.ringEquiv_of_ringEquiv_spanSingleton' {R S : Type*} [CommRing R] [IsDomain R] [CommRing S]
-    [IsDomain S] (f : R ≃+* S) (x : FractionRing R) :
-    FractionalIdeal.ringEquiv_of_ringEquiv f (spanSingleton (nonZeroDivisors R) x) =
-      spanSingleton (nonZeroDivisors S) (IsFractionRing.ringEquivOfRingEquiv f x) := by
-  ext I
-  simp only [mem_spanSingleton]
-  simp only [ringEquiv_of_ringEquiv, ringHom_of_ringEquiv, RingEquiv.toRingHom_eq_coe, val_eq_coe,
-    RingHom.toMonoidHom_eq_coe, RingHom.coe_monoidHom_mk, OneHom.toFun_eq_coe, OneHom.coe_mk,
-    RingEquiv.symm_symm, RingHom.coe_mk, MonoidHom.coe_mk, RingEquiv.coe_mk, Equiv.coe_fn_mk]
-  simp_rw [coe_spanSingleton]
-  sorry
-
-def RingEquiv.classGroupEquiv  {P P' : Type*} [CommRing P] [IsDomain P] [CommRing P'] [IsDomain P']
-    (g : P ≃+* P') : ClassGroup P ≃* ClassGroup P' := by
-  let f := ClassGroup.equiv (R := P) (FractionRing P)
-  let f' := ClassGroup.equiv (R := P') (FractionRing P')
-  --have := (IsFractionRing.isFractionRing_iff_of_base_ringEquiv (FractionRing P') g.symm).mp (by infer_instance)
-  --let f' := @ClassGroup.equiv (R := P) (FractionRing P') _ _ (((algebraMap P' _).comp g.toRingHom).toAlgebra) this _
-  apply MulEquiv.trans f
-
-  apply MulEquiv.trans ?_ f'.symm
-  refine
-    QuotientGroup.congr (toPrincipalIdeal P (FractionRing P)).range
-      (toPrincipalIdeal P' (FractionRing P')).range ?_ ?_
-  · exact Units.mapEquiv (FractionalIdeal.ringEquiv_of_ringEquiv g)
-  · ext I
-    simp only [Subgroup.mem_map, MonoidHom.mem_range, toPrincipalIdeal_eq_iff, MonoidHom.coe_coe]
-    refine ⟨fun ⟨u, ⟨v, huv⟩, hu⟩ ↦ ?_, fun ⟨u, hu⟩ ↦ ?_⟩
-    · use Units.map (IsFractionRing.ringEquivOfRingEquiv g (K := FractionRing P) (L := FractionRing P')).toRingHom v
-      rw [← hu]
-      simp only [toRingHom_eq_coe, Units.coe_map, MonoidHom.coe_coe, RingHom.coe_coe,
-        Units.coe_mapEquiv, ← huv, coe_toMulEquiv]
-      rw [FractionalIdeal.ringEquiv_of_ringEquiv_spanSingleton]
-    · use Units.mapEquiv (FractionalIdeal.ringEquiv_of_ringEquiv g).symm.toMulEquiv I
-      refine ⟨?_, ?_⟩
-      · use Units.map (IsFractionRing.ringEquivOfRingEquiv g (K := FractionRing P) (L := FractionRing P')).symm.toRingHom u
-        sorry
-
-      · sorry
-
 include Fq in
 lemma finite_classGroup [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
@@ -725,8 +563,7 @@ theorem IsCoeffRing.classNumber_ne_zero [IsRankOneDiscrete v] (A : Type u) [Comm
     [IsDomain A] [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
     IsCoeffRing.classNumber Fq v A ≠ 0 := by
   unfold classNumber
-  refine Nat.card_ne_zero.mpr ?_
-  refine ⟨instNonemptyOfInhabited, finite_classGroup Fq v A⟩
+  exact Nat.card_ne_zero.mpr ⟨instNonemptyOfInhabited, finite_classGroup Fq v A⟩
 
 end ClassGroup
 
@@ -802,71 +639,54 @@ instance :  Module.IsTorsionFree (↥(R_aux Fq v)) F :=
 instance : Module.IsTorsionFree ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) :=
   Subalgebra.instIsTorsionFree (integralClosure (↥(R_aux Fq v)) F)
 
--- TODO: Fix this proof - Because we are using `subalgebra`, the instances are taking forever.
-set_option maxHeartbeats 0 in
-open Polynomial in
-instance : Nontrivial (HeightOneSpectrum (coeffRing Fq v)) := by
-  let x : HeightOneSpectrum (R_aux Fq v) := {
-    asIdeal := Ideal.span {(⟨pole Fq v,
-      Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩ : R_aux Fq v)}
-    isPrime := by
-      letI := (Ideal.span_singleton_prime (X_ne_zero)).mpr (prime_X (R := Fq))
-      have := Ideal.map_isPrime_of_equiv (I := (Ideal.span {(X : Polynomial Fq)}))
-        (Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v))
-      simpa [Ideal.map_span] using this
-    ne_bot := by
-      rw [ne_eq, Ideal.span_singleton_eq_bot, Subtype.ext_iff]
-      simpa using coeffRing.pole_ne_zero Fq v
-  }
-  let x1 : HeightOneSpectrum (R_aux Fq v) := {
-    asIdeal := Ideal.span {(⟨pole Fq v + 1, by
-      have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X + 1) (pole Fq v)
-      simpa using this⟩ : R_aux Fq v)}
-    isPrime := by
-      letI : (Ideal.span {(X : Polynomial Fq) + 1 }).IsPrime := (Ideal.span_singleton_prime (Polynomial.X_add_C_ne_zero 1)).mpr
-        (Monic.prime_of_degree_eq_one (degree_X_add_C 1) (Monic.add_of_left (monic_X) (by simp)))
-      have := Ideal.map_isPrime_of_equiv (I := (Ideal.span {(X + 1 : Polynomial Fq)}))
-        (Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v))
-      simpa [Ideal.map_span] using this
-    ne_bot := by
-      rw [ne_eq, Ideal.span_singleton_eq_bot, Subtype.ext_iff]
-      simp only [ZeroMemClass.coe_zero]
-      simpa using coeffRing.pole_add_algebraMap_ne_zero v (1 : Fq)
-  }
-  have : x ≠ x1 := by
-    intro h
-    apply Ideal.IsPrime.one_notMem x.isPrime
-    let p : R_aux Fq v := ⟨pole Fq v, Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩
-    let p1 : R_aux Fq v := ⟨pole Fq v + 1, by
-      have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X + 1) (pole Fq v)
-      simpa using this⟩
-    have hsub : p1 - p = 1 := by simp [Subtype.ext_iff, p, p1]
-    have := Ideal.sub_mem x.asIdeal
-      (by rw [h]; exact Ideal.mem_span_singleton_self p1 : p1 ∈ x.asIdeal)
-      (Ideal.mem_span_singleton_self p : p ∈ x.asIdeal)
-    simpa [hsub] using this
-  have h_max : x.asIdeal.IsMaximal := x.isMaximal
-  have h1_max : x1.asIdeal.IsMaximal := x1.isMaximal
-  have ⟨Q, hQ⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral x.asIdeal
-    (S := (integralClosure (R_aux Fq v) F))
-  have ⟨Q1, hQ1⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral x1.asIdeal
-    (S := (integralClosure (R_aux Fq v) F))
-  have : Q ≠ Q1 := by
-    intro h_eq
-    simp_all only [ne_eq, HeightOneSpectrum.mk.injEq, Ideal.liesOver_iff, true_and,
-      not_true_eq_false, x, x1]
-  have hQb : Q ≠ ⊥ := by
-    intro h
-    sorry --simp_all only [ne_eq, Ideal.liesOver_iff, Ideal.under_bot, x.ne_bot, and_false]
-  have hQ1b : Q1 ≠ ⊥ := by
-    intro h
-    sorry --simp_all only [ne_eq, Ideal.liesOver_iff, Ideal.under_bot, x1.ne_bot, and_false]
-  rw [coeffRing_eq_integralClosure]
-  use ⟨Q, hQ.1.isPrime, hQb⟩, ⟨Q1, hQ1.1.isPrime, hQ1b⟩
-  simp_all
+open coeffRing Polynomial
 
-theorem IsCoeffRing.HeightOneSpectrum.Nontrivial (A : Type u) [CommRing A] [Algebra A F]
-    [FaithfulSMul A F] [IsCoeffRing Fq v A] : Nontrivial (HeightOneSpectrum A) :=
-  (isCoeffRingEquivCoeffRing Fq v A).nontrivial
+-- TODO: reorganize variables
+omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+  [Algebra.IsSeparable (↥(K_aux Fq v)) F] in
+lemma prime_pole : Prime (⟨coeffRing.pole Fq v,
+    Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩ : R_aux Fq v) := by
+  let x := Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v)
+    Polynomial.X
+  have hx : Prime x := (MulEquiv.prime_iff (Transcendental.equivPolynomialAdjoin (pole Fq v)
+    (transcendental_pole Fq v))).mpr prime_X
+  convert hx
+  rw [Transcendental.equivPolynomialAdjoin_apply_X (pole Fq v) (transcendental_pole Fq v)]
+
+omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+  [Algebra.IsSeparable (↥(K_aux Fq v)) F] in
+lemma prime_pole_sub_C (c : Fq) : Prime (⟨coeffRing.pole Fq v - (algebraMap Fq _ c), by
+    have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X - (algebraMap Fq _ c)) (pole Fq v)
+    simpa using this⟩ : R_aux Fq v) := by
+  let x := Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v)
+    (Polynomial.X - (C c))
+  have hx : Prime x := (MulEquiv.prime_iff (Transcendental.equivPolynomialAdjoin (pole Fq v)
+    (transcendental_pole Fq v))).mpr (prime_X_sub_C c)
+  convert hx
+  simp
+
+instance : Nontrivial (HeightOneSpectrum (R_aux Fq v)) where
+  exists_pair_ne := by
+    let P := HeightOneSpectrum.ofPrime (Ideal.prime_span_singleton_iff.mpr (prime_pole Fq v))
+    use P, (HeightOneSpectrum.ofPrime
+      (Ideal.prime_span_singleton_iff.mpr (prime_pole_sub_C Fq v 1)))
+    simp only [HeightOneSpectrum.ofPrime, map_one, ne_eq, HeightOneSpectrum.mk.injEq, P]
+    intro h
+    apply Ideal.IsPrime.one_notMem P.isPrime
+    let p : R_aux Fq v := ⟨pole Fq v, Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩
+    let p1 : R_aux Fq v := ⟨pole Fq v - 1, by
+      have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X - 1) (pole Fq v)
+      simpa using this⟩
+    have hsub : p - p1 = 1 := by simp [Subtype.ext_iff, p, p1]
+    simp only [← hsub, HeightOneSpectrum.ofPrime_asIdeal, P]
+    exact Ideal.sub_mem _ (Ideal.mem_span_singleton_self p) (h ▸ Ideal.mem_span_singleton_self p1)
+
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+  [Algebra.IsSeparable (K_aux Fq v) F]
+
+instance : Nontrivial (HeightOneSpectrum (coeffRing Fq v)) :=
+  Algebra.IsIntegral.nontrivial_heightOneSpectrum (R_aux Fq v) (coeffRing Fq v)
 
 end HeightOneSpectrum
+
+--#lint

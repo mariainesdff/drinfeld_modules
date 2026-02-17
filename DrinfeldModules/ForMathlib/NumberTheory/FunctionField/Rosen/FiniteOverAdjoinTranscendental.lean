@@ -139,6 +139,11 @@ theorem Transcendental.equivPolynomialAdjoin_def (x : A) (hx : Transcendental R 
 theorem Transcendental.equivPolynomialAdjoin_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
     equivPolynomialAdjoin x hx p = (⟨aeval (R := R) x p, by simp⟩ : Algebra.adjoin R {x}) := rfl
 
+@[simp]
+theorem Transcendental.equivPolynomialAdjoin_apply_X (x : A) (hx : Transcendental R x) :
+    equivPolynomialAdjoin x hx X = x := by
+  simp
+
 abbrev Bivariate.equivAdjoinOfTranscendental (x : A) (hx : Transcendental R x) :
     R[X][Y] ≃ₐ[R] (Algebra.adjoin R {x})[X] :=
   mapAlgEquiv (Transcendental.equivPolynomialAdjoin x hx)
