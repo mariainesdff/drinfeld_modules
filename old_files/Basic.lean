@@ -4,8 +4,6 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.RingTheory.Valuation.Extension
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 universe u
 
 noncomputable section

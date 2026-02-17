@@ -8,9 +8,6 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 import Mathlib.Algebra.Group.Nat.Hom
 import Mathlib.Algebra.GroupWithZero.Associated
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
-
 /-!
 # Evaluating a polynomial
 

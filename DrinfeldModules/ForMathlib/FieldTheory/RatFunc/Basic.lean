@@ -1,7 +1,5 @@
 import Mathlib.FieldTheory.RatFunc.Basic
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 namespace RatFunc
 
 variable {K : Type*} [Field K] {x y : RatFunc K}

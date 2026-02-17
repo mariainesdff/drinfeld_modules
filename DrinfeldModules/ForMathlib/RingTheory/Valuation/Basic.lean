@@ -4,8 +4,6 @@ import Mathlib.Algebra.GroupWithZero.Range
 
 -- TODO : PR to `Mathlib.RingTheory.Valuation.Basic` (See #33049)
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 namespace Valuation
 section Integers

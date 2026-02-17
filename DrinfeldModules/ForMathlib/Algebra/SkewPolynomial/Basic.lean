@@ -54,8 +54,6 @@ this can be the $q$-th Frobenius endomorphism - so $\varphi(a) = a^q$.
 The definition is inspired of [Add Papikian ref in `docs/references.bib`].
 -/
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 noncomputable section
 
 /- WIP:

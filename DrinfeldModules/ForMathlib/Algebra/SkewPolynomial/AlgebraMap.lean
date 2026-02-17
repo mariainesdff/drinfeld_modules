@@ -37,8 +37,6 @@ coefficients of a polynomial in `SkewPolynomial S`.
 
 -/
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 --assert_not_exists Ideal
 
 noncomputable section

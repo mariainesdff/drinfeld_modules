@@ -1,7 +1,5 @@
 import Mathlib.RingTheory.ClassGroup
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 instance RingHomInvPair.ofRingEquiv {R S : Type*} [CommSemiring R] [CommSemiring S] (f : R ≃+* S) :
     RingHomInvPair f.toRingHom f.symm.toRingHom where
   comp_eq := by simp

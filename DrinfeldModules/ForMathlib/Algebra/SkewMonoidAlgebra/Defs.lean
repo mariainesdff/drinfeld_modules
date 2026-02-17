@@ -1,9 +1,5 @@
 import Mathlib.Algebra.SkewMonoidAlgebra.Basic
 
---TODO: set up as project option
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
-
 -- TODO: we need better coercion from SkewMonoidAlgebra to Finsupp
 
 namespace SkewMonoidAlgebra

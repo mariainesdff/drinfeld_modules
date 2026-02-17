@@ -60,8 +60,6 @@ Adapt the following proof for `RatFunc Fq` by adapting the following missing ins
 
 noncomputable section
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 open Polynomial nonZeroDivisors
 
 variable {Fq : Type*} [Field Fq]

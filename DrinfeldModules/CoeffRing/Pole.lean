@@ -1,8 +1,6 @@
 import DrinfeldModules.CoeffRing.Defs
 import Mathlib.NumberTheory.FunctionField
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 section Polynomial
 
 variable {k Γ : Type*} [Field k] [DecidableEq (RatFunc k)]

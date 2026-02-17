@@ -1,7 +1,5 @@
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
-
-set_option autoImplicit false
 section Valuation.map
 
 variable {R Γ₀ Γ'₀ : Type*} [Ring R] [LinearOrderedCommMonoidWithZero Γ₀]

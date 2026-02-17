@@ -1,7 +1,5 @@
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 universe u
 
 /-  This file recovers the polynomial ring `R[X]` as a special case of `SkewPolynomial R`, where

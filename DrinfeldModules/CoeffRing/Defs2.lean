@@ -1,8 +1,6 @@
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 universe u
 
 open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero

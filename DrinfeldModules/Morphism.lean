@@ -1,7 +1,5 @@
 import DrinfeldModules.Rank
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 noncomputable section
 
 universe u

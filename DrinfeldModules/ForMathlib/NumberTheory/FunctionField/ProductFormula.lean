@@ -26,8 +26,6 @@ corresponding maximal ideal of the valuation subring of `v` raised to the power 
 function field, places, product formula
 -/
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 noncomputable section
 
 open MonoidWithZeroHom NNReal Valuation

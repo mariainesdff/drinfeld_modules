@@ -1,7 +1,5 @@
 import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 open IsDedekindDomain
 
 universe u

@@ -10,8 +10,6 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 universe u
 
 section Polynomial
@@ -686,6 +684,10 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
 
 instance : Nontrivial (HeightOneSpectrum (coeffRing Fq v)) :=
   Algebra.IsIntegral.nontrivial_heightOneSpectrum (R_aux Fq v) (coeffRing Fq v)
+
+theorem IsCoeffRing.nontrivial_heightOneSpectrum (A : Type u) [CommRing A] [Algebra A F]
+    [FaithfulSMul A F] [IsCoeffRing Fq v A] : Nontrivial (HeightOneSpectrum A) :=
+  (isCoeffRingEquivCoeffRing Fq v A).nontrivial
 
 end HeightOneSpectrum
 

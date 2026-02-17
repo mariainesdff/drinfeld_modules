@@ -11,8 +11,6 @@ TODO:
   - Where should `RingFrobData` go?
 -/
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 universe u
 
 noncomputable section

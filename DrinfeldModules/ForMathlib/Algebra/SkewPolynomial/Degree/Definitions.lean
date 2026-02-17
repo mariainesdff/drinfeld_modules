@@ -4,8 +4,6 @@ import Mathlib.Algebra.Order.Ring.WithTop
 import Mathlib.Data.Nat.Cast.WithTop
 import Mathlib.Data.Nat.SuccPred
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 /-
 TODO : Organise sections.
 TODO : Fix outdated lemmas
