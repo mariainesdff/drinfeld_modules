@@ -299,7 +299,8 @@ def 𝔭 : IsDedekindDomain.HeightOneSpectrum (R Fq v) where
     Ideal.comap_isPrime (g Fq v w hw) (RingHom.ker (IsLocalRing.residue w.valuationSubring))
   ne_bot := 𝔭_ne_bot _ _ _ _
 
-instance : IsDedekindDomain (R_aux Fq v) := (Polynomial.algEquiv_R_aux Fq v).symm.isDedekindDomain
+instance : IsDedekindDomain (R_aux Fq v) :=
+  IsDedekindDomain.of_ringEquiv (Polynomial.algEquiv_R_aux Fq v).symm.toRingEquiv
 
 instance [Algebra.IsSeparable (K_aux Fq v) F] : IsDedekindDomain (R Fq v) :=
   integralClosure.isDedekindDomain (R_aux Fq v) (K_aux Fq v) F
@@ -465,7 +466,7 @@ instance coeffRing_isDedekindDomain : IsDedekindDomain (coeffRing Fq v) :=
 
 lemma IsCoeffRing.isDedekindDomain (A : Type u) [CommRing A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDedekindDomain A :=
-  (isCoeffRingEquivCoeffRing Fq v A).isDedekindDomain
+  IsDedekindDomain.of_ringEquiv (isCoeffRingEquivCoeffRing Fq v A)
 
 theorem IsCoeffRing.isDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Algebra A F]
     [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDomain A :=
@@ -482,7 +483,7 @@ instance inst_isAlgebraic :
 open Polynomial
 
 instance : EuclideanDomain ↥(R_aux Fq v) :=
-  Equiv.EuclideanDomain (S := Fq[X]) (Polynomial.algEquiv_R_aux Fq v).symm
+  EuclideanDomain.of_ringEquiv (S := Fq[X]) (Polynomial.algEquiv_R_aux Fq v).symm
 
 -- I don't know this comment refers to which theorem anymore - sorry.
 -- TODO: generalize to R ≃+* S
@@ -688,7 +689,7 @@ instance : Nontrivial (HeightOneSpectrum (coeffRing Fq v)) :=
 
 theorem IsCoeffRing.nontrivial_heightOneSpectrum (A : Type u) [CommRing A] [Algebra A F]
     [FaithfulSMul A F] [IsCoeffRing Fq v A] : Nontrivial (HeightOneSpectrum A) :=
-  (isCoeffRingEquivCoeffRing Fq v A).nontrivial
+  (isCoeffRingEquivCoeffRing Fq v A).nontrivial_heightOneSpectrum
 
 end HeightOneSpectrum
 
