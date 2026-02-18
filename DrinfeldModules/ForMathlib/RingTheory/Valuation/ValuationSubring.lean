@@ -5,7 +5,6 @@ import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 import Mathlib.RingTheory.DedekindDomain.AdicValuation
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ValuationSubring
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation
 
 section ValuationSubring
 
@@ -13,7 +12,7 @@ variable {K : Type*} [Field K] (R : Subring K)
 
 -- TODO : PR
 @[simp]
-theorem ValuationSubring.ofSubring_toSubring  (hR : ∀ (x : K), x ∈ R ∨ x⁻¹ ∈ R) :
+theorem ValuationSubring.ofSubring_toSubring (hR : ∀ (x : K), x ∈ R ∨ x⁻¹ ∈ R) :
   (ValuationSubring.ofSubring R hR).toSubring = R := rfl
 
 end ValuationSubring
