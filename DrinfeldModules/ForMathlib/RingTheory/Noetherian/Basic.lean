@@ -25,6 +25,4 @@ theorem LinearEquiv.isNoetherian_iff' {R S M P : Type*} [Semiring R] [Semiring S
      IsNoetherian R M ↔ IsNoetherian S P :=
   ⟨fun _ ↦ isNoetherian_of_linearEquiv' σ f, fun _ ↦ isNoetherian_of_linearEquiv' σ' f.symm⟩
 
-#check LinearEquiv.isNoetherian_iff'
-
 end IsNoetherian
