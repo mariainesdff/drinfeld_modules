@@ -47,6 +47,8 @@ instance : IsDedekindDomain (ofPrimeOfIsDedekindDomain K v) :=
   IsLocalization.AtPrime.isDedekindDomain R v.asIdeal
   (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors)
 
-theorem ofPrimeOfIsDedekindDomain_eq_valuationSubring : ofPrimeOfIsDedekindDomain K v = (valuation K v).valuationSubring := by
-  apply ValuationSubring.eq_of_le_of_ne_top (ofPrimeOfIsDedekindDomain_le_valuationValuationSubring ..)
+theorem ofPrimeOfIsDedekindDomain_eq_valuationSubring :
+    ofPrimeOfIsDedekindDomain K v = (valuation K v).valuationSubring := by
+  apply ValuationSubring.eq_of_le_of_ne_top
+    (ofPrimeOfIsDedekindDomain_le_valuationValuationSubring ..)
   simp [Valuation.IsRankOneDiscrete.instIsNontrivial (HeightOneSpectrum.valuation K v)]

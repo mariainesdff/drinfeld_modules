@@ -30,6 +30,9 @@ def ValuationSubring.ofPrimeOfIsDedekindDomain : ValuationSubring K := Valuation
       by simpa [IsLocalization.IsInteger] using ValuationRing.isInteger_or_isInteger
           (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) x)
 
+-- Mathlib.RingTheory.DedekindDomain.AdicValuation
+--#find_home! ValuationSubring.ofPrimeOfIsDedekindDomain
+
 end ofPrimeOfIsDedekindDomain
 
 /-
