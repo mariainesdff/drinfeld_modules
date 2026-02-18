@@ -1,8 +1,6 @@
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.ToLinear
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 universe u
 
 noncomputable section
@@ -48,9 +46,6 @@ variable (A R : Type u) (p k : ℕ) [CommRing A] [CommRing R] [Algebra A R] [Rin
   (Fq : Type u) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰) [Algebra Fq A] [Algebra A F]
   [FaithfulSMul A F]
-  --[IsScalarTower Fq A F]
-
--- TODO: maybe `IsCoeffRing` should extend `FaithfulSMul`.
 
 /-- Let `R` be a commutative ring of characteristic `p`, and let `A` be a coefficient ring for
   a valuation `v` on an `Fq`-algebra `F`, and let `γ : A →+* R` be a ring homomorphism.
@@ -122,7 +117,7 @@ lemma injective [v.ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
     refine ⟨b, left, by rwa [h.mul_comm] at left⟩
   replace h (a : A) (h0 : ϕ a ≠ 0) : IsUnit (ϕ a) :=
     IsUnit.of_submonoid _ _ (h a (by simp [h0, Subtype.ext_iff]))
-  simp [SkewPolynomial.isUnit_iff] at h
+  simp only [ne_eq, SkewPolynomial.isUnit_iff] at h
   obtain ⟨x, hx⟩ := by simpa [funext_iff] using DrinfeldModule.nontrivial ϕ
   by_cases h0 : ϕ x = 0
   · simp [toAlgHom_apply, h0, ← ϕ.coeff_zero] at hx
@@ -208,7 +203,7 @@ lemma nonZeroDivisors_le_supp_primeCompl :
   exact Injective.ne (DrinfeldModule.injective ..) (nonZeroDivisors.ne_zero hx)
 
 /-- The `deg_tau_valuation` of `x = r/s ∈ K` is the `deg_tau_valuation'` of r divided by the
-  `deg_tau_valuation'` of `s`.-/
+  `deg_tau_valuation'` of `s`. -/
 def deg_tau_valuation : Valuation F ℤᵐ⁰ :=
   have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v
   (deg_tau_valuation' ϕ).extendToLocalization (nonZeroDivisors_le_supp_primeCompl ϕ) F
@@ -372,24 +367,23 @@ theorem Ideal.span_eval_set_eq (a : A) [Nontrivial R] [IsReduced R] [IsLeftCance
   simpa using Ideal.span_smul_eq ϕ a x
 
 theorem torsion_le_torsion_principal [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
-    [FaithfulSMul R S] (P : Ideal A) (b : A) (hmem: b ∈ P) :
+    [FaithfulSMul R S] (P : Ideal A) (b : A) (hmem : b ∈ P) :
     ϕ.torsion S P ≤ ϕ.torsion S (Ideal.span {b}) := by
-  simp [torsion, Ideal.span_eval₂_eq]
-  intro x hx
-  exact hx b hmem
+  simp only [torsion, Subtype.forall, Ideal.span_eval₂_eq, AddSubgroup.mk_le_mk,
+    AddSubmonoid.mk_le_mk, AddSubsemigroup.mk_le_mk, setOf_subset_setOf]
+  exact fun _ hx ↦ hx b hmem
 
 end Torsion
 
 section Roots
 
-variable {M : Type*} [Field M]  [Algebra R M] [FaithfulSMul R M]
-variable [CharP M p] [RingFrobData M p k] --Is this redundant?
+variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p k]
 
 variable [IsDomain R] [v.ExistsPole ↥(coeffRing Fq v)]
   [Algebra.IsSeparable (↥(K_aux Fq v)) F] [Algebra (RatFunc Fq) F]
   [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
-theorem torsion_principal_eq_rootSet_toPolynomialOfFrob [NeZero k] (b : A) (h0 : b ≠ 0)  :
+theorem torsion_principal_eq_rootSet_toPolynomialOfFrob [NeZero k] (b : A) (h0 : b ≠ 0) :
     (torsion ϕ M (Ideal.span {b})) = (SkewPolynomial.toPolynomialOfFrob (ϕ b)).rootSet M := by
   unfold torsion
   have : ϕ b ≠ 0 := by
@@ -417,8 +411,8 @@ theorem k_neZero [h_card : Fact (Fintype.card Fq = p ^ k)] : NeZero k := by
 
 -- TODO move
 theorem _root_.Polynomial.rootSet_algebraMap {R S : Type*} (R' : Type*) [CommRing R] [CommRing R']
-    [CommRing S] [IsDomain R] [IsDomain R'] [IsDomain S] [Algebra R S] [FaithfulSMul R S] [Algebra R' S]
-    [FaithfulSMul R' S] [Algebra R R'] [FaithfulSMul R R'] [IsScalarTower R R' S]
+    [CommRing S] [IsDomain R] [IsDomain R'] [IsDomain S] [Algebra R S] [FaithfulSMul R S]
+    [Algebra R' S] [FaithfulSMul R' S] [Algebra R R'] [FaithfulSMul R R'] [IsScalarTower R R' S]
     {p : Polynomial R} : p.rootSet S = (p.map (algebraMap R R')).rootSet S := by
   by_cases hp : p = 0
   · aesop
@@ -456,7 +450,7 @@ theorem torsion_principal_finite (b : A) (hb : b ∉ RingHom.ker (algebraMap A R
     Finite (torsion ϕ M (Ideal.span {b})) := by
   apply Nat.finite_of_card_ne_zero
   rw [card_torsion_principal _ _ hb]
-  simp
+  simp only [ne_eq, Nat.pow_eq_zero, not_and, Decidable.not_not, and_imp]
   intro h
   exfalso
   apply Nat.Prime.ne_zero (n := p) (Fact.out) h

@@ -13,7 +13,7 @@ section Morphism
 variable {R : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   {Fq : Type u} [Field Fq] [Fintype Fq] [Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} {A : Type u} [CommRing A]
-  [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] [Algebra Fq A] --[IsScalarTower Fq A F]
+  [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] [Algebra Fq A]
   [Algebra A R] (ϕ₁ ϕ₂ : DrinfeldModule A R p k Fq v)
 
 /-- A morphism between two Drinfeld modules `ϕ₁` and `ϕ₂` is a skew polynomial `P` such that
@@ -41,7 +41,6 @@ lemma eq_zero_iff {P : Morphism ϕ₁ ϕ₂} : P = 0 ↔ P.poly = 0 := by
 
 lemma ne_zero_iff {P : Morphism ϕ₁ ϕ₂} : P ≠ 0 ↔ P.poly ≠ 0 := by
   rw [ne_eq, Morphism.ext_iff, poly_zero]
-
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [DecidableEq (SkewPolynomial R)] [Nontrivial R] [v.IsRankOneDiscrete]
