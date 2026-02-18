@@ -69,6 +69,7 @@ variable [AddCommMonoid M] [AddCommMonoid M₁] [AddCommMonoid M₂] [Module A M
 
 open Set Function Submodule Module
 
+-- TODO: add this to Module.Torsion.Basic and the next 2 as well
 theorem IsTorsion.torsionBySet [IsDomain A] (I : Ideal A) (hbot : I ≠ ⊥) :
     IsTorsion A (torsionBySet A M I) := by
   classical
@@ -120,6 +121,8 @@ theorem torsionBySet_le_torsionBySet_pow (i j : ℕ) (h : i ≤ j) (I : Ideal A)
     torsionBySet A M ↑(I ^ i) ≤ torsionBySet A M ↑(I ^ j) :=
   torsionBySet_le_torsionBySet_of_subset (Ideal.pow_le_pow_right h)
 
+-- X: Should we rename this to `Module.primaryComponent` to match
+-- `AddCommMonoid.primaryComponent`?
 variable (M)
 /--
 The `P`-primary component of a module `M`. -/
@@ -189,6 +192,7 @@ section AddCommGroup
 
 variable [AddCommGroup M] [Module A M]
 
+-- See PR:35487
 /-- Version of `AddSubgroup.disjoint_iff_add_eq_zero` for submodules. -/
 theorem Submodule.disjoint_iff_add_eq_zero {N₁ N₂ : Submodule A M} :
     Disjoint N₁ N₂ ↔ ∀ {x y : M}, x ∈ N₁ → y ∈ N₂ → x + y = 0 → x = 0 ∧ y = 0 := by
@@ -245,8 +249,7 @@ variable [AddCommGroup M] [Module A M] [IsDedekindDomain A]
 
 open Function Submodule Module IsDedekindDomain
 
--- This is needed for `IsRankOneDiscrete`
--- TODO : PR
+-- See PR:#35488
 instance {R : Type*} [CommRing R] [IsDedekindDomain R] (v : HeightOneSpectrum R) :
     (v.intValuation).IsNontrivial :=
   have ⟨π, hπ⟩ := v.intValuation_exists_uniformizer
@@ -309,10 +312,9 @@ noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
     simp [Valuation.IsUniformizer.iff, this.choose_spec,
     Valuation.IsRankOneDiscrete.generator_Zm0 _ this]⟩
 
-@[simp]
 theorem IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top (P Q : HeightOneSpectrum A)
     (hPQ : P ≠ Q) (n m : ℕ) : P.asIdeal ^ n ⊔ Q.asIdeal ^ m = ⊤ := by
-  apply Ideal.pow_sup_pow_eq_top'
+  apply Ideal.pow_sup_pow_eq_top
   refine Ideal.IsMaximal.coprime_of_ne P.isMaximal Q.isMaximal
     (by simpa [HeightOneSpectrum.ext_iff] using hPQ)
 
@@ -387,7 +389,7 @@ theorem primary_isInternal (h : IsTorsion A M) :
   rw [isInternal_submodule_iff_iSupIndep_and_iSup_eq_top fun P => primary M P]
   exact ⟨primary_iSupIndep A M, iSup_primary_eq_top h⟩
 
--- TODO : PR this
+-- See PR:35482
 -- A version of `prod_eq_mul_prod_diff_singleton'` like
 -- `prod_eq_single` is to `prod_eq_single_of_mem`.
 @[to_additive]
@@ -457,7 +459,6 @@ theorem IsDedekindDomain.HeightOneSpectrum.primary.map_surjective (M₂ M₃ : T
 variable (π : P.intValuation.Uniformizer)
 
 open Classical in
--- TODO : add `Ideal.span_singleton_le_iff_mem` to simp set.
 @[simp]
 theorem uniformizer_count : Multiset.count P.asIdeal (UniqueFactorizationMonoid.normalizedFactors
       (Ideal.span {(π.val : A)})) = 1 := by
