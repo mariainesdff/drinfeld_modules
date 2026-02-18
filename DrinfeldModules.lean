@@ -51,6 +51,7 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Us
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.Morphism
 import DrinfeldModules.Rank -- Uses sorry
+import DrinfeldModules.Torsion
 
 set_option linter.style.longLine false
 set_option linter.style.whitespace false

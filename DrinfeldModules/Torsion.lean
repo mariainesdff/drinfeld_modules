@@ -5,8 +5,6 @@ import Mathlib.Algebra.Module.LocalizedModule.AtPrime
 import Mathlib.LinearAlgebra.Quotient.Defs
 import Mathlib.RingTheory.DedekindDomain.Factorization
 
-set_option autoImplicit false -- DO NOT DELETE BEFORE PRing
-
 /-
 TODO:
 - Figure out a better way to take the max `n` for `∀ x ∈ s, ∃ n, ...`.
@@ -135,7 +133,7 @@ theorem IsDedekindDomain.HeightOneSpectrum.primary_mem (x : M) :
   · intro a
     rw [Submodule.mem_iSup_of_directed] at a
     · simpa using a
-    · simp [Directed]
+    · simp only [Directed]
       intro x y
       use max x y
       aesop (add safe torsionBySet_le_torsionBySet_pow)
@@ -198,8 +196,8 @@ theorem Submodule.disjoint_iff_add_eq_zero {N₁ N₂ : Submodule A M} :
   aesop (add norm [disjoint_def', AddSubgroup.disjoint_def'])
 
 open Submodule in
-theorem IsDedekindDomain.HeightOneSpectrum.primary_sup (N₁ N₂ : Submodule A M) (hD : Disjoint N₁ N₂) :
-    (P.primary ↥(N₁ ⊔ N₂)).map (N₁ ⊔ N₂).subtype = ((P.primary N₁).map
+theorem IsDedekindDomain.HeightOneSpectrum.primary_sup (N₁ N₂ : Submodule A M)
+    (hD : Disjoint N₁ N₂) : (P.primary ↥(N₁ ⊔ N₂)).map (N₁ ⊔ N₂).subtype = ((P.primary N₁).map
       N₁.subtype) ⊔ (P.primary N₂).map N₂.subtype := by
   ext x
   simp_all only [mem_map, primary_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
@@ -258,7 +256,7 @@ theorem WithZero.exp_int (n : ℤ) : WithZero.exp (n : ℤ) = WithZero.exp (1 : 
   simp only [← exp_zsmul, Int.zsmul_eq_mul, mul_one]
 
 open WithZero MonoidWithZeroHom Subgroup Submonoid LinearOrderedCommGroup in
-theorem  Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
+theorem Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
     (v : Valuation A ℤᵐ⁰) (hπ : ∃ π, v π = WithZero.exp (-1)) :
     letI : v.IsNontrivial :=
       have ⟨π, hπ⟩ := hπ
@@ -305,7 +303,8 @@ theorem IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer_not_mem_squa
 noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
     P.intValuation.Uniformizer :=
   have := P.intValuation_exists_uniformizer
-  ⟨⟨this.choose, by simp [this.choose_spec, Valuation.mem_integer_iff]; decide⟩, by
+  ⟨⟨this.choose, by simp only [Int.reduceNeg, WithZero.exp_neg, Valuation.mem_integer_iff,
+      this.choose_spec]; decide⟩, by
     simp [Valuation.IsUniformizer.iff, this.choose_spec,
     Valuation.IsRankOneDiscrete.generator_Zm0 _ this]⟩
 
@@ -360,8 +359,6 @@ theorem iSup_primary_eq_top (h : IsTorsion A M) : ⨆ P : HeightOneSpectrum A, P
   · intro r hr s hs hrs
     apply IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top _ _ hrs
 
-open Classical
-
 variable (A M) in
 theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primary M P := by
   rw [iSupIndep_iff_finset_sum_eq_zero_imp_eq_zero]
@@ -383,12 +380,11 @@ theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primary M P
       rw [IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top P Q hPQ]
   · simp_all
 
+open Classical in
 theorem primary_isInternal (h : IsTorsion A M) :
     IsInternal (fun P : HeightOneSpectrum A ↦ P.primary M) := by
   rw [isInternal_submodule_iff_iSupIndep_and_iSup_eq_top fun P => primary M P]
   exact ⟨primary_iSupIndep A M, iSup_primary_eq_top h⟩
-
-open Classical
 
 -- TODO : PR this
 -- A version of `prod_eq_mul_prod_diff_singleton'` like
@@ -400,11 +396,11 @@ theorem Finset.prod_eq_mul_prod_diff_singleton' {ι M : Type*} [CommMonoid M] [D
   by_cases hs : i ∈ s
   · convert (s.prod_inter_mul_prod_diff {i} f).symm
     simp [hs]
-  · simp_all
+  · simp_all only [not_false_eq_true, forall_const, one_mul]
     apply Finset.prod_congr <;> aesop
 
-open Classical
 
+open Classical in
 theorem IsDedekindDomain.HeightOneSpectrum.primary.map_surjective (M₂ M₃ : Type*)
     [AddCommGroup M₂] [AddCommGroup M₃] [Module A M₂] [Module A M₃]
     (hM₂ : IsTorsion A M₂) (hM₃ : IsTorsion A M₃) (φ : M₂ →ₗ[A] M₃) (hf : Surjective φ) :
@@ -459,6 +455,7 @@ theorem IsDedekindDomain.HeightOneSpectrum.primary.map_surjective (M₂ M₃ : T
 
 variable (π : P.intValuation.Uniformizer)
 
+open Classical in
 -- TODO : add `Ideal.span_singleton_le_iff_mem` to simp set.
 @[simp]
 theorem uniformizer_count : Multiset.count P.asIdeal (UniqueFactorizationMonoid.normalizedFactors
@@ -467,6 +464,7 @@ theorem uniformizer_count : Multiset.count P.asIdeal (UniqueFactorizationMonoid.
 
 variable (e : ℕ)
 
+open Classical in
 /--
 Let `P` be a maximal ideal of `A` and `π ∈ P - P²`, a uniformizer of `P`, then
 `torsionBySet A M ↑(P ^ e) = P.primary (torsionBySet A M ↑(Ideal.span π ^ e))` -/
