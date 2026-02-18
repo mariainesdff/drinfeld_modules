@@ -25,7 +25,7 @@ Note :
 -- Note should be `Finset.supIndep`
 section Finset.SupIndep
 
--- TODO : PR
+-- See PR#35475
 -- The Mathlib version has the extra hypothesis `Set.InjOn f {i : ι | f i ≠ ⊥}` which is a bit
 -- inconvenient. It should be fixed by merging it with this one.
 theorem iSupIndep_iff_supIndep' {α ι : Type*} [CompleteLattice α] [IsCompactlyGenerated α]
