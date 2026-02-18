@@ -299,7 +299,9 @@ theorem IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer_not_mem_squa
   simp only [Int.reduceNeg, WithZero.exp_neg, Nat.cast_ofNat, not_le]
   exact compareOfLessAndEq_eq_lt.mp rfl
 
-/-- TODO: Add doc -/
+-- Note: Given an `IsRankOneDiscrete` valuation, should there not be a definition which is a choice
+-- of a uniformizer. (Like this def.)
+/-- A uniformizer for `P.intValuation`. -/
 noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
     P.intValuation.Uniformizer :=
   have := P.intValuation_exists_uniformizer
