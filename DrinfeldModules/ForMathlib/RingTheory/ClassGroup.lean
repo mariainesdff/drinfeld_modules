@@ -12,10 +12,12 @@ namespace IsFractionRing
 variable {A B : Type*} (K L : Type*) [CommRing A] [CommRing B] [CommRing K] [CommRing L]
     [Algebra A K] [IsFractionRing A K] [Algebra B L] [IsFractionRing B L] (f : A ≃+* B)
 
---@[simps] -- uses toFun
+/-- Given rings `A, B` and localization maps to their fraction rings
+`f : A →+* K, g : B →+* L`, an isomorphism `h : A ≃+* B` induces a semilinear equivalence
+fraction rings `K ≃ₛₗ[f.toRingHom] L`. -/
 noncomputable def semilinearEquivOfRingEquiv : K ≃ₛₗ[f.toRingHom] L :=
-  { ringEquivOfRingEquiv f with
-    map_smul' r x := by simp [Algebra.smul_def] }
+{ ringEquivOfRingEquiv f with
+  map_smul' r x := by simp [Algebra.smul_def] }
 
 lemma semilinearEquivOfRingEquiv_apply (x : K) :
     (semilinearEquivOfRingEquiv K L f) x = (ringEquivOfRingEquiv f) x := rfl
@@ -28,21 +30,6 @@ lemma semilinearEquivOfRingEquiv_algebraMap (a : A) :
 lemma semilinearEquivOfRingEquiv_symm_apply (x : L) :
     (semilinearEquivOfRingEquiv K L f).symm x = (ringEquivOfRingEquiv f).symm x := rfl
 
-/- --AlgEquiv (R : Type u) (A : Type v) (B : Type w) [CommSemiring R]
-  [Semiring A] [Semiring B] [Algebra R A] [Algebra R B]
-noncomputable def algEquivOfRingEquiv :
-    @AlgEquiv A K L _ _ _ _ (RingHom.comp (algebraMap _ _) f.toRingHom).toAlgebra :=
-  let : Algebra A L := (RingHom.comp (algebraMap _ _) f.toRingHom).toAlgebra
-  { ringEquivOfRingEquiv f with
-    commutes' a := by simp [ringEquivOfRingEquiv]; rfl }
-
-lemma algEquivOfRingEquiv_apply (x : K) :
-    (algEquivOfRingEquiv K L f) x = (ringEquivOfRingEquiv f) x := rfl
-
-lemma algEquivOfRingEquiv_symm_apply (x : L) :
-    let : Algebra A L :=(RingHom.comp (algebraMap _ _) f.toRingHom).toAlgebra
-    (algEquivOfRingEquiv K L f).symm x = (ringEquivOfRingEquiv f).symm x := rfl
- -/
 end IsFractionRing
 
 namespace FractionalIdeal
@@ -54,7 +41,7 @@ variable {R S : Type*} (K L : Type*) [CommRing R] [IsDomain R] [CommRing S] [IsD
   (f : R ≃+* S)
 
 theorem IsFractional.map' [RingHomSurjective f.toRingHom]
-    {I : Submodule R K} (hI : IsFractional (nonZeroDivisors R) I)  :
+    {I : Submodule R K} (hI : IsFractional (nonZeroDivisors R) I) :
     IsFractional (nonZeroDivisors S)
       (Submodule.map (IsFractionRing.semilinearEquivOfRingEquiv K L f).toLinearMap I) := by
   simp only [IsFractional, mem_nonZeroDivisors_iff_ne_zero, ne_eq,
@@ -74,6 +61,8 @@ theorem IsFractional.map' [RingHomSurjective f.toRingHom]
   rw [Algebra.smul_def, ← IsFractionRing.ringEquivOfRingEquiv_algebraMap f (K := K) (L := L) r,
     ← map_mul, ← Algebra.smul_def, ← hr', IsFractionRing.ringEquivOfRingEquiv_algebraMap]
 
+/-- The map `FractionalIdeal (nonZeroDivisors R) K →+* FractionalIdeal (nonZeroDivisors S) L`
+  induced by a ring isomorphism `f : R ≃+* S`. -/
 noncomputable def ringHomOfRingEquiv (f : R ≃+* S) :
     FractionalIdeal (nonZeroDivisors R) K →+* FractionalIdeal (nonZeroDivisors S) L where
   toFun I := ⟨Submodule.map (IsFractionRing.semilinearEquivOfRingEquiv _ _ f).toLinearMap I.val,
@@ -126,6 +115,8 @@ noncomputable def ringHomOfRingEquiv (f : R ≃+* S) :
           · simp [← (LinearEquiv.injective g).eq_iff, hg,
               IsFractionRing.semilinearEquivOfRingEquiv, ← hzy, ← hy]
 
+/-- The equiv `FractionalIdeal (nonZeroDivisors R) K ≃+* FractionalIdeal (nonZeroDivisors S) L`
+  induced by a ring isomorphism `f : R ≃+* S`. -/
 noncomputable def ringEquivOfRingEquiv :
     FractionalIdeal (nonZeroDivisors R) K ≃+* FractionalIdeal (nonZeroDivisors S) L :=
   { FractionalIdeal.ringHomOfRingEquiv K L f with
@@ -170,7 +161,7 @@ lemma ringEquivOfRingEquiv_spanSingleton (x : K) :
   · use f r
     rw [← (IsFractionRing.semilinearEquivOfRingEquiv K L f).injective.eq_iff] at hr
     simp only [RingEquiv.toRingHom_eq_coe, LinearEquiv.apply_symm_apply] at hr
-    simp [← hr, IsFractionRing.ringEquivOfRingEquiv]
+    simp only [IsFractionRing.ringEquivOfRingEquiv, IsLocalization.ringEquivOfRingEquiv_apply, ← hr]
     exact Eq.symm (map_smulₛₗ _ r x)
   · use f.symm s
     simp only [Algebra.smul_def, ← hs]
@@ -187,7 +178,8 @@ lemma ringEquivOfRingEquiv_symm_eq :
 
 end FractionalIdeal
 
-noncomputable def RingEquiv.classGroupEquiv  {P P' : Type*} [CommRing P] [IsDomain P] [CommRing P']
+/-- A ring isomorphism `P ≃+* P'` induces an isomorphism on their class groups. -/
+noncomputable def RingEquiv.classGroupEquiv {P P' : Type*} [CommRing P] [IsDomain P] [CommRing P']
     [IsDomain P'] (g : P ≃+* P') : ClassGroup P ≃* ClassGroup P' := by
   let f := ClassGroup.equiv (R := P) (FractionRing P)
   let f' := ClassGroup.equiv (R := P') (FractionRing P')
