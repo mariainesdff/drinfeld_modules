@@ -632,9 +632,11 @@ instance : AddCommMonoid ↥(integralClosure (↥(R_aux Fq v)) F) :=
 instance :  Module.IsTorsionFree (↥(R_aux Fq v)) F :=
   FaithfulSMul.to_isTorsionFree (↥(R_aux Fq v)) F
 
--- set_option maxHeartbeats 0 in
--- instance : Module.IsTorsionFree ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) :=
---   Subalgebra.instIsTorsionFree (integralClosure (↥(R_aux Fq v)) F)
+instance : Module ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) :=
+  Algebra.toModule
+
+instance : Module.IsTorsionFree ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) :=
+  Subalgebra.instIsTorsionFree (integralClosure (↥(R_aux Fq v)) F)
 
 open coeffRing Polynomial
 
