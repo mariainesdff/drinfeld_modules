@@ -1,6 +1,8 @@
 import DrinfeldModules.Basic -- Uses sorry
 import DrinfeldModules.CoeffRing.Basic -- Uses sorry
 import DrinfeldModules.CoeffRing.Defs
+--import DrinfeldModules.CoeffRing.Defs2
+import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Subalgebra.Lattice
 import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
@@ -35,14 +37,20 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExten
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PseudoDivisorDimension -- Uses sorry
+import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ValuationSubring
 import DrinfeldModules.ForMathlib.RingTheory.Noetherian.Basic
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.Morphism
-import DrinfeldModules.Rank
+import DrinfeldModules.Rank -- Uses sorry
+
+set_option linter.style.longLine false
+set_option linter.style.whitespace false
