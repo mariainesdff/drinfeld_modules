@@ -255,6 +255,7 @@ instance {R : Type*} [CommRing R] [IsDedekindDomain R] (v : HeightOneSpectrum R)
 theorem WithZero.exp_int (n : ℤ) : WithZero.exp (n : ℤ) = WithZero.exp (1 : ℤ) ^ n := by
   simp only [← exp_zsmul, Int.zsmul_eq_mul, mul_one]
 
+-- Note : This should be in #26872
 open WithZero MonoidWithZeroHom Subgroup Submonoid LinearOrderedCommGroup in
 theorem Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
     (v : Valuation A ℤᵐ⁰) (hπ : ∃ π, v π = WithZero.exp (-1)) :
