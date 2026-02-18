@@ -18,9 +18,9 @@ end Integers
 
 end Valuation
 
-section
-
 namespace FiniteField
+
+set_option linter.unusedFintypeInType false
 
 open Valuation
 
@@ -39,7 +39,6 @@ instance : IsTrivialOn Fq v where
   eq_one a ha := FiniteField.valuation_algebraMap_eq_one v a ha
 
 end FiniteField
-
 
 section IsEquiv
 
