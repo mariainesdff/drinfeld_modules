@@ -1,7 +1,4 @@
 import Mathlib.Algebra.SkewMonoidAlgebra.Basic
-
--- TODO: we need better coercion from SkewMonoidAlgebra to Finsupp
-
 namespace SkewMonoidAlgebra
 
 variable {R M : Type*} [Semiring R]
