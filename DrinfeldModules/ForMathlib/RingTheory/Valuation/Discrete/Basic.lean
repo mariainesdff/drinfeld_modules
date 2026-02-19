@@ -12,14 +12,14 @@ open MonoidWithZeroHom Valuation
 
 variable {v : Valuation F Γ} {v' : Valuation F Γ'}
 
--- TODO: generalize these two lemmas in Mathlib (DivisionRing is not needed)
--- NOTE: renamed here only to avoid namespace clash.
+-- In #35479
 theorem Ring.isNontrivial_of_isEquiv (h : v.IsEquiv v') (hv : v.IsNontrivial) :
     v'.IsNontrivial := by
   obtain ⟨x, hx⟩ := hv
   use x
-  simpa [← Valuation.IsEquiv.eq_one_iff_eq_one h, ← Valuation.IsEquiv.eq_zero h]
+  simpa only [ne_eq, ← Valuation.IsEquiv.eq_zero h, ← Valuation.IsEquiv.eq_one_iff_eq_one h]
 
+-- In #35479
 theorem Ring.isNontrivial_iff (h : v.IsEquiv v') :
     v.IsNontrivial ↔ v'.IsNontrivial :=
   ⟨fun hv ↦ isNontrivial_of_isEquiv h hv, fun hv ↦ Ring.isNontrivial_of_isEquiv h.symm hv⟩

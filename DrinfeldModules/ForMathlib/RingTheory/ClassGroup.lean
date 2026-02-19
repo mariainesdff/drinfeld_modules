@@ -1,13 +1,13 @@
 import Mathlib.RingTheory.ClassGroup
 
+-- In #35535
+
 instance RingHomInvPair.ofRingEquiv {R S : Type*} [CommSemiring R] [CommSemiring S] (f : R ≃+* S) :
     RingHomInvPair f.toRingHom f.symm.toRingHom where
   comp_eq := by simp
   comp_eq₂ := by simp_all
 
 namespace IsFractionRing
-
--- PR to Mathlib.RingTheory.Localization.FractionRing
 
 variable {A B : Type*} (K L : Type*) [CommRing A] [CommRing B] [CommRing K] [CommRing L]
     [Algebra A K] [IsFractionRing A K] [Algebra B L] [IsFractionRing B L] (f : A ≃+* B)
@@ -176,34 +176,40 @@ lemma ringEquivOfRingEquiv_symm_eq :
   exact (RingEquiv.coe_nonUnitalRingHom_inj_iff (ringEquivOfRingEquiv K L f).symm
           (ringEquivOfRingEquiv L K f.symm)).mpr rfl
 
+theorem map_ringEquivOfRingEquiv_toPrincipalIdeal (K L : Type*) [Field K] [Field L]
+  [Algebra R K] [Algebra S L] [IsFractionRing R K] [IsFractionRing S L] :
+  Subgroup.map ((Units.mapEquiv (ringEquivOfRingEquiv K L f))).toMonoidHom
+    (toPrincipalIdeal R K).range = (toPrincipalIdeal S L).range := by
+  ext I
+  simp only [MulEquiv.toMonoidHom_eq_coe, Subgroup.mem_map, MonoidHom.mem_range,
+    toPrincipalIdeal_eq_iff, MonoidHom.coe_coe]
+  refine ⟨fun ⟨u, ⟨v, huv⟩, hu⟩ ↦ ?_, fun ⟨u, hu⟩ ↦ ?_⟩
+  · use Units.map (IsFractionRing.ringEquivOfRingEquiv f (K := K)
+      (L := L)).toRingHom v
+    rw [← hu]
+    simp only [RingEquiv.toRingHom_eq_coe, Units.coe_map, MonoidHom.coe_coe, RingHom.coe_coe,
+      Units.coe_mapEquiv, ← huv, RingEquiv.coe_toMulEquiv]
+    rw [FractionalIdeal.ringEquivOfRingEquiv_spanSingleton]
+  · use Units.mapEquiv (FractionalIdeal.ringEquivOfRingEquiv _ _ f).symm.toMulEquiv I
+    refine ⟨?_, by simp [← Units.val_inj]⟩
+    · use Units.map (IsFractionRing.ringEquivOfRingEquiv f (K := K)
+        (L := L)).symm.toRingHom u
+      simp only [IsFractionRing.ringEquivOfRingEquiv_symm, RingEquiv.toRingHom_eq_coe,
+        Units.coe_map, MonoidHom.coe_coe, RingHom.coe_coe, RingEquiv.toMulEquiv_eq_coe,
+        RingEquiv.coe_toMulEquiv_symm, Units.coe_mapEquiv]
+      rw [← FractionalIdeal.ringEquivOfRingEquiv_spanSingleton,
+        ← FractionalIdeal.ringEquivOfRingEquiv_symm_eq, hu]
+      rfl
+
 end FractionalIdeal
 
 /-- A ring isomorphism `P ≃+* P'` induces an isomorphism on their class groups. -/
 noncomputable def RingEquiv.classGroupEquiv {P P' : Type*} [CommRing P] [IsDomain P] [CommRing P']
-    [IsDomain P'] (g : P ≃+* P') : ClassGroup P ≃* ClassGroup P' := by
-  let f := ClassGroup.equiv (R := P) (FractionRing P)
-  let f' := ClassGroup.equiv (R := P') (FractionRing P')
-  apply (ClassGroup.equiv (R := P) (FractionRing P)).trans
-  apply MulEquiv.trans ?_ (ClassGroup.equiv (R := P') (FractionRing P'))
-  refine QuotientGroup.congr (toPrincipalIdeal P (FractionRing P)).range
-    (toPrincipalIdeal P' (FractionRing P')).range ?_ ?_
-  · exact Units.mapEquiv (FractionalIdeal.ringEquivOfRingEquiv (FractionRing P) (FractionRing P') g)
-  · ext I
-    simp only [Subgroup.mem_map, MonoidHom.mem_range, toPrincipalIdeal_eq_iff, MonoidHom.coe_coe]
-    refine ⟨fun ⟨u, ⟨v, huv⟩, hu⟩ ↦ ?_, fun ⟨u, hu⟩ ↦ ?_⟩
-    · use Units.map (IsFractionRing.ringEquivOfRingEquiv g (K := FractionRing P)
-        (L := FractionRing P')).toRingHom v
-      rw [← hu]
-      simp only [toRingHom_eq_coe, Units.coe_map, MonoidHom.coe_coe, RingHom.coe_coe,
-        Units.coe_mapEquiv, ← huv, coe_toMulEquiv]
-      rw [FractionalIdeal.ringEquivOfRingEquiv_spanSingleton]
-    · use Units.mapEquiv (FractionalIdeal.ringEquivOfRingEquiv _ _ g).symm.toMulEquiv I
-      refine ⟨?_, by simp [← Units.val_inj]⟩
-      · use Units.map (IsFractionRing.ringEquivOfRingEquiv g (K := FractionRing P)
-          (L := FractionRing P')).symm.toRingHom u
-        simp only [IsFractionRing.ringEquivOfRingEquiv_symm, toRingHom_eq_coe, Units.coe_map,
-          MonoidHom.coe_coe, RingHom.coe_coe, toMulEquiv_eq_coe, coe_toMulEquiv_symm,
-          Units.coe_mapEquiv]
-        rw [← FractionalIdeal.ringEquivOfRingEquiv_spanSingleton,
-          ← FractionalIdeal.ringEquivOfRingEquiv_symm_eq, hu]
-        rfl
+    [IsDomain P'] (g : P ≃+* P') : ClassGroup P ≃* ClassGroup P' :=
+  (ClassGroup.equiv (R := P) (FractionRing P)).trans
+    ((QuotientGroup.congr (toPrincipalIdeal P (FractionRing P)).range
+        (toPrincipalIdeal P' (FractionRing P')).range
+        (Units.mapEquiv (FractionalIdeal.ringEquivOfRingEquiv (FractionRing P) (FractionRing P') g))
+        (FractionalIdeal.map_ringEquivOfRingEquiv_toPrincipalIdeal g
+          (FractionRing P) (FractionRing P'))).trans
+      (ClassGroup.equiv (R := P') (FractionRing P')))

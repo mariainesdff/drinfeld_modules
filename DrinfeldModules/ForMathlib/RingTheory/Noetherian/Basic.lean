@@ -2,7 +2,7 @@ import Mathlib.RingTheory.Noetherian.Basic
 
 section IsNoetherian
 
--- TODO: PR these generalizations
+-- In #35491
 
 theorem isNoetherian_of_surjective' {R S M P : Type*} [Semiring R] [Semiring S] (σ : R →+* S)
     [RingHomSurjective σ]

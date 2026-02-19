@@ -37,15 +37,15 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExten
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PseudoDivisorDimension -- Uses sorry
-import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
+import DrinfeldModules.ForMathlib.RingTheory.ClassGroup -- In #35535
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas -- In #35532 and #35533
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ValuationSubring
-import DrinfeldModules.ForMathlib.RingTheory.Noetherian.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Noetherian.Basic -- In #35491
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- Uses sorry
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- Uses sorry; partly in #35479
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Partly in #35503
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.Morphism

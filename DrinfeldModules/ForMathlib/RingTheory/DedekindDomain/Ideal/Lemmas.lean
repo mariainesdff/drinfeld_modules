@@ -3,11 +3,12 @@ import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 open IsDedekindDomain
 
 universe u
-
+-- In #35533
 lemma Algebra.IsIntegral.nontrivial_heightOneSpectrum (R S : Type*) [CommRing R]
-    [IsDedekindDomain R] [CommRing S] [Nontrivial S] [Algebra R S] [Module.IsTorsionFree R S]
+    [IsDedekindDomain R] [CommRing S] [Algebra R S] [Module.IsTorsionFree R S]
     [Algebra.IsIntegral R S] [FaithfulSMul R S] [h : Nontrivial (HeightOneSpectrum R)] :
     Nontrivial (HeightOneSpectrum S) := by
+  have : Nontrivial S := Function.Injective.nontrivial (FaithfulSMul.algebraMap_injective R S)
   obtain ⟨P, Q, h⟩ := h
   have hP : P.asIdeal.IsMaximal := P.isMaximal
   have hQ : Q.asIdeal.IsMaximal := Q.isMaximal
@@ -27,6 +28,8 @@ lemma Algebra.IsIntegral.nontrivial_heightOneSpectrum (R S : Type*) [CommRing R]
     simp only [h, Ideal.liesOver_iff, Ideal.under_bot (A := R)] at hQQ'
     exact Q.ne_bot hQQ'
   exact ⟨ ⟨P', hP'_max.isPrime, hP'⟩, ⟨Q', hQ'_max.isPrime, hQ'⟩, by simp [hne]⟩
+
+-- From here, in #35532
 
 -- Fix theorem in mathlib
 -- Mathlib.RingTheory.Ideal.GoingUp
