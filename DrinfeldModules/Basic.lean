@@ -346,6 +346,8 @@ instance isTorsionBySet [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [Fa
   simpa only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
     AddSubsemigroup.mem_mk, mem_setOf_eq] using hx a
 
+-- Should be using `torsionBySet_span_singleton_eq`.
+-- (or `torsionBySet_ideal_span_singleton_eq` if live)
 theorem Ideal.span_smul_eq (a : A) (x : S) [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
     [FaithfulSMul R S] : (∀ b : Ideal.span {a}, (smul S ϕ).smul b x = (0 : S))
     ↔ (smul S ϕ).smul a x = (0 : S) := by
