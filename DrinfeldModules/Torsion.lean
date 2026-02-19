@@ -69,23 +69,37 @@ variable [AddCommMonoid M] [AddCommMonoid M₁] [AddCommMonoid M₂] [Module A M
 
 open Set Function Submodule Module
 
--- TODO: add this to Module.Torsion.Basic and the next 2 as well
+-- PR:35534
 theorem IsTorsion.torsionBySet [IsDomain A] (I : Ideal A) (hbot : I ≠ ⊥) :
     IsTorsion A (torsionBySet A M I) := by
   classical
   aesop (add norm Submodule.eq_bot_iff)
 
+-- PR:35534
 theorem Submodule.sup_torsionBySet_ideal_eq_torsionBySet_inf {R : Type*} [CommSemiring R]
     [Module R M] (P Q : Ideal R) (hc : P ⊔ Q = ⊤) :
     torsionBySet R M ↑(P) ⊔ torsionBySet R M ↑(Q) = torsionBySet R M ↑(P ⊓ Q) := by
   let map : Fin 2 → Ideal R | 0 => P | 1 => Q
+  have Finset.univ_fin2 : (Finset.univ : Finset (Fin 2)) = {0, 1} := rfl
   have heq := Submodule.iSup_torsionBySet_ideal_eq_torsionBySet_iInf
     (p := map) (M := M) (S := ⊤) ?_
   · have : ⨆ i, ⨆ (_ : i = 0 ∨ i = 1), torsionBySet R M ↑(map i) =
         torsionBySet R M ↑(map 0) ⊔ torsionBySet R M ↑(map 1) := iSup_pair
     simpa [Finset.top_eq_univ, Finset.univ_fin2, Fin.isValue, coe_iInf, this] using heq
-  · aesop (add norm [Finset.univ_fin2, Set.pairwise_pair, map, sup_comm])
+  · simp_all [Set.pairwise_pair, map, sup_comm]
 
+-- Alternative
+theorem sup_torsionBySet_ideal_eq_torsionBySet_inf' {R : Type*} [CommSemiring R]
+    [Module R M] (P Q : Ideal R) (hc : P ⊔ Q = ⊤) :
+    torsionBySet R M ↑(P) ⊔ torsionBySet R M ↑(Q) = torsionBySet R M ↑(P ⊓ Q) := by
+  classical
+  have heq := Submodule.iSup_torsionBySet_ideal_eq_torsionBySet_iInf
+    (p := id) (M := M) (S := {P, Q}) (by simp_all [Set.pairwise_pair, sup_comm])
+  have : ⨆ i, ⨆ (_ : i = P ∨ i = Q), torsionBySet R M ↑(i) =
+      torsionBySet R M ↑(P) ⊔ torsionBySet R M ↑(Q) := iSup_pair
+  simpa [this] using heq
+
+-- PR:35534
 theorem Submodule.disjoint_torsionBySet_ideal {R : Type*} [CommSemiring R]
     [Module R M] (P Q : Ideal R) (hc : P ⊔ Q = ⊤) :
     Disjoint (torsionBySet R M ↑(P)) (torsionBySet R M ↑(Q)) := by
@@ -94,7 +108,8 @@ theorem Submodule.disjoint_torsionBySet_ideal {R : Type*} [CommSemiring R]
   · simpa [Finset.top_eq_univ, Finset.univ_fin2, Fin.isValue, map] using heq
   · aesop (add norm [Finset.univ_fin2, Set.pairwise_pair, map, sup_comm])
 
-theorem Ideal.mul_eq_inf_of_coprime_finset {R ι : Type*} [CommSemiring R] {p : ι → Ideal R}
+-- PR:35539
+theorem Ideal.prod_eq_iInf_of_coprime {R ι : Type*} [CommSemiring R] {p : ι → Ideal R}
     {S : Finset ι} (hp : (S : Set _).Pairwise fun (i j : ι) => p i ⊔ p j = ⊤) :
     ∏ i ∈ S, p i = ⨅ i ∈ S, p i := by
   classical
@@ -312,19 +327,20 @@ noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
     simp [Valuation.IsUniformizer.iff, this.choose_spec,
     Valuation.IsRankOneDiscrete.generator_Zm0 _ this]⟩
 
+-- PR:35539
 theorem IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top (P Q : HeightOneSpectrum A)
     (hPQ : P ≠ Q) (n m : ℕ) : P.asIdeal ^ n ⊔ Q.asIdeal ^ m = ⊤ := by
-  apply Ideal.pow_sup_pow_eq_top
-  refine Ideal.IsMaximal.coprime_of_ne P.isMaximal Q.isMaximal
-    (by simpa [HeightOneSpectrum.ext_iff] using hPQ)
+  apply Ideal.pow_sup_pow_eq_top (Ideal.IsMaximal.coprime_of_ne P.isMaximal Q.isMaximal
+    (by simpa [HeightOneSpectrum.ext_iff] using hPQ))
 
 open DirectSum IsDedekindDomain Submodule Module HeightOneSpectrum Set
 
+-- PR:35539
 theorem Ideal.iInf_heightOneSpectrum_factorization (I : Ideal A) (h0 : I ≠ 0) :
     I = ⨅ i : HeightOneSpectrum A, i.maxPowDividing I := by
   nth_rw 1 [← Ideal.finprod_heightOneSpectrum_factorization h0]
   classical
-  rw [finprod_def, dif_pos (Ideal.finite_mulSupport h0), Ideal.mul_eq_inf_of_coprime_finset]
+  rw [finprod_def, dif_pos (Ideal.finite_mulSupport h0), Ideal.prod_eq_iInf_of_coprime]
   · ext x
     constructor
     · simp only [Finite.mem_toFinset, mem_mulSupport, one_eq_top, ne_eq, Submodule.mem_iInf]
@@ -401,7 +417,6 @@ theorem Finset.prod_eq_mul_prod_diff_singleton' {ι M : Type*} [CommMonoid M] [D
     simp [hs]
   · simp_all only [not_false_eq_true, forall_const, one_mul]
     apply Finset.prod_congr <;> aesop
-
 
 open Classical in
 theorem IsDedekindDomain.HeightOneSpectrum.primary.map_surjective (M₂ M₃ : Type*)
