@@ -5,6 +5,7 @@ import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Subalgebra.Lattice
+import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal
 import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
