@@ -41,7 +41,7 @@ lemma smul_apply {c : Multiplicative ℕ} {x : R} :
     c • x = x ^ (p ^ k) ^ (toAdd c) := by
   rw [smul_def R p k, show ⇑(iterateFrobenius R p k) = fun x => x ^ p ^ k from rfl, pow_iterate]
 
-instance [RingFrobData R p k] [IsReduced R] : NoZeroSMulDivisors' (Multiplicative ℕ) R where
+instance [RingFrobData R p k] [IsReduced R] : InjectiveSMul (Multiplicative ℕ) R where
   eq_zero_of_smul_eq_zero {c} {x} h := by
     rwa [smul_def, ← iterate_map_zero (iterateFrobenius R p k) (toAdd c),
       (Function.Injective.iterate (iterateFrobenius_inj R p k) (toAdd c) ).eq_iff] at h

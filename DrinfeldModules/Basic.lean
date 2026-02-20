@@ -97,7 +97,7 @@ instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) whe
 -- TODO : optimize
 open RingHom in
 lemma injective [v.ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
-    [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R]
+    [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
     [Algebra.IsSeparable (K_aux Fq v) F] [Algebra (RatFunc Fq) F]
     [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
     Injective ϕ := by
@@ -129,7 +129,7 @@ lemma injective [v.ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
 
 section Valuation
 
-variable [NoZeroDivisors R] [NoZeroSMulDivisors' (Multiplicative ℕ) R] [Nontrivial R]
+variable [NoZeroDivisors R] [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
 
 variable (v A) in
 /-- The valuation induced by `v` on the coefficient ring `A`, sending `a : A` to

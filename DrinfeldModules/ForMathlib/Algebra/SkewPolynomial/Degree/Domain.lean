@@ -39,13 +39,13 @@ lemma NoZeroDivisors.natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
   have hq : q ≠ 0 := fun h0 ↦ by simp [h0] at hq'
   have hpq : p * q ≠ 0 := by
     refine leadingCoeff_ne_zero.mp
-      (NoZeroDivisors.leadingCoeff_mul hq' ▸ mul_ne_zero (leadingCoeff_ne_zero.mpr hp) hq')
+      (leadingCoeff_mul_of_ne hq' ▸ mul_ne_zero (leadingCoeff_ne_zero.mpr hp) hq')
   rw [← Nat.cast_inj (R := WithBot ℕ),  ← degree_eq_natDegree hpq,
     Nat.cast_add, ← degree_eq_natDegree hp, ← degree_eq_natDegree hq, NoZeroDivisors.degree_mul hq']
 
 @[simp]
 lemma natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
-  [MulSemiringAction (Multiplicative ℕ) R] [NoZeroSMulDivisors' (Multiplicative ℕ) R]
+  [MulSemiringAction (Multiplicative ℕ) R] [InjectiveSMul (Multiplicative ℕ) R]
   {p q : SkewPolynomial R} (hp : p ≠ 0) (hq : q ≠ 0) :
     natDegree (p * q) = natDegree p + natDegree q := by
   have hq : q ≠ 0 := fun h0 ↦ by simp [h0] at hq
@@ -54,7 +54,7 @@ lemma natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
     apply mul_ne_zero (leadingCoeff_ne_zero.mpr hp)
     -- These two lines should be a thm.
     simp only [φ_iterate_apply, ne_eq]
-    exact fun hq' ↦ mt leadingCoeff_eq_zero.1 hq (NoZeroSMulDivisors'.eq_zero_of_smul_eq_zero hq')
+    exact fun hq' ↦ mt leadingCoeff_eq_zero.1 hq (InjectiveSMul.eq_zero_of_smul_eq_zero hq')
   rw [← Nat.cast_inj (R := WithBot ℕ),  ← degree_eq_natDegree hpq,
     Nat.cast_add, ← degree_eq_natDegree hp, ← degree_eq_natDegree hq, degree_mul]
 
