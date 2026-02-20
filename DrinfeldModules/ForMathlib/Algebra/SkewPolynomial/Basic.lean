@@ -74,7 +74,7 @@ open SkewPolynomial Multiplicative
 
 /-- Though `SkewPolynomial.support` is not defeq to `SkewMonoidAlgebra.support` we can
 relate them using the following theorem. -/
-theorem support_to_SkewMonoidAlgebra (p : SkewPolynomial R) :
+theorem support_eq_skewMonoidAlgebra_support (p : SkewPolynomial R) :
     p.support = SkewMonoidAlgebra.support p := by
   aesop (add norm support)
 
@@ -99,7 +99,7 @@ theorem sum_def {S : Type*} [AddCommMonoid S] (p : SkewPolynomial R) (f : ℕ �
     p.sum f = ∑ n ∈ p.support, f n (p.coeff n) := by
   simp only [sum_def', SkewMonoidAlgebra.sum_def, Finsupp.sum, toFinsupp_apply]
   congr
-  rw [eq_comm, support_to_SkewMonoidAlgebra]
+  rw [eq_comm, support_eq_skewMonoidAlgebra_support]
   ext n
   simp only [SkewMonoidAlgebra.mem_support_iff, ne_eq, Finsupp.mem_support_iff, toFinsupp_apply]
 
@@ -348,10 +348,10 @@ lemma eq_zero_of_eq_zero (h : (0 : R) = (1 : R)) (p : SkewPolynomial R) : p = 0 
   rw [←one_smul R p, ←h, zero_smul]
 
 lemma support_monomial (n) {a : R} (H : a ≠ 0) : (monomial n a).support = singleton n := by
-  simpa [support_to_SkewMonoidAlgebra] using SkewMonoidAlgebra.support_single_ne_zero _ H
+  simpa [support_eq_skewMonoidAlgebra_support] using SkewMonoidAlgebra.support_single_ne_zero _ H
 
 lemma support_monomial' (n) {a : R} : (monomial n a).support ⊆ singleton n := by
-  simpa [support_to_SkewMonoidAlgebra] using  SkewMonoidAlgebra.support_single_subset
+  simpa [support_eq_skewMonoidAlgebra_support] using  SkewMonoidAlgebra.support_single_subset
 
 theorem support_C {a : R} (h : a ≠ 0) : (C a).support = singleton 0 := support_monomial 0 h
 
@@ -506,7 +506,7 @@ lemma coeff_sub (p q : SkewPolynomial R) (n : ℕ) : coeff (p - q) n = coeff p n
   rw [eq_neg_iff_add_eq_zero, ← monomial_add, neg_add_cancel, monomial_zero_right]
 
 @[simp] lemma support_neg {p : SkewPolynomial R} : (-p).support = p.support := by
-  simpa [support_to_SkewMonoidAlgebra] using SkewMonoidAlgebra.support_neg p
+  simpa [support_eq_skewMonoidAlgebra_support] using SkewMonoidAlgebra.support_neg p
 
 theorem monomial_sub (n : ℕ) : monomial n (a - b) = monomial n a - monomial n b := by
   rw [sub_eq_add_neg, monomial_add, monomial_neg, sub_eq_add_neg]
@@ -546,7 +546,7 @@ def erase (n : ℕ) (p : SkewPolynomial R) : SkewPolynomial R :=
 @[simp]
 theorem support_erase (p : SkewPolynomial R) (n : ℕ) :
     support (p.erase n) = (support p).erase (ofAdd n) := by
-  simp [support_to_SkewMonoidAlgebra, erase]
+  simp [support_eq_skewMonoidAlgebra_support, erase]
 
 theorem monomial_add_erase (p : SkewPolynomial R) (n : ℕ) :
     monomial n (coeff p n) + p.erase n = p := by
@@ -608,7 +608,7 @@ theorem update_zero_eq_erase (p : SkewPolynomial R) (n : ℕ) : p.update n 0 = p
 
 theorem support_update (p : SkewPolynomial R) (n : ℕ) (a : R) [DecidableEq R] :
     support (p.update n a) = if a = 0 then p.support.erase n else insert n p.support := by
-  simpa [support_to_SkewMonoidAlgebra] using SkewMonoidAlgebra.support_update ..
+  simpa [support_eq_skewMonoidAlgebra_support] using SkewMonoidAlgebra.support_update ..
 
 theorem support_update_zero (p : SkewPolynomial R) (n : ℕ) :
     support (p.update n 0) = p.support.erase (ofAdd n) := by

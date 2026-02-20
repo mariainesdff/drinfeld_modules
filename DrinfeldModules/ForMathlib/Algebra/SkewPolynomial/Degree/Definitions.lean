@@ -43,8 +43,6 @@ noncomputable section
 
 open Finsupp Finset
 
-open SkewPolynomial
-
 namespace SkewPolynomial
 
 universe u v
@@ -79,23 +77,18 @@ theorem Monic.def : Monic p ↔ leadingCoeff p = 1 :=
 instance Monic.decidable [DecidableEq R] : Decidable (Monic p) := by unfold Monic; infer_instance
 
 @[simp]
-theorem Monic.leadingCoeff {p : SkewPolynomial R} (hp : p.Monic) : leadingCoeff p = 1 :=
-  hp
+theorem Monic.leadingCoeff {p : SkewPolynomial R} (hp : p.Monic) : leadingCoeff p = 1 := hp
 
-theorem Monic.coeff_natDegree {p : SkewPolynomial R} (hp : p.Monic) : p.coeff p.natDegree = 1 :=
-  hp
+theorem Monic.coeff_natDegree {p : SkewPolynomial R} (hp : p.Monic) : p.coeff p.natDegree = 1 := hp
 
 @[simp]
-theorem degree_zero : degree (0 : SkewPolynomial R) = ⊥ :=
-  rfl
+theorem degree_zero : degree (0 : SkewPolynomial R) = ⊥ := rfl
 
 @[simp]
-theorem natDegree_zero : natDegree (0 : SkewPolynomial R) = 0 :=
-  rfl
+theorem natDegree_zero : natDegree (0 : SkewPolynomial R) = 0 := rfl
 
 @[simp]
-theorem coeff_natDegree : coeff p (natDegree p) = leadingCoeff p :=
-  rfl
+theorem coeff_natDegree : coeff p (natDegree p) = leadingCoeff p := rfl
 
 @[simp]
 theorem degree_eq_bot : degree p = ⊥ ↔ p = 0 :=
@@ -125,8 +118,7 @@ theorem degree_ne_of_natDegree_ne {n : ℕ} : p.natDegree ≠ n → degree p ≠
   mt natDegree_eq_of_degree_eq_some
 
 @[simp]
-theorem degree_le_natDegree : degree p ≤ natDegree p :=
-  WithBot.giUnbotDBot.gc.le_u_l _
+theorem degree_le_natDegree : degree p ≤ natDegree p := WithBot.giUnbotDBot.gc.le_u_l _
 
 theorem natDegree_eq_of_degree_eq [Semiring S] {q : SkewPolynomial S} (h : degree p = degree q) :
     natDegree p = natDegree q := by unfold natDegree; rw [h]
@@ -160,8 +152,7 @@ theorem natDegree_le_natDegree [Semiring S] {q : SkewPolynomial S} (hpq : p.degr
 
 @[simp]
 theorem degree_C (ha : a ≠ 0) : degree (C a) = (0 : WithBot ℕ) := by
-  rw [degree, ← monomial_zero_left, support_monomial 0 ha, max_eq_sup_coe, sup_singleton,
-    WithBot.coe_zero]
+  simp [degree, ← monomial_zero_left, support_monomial 0 ha]
 
 theorem degree_C_le : degree (C a) ≤ 0 := by
   by_cases h : a = 0
@@ -183,10 +174,11 @@ theorem natDegree_C (a : R) : natDegree (C a) = 0 := by
 theorem degree_monomial (n : ℕ) (ha : a ≠ 0) : degree (monomial n a) = n := by
   rw [degree, support_monomial n ha, max_singleton, Nat.cast_withBot]
 
-theorem degree_monomial_le (n : ℕ) (a : R) : degree (monomial n a) ≤ n :=
-  letI := Classical.decEq R
-  if h : a = 0 then by rw [h, (monomial n).map_zero, degree_zero]; exact bot_le
-  else le_of_eq (degree_monomial n h)
+theorem degree_monomial_le (n : ℕ) (a : R) : degree (monomial n a) ≤ n := by
+  classical
+  by_cases h : a = 0
+  · simp [h]
+  · exact le_of_eq (degree_monomial n h)
 
 section MulSemiringAction
 
@@ -196,12 +188,11 @@ theorem degree_one_le : degree (1 : SkewPolynomial R) ≤ (0 : WithBot ℕ) := b
   rw [← C_1]; exact degree_C_le
 
 @[simp]
-theorem natDegree_one : natDegree (1 : SkewPolynomial R) = 0 :=
-  natDegree_C 1
+theorem natDegree_one : natDegree (1 : SkewPolynomial R) = 0 := natDegree_C 1
 
 @[simp]
 theorem natDegree_natCast (n : ℕ) : natDegree (n : SkewPolynomial R) = 0 := by
-  simp only [← C_eq_natCast, natDegree_C]
+  simp [← C_eq_natCast, natDegree_C]
 
 @[simp]
 theorem natDegree_ofNat (n : ℕ) [Nat.AtLeastTwo n] :
@@ -216,14 +207,14 @@ theorem degree_C_mul_X_pow (n : ℕ) (ha : a ≠ 0) : degree (C a * X ^ n) = n :
   rw [C_mul_X_pow_eq_monomial, degree_monomial n ha]
 
 theorem degree_C_mul_X (ha : a ≠ 0) : degree (C a * X) = 1 := by
-  simpa only [pow_one] using degree_C_mul_X_pow 1 ha
+  simpa using degree_C_mul_X_pow 1 ha
 
 theorem degree_C_mul_X_pow_le (n : ℕ) (a : R) : degree (C a * X ^ n) ≤ n := by
   rw [C_mul_X_pow_eq_monomial]
   apply degree_monomial_le
 
 theorem degree_C_mul_X_le (a : R) : degree (C a * X) ≤ 1 := by
-  simpa only [pow_one] using degree_C_mul_X_pow_le 1 a
+  simpa using degree_C_mul_X_pow_le 1 a
 
 @[simp]
 theorem natDegree_C_mul_X_pow (n : ℕ) (a : R) (ha : a ≠ 0) : natDegree (C a * X ^ n) = n :=
@@ -294,7 +285,7 @@ variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R]
 
 @[simp]
 theorem degree_neg (p : SkewPolynomial R) : degree (-p) = degree p := by
-  unfold degree; rw [support_neg]
+  simp [degree, support_neg]
 
 theorem degree_neg_le_of_le {a : WithBot ℕ} {p : SkewPolynomial R} (hp : degree p ≤ a) :
     degree (-p) ≤ a :=
@@ -347,14 +338,11 @@ theorem nextCoeff_of_natDegree_pos (hp : 0 < p.natDegree) :
 
 variable {p q : SkewPolynomial R} {ι : Type*}
 
-/-X: The proof of this lemma usually uses the general notion of degree of MonoidAlgebra. -/
 theorem degree_add_le (p q : SkewPolynomial R) : degree (p + q) ≤ max (degree p) (degree q) := by
-  rw [degree, support, ← SkewMonoidAlgebra.support_toFinsupp (p + q),
-  SkewMonoidAlgebra.toFinsupp_add]
-  apply le_trans
-    (by simpa [support_to_SkewMonoidAlgebra] using Finset.max_mono (Finsupp.support_add )) _
-  simp_rw [Finset.max_union, degree, support_to_SkewMonoidAlgebra]
-  rfl
+  simp only [degree, support_eq_skewMonoidAlgebra_support,
+    ← SkewMonoidAlgebra.support_toFinsupp (p + q), SkewMonoidAlgebra.toFinsupp_add p q]
+  apply le_trans (by simpa using Finset.max_mono (Finsupp.support_add ))
+  simp [Finset.max_union, SkewMonoidAlgebra.support_toFinsupp]
 
 theorem degree_add_le_of_degree_le {p q : SkewPolynomial R} {n : ℕ} (hp : degree p ≤ n)
     (hq : degree q ≤ n) : degree (p + q) ≤ n :=
@@ -381,8 +369,7 @@ theorem natDegree_add_le_or (p q : SkewPolynomial R) :
   rcases le_max_iff.1 (degree_add_le p q) with h | h <;> simp [natDegree_le_natDegree h]
 
 @[simp]
-theorem leadingCoeff_zero : leadingCoeff (0 : SkewPolynomial R) = 0 :=
-  rfl
+theorem leadingCoeff_zero : leadingCoeff (0 : SkewPolynomial R) = 0 := rfl
 
 @[simp]
 theorem leadingCoeff_eq_zero : leadingCoeff p = 0 ↔ p = 0 :=
@@ -403,7 +390,7 @@ theorem natDegree_C_mul_X_pow_le [MulSemiringAction (Multiplicative ℕ) R] (a :
 theorem degree_erase_le (p : SkewPolynomial R) (n : ℕ) : degree (p.erase n) ≤ degree p := by
   simp only [erase, degree]
   apply sup_mono
-  simp_rw [support_to_SkewMonoidAlgebra]
+  simp_rw [support_eq_skewMonoidAlgebra_support]
   rw [SkewMonoidAlgebra.support_erase (Multiplicative.ofAdd n)]
   apply Finset.erase_subset
 
@@ -447,8 +434,8 @@ section MulSemiringAction
 
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
-theorem degree_mul_le  (p q : SkewPolynomial R) : degree (p * q) ≤ degree p + degree q := by
-  rw [degree, support_to_SkewMonoidAlgebra]
+theorem degree_mul_le (p q : SkewPolynomial R) : degree (p * q) ≤ degree p + degree q := by
+  rw [degree, support_eq_skewMonoidAlgebra_support]
   apply le_trans (max_mono (SkewMonoidAlgebra.support_mul p q)) _
   simp_all only [max_eq_sup_coe, sup_mul_le, Multiplicative.forall]
   intro n hn m hm
@@ -456,7 +443,7 @@ theorem degree_mul_le  (p q : SkewPolynomial R) : degree (p * q) ≤ degree p + 
   rw [show (WithBot.some (Multiplicative.ofAdd (n + m))) ≤
     (p.degree + q.degree) ↔ ↑(n + m) ≤ (p.degree + q.degree) by rfl]
   push_cast
-  simp_rw [degree, support_to_SkewMonoidAlgebra]
+  simp_rw [degree, support_eq_skewMonoidAlgebra_support]
   exact add_le_add (by apply le_max hn) (by apply le_max hm)
 
 theorem degree_mul_le_of_le {a b : WithBot ℕ} (hp : degree p ≤ a) (hq : degree q ≤ b) :
@@ -485,32 +472,28 @@ theorem leadingCoeff_C_mul_X_pow (a : R) (n : ℕ) : leadingCoeff (C a * X ^ n) 
   rw [C_mul_X_pow_eq_monomial, leadingCoeff_monomial]
 
 theorem leadingCoeff_C_mul_X (a : R) : leadingCoeff (C a * X) = a := by
-  simpa only [pow_one] using leadingCoeff_C_mul_X_pow a 1
+  simpa using leadingCoeff_C_mul_X_pow a 1
 
 @[simp]
 theorem leadingCoeff_C (a : R) : leadingCoeff (C a) = a :=
   leadingCoeff_monomial a 0
 
 theorem leadingCoeff_X_pow (n : ℕ) : leadingCoeff ((X : SkewPolynomial R) ^ n) = 1 := by
-  simpa only [C_1, one_mul] using leadingCoeff_C_mul_X_pow (1 : R) n
+  simpa [C_1] using leadingCoeff_C_mul_X_pow (1 : R) n
 
 theorem leadingCoeff_X : leadingCoeff (X : SkewPolynomial R) = 1 := by
-  simpa only [pow_one] using @leadingCoeff_X_pow R _ _ 1
+  simpa using @leadingCoeff_X_pow R _ _ 1
 
 @[simp]
-theorem monic_X_pow (n : ℕ) : Monic (X ^ n : SkewPolynomial R) :=
-  leadingCoeff_X_pow n
+theorem monic_X_pow (n : ℕ) : Monic (X ^ n : SkewPolynomial R) := leadingCoeff_X_pow n
 
 @[simp]
-theorem monic_X : Monic (X : SkewPolynomial R) :=
-  leadingCoeff_X
+theorem monic_X : Monic (X : SkewPolynomial R) := leadingCoeff_X
 
-theorem leadingCoeff_one : leadingCoeff (1 : SkewPolynomial R) = 1 :=
-  leadingCoeff_C 1
+theorem leadingCoeff_one : leadingCoeff (1 : SkewPolynomial R) = 1 := leadingCoeff_C 1
 
 @[simp]
-theorem monic_one : Monic (1 : SkewPolynomial R) :=
-  leadingCoeff_C _
+theorem monic_one : Monic (1 : SkewPolynomial R) := leadingCoeff_C _
 
 theorem Monic.ne_zero_of_polynomial_ne {r} (hp : Monic p) (hne : q ≠ r) : p ≠ 0 :=
   haveI := Nontrivial.of_polynomial_ne hne
@@ -547,8 +530,7 @@ theorem degree_zero_le : degree (0 : SkewPolynomial R) ≤ 0 :=
 
 theorem degree_le_iff_coeff_zero (f : SkewPolynomial R) (n : WithBot ℕ) :
     degree f ≤ n ↔ ∀ m : ℕ, n < m → coeff f m = 0 := by
-  simp only [degree, Finset.max, Finset.sup_le_iff, mem_support_iff, Ne, ← not_le,
-    not_imp_comm, Nat.cast_withBot]
+  simp [degree, ← not_le, not_imp_comm, Nat.cast_withBot]
 
 theorem degree_lt_iff_coeff_zero (f : SkewPolynomial R) (n : ℕ) :
     degree f < n ↔ ∀ m : ℕ, n ≤ m → coeff f m = 0 := by
