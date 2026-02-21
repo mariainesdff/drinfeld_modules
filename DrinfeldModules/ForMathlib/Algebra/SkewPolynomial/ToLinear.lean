@@ -25,7 +25,7 @@ class RingFrobData (R : Type*) (p k : outParam ℕ) where
 namespace RingFrobData
 
 variable (R : Type*) (p k : ℕ) [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type*) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p^k)] [Algebra Fq R]
+  (Fq : Type*) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
 
 /-- The `MulSemiringAction` of `Multiplicative ℕ` on `R` induced by the `k`th iterated
   Frobenius map. -/
@@ -120,7 +120,9 @@ theorem SkewPolynomial.toPolynomialOfFrob_coeff [NeZero k] (a : SkewPolynomial R
   induction a using SkewPolynomial.induction with
   | h0 => simp [SkewPolynomial.toPolynomialOfFrob]
   | ha m b f hm hb ih =>
-    simp_all [SkewPolynomial.coeff_monomial, Polynomial.coeff_monomial]
+    simp_all only [mem_support_iff, ne_eq, not_not, toPolynomialOfFrob_add,
+      toPolynomialOfFrob_monomial, Polynomial.coeff_add, Polynomial.coeff_monomial, coeff_add,
+      coeff_monomial, add_left_inj]
     have : 2 ≤ p ^ k := by simp
     split
     next h =>
@@ -186,6 +188,7 @@ lemma SkewPolynomial.eval₂_eq_toPolynomialOfFrob (S : Type*) [CommRing S] [Alg
     [RingFrobData S p k] [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
     [FaithfulSMul R S] (b : SkewPolynomial R) (x : S) : eval₂ (algebraMap R S) x b =
     (SkewPolynomial.toPolynomialOfFrob b).eval₂ (algebraMap R S) x := by
-  simp [eval₂, SkewPolynomial.toPolynomialOfFrob, sum_def, Polynomial.eval₂_finset_sum]
+  simp only [eval₂, sum_def, toPolynomialOfFrob, Polynomial.eval₂_finset_sum, Polynomial.eval₂_mul,
+    Polynomial.eval₂_C, Polynomial.eval₂_X_pow]
   congr; ext n
   rw [φ_iterate_apply n x, RingFrobData.smul_apply, show toAdd (ofAdd n) = n from rfl]
