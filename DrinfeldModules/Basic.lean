@@ -1,5 +1,5 @@
 import DrinfeldModules.CoeffRing.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.ToLinear
+import DrinfeldModules.RingFrobData
 
 universe u
 
