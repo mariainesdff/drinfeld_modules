@@ -1,6 +1,5 @@
 import DrinfeldModules.CoeffRing.Basic
-import DrinfeldModules.RingFrobData
-
+import DrinfeldModules.AdditivePolynomial
 universe u
 
 noncomputable section

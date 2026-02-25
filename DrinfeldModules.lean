@@ -1,3 +1,4 @@
+import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.Basic -- Uses sorry
 import DrinfeldModules.CoeffRing.Basic -- Uses sorry
 import DrinfeldModules.CoeffRing.Defs
@@ -25,7 +26,6 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
-import DrinfeldModules.RingFrobData
 import DrinfeldModules.ForMathlib.FieldTheory.Adjoin.Algebra
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
@@ -47,9 +47,11 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- Uses so
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Partly in #35503
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
+import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Morphism
 import DrinfeldModules.Rank -- Uses sorry
-import DrinfeldModules.Torsion
+import DrinfeldModules.RingFrobData
+import DrinfeldModules.AdditivePolynomial
 
 set_option linter.style.longLine false
 set_option linter.style.whitespace false

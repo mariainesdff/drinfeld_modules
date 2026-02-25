@@ -28,9 +28,6 @@ theorem LinearEquiv.isNoetherian_iff' {R S M P : Type*} [Semiring R] [Semiring S
 theorem IsNoetherianRing.of_ringEquiv {R S : Type*} [CommRing R] [CommRing S]
     [hS : IsNoetherianRing S] (e : R ≃+* S) :
     IsNoetherianRing R := by
-  have : RingHomInvPair e.toRingHom (↑e.symm) := ⟨by simp, by simp⟩
-  have : RingHomInvPair (↑e.symm) e.toRingHom := ⟨by simp, by simp⟩
-  rw [isNoetherianRing_iff, LinearEquiv.isNoetherian_iff' e.toRingHom (e.toSemilinearEquiv)]
-  exact hS
+  exact isNoetherianRing_of_ringEquiv S (id e.symm)
 
 end IsNoetherian

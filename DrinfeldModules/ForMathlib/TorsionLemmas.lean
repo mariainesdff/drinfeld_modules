@@ -1,9 +1,8 @@
-import DrinfeldModules.Basic
-import Mathlib.Algebra.Module.LinearMap.End
+import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.GroupTheory.Divisible
 import Mathlib.LinearAlgebra.AffineSpace.Combination
-import Mathlib.Algebra.Module.LocalizedModule.AtPrime
-import Mathlib.LinearAlgebra.Quotient.Defs
 import Mathlib.RingTheory.DedekindDomain.Factorization
+import Mathlib.RingTheory.Valuation.Discrete.Basic
 
 /-
 TODO:
