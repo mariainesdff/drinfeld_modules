@@ -1,5 +1,10 @@
-import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.AdditivePolynomial
+import DrinfeldModules.CoeffRing.Basic
+import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
+import Mathlib.RingTheory.Valuation.Extension
+
 universe u
 
 noncomputable section
@@ -384,8 +389,9 @@ variable [IsDomain R] [v.ExistsPole ↥(coeffRing Fq v)]
   [Algebra.IsSeparable (↥(K_aux Fq v)) F] [Algebra (RatFunc Fq) F]
   [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
-theorem torsion_principal_eq_rootSet_toPolynomialOfFrob [NeZero k] (b : A) (h0 : b ≠ 0) :
-    (torsion ϕ M (Ideal.span {b})) = (SkewPolynomial.toPolynomialOfFrob (ϕ b)).rootSet M := by
+-- TODO: use k ≠ 0
+theorem torsion_principal_eq_rootSet_toPolynomial [NeZero k] (b : A) (h0 : b ≠ 0) :
+    (torsion ϕ M (Ideal.span {b})) = (ϕ b).toPolynomial.rootSet M := by
   unfold torsion
   have : ϕ b ≠ 0 := by
     contrapose! h0
@@ -394,8 +400,11 @@ theorem torsion_principal_eq_rootSet_toPolynomialOfFrob [NeZero k] (b : A) (h0 :
   ext x
   simp only [Subtype.forall, AddSubgroup.coe_set_mk, AddSubmonoid.coe_set_mk,
     AddSubsemigroup.coe_set_mk, mem_setOf_eq]
-  rw [Polynomial.mem_rootSet, Ideal.span_eval₂_eq, SkewPolynomial.eval₂_eq_toPolynomialOfFrob]
-  simp_all [Polynomial.aeval]
+  rw [Polynomial.mem_rootSet, Ideal.span_eval₂_eq, SkewPolynomial.eval₂_eq_toPolynomial]
+  rw [ne_eq, SkewPolynomial.toPolynomial_eq_zero_iff]
+  · simp_all [Polynomial.aeval]
+  · sorry
+  · sorry
 
 variable [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M]
 variable [IsAlgClosed M]
@@ -431,21 +440,24 @@ theorem card_torsion_principal (b : A) (hb : b ∉ RingHom.ker (algebraMap A R))
     simp [h0]
   rw [show Nat.card (ϕ.torsion M (Ideal.span {b})) =
     Nat.card (ϕ.torsion M (Ideal.span {b}) : Set M) by simp,
-    torsion_principal_eq_rootSet_toPolynomialOfFrob _ _ h0,
-    ← SkewPolynomial.toPolynomialOfFrob_degree _ this,
+    torsion_principal_eq_rootSet_toPolynomial _ _ h0,
+    ← SkewPolynomial.toPolynomial_degree _ _ this,
     Polynomial.rootSet_algebraMap (FractionRing R)]
-  have hdeg : ((ϕ b).toPolynomialOfFrob.map (algebraMap R (FractionRing R))).natDegree
-      = ((ϕ b).toPolynomialOfFrob).natDegree := by aesop
+  have hdeg : ((ϕ b).toPolynomial.map (algebraMap R (FractionRing R))).natDegree
+      = ((ϕ b).toPolynomial).natDegree := by sorry --aesop
   simp only [Nat.card_eq_fintype_card, ← hdeg]
   apply Polynomial.card_rootSet_eq_natDegree
   · use 0, Polynomial.C (algebraMap R (FractionRing R) ((algebraMap A R) b))⁻¹
-    simp only [zero_mul, Polynomial.derivative_map, zero_add,
-      SkewPolynomial.toPolynomialOfFrob_derivative (ϕ b), coeff_zero, Polynomial.map_C]
-    rw [← Polynomial.C_mul, inv_mul_cancel₀ (by simp_all), map_one]
+    sorry
+    /- simp only [zero_mul, Polynomial.derivative_map, zero_add,
+      SkewPolynomial.toPolynomial_derivative (ϕ b), coeff_zero, Polynomial.map_C]
+    rw [← Polynomial.C_mul, inv_mul_cancel₀ (by simp_all), map_one] -/
   · exact
     IsAlgClosed.splits
       (Polynomial.map (algebraMap (FractionRing R) M)
-        (Polynomial.map (algebraMap R (FractionRing R)) (ϕ b).toPolynomialOfFrob))
+        (Polynomial.map (algebraMap R (FractionRing R)) (ϕ b).toPolynomial))
+  · sorry
+  · sorry
 
 theorem torsion_principal_finite (b : A) (hb : b ∉ RingHom.ker (algebraMap A R)) :
     Finite (torsion ϕ M (Ideal.span {b})) := by
