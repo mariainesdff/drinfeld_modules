@@ -21,12 +21,14 @@ section Polynomial
 
 open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
 
-variable (Fq : Type*) [Field Fq] (F : Type u) [Field F] [Fintype Fq] [DecidableEq (RatFunc Fq)]
+variable (Fq : Type*) [Field Fq] (F : Type u) [Field F] [Finite Fq] [DecidableEq (RatFunc Fq)]
 
 lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B (RatFunc Fq)]
     (hB : ∀ (x : B), algebraMap _ _ x ∈ coeffRing Fq (FunctionField.inftyValuation Fq)) :
     ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
-  simp [coeffRing] at hB
+  have : Fintype Fq := Fintype.ofFinite Fq
+  simp only [coeffRing, Subalgebra.mem_mk, Subsemiring.mem_mk, Submonoid.mem_mk,
+    Subsemigroup.mem_mk, Set.mem_setOf_eq] at hB
   revert hB
   contrapose!
   rintro ⟨b, hb1⟩
@@ -53,6 +55,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
 
 theorem polynomial_isCoeffRing : IsCoeffRing Fq (FunctionField.inftyValuation Fq) Fq[X] where
   reg p w hw htw hwv := by
+    have : Fintype Fq := Fintype.ofFinite Fq
     obtain ⟨u, hu, _⟩ := RatFunc.valuation_isEquiv_adic_of_not_isEquiv_infty_of_fintype hwv
     rw [Valuation.IsEquiv.le_one_iff_le_one hu]
     exact valuation_le_one u p
@@ -189,7 +192,7 @@ variable [v.ExistsPole (coeffRing Fq v)] (w : Valuation F Γ) [w.IsRankOneDiscre
   [IsTrivialOn Fq w]
 
 lemma val_le_one_of_not_isEquiv (hw : ¬w.IsEquiv v)
-    (x : Algebra.adjoin Fq {(pole Fq v).val} ) :
+    (x : Algebra.adjoin Fq {(pole Fq v).val}) :
     w ((Algebra.adjoin Fq {(pole Fq v).val}).val.toRingHom x) ≤ 1 := by
   obtain ⟨p, hp⟩ := by simpa only
     [Algebra.adjoin_singleton_eq_range_aeval, AlgHom.mem_range] using x.2
@@ -197,7 +200,7 @@ lemma val_le_one_of_not_isEquiv (hw : ¬w.IsEquiv v)
   simp only [← hp, Polynomial.aeval_def, Polynomial.eval₂_def]
   apply Valuation.map_sum_le _ (fun n hn ↦ ?_)
   rw [Valuation.map_mul, Valuation.map_pow]
-  simp [IsTrivialOn.eq_one _ (Polynomial.mem_support_iff.mp hn)]
+  simp only [IsTrivialOn.eq_one _ (Polynomial.mem_support_iff.mp hn), one_mul]
   exact pow_le_one₀ zero_le' ((pole Fq v).prop w hw)
 
 theorem integralClosure_R_aux_le_valuationSubring (hw : ¬w.IsEquiv v) :
@@ -348,7 +351,7 @@ theorem R_𝔭_le_valuationSubring : (R_𝔭 Fq v w hw) ≤ w.valuationSubring :
   intro x hx
   simp_all only [mem_valuationSubring_iff]
   obtain ⟨a, s, hs, rfl⟩ := hx
-  simp at hs ⊢
+  simp only [Ideal.mem_primeCompl_iff, map_mul, map_inv₀] at hs ⊢
   have h1le : 1 ≤ w ((algebraMap (R Fq v) F) s) := by
     apply le_of_eq (Eq.symm _)
     simpa [𝔭, ValuationSubring.valuation_eq_one_iff,
@@ -378,7 +381,7 @@ theorem IsEquiv_w_val_p : IsEquiv w (valuation F (𝔭 Fq v w hw)) :=
 
 theorem prime_not_IsEquiv (p : IsDedekindDomain.HeightOneSpectrum (R Fq v)) :
     ¬ (p.valuation F).IsEquiv v := by
-  simp [isEquiv_iff_val_le_one]
+  simp only [isEquiv_iff_val_le_one, not_forall]
   push_neg
   use (pole Fq v).val
   obtain hv := pole_spec Fq v
@@ -490,37 +493,32 @@ open Polynomial
 instance : EuclideanDomain ↥(R_aux Fq v) :=
   EuclideanDomain.of_ringEquiv (S := Fq[X]) (Polynomial.algEquiv_R_aux Fq v).symm
 
--- I don't know this comment refers to which theorem anymore - sorry.
--- TODO: generalize to R ≃+* S
-
-variable [Fintype Fq]
-
+variable [Finite Fq]
+-- Fintype.ofFinite Fq
 def abv : AbsoluteValue ↥(R_aux Fq v) ℤ where
-  toFun r  := Polynomial.cardPowDegree ((Polynomial.algEquiv_R_aux Fq v).symm r)
+  toFun r  := @cardPowDegree _ _ (Fintype.ofFinite Fq)
+    ((Polynomial.algEquiv_R_aux Fq v).symm r)
   map_mul' := by simp
   nonneg'  := by simp
   eq_zero' := by simp
   add_le' r s := by
     rw [map_add]
-    exact AbsoluteValue.add_le cardPowDegree ((algEquiv_R_aux Fq v).symm r)
-        ((algEquiv_R_aux Fq v).symm s)
-
--- This should follow from Polynomial.cardPowDegreeIsAdmissible.
+    exact AbsoluteValue.add_le (@cardPowDegree _ _ (Fintype.ofFinite Fq))
+      ((algEquiv_R_aux Fq v).symm r) ((algEquiv_R_aux Fq v).symm s)
 
 -- TODO: golf
 def habv : (abv Fq v).IsAdmissible (R := R_aux Fq v) where
   map_lt_map_iff' {r} {s} := by
-    have h_adm := Polynomial.cardPowDegreeIsAdmissible (Fq := Fq)
-    --rw [← h_adm.map_lt_map_iff]
     simp only [abv, AbsoluteValue.coe_mk, MulHom.coe_mk]
-    rw [(Polynomial.cardPowDegreeIsAdmissible (Fq := Fq)).map_lt_map_iff']
+    rw [(@cardPowDegreeIsAdmissible Fq (Fintype.ofFinite Fq) _).map_lt_map_iff']
     rfl -- Missing lemma?
-  card x := (Polynomial.cardPowDegreeIsAdmissible (Fq := Fq)).card x
+  card x := (@cardPowDegreeIsAdmissible Fq (Fintype.ofFinite Fq) _).card x
   exists_partition' n ε hε {b} hb A := by
     let c := (Polynomial.algEquiv_R_aux Fq v).symm b
     have hc : c ≠ 0 := by simp [c, hb]
     let B := (Polynomial.algEquiv_R_aux Fq v).symm.toFun.comp A
-    obtain ⟨t, ht⟩ := (Polynomial.cardPowDegreeIsAdmissible (Fq := Fq)).exists_partition' n hε hc B
+    obtain ⟨t, ht⟩ := (@cardPowDegreeIsAdmissible Fq (Fintype.ofFinite Fq) _).exists_partition'
+      n hε hc B
     use t
     intro n m h
     specialize ht n m h
@@ -539,7 +537,7 @@ instance : Infinite ↥(R_aux Fq v) := by
   · use (coeffRing.pole Fq v)
     exact Algebra.self_mem_adjoin_singleton _ _
   · by_contra!
-    simp [Transcendental] at this
+    simp only [Transcendental, not_not] at this
     apply Polynomial.transcendental_pole Fq v
     apply IsAlgebraic.algebraMap this
 
@@ -551,10 +549,11 @@ instance fintype_classGroup' :
   classical
   exact ClassGroup.fintypeOfAdmissibleOfFinite (K_aux Fq v) F (habv Fq v)
 
-include Fq in
+--include Fq in
 lemma finite_classGroup [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
     Finite (ClassGroup A) :=
+  have : Fintype Fq := Fintype.ofFinite Fq
   Finite.of_equiv _ (RingEquiv.classGroupEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
 
 -- TODO: add namespaces in this file
@@ -578,7 +577,7 @@ section IsFractionRing
 open WithZero
 
 variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F ℤᵐ⁰)
-variable [Fintype Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+variable [Finite Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F] {A : Type u} [CommRing A] [Algebra A F]
     [FaithfulSMul A F] [IsCoeffRing Fq v A]
 
@@ -594,13 +593,14 @@ theorem IsCoeffRing.isFractionRing [v.ExistsPole (coeffRing Fq v)]
     [Algebra.IsSeparable (K_aux Fq v) F] : IsFractionRing A F := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
   convert inst_isFractionRing
-  congr 1
-  simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, RingHomCompTriple.comp_eq]
-  ext x
-  obtain ⟨y, hy⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
-  rw [show x = isCoeffRingEquivCoeffRing Fq v A y by rw [hy]]
-  simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, RingEquiv.symm_apply_apply]
-  rw [isCoeffRingEquivCoeffRing_apply]
+  · congr 1
+    simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, RingHomCompTriple.comp_eq]
+    ext x
+    obtain ⟨y, hy⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
+    rw [show x = isCoeffRingEquivCoeffRing Fq v A y by rw [hy]]
+    simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, RingEquiv.symm_apply_apply]
+    rw [isCoeffRingEquivCoeffRing_apply]
+    aesop
   all_goals aesop
 
 end IsFractionRing
@@ -610,7 +610,7 @@ section HeightOneSpectrum
 open WithZero IsDedekindDomain coeffRing
 
 variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F ℤᵐ⁰)
-variable [Fintype Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+variable [Finite Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F] --[v.IsRankOneDiscrete]
     [v.ExistsPole (coeffRing Fq v)] [Algebra.IsSeparable (K_aux Fq v) F]
 
@@ -692,6 +692,9 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
 instance : Nontrivial (HeightOneSpectrum (coeffRing Fq v)) :=
   Algebra.IsIntegral.nontrivial_heightOneSpectrum (R_aux Fq v) (coeffRing Fq v)
 
+/- omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+  [Algebra.IsSeparable (↥(K_aux Fq v)) F] -/
+set_option linter.unusedSectionVars false in -- TODO: remove
 theorem IsCoeffRing.nontrivial_heightOneSpectrum (A : Type u) [CommRing A] [Algebra A F]
     [FaithfulSMul A F] [IsCoeffRing Fq v A] : Nontrivial (HeightOneSpectrum A) :=
   (isCoeffRingEquivCoeffRing Fq v A).nontrivial_heightOneSpectrum
