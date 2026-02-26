@@ -477,6 +477,11 @@ protected theorem smul_sum {S T : Type*} [AddCommMonoid S] [DistribSMul T S] (p 
 
 end sum
 
+theorem induction {motive : SkewPolynomial R → Prop} (p : SkewPolynomial R) (h0 : motive 0)
+  (ha : ∀ (n : ℕ) (r : R) (q : SkewPolynomial R), n ∉ q.support → r ≠ 0 → motive q →
+    motive (SkewPolynomial.monomial n r + q)) : motive p := by
+  apply SkewMonoidAlgebra.induction <;> aesop
+
 end Semiring
 
 section Ring

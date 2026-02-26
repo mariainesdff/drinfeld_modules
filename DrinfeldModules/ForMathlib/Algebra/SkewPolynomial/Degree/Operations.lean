@@ -5,6 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
+import DrinfeldModules.ForMathlib.Data.InjectiveSMul
 import Mathlib.RingTheory.Ideal.Maps
 
 /-!
@@ -681,11 +682,6 @@ lemma NoZeroDivisors.degree_mul (h : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
   · by_cases hq0 : q = 0
     · simp only [hq0, degree_zero, mul_zero, WithBot.add_bot]
     · refine degree_mul' <| mul_ne_zero (mt leadingCoeff_eq_zero.1 hp0) h
-
--- TODO: move. Can we avoid it? Rename?
-class _root_.InjectiveSMul (M R : Type*) [Zero R] [SMul M R] : Prop where
-  /-- If scalar multiplication yields zero, the vector was zero. -/
-  eq_zero_of_smul_eq_zero : ∀ {c : M} {x : R}, c • x = 0 → x = 0
 
 theorem InjectiveSMul.injective {R : Type*} [CommRing R]
     [MulSemiringAction (Multiplicative ℕ) R] [InjectiveSMul (Multiplicative ℕ) R] :
