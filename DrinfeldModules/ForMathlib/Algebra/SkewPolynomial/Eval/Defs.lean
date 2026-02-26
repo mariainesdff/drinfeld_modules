@@ -88,7 +88,7 @@ theorem eval₂_add : (p + q).eval₂ f x = p.eval₂ f x + q.eval₂ f x := by
   apply sum_add_index <;> simp [add_mul]
 
 @[simp]
-theorem _root_.SkewPolynomial.eval₂_add' (f : R →+* S) (p : SkewPolynomial R) (s t : S) :
+theorem eval₂_add' (f : R →+* S) (p : SkewPolynomial R) (s t : S) :
     eval₂ f (s + t) p = eval₂ f s p + eval₂ f t p := by
   simp [eval₂_def, iterate_map_add, ← SkewPolynomial.sum_add, mul_add]
 
@@ -410,6 +410,11 @@ theorem eval_zero : (0 : SkewPolynomial R).eval x = 0 :=
 @[simp]
 theorem eval_add : (p + q).eval x = p.eval x + q.eval x :=
   eval₂_add _ _
+
+@[simp]
+theorem eval_add' (x y : R) :
+    eval (x + y) p = eval x p + eval y p := by
+  simp only [eval, eval₂_add']
 
 @[simp]
 theorem eval_one : (1 : SkewPolynomial R).eval x = x := eval₂_one _ _
