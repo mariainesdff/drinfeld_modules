@@ -43,7 +43,7 @@ theorem coeffRing_toSubring_eq_iInf [Algebra k F] (v : Valuation F Γ) :
         x.val.valuation.valuationSubring.toSubring := by
   aesop (add norm [Subring.mem_iInf])
 
-theorem coeffRing_toSubring_eq_iInf_of_Fintype [Fintype k] [Algebra k F] (v : Valuation F ℤᵐ⁰) :
+theorem coeffRing_toSubring_eq_iInf_of_Fintype [Finite k] [Algebra k F] (v : Valuation F ℤᵐ⁰) :
     (coeffRing k v).toSubring = ⨅ (x : {w : ValuativeRel F //
       w.IsRankLeOne ∧ w.IsDiscrete ∧ ¬ w.valuation.IsEquiv v}),
         x.val.valuation.valuationSubring.toSubring := by
@@ -161,5 +161,7 @@ noncomputable def IsCoeffRing.existsPole [FaithfulSMul A F] [hcr : IsCoeffRing k
 end coeffRing
 
 end pole
+
+end CoeffRing
 
 --#lint -- Now only missing docs

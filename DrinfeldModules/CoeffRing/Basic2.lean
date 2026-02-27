@@ -7,6 +7,7 @@ import DrinfeldModules.CoeffRing.Defs2
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Subalgebra.Lattice
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
@@ -15,6 +16,8 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
 import Mathlib.RingTheory.Valuation.RankOne
+import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+import Mathlib.RingTheory.Adjoin.Singleton
 
 universe u
 
@@ -206,22 +209,19 @@ def Polynomial.algEquiv_R_aux : Fq[X] ≃ₐ[Fq] (R_aux Fq v) :=
 instance : Algebra (R_aux Fq v) (RatFunc Fq) :=
   ((algebraMap _ _).comp (Polynomial.algEquiv_R_aux Fq v).symm.toRingHom).toAlgebra
 
-instance : Algebra (R_aux Fq v) (K_aux Fq v) := by
-  unfold R_aux K_aux
-  apply RingHom.toAlgebra
-  apply RingHom.algebraAdjoinAdjoinAlgebraMap (pole Fq v)
+instance : Algebra (R_aux Fq v) (K_aux Fq v) :=
+  (RingHom.adjoinAlgebraMapOfAlgebra (pole Fq v)).toAlgebra
 
-instance : Algebra (Algebra.adjoin Fq {algebraMap _ F (pole Fq v)}) (K_aux Fq v) := by
-  unfold K_aux
-  apply RingHom.toAlgebra
-  exact (Subalgebra.inclusion <| algebra_adjoin_le_adjoin _ {((algebraMap _ _) _)}).toRingHom
+instance : Algebra (Algebra.adjoin Fq {algebraMap _ F (pole Fq v)}) (K_aux Fq v) :=
+  (Subalgebra.inclusion <| algebra_adjoin_le_adjoin _ {((algebraMap _ _) _)}).toRingHom.toAlgebra
 
 instance : IsFractionRing (R_aux Fq v) (K_aux Fq v) := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv (K_aux Fq v)
-    (RingHom.adjoin_algebraMapEquiv (A := Fq) F (pole Fq v))]
+    (Algebra.RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) (pole Fq v))]
   convert algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq
       {(algebraMap (coeffRing Fq v) F) (pole Fq v)}
-  rw [Algebra.compHom_algebraMap_eq _ (RingHom.adjoin_algebraMapEquiv F (pole Fq v)).toRingHom]
+  rw [Algebra.compHom_algebraMap_eq _ (Algebra.RingHom.adjoinAlgebraMapEquiv (A := Fq)
+    (C := F) (pole Fq v)).toRingHom]
   simp [RingHom.comp_assoc]
   rfl
 
@@ -419,7 +419,7 @@ theorem R_𝔭_le_valuationSubring : (R_𝔭 Fq v w hwv) ≤ w.valuation.valuati
   have h1le : 1 ≤ w.valuation _ ((algebraMap (R Fq v) F) s) := by
     apply le_of_eq (Eq.symm _)
     simpa [𝔭, ValuationSubring.valuation_eq_one_iff,
-      ← Valuation.IsEquiv.eq_one_iff_eq_one (w.valuation.isEquiv_valuation_valuationSubring)] using hs
+      ← (w.valuation.isEquiv_valuation_valuationSubring).eq_one_iff_eq_one] using hs
   have hle1 : w.valuation _ ((algebraMap (R Fq v) F) a) ≤ 1 := by
     obtain ⟨a, ha⟩ := a
     apply integralClosure_R_aux_le_valuationSubring Fq v w hwv
@@ -527,21 +527,15 @@ def valuativeRel_equiv_primes :
     exact iff_comm.mp (IsEquiv_w_val_p Fq v w hwv x y)
   right_inv p := by
     ext x
-    simp only [𝔭, g, RingHom.mem_ker, RingHom.coe_comp, RingHom.coe_mk, MonoidHom.coe_mk,
-      OneHom.coe_mk, Function.comp_apply, IsLocalRing.residue_eq_zero_iff]
-    simp only [
-      IsLocalRing.mem_maximalIdeal, _root_.mem_nonunits_iff]
-    sorry
-    /- letI := Valuation.IsEquiv.isTrivialOn Fq
-        (Quotient.mk_out (s := Valuation.setoidIsEquiv) (p.valuation F)).symm
-        (by infer_instance)
-    simpa using IsDedekindDomain.HeightOneSpectrum.eq_of_valuation_isEquiv_valuation (K := F)
-      (Valuation.IsEquiv.trans (IsEquiv_w_val_p Fq v ⟦p.valuation F⟧.out
-        (fun h ↦ (prime_not_IsEquiv Fq v p) (Valuation.IsEquiv.trans (Setoid.symm
-          (Quotient.mk_out (p.valuation F))) h))).symm
-            (Quotient.mk_out (s := Valuation.setoidIsEquiv) (p.valuation F))) -/
-
-#exit
+    simp only [← intValuation_lt_one_iff_mem, ← valuation_of_algebraMap (K := F)]
+    have heq : (p.valuation F).IsEquiv
+      ((𝔭 Fq v (ValuativeRel.ofValuation (p.valuation F)) (fun h ↦ prime_not_IsEquiv Fq v p
+          ((ValuativeRel.isEquiv_ofValuation (p.valuation F)).trans h))).valuation F) := by
+      apply IsEquiv.trans (ValuativeRel.isEquiv_ofValuation (p.valuation F))
+        (IsEquiv_w_val_p Fq v (ValuativeRel.ofValuation (p.valuation F))
+          ((fun h ↦ prime_not_IsEquiv Fq v p
+            ((ValuativeRel.isEquiv_ofValuation (p.valuation F)).trans h))))
+    rw [isEquiv_iff_val_lt_one.mp heq]
 
 theorem coeffRing_eq_R : R Fq v = (coeffRing Fq v).toSubring := by
   have heq : (⨅ v' : IsDedekindDomain.HeightOneSpectrum (R Fq v),
