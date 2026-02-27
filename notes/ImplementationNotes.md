@@ -23,3 +23,24 @@ does make things better but is inconvenient.
 The other solution is to use less general theorems than `map_add` so that we don't chase
 long synth diagrams.
 Question: Why does `RingHom.map_add'` exist but not `AlgHom.map_add`.
+
+I was using the following lemmas to speed up the proofs:
+```
+section AddHom
+
+/-
+These lemmas are currently used to speed up proofs.
+It would be nice to be able to use `map_add` but it is quite slow.
+-/
+
+universe u v
+variable {R A B : Type*} [CommSemiring R] [Semiring A] [Semiring B] [Algebra R A] [Algebra R B]
+
+protected lemma AlgEquiv.map_add (f : A ≃ₐ[R] B) (a b : A) : f (a + b) = f a + f b :=
+  map_add f a b
+
+protected lemma AlgHom.map_add (f : A →ₐ[R] B) (a b : A) : f (a + b) = f a + f b :=
+  map_add f a b
+
+end AddHom
+```
