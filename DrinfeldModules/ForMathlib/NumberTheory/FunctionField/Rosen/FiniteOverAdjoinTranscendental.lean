@@ -16,23 +16,23 @@ where the first and the last map are given by `map (aeval x).toRingHom p`
 and the middle map is `Polynomial.evalEval Y X`.
 -/
 
-section AddHom
+-- section AddHom
 
-/-
-These lemmas are currently used to speed up proofs.
-It would be nice to be able to use `map_add` but it is quite slow.
--/
+-- /-
+-- These lemmas are currently used to speed up proofs.
+-- It would be nice to be able to use `map_add` but it is quite slow.
+-- -/
 
-universe u v
-variable {R A B : Type*} [CommSemiring R] [Semiring A] [Semiring B] [Algebra R A] [Algebra R B]
+-- universe u v
+-- variable {R A B : Type*} [CommSemiring R] [Semiring A] [Semiring B] [Algebra R A] [Algebra R B]
 
-protected lemma AlgEquiv.map_add (f : A ≃ₐ[R] B) (a b : A) : f (a + b) = f a + f b :=
-  map_add f a b
+-- protected lemma AlgEquiv.map_add (f : A ≃ₐ[R] B) (a b : A) : f (a + b) = f a + f b :=
+--   map_add f a b
 
-protected lemma AlgHom.map_add (f : A →ₐ[R] B) (a b : A) : f (a + b) = f a + f b :=
-  map_add f a b
+-- protected lemma AlgHom.map_add (f : A →ₐ[R] B) (a b : A) : f (a + b) = f a + f b :=
+--   map_add f a b
 
-end AddHom
+-- end AddHom
 
 namespace Algebra
 
@@ -81,14 +81,17 @@ example (x : A) [Semiring A] [Algebra R A] : (aeval (R := R) x).range ≃ₐ[R] 
 
 variable [Semiring A] [Algebra R A]
 
--- TODO: PR this and the following apply lemmas. (Needs #27637)
-open Function in
+
+/--
+A version of `adjoin_singleton_eq_range_aeval` as an `R`-algebra isomorphism.
+
+This is useful when rewriting using `adjoin_singleton_eq_range_aeval` fails. -/
 def equivRangeAevalAdjoinSingleton (x : A) :
   (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} where
     toFun a := ⟨a.val, by simp [adjoin_singleton_eq_range_aeval _ x]⟩
     invFun a := ⟨a.val, by simp [← adjoin_singleton_eq_range_aeval _ x]⟩
-    left_inv := by simp [LeftInverse]
-    right_inv := by simp [RightInverse, LeftInverse]
+    left_inv := by simp [Function.LeftInverse]
+    right_inv := by simp [Function.RightInverse, Function.LeftInverse]
     map_mul' := by simp
     map_add' := by simp
     commutes' r := by simp
@@ -113,6 +116,8 @@ section Ring
 
 variable [Ring A] [Algebra R A]
 
+/--
+If `x` is a transcendental element over `R` then `R[X] ≃ (aeval (R := R) x).range`. -/
 abbrev Transcendental.equivPolynomialRangeAEval (x : A) (hx : Transcendental R x) :
     R[X] ≃ₐ[R] (aeval (R := R) x).range :=
   AlgEquiv.ofInjective _ <| transcendental_iff_injective.mp hx
@@ -125,22 +130,25 @@ theorem Transcendental.equivPolynomialRangeAEval_def (x : A) (hx : Transcendenta
 theorem Transcendental.equivPolynomialRangeAEval_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
     equivPolynomialRangeAEval x hx p = (⟨aeval (R := R) x p, by simp⟩: (aeval x).range) := rfl
 
+/--
+If `x` is a transcendental element over `R` then `R[X] ≃ R[x]`. -/
 def Transcendental.equivPolynomialAdjoin (x : A) (hx : Transcendental R x) :
     R[X] ≃ₐ[R] Algebra.adjoin R {x} :=
   (equivPolynomialRangeAEval x hx).trans (Algebra.equivRangeAevalAdjoinSingleton x)
 
 @[simp]
 theorem Transcendental.equivPolynomialAdjoin_def (x : A) (hx : Transcendental R x) (p : R[X]) :
-    equivPolynomialAdjoin x hx p = aeval (R := R) x p := rfl
-
-@[simp]
-theorem Transcendental.equivPolynomialAdjoin_def' (x : A) (hx : Transcendental R x) (p : R[X]) :
     equivPolynomialAdjoin x hx p = (⟨aeval (R := R) x p, by simp⟩ : Algebra.adjoin R {x}) := rfl
 
 @[simp]
+theorem Transcendental.equivPolynomialAdjoin_coe_eq (x : A) (hx : Transcendental R x) (p : R[X]) :
+    equivPolynomialAdjoin x hx p = aeval (R := R) x p := rfl
+
+@[simp]
 theorem Transcendental.equivPolynomialAdjoin_apply_X (x : A) (hx : Transcendental R x) :
-    equivPolynomialAdjoin x hx X = x := by
-  simp
+    equivPolynomialAdjoin x hx X = x := by simp
+
+-- Bivariate
 
 abbrev Bivariate.equivAdjoinOfTranscendental (x : A) (hx : Transcendental R x) :
     R[X][Y] ≃ₐ[R] (Algebra.adjoin R {x})[X] :=
@@ -172,10 +180,10 @@ theorem Bivariate.equivAdjoinOfTranscendental_swap_eq_aeval (x : A) (p : R[X][Y]
     equivAdjoinOfTranscendental x hx (swap p) =
       aeval (C ⟨x, Algebra.self_mem_adjoin_singleton R x⟩) p := by
   induction p using Polynomial.induction_on' with
-  | add => simp_all only [AlgEquiv.map_add, AlgHom.map_add]
+  | add => simp_all only [map_add]
   | monomial n a =>
     induction a using Polynomial.induction_on' with
-    | add p q => simp_all only [LinearMap.map_add, AlgEquiv.map_add, AlgHom.map_add]
+    | add p q => simp_all only [map_add]
     | monomial => simp_all [C_mul_X_pow_eq_monomial]
 
 end Ring
@@ -198,14 +206,14 @@ The other solution is to use less general theorems than `map_add` so that we don
 long synth diagrams.
 Question: Why does `RingHom.map_add'` exist but not `AlgHom.map_add`.
 -/
+-- set_option trace.profiler true in
 attribute [local instance] Polynomial.algebra in
 theorem Bivariate.aeval_aeval_eq_aeval_equivAdjoinOfTranscendental (x : A) (y : B)
     (hx : Transcendental R x) (p : R[X][Y]) :
     aeval (algebraMap A B x) (aeval (C (⟨y, Algebra.self_mem_adjoin_singleton R y⟩ :
       Algebra.adjoin R {y})) p) = aeval y (equivAdjoinOfTranscendental x hx p) := by
   induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-    simp_all [AlgEquiv.map_add, aeval_add]
+  | add p q hp hq => simp_all [map_add]
   | monomial n a => simp_all [aeval_algebraMap_apply]
 
 -- This one seems a bit slow because of DefEq computations.
