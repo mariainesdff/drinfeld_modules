@@ -44,3 +44,28 @@ protected lemma AlgHom.map_add (f : A →ₐ[R] B) (a b : A) : f (a + b) = f a +
 
 end AddHom
 ```
+
+## Using isomorphisms instead of equality 
+
+It is sometimes difficult to use equalities in certain proofs (where rewrites fail).
+This can happen when, for example, rewritting a type. If something depends on
+the term of the type being rewritten, lean usually fails to execute the rewrite.
+In this case, it can be useful to state things in terms of an isomorphism. This needs a little bit of care, the following
+
+```
+example (x : A) [Semiring A] [Algebra R A] :
+    (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
+  rw [Algebra.adjoin_singleton_eq_range_aeval]
+
+is hard to use. This works better because we hide all details in proofs, which get erased.
+
+example (x : A) [Semiring A] [Algebra R A] :
+    (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} where
+  toFun x := ⟨x.1, by rw [Algebra.adjoin_singleton_eq_range_aeval]; exact x.2⟩
+  invFun x := ⟨x.1, by rw [← Algebra.adjoin_singleton_eq_range_aeval]; exact x.2⟩
+  left_inv x := by simp
+  right_inv x := by simp
+  map_mul' x y := by simp
+  map_add' x y:= by simp
+  commutes' x := by simp
+```
