@@ -102,7 +102,7 @@ instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) whe
 open RingHom in
 lemma injective [v.ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
     [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
-    [Algebra.IsSeparable (K_aux Fq v) F] [Algebra (RatFunc Fq) F]
+    [Algebra.IsSeparable (fieldAdjoinPole Fq v) F] [Algebra (RatFunc Fq) F]
     [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
     Injective ϕ := by
   by_contra!
@@ -191,7 +191,7 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [v.ExistsPole ↥(coeffRing Fq v)]
-  [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+  [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.deg_tau_valuation'.supp.primeCompl := by
@@ -239,7 +239,7 @@ instance deg_tau_valuation_isRankOneDiscrete :
     deg_tau_valuation_valueGroup_nontrivial _
   Valuation.IsRankOneDiscrete.mk' (deg_tau_valuation ϕ)
 
-lemma deg_tau_valuation_equiv_vA :
+lemma deg_tau_valuation_equiv_vA : -- TODO: replace by `Compatible` statement
     (deg_tau_valuation ϕ).IsEquiv v := by
   by_contra! hnEquiv
   obtain ⟨a, ha⟩ := deg_tau_valuation_exists_pole ϕ
@@ -247,6 +247,14 @@ lemma deg_tau_valuation_equiv_vA :
   obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a (deg_tau_valuation ϕ)
   specialize hreg hnEquiv
   grind only
+  -- DO NOT DELETE: Keep comment for when we switch to importing `Basic3`.
+  /- obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a
+    (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
+  have hneq :  ¬Valuation.IsEquiv
+    (ValuativeRel.ofValuation (deg_tau_valuation ϕ)).valuation v := sorry
+  specialize hreg hneq
+  sorry --doable
+  --grind only -/
 
 
 end Valuation
@@ -386,7 +394,7 @@ section Roots
 variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p k]
 
 variable [IsDomain R] [v.ExistsPole ↥(coeffRing Fq v)]
-  [Algebra.IsSeparable (↥(K_aux Fq v)) F] [Algebra (RatFunc Fq) F]
+  [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F] [Algebra (RatFunc Fq) F]
   [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 -- TODO: use k ≠ 0
@@ -483,7 +491,7 @@ def deg_v : ℕ := Valuation.degree Fq v.valuationSubring
 lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
-  [v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+  [v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F]
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :

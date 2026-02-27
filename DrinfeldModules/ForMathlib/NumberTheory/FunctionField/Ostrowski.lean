@@ -341,9 +341,9 @@ theorem valuation_isEquiv_adic_of_not_isEquiv_infty [DecidableEq (RatFunc Fq)]
     ∃! (u : HeightOneSpectrum Fq[X]), v.IsEquiv (u.valuation _) :=
   (valuation_isEquiv_infty_or_adic h).or.resolve_left hni
 
-section Fintype
+section Finite
 
-variable [Fintype Fq]
+variable [Finite Fq]
 
 variable (v) in
 /-- Ostrowski's Theorem for `Fq(t)` with `Fq` a finite field. -/
@@ -357,7 +357,24 @@ theorem valuation_isEquiv_adic_of_not_isEquiv_infty_of_fintype [DecidableEq (Rat
     ∃! (u : HeightOneSpectrum Fq[X]), v.IsEquiv (u.valuation _) :=
   (valuation_isEquiv_infty_or_adic_of_fintype v).or.resolve_left hv
 
-end Fintype
+section Compatible
+
+-- I think it would be good to also add this version.
+theorem valuation_compatible_infty_or_adic_of_finite [vr : ValuativeRel (RatFunc Fq)]
+    [vr.IsRankLeOne] [vr.IsDiscrete]
+    [DecidableEq (RatFunc Fq)] :
+    Xor' ((FunctionField.inftyValuation Fq).Compatible)
+      (∃! (u : HeightOneSpectrum Fq[X]), (u.valuation (RatFunc Fq)).Compatible) := by
+  convert valuation_isEquiv_infty_or_adic_of_fintype vr.valuation
+  · sorry
+  · sorry
+  · sorry -- see Defs3 file
+
+end Compatible
+
+end Finite
+
+
 
 end Discrete
 

@@ -7,6 +7,7 @@ import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Subalgebra.Lattice
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
@@ -14,6 +15,8 @@ import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
+import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+import Mathlib.RingTheory.Adjoin.Singleton
 
 universe u
 
@@ -23,6 +26,7 @@ open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
 
 variable (Fq : Type*) [Field Fq] (F : Type u) [Field F] [Finite Fq] [DecidableEq (RatFunc Fq)]
 
+-- TODO: golf
 lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B (RatFunc Fq)]
     (hB : ∀ (x : B), algebraMap _ _ x ∈ coeffRing Fq (FunctionField.inftyValuation Fq)) :
     ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
@@ -53,6 +57,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
   exact ⟨inferInstance, inferInstance,
     RatFunc.adicValuation_not_isEquiv_infty_valuation mp, hp_dvd⟩
 
+-- TODO: golf
 theorem polynomial_isCoeffRing : IsCoeffRing Fq (FunctionField.inftyValuation Fq) Fq[X] where
   reg p w hw htw hwv := by
     have : Fintype Fq := Fintype.ofFinite Fq
@@ -85,23 +90,21 @@ noncomputable section
 
 section LinearOrderedCommGroupWithZero
 
-open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
+open Function IntermediateField IsDedekindDomain.HeightOneSpectrum Multiplicative
+  Polynomial Set Valuation WithZero
 
-variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+--`Type u` is needed
+variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] (Fq : Type*) [Field Fq]
+  {F : Type u} [Field F] (v : Valuation F Γ) [Algebra Fq F]
 
--- NOTE: I have changed `Type*` to `Type u` because of problems with universes (TODO: generalize)
-variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F Γ) [Algebra Fq F]
-
-open Function Multiplicative Set Valuation IntermediateField
-
-section Polynomial
+section pole
 
 variable [IsTrivialOn Fq v] [p : v.ExistsPole (coeffRing Fq v)]
 
 open coeffRing
 
-lemma Polynomial.aeval_pole_injective :
-    Injective (aeval (R := Fq) (pole Fq v)) := by
+-- TODO: golf
+lemma Polynomial.aeval_pole_injective : Injective (aeval (R := Fq) (pole Fq v)) := by
   set x := (pole Fq v) with hx_def
   rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
   intro p hp
@@ -132,57 +135,53 @@ lemma Polynomial.aeval_pole_injective :
     simp_all [pow_eq_zero_iff hd]
 
 lemma Polynomial.aeval_algebraMap_pole_injective :
-    Injective (aeval (R := Fq) (algebraMap _ F (pole Fq v))).toRingHom:= by
+    Injective (aeval (R := Fq) (algebraMap _ F (pole Fq v))).toRingHom := by
   intro a₁ a₂ h
   apply Polynomial.aeval_pole_injective Fq v (FaithfulSMul.algebraMap_injective _ F _)
   simpa [Polynomial.aeval_algebraMap_apply] using h
 
--- TODO: rename
-lemma Polynomial.transcendental_pole : Transcendental Fq (pole Fq v) :=
+lemma transcendental_pole : Transcendental Fq (pole Fq v) :=
     transcendental_iff_injective.mpr (Polynomial.aeval_pole_injective ..)
 
--- TODO: rename
-lemma Polynomial.transcendental_algebraMap_pole : Transcendental Fq (algebraMap _ F (pole Fq v)) :=
+lemma transcendental_algebraMap_pole : Transcendental Fq (algebraMap _ F (pole Fq v)) :=
     transcendental_iff_injective.mpr (Polynomial.aeval_algebraMap_pole_injective _ _)
 
--- TODO: rename
-abbrev R_aux : Subalgebra Fq (coeffRing Fq v) := Algebra.adjoin Fq {(pole Fq v)}
+/-- The `Fq`-subalgebra of `coeffRing Fq v` obtained by adjoining `pole Fq v`. -/
+abbrev adjoinPole : Subalgebra Fq (coeffRing Fq v) := Algebra.adjoin Fq {pole Fq v}
 
-abbrev K_aux : IntermediateField Fq F :=
+/-- The `Fq`-subextension of `F` obtained by adjoining the image of `pole Fq v`. -/
+abbrev fieldAdjoinPole : IntermediateField Fq F :=
   IntermediateField.adjoin Fq {algebraMap (coeffRing Fq v) F (pole Fq v)}
 
-def Polynomial.algEquiv_R_aux : Fq[X] ≃ₐ[Fq] (R_aux Fq v) :=
-  ((Transcendental.equivPolynomialRangeAEval _ (Polynomial.transcendental_pole _ _))).trans
+def Polynomial.algEquiv_adjoinPole : Fq[X] ≃ₐ[Fq] (adjoinPole Fq v) :=
+  ((Transcendental.equivPolynomialRangeAEval _ (transcendental_pole _ _))).trans
     ((Algebra.equivRangeAevalAdjoinSingleton (R := Fq) (pole Fq v)))
 
-instance : Algebra (R_aux Fq v) (RatFunc Fq) :=
-  ((algebraMap _ _).comp (Polynomial.algEquiv_R_aux Fq v).symm.toRingHom).toAlgebra
+instance : Algebra (adjoinPole Fq v) (RatFunc Fq) :=
+  ((algebraMap _ _).comp (Polynomial.algEquiv_adjoinPole Fq v).symm.toRingHom).toAlgebra
 
-instance : Algebra (R_aux Fq v) (K_aux Fq v) := by
-  unfold R_aux K_aux
-  apply RingHom.toAlgebra
-  apply RingHom.algebraAdjoinAdjoinAlgebraMap (pole Fq v)
+instance : Algebra (adjoinPole Fq v) (fieldAdjoinPole Fq v) :=
+  (RingHom.adjoinAlgebraMapOfAlgebra (pole Fq v)).toAlgebra
 
-instance : Algebra (Algebra.adjoin Fq {algebraMap _ F (pole Fq v)}) (K_aux Fq v) := by
-  unfold K_aux
-  apply RingHom.toAlgebra
-  exact (Subalgebra.inclusion <| algebra_adjoin_le_adjoin _ {((algebraMap _ _) _)}).toRingHom
+instance : Algebra (Algebra.adjoin Fq {algebraMap _ F (pole Fq v)}) (fieldAdjoinPole Fq v) :=
+  (Subalgebra.inclusion <| algebra_adjoin_le_adjoin _ {((algebraMap _ _) _)}).toRingHom.toAlgebra
 
-instance : IsFractionRing (R_aux Fq v) (K_aux Fq v) := by
-  rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv (K_aux Fq v)
-    (RingHom.adjoin_algebraMapEquiv (A := Fq) F (pole Fq v))]
+instance : IsFractionRing (adjoinPole Fq v) (fieldAdjoinPole Fq v) := by
+  rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv (fieldAdjoinPole Fq v)
+    (Algebra.RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) (pole Fq v))]
   convert algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq
       {(algebraMap (coeffRing Fq v) F) (pole Fq v)}
-  rw [Algebra.compHom_algebraMap_eq _ (RingHom.adjoin_algebraMapEquiv F (pole Fq v)).toRingHom]
+  rw [Algebra.compHom_algebraMap_eq _ (Algebra.RingHom.adjoinAlgebraMapEquiv (A := Fq)
+    (C := F) (pole Fq v)).toRingHom]
   simp [RingHom.comp_assoc]
   rfl
 
-instance : IsScalarTower (R_aux Fq v) (K_aux Fq v) F := inferInstance
+instance : IsScalarTower (adjoinPole Fq v) (fieldAdjoinPole Fq v) F := inferInstance
 
-def RatFunc.ringEquiv_K_aux : RatFunc Fq ≃+* (K_aux Fq v) :=
-  IsFractionRing.ringEquivOfRingEquiv (Polynomial.algEquiv_R_aux Fq v).toRingEquiv
+def RatFunc.ringEquiv_fieldAdjoinPole : RatFunc Fq ≃+* (fieldAdjoinPole Fq v) :=
+  IsFractionRing.ringEquivOfRingEquiv (Polynomial.algEquiv_adjoinPole Fq v).toRingEquiv
 
-end Polynomial
+end pole
 
 section integralClosure
 
@@ -203,8 +202,8 @@ lemma val_le_one_of_not_isEquiv (hw : ¬w.IsEquiv v)
   simp only [IsTrivialOn.eq_one _ (Polynomial.mem_support_iff.mp hn), one_mul]
   exact pow_le_one₀ zero_le' ((pole Fq v).prop w hw)
 
-theorem integralClosure_R_aux_le_valuationSubring (hw : ¬w.IsEquiv v) :
-    (integralClosure (R_aux Fq v) F).toSubring ≤ w.valuationSubring.toSubring := by
+theorem integralClosure_adjoinPole_le_valuationSubring (hw : ¬w.IsEquiv v) :
+    (integralClosure (adjoinPole Fq v) F).toSubring ≤ w.valuationSubring.toSubring := by
   intro x hx
   simp only [ValuationSubring.mem_toSubring, mem_valuationSubring_iff]
   obtain ⟨p, hpm, heq⟩ := hx
@@ -215,11 +214,11 @@ theorem integralClosure_R_aux_le_valuationSubring (hw : ¬w.IsEquiv v) :
     aesop
   by_contra!
   rw [← Polynomial.eraseLead_add_C_mul_X_pow p, eval₂_add, eval₂_mul, eval₂_C, eval₂_X_pow] at heq
-  replace heq : eval₂ (algebraMap (↥(R_aux Fq v)) F) x p.eraseLead =
-    - (algebraMap (↥(R_aux Fq v)) F) p.leadingCoeff * x ^ p.natDegree := by grind
+  replace heq : eval₂ (algebraMap (↥(adjoinPole Fq v)) F) x p.eraseLead =
+    - (algebraMap (↥(adjoinPole Fq v)) F) p.leadingCoeff * x ^ p.natDegree := by grind
   replace heq := congr(w $heq)
   simp [Monic.leadingCoeff hpm] at heq
-  obtain hle := valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X (R_aux Fq v)
+  obtain hle := valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X (adjoinPole Fq v)
     (Γ := Γ) F x this (by aesop) (p := p.eraseLead)
   simp only [aeval, eval₂AlgHom'_apply, Algebra.toRingHom_ofId, heq,
     pow_le_pow_iff_right₀ this] at hle
@@ -238,8 +237,8 @@ instance : Algebra Fq (valuationSubring w) :=
 instance : IsScalarTower Fq w.valuationSubring F :=
   IsScalarTower.of_algebraMap_eq (congrFun rfl)
 
-theorem pole_mem_R : (pole Fq v).val ∈ (integralClosure (R_aux Fq v) F) := by
-  simp only [R_aux, mem_integralClosure_iff]
+theorem pole_mem_R : (pole Fq v).val ∈ (integralClosure (adjoinPole Fq v) F) := by
+  simp only [adjoinPole, mem_integralClosure_iff]
   change IsIntegral (Algebra.adjoin Fq {(pole Fq v)})
     (algebraMap _ F (algebraMap _ (coeffRing Fq v) (⟨(pole Fq v),
     Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩
@@ -247,14 +246,14 @@ theorem pole_mem_R : (pole Fq v).val ∈ (integralClosure (R_aux Fq v) F) := by
   exact isIntegral_algebraMap
 
 -- TODO : Check why we need this?
--- When using `(integralClosure (R_aux Fq v) F)`, everything breaks - almost all associated
+-- When using `(integralClosure (adjoinPole Fq v) F)`, everything breaks - almost all associated
 -- instances fail to synthesize.
-def R : Subring F := (integralClosure (R_aux Fq v) F).toSubring
+def R : Subring F := (integralClosure (adjoinPole Fq v) F).toSubring
 
-local instance : Algebra Fq (R Fq v) := (integralClosure (R_aux Fq v) F).algebra'
+local instance : Algebra Fq (R Fq v) := (integralClosure (adjoinPole Fq v) F).algebra'
 
 def g : R Fq v →+* w.valuationSubring where
-  toFun x := ⟨x, integralClosure_R_aux_le_valuationSubring Fq v w hw (SetLike.coe_mem x)⟩
+  toFun x := ⟨x, integralClosure_adjoinPole_le_valuationSubring Fq v w hw (SetLike.coe_mem x)⟩
   map_one' := rfl
   map_mul' x y := by simp
   map_zero' := rfl
@@ -265,12 +264,12 @@ instance : IsScalarTower Fq (R Fq v) F := IsScalarTower.of_algebraMap_eq (congrF
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [IsTrivialOn Fq v]
 
-local instance : FiniteDimensional (K_aux Fq v) F :=
-  FunctionField.finiteDimensional_of_transcendental (Polynomial.transcendental_algebraMap_pole _ _)
+local instance : FiniteDimensional (fieldAdjoinPole Fq v) F :=
+  FunctionField.finiteDimensional_of_transcendental (transcendental_algebraMap_pole _ _)
 
-local instance : Algebra.IsAlgebraic (R_aux Fq v) F :=
-  have := IsLocalization.isAlgebraic (K_aux Fq v) (nonZeroDivisors (R_aux Fq v))
-  Algebra.IsAlgebraic.trans (R_aux Fq v) (K_aux Fq v) F
+local instance : Algebra.IsAlgebraic (adjoinPole Fq v) F :=
+  have := IsLocalization.isAlgebraic (fieldAdjoinPole Fq v) (nonZeroDivisors (adjoinPole Fq v))
+  Algebra.IsAlgebraic.trans (adjoinPole Fq v) (fieldAdjoinPole Fq v) F
 
 instance : IsFractionRing (R Fq v) F := integralClosure.isFractionRing_of_algebraic (by simp)
 
@@ -307,13 +306,13 @@ def 𝔭 : IsDedekindDomain.HeightOneSpectrum (R Fq v) where
     Ideal.comap_isPrime (g Fq v w hw) (RingHom.ker (IsLocalRing.residue w.valuationSubring))
   ne_bot := 𝔭_ne_bot _ _ _ _
 
-instance : IsDedekindDomain (R_aux Fq v) :=
-  IsDedekindDomain.of_ringEquiv (Polynomial.algEquiv_R_aux Fq v).symm.toRingEquiv
+instance : IsDedekindDomain (adjoinPole Fq v) :=
+  IsDedekindDomain.of_ringEquiv (Polynomial.algEquiv_adjoinPole Fq v).symm.toRingEquiv
 
-instance [Algebra.IsSeparable (K_aux Fq v) F] : IsDedekindDomain (R Fq v) :=
-  integralClosure.isDedekindDomain (R_aux Fq v) (K_aux Fq v) F
+instance [Algebra.IsSeparable (fieldAdjoinPole Fq v) F] : IsDedekindDomain (R Fq v) :=
+  integralClosure.isDedekindDomain (adjoinPole Fq v) (fieldAdjoinPole Fq v) F
 
-variable [Algebra.IsSeparable (K_aux Fq v) F]
+variable [Algebra.IsSeparable (fieldAdjoinPole Fq v) F]
 
 open Localization ValuationSubring
 
@@ -358,7 +357,7 @@ theorem R_𝔭_le_valuationSubring : (R_𝔭 Fq v w hw) ≤ w.valuationSubring :
       ← Valuation.IsEquiv.eq_one_iff_eq_one (w.isEquiv_valuation_valuationSubring)] using hs
   have hle1 : w ((algebraMap (R Fq v) F) a) ≤ 1 := by
     obtain ⟨a, ha⟩ := a
-    apply integralClosure_R_aux_le_valuationSubring Fq v w hw
+    apply integralClosure_adjoinPole_le_valuationSubring Fq v w hw
     simpa using ha
   rw [one_le_val_iff w (by intro h; simp [h] at h1le)] at h1le
   apply mul_le_one' hle1 (by simpa using h1le)
@@ -400,7 +399,7 @@ open WithZero IsDedekindDomain HeightOneSpectrum Valuation Localization Valuatio
 variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F ℤᵐ⁰)
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [Algebra Fq F]
   [IsScalarTower Fq (RatFunc Fq) F] [IsTrivialOn Fq v]
-  [v.ExistsPole (coeffRing Fq v)] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+  [v.ExistsPole (coeffRing Fq v)] [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F]
 
 local instance (p : IsDedekindDomain.HeightOneSpectrum (R Fq v)) :
     (⟦valuation F p⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete :=
@@ -410,7 +409,7 @@ local instance (p : IsDedekindDomain.HeightOneSpectrum (R Fq v)) :
 
 section integralClosure
 
-local instance : Algebra Fq (R Fq v) := (integralClosure (R_aux Fq v) F).algebra'
+local instance : Algebra Fq (R Fq v) := (integralClosure (adjoinPole Fq v) F).algebra'
 
 instance (p : HeightOneSpectrum (R Fq v)) : IsTrivialOn Fq (p.valuation F) := by
   apply IsTrivialOn.of_le_one
@@ -456,21 +455,22 @@ theorem coeffRing_eq_R : R Fq v = (coeffRing Fq v).toSubring := by
     (by simpa [Quotient.eq_mk_iff_out] using hw), R_𝔭, valuation_equiv_primes]
 
 theorem coeffRing_eq_integralClosure :
-    (coeffRing Fq v) = (integralClosure (R_aux Fq v) F).restrictScalars Fq :=
+    (coeffRing Fq v) = (integralClosure (adjoinPole Fq v) F).restrictScalars Fq :=
   (Subalgebra.toSubring_injective (coeffRing_eq_R Fq v).symm)
 
-instance inst_isIntegralClosure : IsIntegralClosure (coeffRing Fq v) (R_aux Fq v) F := by
-  change IsIntegralClosure (coeffRing Fq v).toSubring (R_aux Fq v).toSubring F
+instance inst_isIntegralClosure : IsIntegralClosure (coeffRing Fq v) (adjoinPole Fq v) F := by
+  change IsIntegralClosure (coeffRing Fq v).toSubring (adjoinPole Fq v).toSubring F
   rw [← coeffRing_eq_R Fq v]
   apply integralClosure.isIntegralClosure
 
 end integralClosure
 
-local instance : FiniteDimensional (K_aux Fq v) F :=
-  FunctionField.finiteDimensional_of_transcendental (Polynomial.transcendental_algebraMap_pole _ _)
+-- TODO: rename
+local instance finiteDimensional : FiniteDimensional (fieldAdjoinPole Fq v) F :=
+  FunctionField.finiteDimensional_of_transcendental (transcendental_algebraMap_pole _ _)
 
 instance coeffRing_isDedekindDomain : IsDedekindDomain (coeffRing Fq v) :=
-  IsIntegralClosure.isDedekindDomain (R_aux Fq v) (K_aux Fq v) F (coeffRing Fq v)
+  IsIntegralClosure.isDedekindDomain (adjoinPole Fq v) (fieldAdjoinPole Fq v) F (coeffRing Fq v)
 
 lemma IsCoeffRing.isDedekindDomain (A : Type u) [CommRing A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDedekindDomain A :=
@@ -481,42 +481,42 @@ theorem IsCoeffRing.isDomain [IsRankOneDiscrete v] (A : Type u) [CommRing A] [Al
   (IsCoeffRing.isDedekindDomain Fq v A).toIsDomain
 
 -- X: For me `IsIntegralClosure.isIntegral_algebra _ F` is a bit faster.
-instance : Algebra.IsIntegral ↥(R_aux Fq v) ↥(coeffRing Fq v) :=
+instance : Algebra.IsIntegral ↥(adjoinPole Fq v) ↥(coeffRing Fq v) :=
   -- IsIntegralClosure.isIntegral_algebra _ F -- slower?
   Algebra.isIntegral_def.mpr fun x ↦ IsIntegralClosure.isIntegral _ F x
 
 instance inst_isAlgebraic :
-    Algebra.IsAlgebraic (R_aux Fq v) (coeffRing Fq v) := Algebra.IsIntegral.isAlgebraic
+    Algebra.IsAlgebraic (adjoinPole Fq v) (coeffRing Fq v) := Algebra.IsIntegral.isAlgebraic
 
 open Polynomial
 
-instance : EuclideanDomain ↥(R_aux Fq v) :=
-  EuclideanDomain.of_ringEquiv (S := Fq[X]) (Polynomial.algEquiv_R_aux Fq v).symm
+instance : EuclideanDomain ↥(adjoinPole Fq v) :=
+  EuclideanDomain.of_ringEquiv (S := Fq[X]) (Polynomial.algEquiv_adjoinPole Fq v).symm
 
 variable [Finite Fq]
 -- Fintype.ofFinite Fq
-def abv : AbsoluteValue ↥(R_aux Fq v) ℤ where
+def abv : AbsoluteValue ↥(adjoinPole Fq v) ℤ where
   toFun r  := @cardPowDegree _ _ (Fintype.ofFinite Fq)
-    ((Polynomial.algEquiv_R_aux Fq v).symm r)
+    ((Polynomial.algEquiv_adjoinPole Fq v).symm r)
   map_mul' := by simp
   nonneg'  := by simp
   eq_zero' := by simp
   add_le' r s := by
     rw [map_add]
     exact AbsoluteValue.add_le (@cardPowDegree _ _ (Fintype.ofFinite Fq))
-      ((algEquiv_R_aux Fq v).symm r) ((algEquiv_R_aux Fq v).symm s)
+      ((algEquiv_adjoinPole Fq v).symm r) ((algEquiv_adjoinPole Fq v).symm s)
 
 -- TODO: golf
-def habv : (abv Fq v).IsAdmissible (R := R_aux Fq v) where
+def habv : (abv Fq v).IsAdmissible (R := adjoinPole Fq v) where
   map_lt_map_iff' {r} {s} := by
     simp only [abv, AbsoluteValue.coe_mk, MulHom.coe_mk]
     rw [(@cardPowDegreeIsAdmissible Fq (Fintype.ofFinite Fq) _).map_lt_map_iff']
     rfl -- Missing lemma?
   card x := (@cardPowDegreeIsAdmissible Fq (Fintype.ofFinite Fq) _).card x
   exists_partition' n ε hε {b} hb A := by
-    let c := (Polynomial.algEquiv_R_aux Fq v).symm b
+    let c := (Polynomial.algEquiv_adjoinPole Fq v).symm b
     have hc : c ≠ 0 := by simp [c, hb]
-    let B := (Polynomial.algEquiv_R_aux Fq v).symm.toFun.comp A
+    let B := (Polynomial.algEquiv_adjoinPole Fq v).symm.toFun.comp A
     obtain ⟨t, ht⟩ := (@cardPowDegreeIsAdmissible Fq (Fintype.ofFinite Fq) _).exists_partition'
       n hε hc B
     use t
@@ -527,18 +527,18 @@ def habv : (abv Fq v).IsAdmissible (R := R_aux Fq v) where
     simp_rw [abv, AbsoluteValue.coe_mk, MulHom.coe_mk, _root_.map_sub, zsmul_eq_mul]
     --simp only times out
     convert ht
-    · exact (AlgEquiv.symm_apply_eq (algEquiv_R_aux Fq v)).mpr rfl
-    · exact (AlgEquiv.symm_apply_eq (algEquiv_R_aux Fq v)).mpr rfl
+    · exact (AlgEquiv.symm_apply_eq (algEquiv_adjoinPole Fq v)).mpr rfl
+    · exact (AlgEquiv.symm_apply_eq (algEquiv_adjoinPole Fq v)).mpr rfl
 
 
-instance : Infinite ↥(R_aux Fq v) := by
+instance : Infinite ↥(adjoinPole Fq v) := by
   apply Transcendental.infinite (R := Fq)
   swap
   · use (coeffRing.pole Fq v)
     exact Algebra.self_mem_adjoin_singleton _ _
   · by_contra!
     simp only [Transcendental, not_not] at this
-    apply Polynomial.transcendental_pole Fq v
+    apply transcendental_pole Fq v
     apply IsAlgebraic.algebraMap this
 
 section ClassGroup
@@ -547,7 +547,7 @@ set_option pp.instances true in
 instance fintype_classGroup' :
     Fintype (ClassGroup (coeffRing Fq v)) := by
   classical
-  exact ClassGroup.fintypeOfAdmissibleOfFinite (K_aux Fq v) F (habv Fq v)
+  exact ClassGroup.fintypeOfAdmissibleOfFinite (fieldAdjoinPole Fq v) F (habv Fq v)
 
 --include Fq in
 lemma finite_classGroup [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomain A]
@@ -583,14 +583,13 @@ variable [Finite Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F
 
 variable {Fq v} in
 instance inst_isFractionRing [v.ExistsPole (coeffRing Fq v)]
-    [Algebra.IsSeparable (K_aux Fq v) F] : IsFractionRing (coeffRing Fq v) F :=
-  letI : FiniteDimensional (↥(K_aux Fq v)) F := by exact
-    instFiniteDimensionalSubtypeMemIntermediateFieldK_aux Fq v
+    [Algebra.IsSeparable (fieldAdjoinPole Fq v) F] : IsFractionRing (coeffRing Fq v) F :=
+  letI : FiniteDimensional (↥(fieldAdjoinPole Fq v)) F := finiteDimensional Fq v
   IsIntegralClosure.isFractionRing_of_finite_extension
-    (R_aux Fq v) (K_aux Fq v) F (coeffRing Fq v)
+    (adjoinPole Fq v) (fieldAdjoinPole Fq v) F (coeffRing Fq v)
 
 theorem IsCoeffRing.isFractionRing [v.ExistsPole (coeffRing Fq v)]
-    [Algebra.IsSeparable (K_aux Fq v) F] : IsFractionRing A F := by
+    [Algebra.IsSeparable (fieldAdjoinPole Fq v) F] : IsFractionRing A F := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
   convert inst_isFractionRing
   · congr 1
@@ -612,45 +611,45 @@ open WithZero IsDedekindDomain coeffRing
 variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F ℤᵐ⁰)
 variable [Finite Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F] --[v.IsRankOneDiscrete]
-    [v.ExistsPole (coeffRing Fq v)] [Algebra.IsSeparable (K_aux Fq v) F]
+    [v.ExistsPole (coeffRing Fq v)] [Algebra.IsSeparable (fieldAdjoinPole Fq v) F]
 
-instance : Algebra (R_aux Fq v) (R Fq v) := (integralClosure (R_aux Fq v) F).algebra
+instance : Algebra (adjoinPole Fq v) (R Fq v) := (integralClosure (adjoinPole Fq v) F).algebra
 
 attribute [-instance] Subalgebra.instSMulSubtypeMem -- This instance is quite problematic..
 
 -- The instance search situation here got way worse with the update.
 
-instance : Algebra (↥(R_aux Fq v)) (↥(integralClosure (R_aux Fq v) F)) :=
+instance : Algebra (↥(adjoinPole Fq v)) (↥(integralClosure (adjoinPole Fq v) F)) :=
   Subalgebra.algebra _
 
-instance : Monoid ↥(integralClosure (↥(R_aux Fq v)) F) :=
-  SubmonoidClass.toMonoid (integralClosure (↥(R_aux Fq v)) F)
+instance : Monoid ↥(integralClosure (↥(adjoinPole Fq v)) F) :=
+  SubmonoidClass.toMonoid (integralClosure (↥(adjoinPole Fq v)) F)
 
-instance : IsScalarTower (R_aux Fq v) (integralClosure (R_aux Fq v) F) F :=
-  IsScalarTower.subalgebra' (↥(R_aux Fq v)) F F (integralClosure (↥(R_aux Fq v)) F)
+instance : IsScalarTower (adjoinPole Fq v) (integralClosure (adjoinPole Fq v) F) F :=
+  IsScalarTower.subalgebra' (↥(adjoinPole Fq v)) F F (integralClosure (↥(adjoinPole Fq v)) F)
 
-instance : FaithfulSMul (R_aux Fq v) (integralClosure (R_aux Fq v) F) :=
-  FaithfulSMul.tower_bot (R_aux Fq v) (integralClosure (R_aux Fq v) F) F
+instance : FaithfulSMul (adjoinPole Fq v) (integralClosure (adjoinPole Fq v) F) :=
+  FaithfulSMul.tower_bot (adjoinPole Fq v) (integralClosure (adjoinPole Fq v) F) F
 
-instance : AddCommMonoid ↥(integralClosure (↥(R_aux Fq v)) F) :=
-  AddSubmonoidClass.toAddCommMonoid (integralClosure (↥(R_aux Fq v)) F)
+instance : AddCommMonoid ↥(integralClosure (↥(adjoinPole Fq v)) F) :=
+  AddSubmonoidClass.toAddCommMonoid (integralClosure (↥(adjoinPole Fq v)) F)
 
-instance :  Module.IsTorsionFree (↥(R_aux Fq v)) F :=
-  FaithfulSMul.to_isTorsionFree (↥(R_aux Fq v)) F
+instance :  Module.IsTorsionFree (↥(adjoinPole Fq v)) F :=
+  FaithfulSMul.to_isTorsionFree (↥(adjoinPole Fq v)) F
 
-instance : Module ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) :=
+instance : Module ↥(adjoinPole Fq v) ↥(integralClosure (↥(adjoinPole Fq v)) F) :=
   Algebra.toModule
 
-instance : Module.IsTorsionFree ↥(R_aux Fq v) ↥(integralClosure (↥(R_aux Fq v)) F) :=
-  Subalgebra.instIsTorsionFree (integralClosure (↥(R_aux Fq v)) F)
+instance : Module.IsTorsionFree ↥(adjoinPole Fq v) ↥(integralClosure (↥(adjoinPole Fq v)) F) :=
+  Subalgebra.instIsTorsionFree (integralClosure (↥(adjoinPole Fq v)) F)
 
 open coeffRing Polynomial
 
 -- TODO: reorganize variables
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Algebra.IsSeparable (↥(K_aux Fq v)) F] in
+  [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F] in
 lemma prime_pole : Prime (⟨coeffRing.pole Fq v,
-    Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩ : R_aux Fq v) := by
+    Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩ : adjoinPole Fq v) := by
   let x := Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v)
     Polynomial.X
   have hx : Prime x := (MulEquiv.prime_iff (Transcendental.equivPolynomialAdjoin (pole Fq v)
@@ -659,10 +658,10 @@ lemma prime_pole : Prime (⟨coeffRing.pole Fq v,
   rw [Transcendental.equivPolynomialAdjoin_apply_X (pole Fq v) (transcendental_pole Fq v)]
 
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Algebra.IsSeparable (↥(K_aux Fq v)) F] in
+  [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F] in
 lemma prime_pole_sub_C (c : Fq) : Prime (⟨coeffRing.pole Fq v - (algebraMap Fq _ c), by
     have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X - (algebraMap Fq _ c)) (pole Fq v)
-    simpa using this⟩ : R_aux Fq v) := by
+    simpa using this⟩ : adjoinPole Fq v) := by
   let x := Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v)
     (Polynomial.X - (C c))
   have hx : Prime x := (MulEquiv.prime_iff (Transcendental.equivPolynomialAdjoin (pole Fq v)
@@ -670,7 +669,7 @@ lemma prime_pole_sub_C (c : Fq) : Prime (⟨coeffRing.pole Fq v - (algebraMap Fq
   convert hx
   simp
 
-instance : Nontrivial (HeightOneSpectrum (R_aux Fq v)) where
+instance : Nontrivial (HeightOneSpectrum (adjoinPole Fq v)) where
   exists_pair_ne := by
     let P := HeightOneSpectrum.ofPrime (Ideal.prime_span_singleton_iff.mpr (prime_pole Fq v))
     use P, (HeightOneSpectrum.ofPrime
@@ -678,8 +677,8 @@ instance : Nontrivial (HeightOneSpectrum (R_aux Fq v)) where
     simp only [HeightOneSpectrum.ofPrime, map_one, ne_eq, HeightOneSpectrum.mk.injEq, P]
     intro h
     apply Ideal.IsPrime.one_notMem P.isPrime
-    let p : R_aux Fq v := ⟨pole Fq v, Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩
-    let p1 : R_aux Fq v := ⟨pole Fq v - 1, by
+    let p : adjoinPole Fq v := ⟨pole Fq v, Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩
+    let p1 : adjoinPole Fq v := ⟨pole Fq v - 1, by
       have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X - 1) (pole Fq v)
       simpa using this⟩
     have hsub : p - p1 = 1 := by simp [Subtype.ext_iff, p, p1]
@@ -687,13 +686,13 @@ instance : Nontrivial (HeightOneSpectrum (R_aux Fq v)) where
     exact Ideal.sub_mem _ (Ideal.mem_span_singleton_self p) (h ▸ Ideal.mem_span_singleton_self p1)
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Algebra.IsSeparable (K_aux Fq v) F]
+  [Algebra.IsSeparable (fieldAdjoinPole Fq v) F]
 
 instance : Nontrivial (HeightOneSpectrum (coeffRing Fq v)) :=
-  Algebra.IsIntegral.nontrivial_heightOneSpectrum (R_aux Fq v) (coeffRing Fq v)
+  Algebra.IsIntegral.nontrivial_heightOneSpectrum (adjoinPole Fq v) (coeffRing Fq v)
 
 /- omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Algebra.IsSeparable (↥(K_aux Fq v)) F] -/
+  [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F] -/
 set_option linter.unusedSectionVars false in -- TODO: remove
 theorem IsCoeffRing.nontrivial_heightOneSpectrum (A : Type u) [CommRing A] [Algebra A F]
     [FaithfulSMul A F] [IsCoeffRing Fq v A] : Nontrivial (HeightOneSpectrum A) :=

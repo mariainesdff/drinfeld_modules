@@ -22,7 +22,7 @@ variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [Rin
   [FaithfulSMul A F]
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R] [IsDomain R]
-  [v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(K_aux Fq v)) F]
+  [v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F]
 
 variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F]

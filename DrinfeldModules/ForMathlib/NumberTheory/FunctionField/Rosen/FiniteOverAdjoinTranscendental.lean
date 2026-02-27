@@ -1,8 +1,6 @@
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Polynomial.Bivariate
 import Mathlib.NumberTheory.FunctionField
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import DrinfeldModules.ForMathlib.FieldTheory.Adjoin.Algebra
 
 /-
 We formalise here the second step of the set up in Rosen's "Number Theory in Function Fields".
@@ -51,7 +49,7 @@ tactics in definitions is usually not a good idea).
 example (x : A) [Semiring A] [Algebra R A] : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} := by
   rw [Algebra.adjoin_singleton_eq_range_aeval]
 
-example (x : A)[Semiring A] [Algebra R A] : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} where
+example (x : A) [Semiring A] [Algebra R A] : (aeval (R := R) x).range ≃ₐ[R] adjoin R {x} where
   toFun x := ⟨x.1, by rw [Algebra.adjoin_singleton_eq_range_aeval]; exact x.2⟩
   invFun x := ⟨x.1, by rw [← Algebra.adjoin_singleton_eq_range_aeval]; exact x.2⟩
   left_inv x := by simp
@@ -267,7 +265,7 @@ theorem FiniteDimensional.adjoin_algebraMap_X :
     FiniteDimensional (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
   Module.Finite.of_restrictScalars_finite Fq⟮(X : RatFunc Fq)⟯ _ _
 
-theorem Algebra.IsAlgebraic.adjoin_algebraMap_X  :
+theorem Algebra.IsAlgebraic.adjoin_algebraMap_X :
     Algebra.IsAlgebraic (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
   Algebra.IsAlgebraic.tower_top (K := Fq⟮(X : RatFunc Fq)⟯) _
 
@@ -330,3 +328,5 @@ lemma finiteDimensional_of_transcendental' {y : K} (hy : Transcendental Fq y) :
   FunctionField.finiteDimensional_of_transcendental hy
 
 end reducehyp
+
+#min_imports

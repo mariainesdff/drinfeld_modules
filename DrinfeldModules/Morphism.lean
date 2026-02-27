@@ -44,7 +44,7 @@ lemma ne_zero_iff {P : Morphism ϕ₁ ϕ₂} : P ≠ 0 ↔ P.poly ≠ 0 := by
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [DecidableEq (SkewPolynomial R)] [Nontrivial R] [v.IsRankOneDiscrete]
-  [hpole : v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (K_aux Fq v) F]
+  [hpole : v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (fieldAdjoinPole Fq v) F]
 
 open SkewPolynomial
 

@@ -1,6 +1,5 @@
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
-import Mathlib.Analysis.Normed.Ring.Lemmas
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
 
 /-
@@ -282,8 +281,9 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
   letI h3 := algebraAdjoinAdjoin.instIsScalarTowerSubtypeMemSubalgebraAdjoinAdjoin_1 Fq {(y : F)} F
   rw [← LinearIndependent.iff_fractionRing (Algebra.adjoin Fq {(y : F)}) Fq⟮(y : F)⟯]
   suffices LinearIndependent ((Algebra.adjoin Fq {y})) (Quotient.out ∘ b) by
-    apply LinearIndependent.map_of_surjective_injective this (RingHom.ofAlgebra.adjoin_algebraMap y)
-      (ValuationSubring.subtype R).toAddMonoidHom (RingHom.ofAlgebra.adjoin_algebraMap_surjective y)
+    apply LinearIndependent.map_of_surjective_injective this (Algebra.RingHom.adjoinAlgebraMap y)
+      (ValuationSubring.subtype R).toAddMonoidHom
+        (Algebra.RingHom.adjoin_algebraMap_surjective y) -- TODO: fix name in Mathlib.
       (by simp)
     intro r m
     simp only [RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe,
