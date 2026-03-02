@@ -33,15 +33,6 @@ In what follows, `F` is a function field over `Fq`, a finite field.
 
 variable {Fq F : Type*} [Field Fq] [Field F]
 
---variable [Algebra (RatFunc Fq) F]
-
-/- The Algebra given by the composition of `RatFunc.C` and the inclusion `ι` given by
-the `FunctionField` instance.
-Question : Is this ok to have as an instance? Does it create diamonds?
-We've discussed this, this should now be an instance.
--/
---instance : Algebra Fq F := ((algebraMap (RatFunc Fq) F).comp (algebraMap Fq (RatFunc Fq))).toAlgebra
-
 open Polynomial
 
 variable (R : ValuationSubring F)
@@ -58,7 +49,11 @@ theorem Valuation.IsNontrivial.exists_unit_valuation_lt_one {Γ₀ : Type*}
 
 open ValuationRing
 
-theorem Prime.IsTranscendental (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
+section IsTrivialOn
+
+variable [(valuation R F).IsTrivialOn Fq]
+
+theorem Prime.IsTranscendental
     (y : R) (h0 : y ≠ 0) (hy : y ∈ maximalIdeal R) : Transcendental Fq y := by
   rw [← ValuationSubring.coe_mem_nonunits_iff, ValuationSubring.mem_nonunits_iff] at hy
   obtain ⟨y, property⟩ := y
@@ -69,8 +64,9 @@ theorem Prime.IsTranscendental (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (al
   rw [← IsAlgebraic.inv_iff] at ha
   obtain ⟨p, hpnt, hp⟩ := ha
   suffices R.valuation (y⁻¹) ^ p.natDegree = 0 by simp_all
-  rw [← valuation_aeval_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
-    (v := R.valuation) _ _ hv _ (by exact_mod_cast hy)] <;> simp_all
+  sorry -- This will need #35979
+  -- rw [← valuation_aeval_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
+  --   (v := R.valuation) _ _ hv _ (by exact_mod_cast hy)] <;> simp_all
 
 /-
 Instead of showing that `¬ isUnit → Trans` one could show that
@@ -81,9 +77,8 @@ we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(a
 `v(w)` has to be `1`.
 -/
 open Ideal in
-theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R F)]
-    (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1) : ∃ y : R,
-    y ∈ IsLocalRing.maximalIdeal R ∧ Transcendental Fq y := by
+theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R F)] :
+    ∃ y : R, y ∈ IsLocalRing.maximalIdeal R ∧ Transcendental Fq y := by
   obtain ⟨a, ha1, ha2⟩ := Valuation.IsNontrivial.exists_lt_one (v := valuation R F)
   obtain ⟨b, hb⟩ := (ValuationRing.mem_integer_iff R F a).mp
     (by simp_all only [ne_eq, Valuation.mem_integer_iff]; order)
@@ -97,11 +92,8 @@ theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R 
     · exact ha2
     · simp_all only [exists_true_left]
       apply Prime.IsTranscendental
-      · intro a a_1
-        simp_all only [ne_eq, not_false_eq_true]
-      · simp_all only [ne_eq, not_false_eq_true]
-      · simp_all only [ValuationSubring.valuation_lt_one_iff]
-        exact ha2
+      · grind
+      · exact ValuationSubring.coe_mem_nonunits_iff.mp ha2
 
 section Algebra
 
@@ -151,7 +143,10 @@ theorem adjoinTranscendentalquotientSpanXAlgEquiv_apply (ht : Transcendental A y
     ((Ideal.Quotient.mk (Ideal.span {y'}))
     (⟨(aeval y) p, aeval_mem_adjoin_singleton A y⟩ : adjoin A {y}))
     = (Ideal.Quotient.mk (Ideal.span {(X : A[X])}) p) := by
-  simp [adjoinTranscendentalquotientSpanXAlgEquiv]; congr
+  simp only [adjoinTranscendentalquotientSpanXAlgEquiv, AlgEquiv.symm_toRingEquiv,
+    Ideal.quotientEquiv_apply, RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe,
+    MonoidHom.toOneHom_coe, MonoidHom.coe_coe, Ideal.quotientMap_mk, RingHom.coe_coe]
+  congr
   exact RingEquiv.injective (Transcendental.equivPolynomialAdjoin y ht).toRingEquiv (by simp)
 
 --set_option trace.profiler true in
@@ -167,6 +162,7 @@ theorem _root_.Algebra.Quotient_mk_comp_Equiv_adjoin_quotient_self
     creates such a slowdown.-/
   -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
 
+set_option linter.unusedDecidableInType false -- TODO fix.
 theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
     {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0)
     [∀ x, Decidable (x ∈ s)] :
@@ -179,10 +175,11 @@ theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hb
     apply (pow_dvd_pow _ _).trans (_ : b ^ (multiplicity b (f i)) ∣ f i) <;>
       aesop (add safe Finset.min'_le) -- can unfold this aesop to make it fast
   obtain ⟨j, hmem, hj⟩ := by simpa [σ] using Finset.min'_mem σ hσ
-  use j, hmem; simp [σ, ← hj]; clear hj
+  use j, hmem; simp only [dite_eq_ite, ← hj, σ]; clear hj
   aesop (add safe [FiniteMultiplicity.not_pow_dvd_of_multiplicity_lt,
     FiniteMultiplicity.of_not_isUnit, Irreducible.not_isUnit]) (erase Aesop.BuiltinRules.not_intro)
 
+set_option linter.unusedDecidableInType false -- TODO fix.
 theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B]
     {ι : Type*} (b : B) (hbI : Irreducible b) (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B)
     (hNe0 : ∀ x ∈ s, f x ≠ 0) [∀ x, Decidable (x ∈ s)] :
@@ -270,10 +267,9 @@ from 16 to about 10 seconds.
 set_option maxHeartbeats 500000 in
 theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
-    (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
     (b : ι → P) (h : LinearIndependent Fq b) [∀ x (s : Finset ι), Decidable (x ∈ s)] :
     ∃ b' : ι → F, LinearIndependent Fq⟮(y : F)⟯ b' := by
-  have ht : Transcendental Fq y := Prime.IsTranscendental _ hv y h0
+  have ht : Transcendental Fq y := Prime.IsTranscendental _ y h0
     (by rw [hy]; exact Ideal.mem_span_singleton_self y)
   use Subtype.val ∘ (Quotient.out ∘ b)
   letI h1 := algebraAdjoinAdjoin.instAlgebraSubtypeMemSubalgebraAdjoinAdjoin Fq {(y : F)}
@@ -357,22 +353,20 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0)
 
 theorem FunctionField.residueField_finite_aux (y : R) (h0 : y ≠ 0)
     (hy : IsLocalRing.maximalIdeal R = Ideal.span {y})
-    (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1)
     [FiniteDimensional Fq⟮(y : F)⟯ F] :
     FiniteDimensional Fq P := by
   classical
   obtain ⟨j, ⟨b'⟩⟩ := Module.Basis.exists_basis Fq P
   have : Finite j :=
     have ⟨b₀, hb⟩ :=
-      lift_LinearIndependent_family R y (ι := j) h0 hy hv b' (Module.Basis.linearIndependent b')
+      lift_LinearIndependent_family R y (ι := j) h0 hy b' (Module.Basis.linearIndependent b')
     LinearIndependent.finite hb
   exact Module.Basis.finiteDimensional_of_finite b'
 
 variable [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [FunctionField Fq F]
   [IsDiscreteValuationRing R]
 
-lemma FunctionField.residueField_finite
-    (hv : ∀ a : Fq, a ≠ 0 → (valuation R F) (algebraMap Fq F a) = 1) :
+lemma FunctionField.residueField_finite :
     FiniteDimensional Fq P := by
   obtain ⟨y, hy⟩ := IsDiscreteValuationRing.toIsPrincipalIdealRing.principal
       (IsLocalRing.maximalIdeal R)
@@ -380,15 +374,25 @@ lemma FunctionField.residueField_finite
     simp [← Ideal.span_singleton_eq_bot, ← Ideal.submodule_span_eq, ← hy,
       IsDiscreteValuationRing.not_a_field]
   have hyt : Transcendental Fq y :=
-    Prime.IsTranscendental _ hv y h0 (by aesop (add safe Ideal.mem_span_singleton_self))
+    Prime.IsTranscendental _ y h0 (by aesop (add safe Ideal.mem_span_singleton_self))
   replace hyt := (by simpa [← transcendental_algebraMap_iff
                         (algebraMap_injective_of_field_isFractionRing R F F F)] using hyt)
   letI := finiteDimensional_of_transcendental' (Fq := Fq) (K := F) (y := y) hyt
-  exact FunctionField.residueField_finite_aux _ y h0 hy hv
+  exact FunctionField.residueField_finite_aux _ y h0 hy
 
-instance FunctionField.residueField_finite_of_fintype [Fintype Fq] : FiniteDimensional Fq P :=
-  FunctionField.residueField_finite _ (FiniteField.valuation_algebraMap_eq_one (valuation R F))
+end IsTrivialOn
+
+section Finite
+
+variable [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [FunctionField Fq F]
+  [IsDiscreteValuationRing ↥R]
+
+instance FunctionField.residueField_finite_of_fintype [Finite Fq] :
+    FiniteDimensional Fq (ResidueField R) :=
+  FunctionField.residueField_finite _
 
 variable (Fq)
 
 def _root_.Valuation.degree : ℕ := Module.finrank Fq (ResidueField R)
+
+end Finite

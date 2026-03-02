@@ -69,3 +69,28 @@ example (x : A) [Semiring A] [Algebra R A] :
   map_add' x y:= by simp
   commutes' x := by simp
 ```
+
+## Top level lemmas
+
+In some proofs, it is sometimes necessary to use top-level API.
+Indeed, unfolding definitions can create explosion is the term sizes which makes
+the use of the simplifier really slow. This was the case in
+```
+theorem Bivariate.equivAdjoinOfTranscendental_swap_eq_aeval (x : A) (p : R[X][Y])
+    (hx : Transcendental R x) :
+    equivAdjoinOfTranscendental x hx (swap p) =
+      aeval (C ⟨x, Algebra.self_mem_adjoin_singleton R x⟩) p := by
+  induction p using Polynomial.induction_on' with
+  | add => simp_all only [map_add]
+  | monomial n a =>
+    induction a using Polynomial.induction_on' with
+    | add p q => simp_all only [map_add]
+    | monomial => simp_all [C_mul_X_pow_eq_monomial]
+```
+
+## IsScalarTower instances
+
+Given two Algebra instances `[Algebra A B]` and `[Algebra B C]`, instead of defining
+`Algebra A C := (Algebra A B).comp (Algebra B C)` it is better to add
+`[Algebra A C]` + `[IsScalarTower A B C]` as hypotheses.
+Why?
