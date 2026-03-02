@@ -49,7 +49,7 @@ open ValuationRing
 
 section IsTrivialOn
 
-variable [(valuation R F).IsTrivialOn Fq]
+variable [R.valuation.IsTrivialOn Fq]
 
 /-
 Instead of showing that `¬ isUnit → Trans` one could show that
