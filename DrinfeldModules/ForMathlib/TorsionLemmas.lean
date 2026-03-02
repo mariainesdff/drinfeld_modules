@@ -386,16 +386,15 @@ theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primaryComp
   by_cases hNempt : s.Nonempty
   · simp only [primaryComponent_mem] at h
     have (n : ℕ) := supIndep_torsionBySet_ideal (S := s) (R := A) (M := M) (p := (·.asIdeal ^ n)) ?_
-    · rw [Subtype.forall', Classical.skolem] at h
-      obtain ⟨f, hf⟩ := h
-      let m := (s.attach.sup fun i => f i)
-      have m_prop : ∀ i : s, f i ≤ m := fun i ↦ Finset.le_sup (s.mem_attach i)
+    · choose! f h using h
+      let m := (s.sup fun i => f i)
+      have m_prop : ∀ i ∈ s, f i ≤ m := fun i ↦ Finset.le_sup
       apply (iSupIndep_iff_finset_sum_eq_zero_imp_eq_zero
         (fun i ↦ torsionBySet A M ↑(i.asIdeal ^ m : Ideal A)) (R := A)).mp _ s p _ d
       · rw [iSupIndep_iff_supIndep']
         exact fun _ ↦ Submodule.supIndep_torsionBySet_ideal
           (fun P hP Q hQ HPQ ↦ pow_sup_pow_eq_top P Q HPQ m m)
-      · exact fun P hP ↦ torsionBySet_le_torsionBySet_pow _ _ (m_prop ⟨P, hP⟩) _ (hf _)
+      · exact fun P hP ↦ torsionBySet_le_torsionBySet_pow _ _ (m_prop P hP) _ (h P hP)
     · intro P hP Q hQ hPQ
       rw [IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top P Q hPQ]
   · simp_all
