@@ -22,8 +22,6 @@ theorem Subsemiring.mk_eq_zero {R : Type*} [Semiring R] {S : Subsemiring R} (r :
 
 end Subring
 
---namespace PseudoDivisor -- MI: Why this name?
-
 open Function Multiplicative Set Valuation Algebra IsLocalRing
 
 /-
@@ -53,8 +51,16 @@ section IsTrivialOn
 
 variable [(valuation R F).IsTrivialOn Fq]
 
-theorem Prime.IsTranscendental
-    (y : R) (h0 : y ≠ 0) (hy : y ∈ maximalIdeal R) : Transcendental Fq y := by
+/-
+Instead of showing that `¬ isUnit → Trans` one could show that
+every (nonzero) algebraic element is a unit.
+
+To do this, use the relation for `w` that says that `∃p, p(w) = 0` and thus
+we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(aᵢwⁱ)` and so
+`v(w)` has to be `1`.
+-/
+theorem Prime.IsTranscendental (y : R) (h0 : y ≠ 0) (hy : y ∈ maximalIdeal R) :
+    Transcendental Fq y := by
   rw [← ValuationSubring.coe_mem_nonunits_iff, ValuationSubring.mem_nonunits_iff] at hy
   obtain ⟨y, property⟩ := y
   simp_all only [ne_eq, Transcendental]
@@ -68,32 +74,31 @@ theorem Prime.IsTranscendental
   -- rw [← valuation_aeval_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
   --   (v := R.valuation) _ _ hv _ (by exact_mod_cast hy)] <;> simp_all
 
-/-
-Instead of showing that `¬ isUnit → Trans` one could show that
-every (nonzero) algebraic element is a unit.
+-- Note: This is never used/
 
-To do this, use the relation for `w` that says that `∃p, p(w) = 0` and thus
-we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(aᵢwⁱ)` and so
-`v(w)` has to be `1`.
--/
-open Ideal in
-theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R F)] :
-    ∃ y : R, y ∈ IsLocalRing.maximalIdeal R ∧ Transcendental Fq y := by
-  obtain ⟨a, ha1, ha2⟩ := Valuation.IsNontrivial.exists_lt_one (v := valuation R F)
-  obtain ⟨b, hb⟩ := (ValuationRing.mem_integer_iff R F a).mp
-    (by simp_all only [ne_eq, Valuation.mem_integer_iff]; order)
-  subst hb
-  simp_all only [ne_eq, ValuationSubring.algebraMap_apply, ZeroMemClass.coe_eq_zero,
-    ValuationSubring.valuation_lt_one_iff, Subtype.exists, exists_and_left]
-  obtain ⟨val, property⟩ := b
-  simp_all only
-  apply Exists.intro
-  · apply And.intro
-    · exact ha2
-    · simp_all only [exists_true_left]
-      apply Prime.IsTranscendental
-      · grind
-      · exact ValuationSubring.coe_mem_nonunits_iff.mp ha2
+-- attribute [simp ←] ValuationSubring.valuation_lt_one_iff
+
+-- #check ValuationRing.valuation
+-- #check ValuationSubring.valuation
+
+-- open Ideal in
+-- theorem Prime.IsTranscendental_exists [nt : Valuation.IsNontrivial (valuation R F)] :
+--     ∃ y : R, y ∈ IsLocalRing.maximalIdeal R ∧ Transcendental Fq y := by
+--   obtain ⟨a, ha1, ha2⟩ := Valuation.IsNontrivial.exists_lt_one (v := valuation R F)
+--   obtain ⟨b, hb⟩ := (ValuationRing.mem_integer_iff R F a).mp
+--     (by simp_all only [ne_eq, Valuation.mem_integer_iff]; order)
+--   subst hb
+--   simp_all only [ne_eq, ValuationSubring.algebraMap_apply, ZeroMemClass.coe_eq_zero,
+--     ValuationSubring.valuation_lt_one_iff, Subtype.exists, exists_and_left]
+--   obtain ⟨val, property⟩ := b
+--   simp_all only
+--   apply Exists.intro
+--   · apply And.intro
+--     · exact ha2
+--     · simp_all only [exists_true_left]
+--       apply Prime.IsTranscendental
+--       · grind
+--       · exact ValuationSubring.coe_mem_nonunits_iff.mp ha2
 
 section Algebra
 
@@ -105,9 +110,7 @@ variable [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C] (a : B)
 open Algebra
 
 def quotientSpanXAlgEquiv : (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] A :=
-  (Ideal.quotientEquivAlg _ _ (AlgEquiv.refl)
-    (by rw [← Ideal.map_id (Ideal.span {X - Polynomial.C 0})]; congr; simp)).trans
-      (quotientSpanXSubCAlgEquiv (0 : A))
+  (Ideal.quotientEquivAlg _ _ (AlgEquiv.refl) (by simp)).trans (quotientSpanXSubCAlgEquiv (0 : A))
 
 @[simp]
 theorem quotientSpanXAlgEquiv_mk (p : A[X]) :
@@ -116,6 +119,16 @@ theorem quotientSpanXAlgEquiv_mk (p : A[X]) :
 
 variable {y : B}
 
+/-
+Should we do this instead:
+```
+def Algebra.adjoin.gen (R : Type*) {A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
+    (a : A) : Algebra.adjoin R {a} := ⟨a, (self_mem_adjoin_singleton R a)⟩
+open Algebra.adjoin
+#check gen A y
+```
+-/
+
 local notation "y'" => (Subtype.mk y (self_mem_adjoin_singleton A y) : adjoin A {(y)})
 
 set_option profiler true in
@@ -123,7 +136,7 @@ def quotientSpanXadjoinTranscendentalAlgEquiv (ht : Transcendental A y) :
     (A[X] ⧸ Ideal.span {(X : A[X])}) ≃+* adjoin A {y} ⧸ Ideal.span {y'} :=
   Ideal.quotientEquiv _ _ (Transcendental.equivPolynomialAdjoin (R := A) y ht)
   (by simp [Ideal.map_span])
-
+-- TODO : Fix with Mathlib's version.
 def adjoinTranscendentalquotientSpanXAlgEquiv (ht : Transcendental A y) :
     (adjoin A {y} ⧸ Ideal.span {y'}) ≃+* (A[X] ⧸ Ideal.span {(X : A[X])}) :=
   Ideal.quotientEquiv _ _ (Transcendental.equivPolynomialAdjoin (R := A) y ht).symm
@@ -200,8 +213,8 @@ variable {A B : Type*} [Field A] [CommRing B] [IsLocalRing B]
 variable [Algebra A B] (a : A) (b : B)
 
 -- TODO: PR or inline.
-theorem X_dvd_iff_eq_divX_mul_X (p : A[X]) : X ∣ p ↔ p = p.divX * X := by
-  nth_rw 2 [← divX_mul_X_add p]
+theorem X_dvd_iff_eq_divX_mul_X (p : A[X]) : p = p.divX * X ↔ X ∣ p := by
+  nth_rw 1 [← divX_mul_X_add p]
   simp [X_dvd_iff]
 
 theorem comap_span_singleton_eq_span_singleton
@@ -219,7 +232,7 @@ theorem comap_span_singleton_eq_span_singleton
       use ⟨p.divX.aeval b, aeval_mem_adjoin_singleton A b⟩
       simp only [MulMemClass.mk_mul_mk, Subtype.mk.injEq]
       suffices haeval : p = divX p * X by nth_rw 1 [haeval]; simp [mul_comm]
-      simp only [← X_dvd_iff_eq_divX_mul_X, X_dvd_iff]
+      simp only [X_dvd_iff_eq_divX_mul_X, X_dvd_iff]
       replace h : (aeval b) p ∈ Ideal.span {b} := by rwa [Ideal.mem_span_singleton]
       have : (aeval b) (p - C (p.coeff 0)) ∈ Ideal.span {b} := by
         nth_rw 1 [Ideal.mem_span_singleton, ← aeval_X (R := A) b]
