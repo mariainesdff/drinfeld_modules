@@ -1,9 +1,11 @@
 import Mathlib.Algebra.Order.Monoid.LocallyFiniteOrder
 import Mathlib.Analysis.AbsoluteValue.Equivalence
 import Mathlib.NumberTheory.FunctionField
+import Mathlib.NumberTheory.RamificationInertia.Basic
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.RingTheory.Valuation.ValuativeRel.Basic
+import Mathlib.Topology.Algebra.Valued.NormedValued
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 
 /-!
@@ -44,7 +46,8 @@ class RankOne' (v : Valuation R Γ₀) extends Valuation.IsNontrivial v where
 
 section norm
 
-variable {L : Type*} [CommRing L] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation L Γ₀)
+variable {L : Type*} [CommRing L] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
+  (v : Valuation L Γ₀)
 
 -- TODO: golf
 def ValueGroup₀.mk' (x : Lˣ) : ValueGroup₀ v :=  WithZero.coe
@@ -55,6 +58,9 @@ def ValueGroup₀.mk (x : L) [Decidable (IsUnit x)] : ValueGroup₀ v :=
 
 def norm (hv : RankOne' v) [∀ (x : L), Decidable (IsUnit x)] : L → ℝ :=
   fun x : L => hv.hom (ValueGroup₀.mk v x)
+
+lemma norm_eq_one_iff (hv : RankOne' v) [∀ (x : L), Decidable (IsUnit x)] (x : L) :
+  v.norm hv x = 1 ↔ v x = 1 := sorry
 
 variable [∀ (x : L), Decidable (IsUnit x)]
 
@@ -115,11 +121,7 @@ noncomputable def IsRankOneDiscrete.rankOne' {K : Type*} [Field K] (v : Valuatio
     obtain ⟨x, hx⟩ := v.exists_isUniformizer_of_isCyclic_of_nontrivial
     exact ⟨x, hx.val_ne_zero, ne_of_lt hx.val_lt_one⟩
   hom := (toNNReal (ne_of_gt (lt_trans zero_lt_one he))).comp (bar v)
-  strictMono' := by
-    simp only [coe_comp]
-    apply StrictMono.comp (f := (bar v))
-    exact toNNReal_strictMono he
-    exact bar_strictMono v
+  strictMono' :=  (toNNReal_strictMono he).comp (f := (bar v)) (bar_strictMono v)
 
 @[simps]
 noncomputable def IsRankOneDiscrete.absoluteValue {K : Type*} [Field K]
@@ -150,29 +152,63 @@ namespace FunctionField
 
 variable {k F Γ₀ : Type*} [Field k] [Field F] [Algebra k F] [Algebra (RatFunc k) F]
   [FunctionField k F]
-  [∀ (x : F), Decidable (IsUnit x)] [LinearOrderedCommGroupWithZero Γ₀] [Fintype k]
+  /- [∀ (x : F), Decidable (IsUnit x)] -/ [LinearOrderedCommGroupWithZero Γ₀] --[Finite k]
 
-variable (F) in
-def Place := {vr : ValuativeRel F // IsRankOneDiscrete vr.valuation}
+variable (k F) in
+def Place := {vr : ValuativeRel F // vr.IsRankLeOne ∧ vr.IsDiscrete ∧ vr.valuation.IsTrivialOn k}
+--def Place := {vr : ValuativeRel F // IsRankOneDiscrete vr.valuation}
+
+lemma Place.isRankOneDiscrete (w : Place k F) : IsRankOneDiscrete w.1.valuation := sorry -- #26872
 
 open Ideal
 
-instance  (v : Valuation F Γ₀) [IsRankOneDiscrete v] : Algebra k v.valuationSubring := sorry
+instance (v : Valuation F Γ₀) [IsRankOneDiscrete v] : Algebra k v.valuationSubring := sorry
+
+open Classical in
+variable (k) in
+def absNorm : ℕ := if Finite k then Nat.card k else 6
 
 /-- The norm of a maximal ideal is `> 1` -/
 lemma one_lt_absNorm (v : Valuation F Γ₀) [IsRankOneDiscrete v] :
-    1 < (Nat.card k) ^ (Valuation.degree k v.valuationSubring) := by
+    1 < (absNorm k) ^ (Valuation.degree k v.valuationSubring) := by
   sorry
 
 /-- The norm of a maximal ideal as an element of `ℝ≥0` is `> 1` -/
-lemma one_lt_absNorm_nnreal (v : Valuation F Γ₀) [hv : IsRankOneDiscrete v]  :
-1 < ((Nat.card k) ^ (Valuation.degree k v.valuationSubring) : ℝ≥0) := mod_cast one_lt_absNorm v
+lemma one_lt_absNorm_nnreal (v : Valuation F Γ₀) [hv : IsRankOneDiscrete v] :
+    1 < ((absNorm k) ^ (Valuation.degree k v.valuationSubring) : ℝ≥0) := mod_cast one_lt_absNorm v
 
 -- Product formula
 
-theorem prod_abs_eq_one {x : F} (hx : x ≠ 0) :
-    (∏ᶠ w : Place F, w.1.valuation.norm
-      (w.2.rankOne' (one_lt_absNorm_nnreal (k := k) w.1.valuation (hv := w.2))) x) = 1 := by
-  sorry
+open IntermediateField
+
+theorem prod_abs_eq_one [∀ (x : F), Decidable (IsUnit x)] {x : F} (hx : x ≠ 0) :
+    (∏ᶠ w : Place k F, w.1.valuation.norm
+      (w.isRankOneDiscrete.rankOne' (one_lt_absNorm_nnreal (k := k) w.1.valuation
+        (hv := w.isRankOneDiscrete))) x) = 1 := by
+  by_cases hx : ∃ (c : k), x = algebraMap k F c
+  · obtain ⟨c, rfl⟩ := hx
+    convert finprod_one
+    rename_i w
+    rw [norm_eq_one_iff]
+    have : w.1.valuation.IsTrivialOn k := sorry -- Update Mathlib
+    exact this.eq_one _ (by aesop)
+  · let A := Algebra.adjoin k {x}
+    let R := integralClosure A F
+    have : Algebra A k⟮x⟯ := sorry -- Generalize arg. in CoeffRing.Basic
+    have : IsScalarTower A k⟮x⟯ F := sorry -- Generalize arg. in CoeffRing.Basic
+    have : IsFractionRing A k⟮x⟯ := sorry -- Generalize arg. in CoeffRing.Basic
+    have : FiniteDimensional k⟮x⟯ F := sorry -- Generalize arg. in CoeffRing.Basic
+    have : IsDedekindDomain A := sorry -- Generalize arg. in CoeffRing.Basic
+    have : IsDedekindDomain R := sorry -- Generalize arg. in CoeffRing.Basic
+    have : IsFractionRing R F := sorry -- Generalize arg. in CoeffRing.Basic
+    have : Module.Finite A R := sorry -- Generalize arg. in CoeffRing.Basic
+    --let I : Ideal R := Ideal.span {algebraMap A R ⟨x, Algebra.self_mem_adjoin_singleton k x⟩}
+    let I : Ideal A := Ideal.span {⟨x, Algebra.self_mem_adjoin_singleton k x⟩}
+    have hImax : I.IsMaximal := sorry
+    have hI0 : I ≠ ⊥ := sorry --easy
+    --obtain ⟨S, hprime, hprod⟩ := UniqueFactorizationMonoid.exists_prime_factors I hI
+    let S := primesOverFinset I R
+    let h := Ideal.sum_ramification_inertia (R := A) R k⟮x⟯ F (p := I) hI0
+    sorry
 
 end FunctionField
