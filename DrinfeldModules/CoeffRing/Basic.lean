@@ -279,12 +279,10 @@ theorem 𝔭_ne_bot : (RingHom.ker ((residue w.valuationSubring).comp (g Fq v w 
   rw [← RingHom.injective_iff_ker_eq_bot] at hinj
   let f := IsFractionRing.lift (A := (R Fq v)) hinj (K := F)
   have hFin : FiniteDimensional Fq (ResidueField (w.valuationSubring)) :=
-    sorry
-    /- FunctionField.residueField_finite (w.valuationSubring)
-    (fun a ha ↦ by
-      change (w.valuationSubring.valuation) ((algebraMap Fq F) a) = 1
-      simp [Valuation.IsEquiv.eq_one_iff_eq_one
-        (IsEquiv.symm (isEquiv_valuation_valuationSubring w)), IsTrivialOn.eq_one a ha]) -/
+    have : IsTrivialOn Fq w.valuationSubring.valuation := by
+      apply IsEquiv.isTrivialOn (v₁ := w) Fq (by grind only [isEquiv_valuation_valuationSubring])
+        (inferInstance)
+    sorry --FunctionField.residueField_finite (w.valuationSubring)
   have : ¬ Algebra.IsAlgebraic Fq F := by
     refine Algebra.transcendental_iff_not_isAlgebraic.mp ?_
     use (algebraMap _ _ (RatFunc.X : RatFunc Fq))

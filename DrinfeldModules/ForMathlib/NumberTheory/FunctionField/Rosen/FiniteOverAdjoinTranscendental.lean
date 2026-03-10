@@ -152,50 +152,38 @@ open IntermediateField RatFunc
 
 variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K] [FunctionField Fq K]
 
+-- from #34215
 theorem myAdjoin_X : K⟮(X : RatFunc K)⟯ = ⊤ :=
   eq_top_iff.mpr fun g _ ↦ (mem_adjoin_simple_iff _ _).mpr ⟨g.num, g.denom, by simp⟩
 
--- instance : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
---   suffices FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq) by
---     apply FiniteDimensional.trans _ (RatFunc Fq)
---   rw [myAdjoin_X (K := Fq)]
---   apply Module.Finite.of_equiv_equiv (A₁ := RatFunc Fq) (equivRatFuncAdjoinX (Fq := Fq))
---     (RingEquiv.refl (RatFunc Fq))
+variable (R M N) in
+variable [CommSemiring R] [CommSemiring M] [Algebra R M] in
+instance Module.Finite.top_left [Module.Finite R M] : Module.Finite (⊤ : Subsemiring R) M :=
+  Module.Finite.of_equiv_equiv (A₁ := R) (Subsemiring.topEquiv.symm)
+    (RingEquiv.refl M) rfl
 
-
-open algebraAdjoinAdjoin Polynomial in
-def equivRatFuncAdjoinX : (RatFunc Fq) ≃ₐ[Fq] Fq⟮(X : RatFunc Fq)⟯ :=
-  letI := instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq {(X : RatFunc Fq)}
-  IsFractionRing.algEquivOfAlgEquiv
-    (Transcendental.equivPolynomialAdjoin (X : RatFunc Fq) (RatFunc.transcendental_X))
-
--- TODO: rename Transcendental to IsTranscendental.
--- TODO: rename the following lemmas.
-/- Xavier: Should this be proved with `functionField_iff` by proving that
-  `Fq⟮X⟯ ≃ (RatFunc Fq)` and that we get the necessary instances
-  (`Algebra Fq[X] Fq⟮X⟯` and `IsFractionRing Fq[X] Fq⟮X⟯`) from the morphism.-/
--- Xavier: Is this ok as an instance? I think so.
 instance FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
-  apply Module.Finite.of_equiv_equiv (A₁ := RatFunc Fq) (equivRatFuncAdjoinX (Fq := Fq))
-    (RingEquiv.refl K)
-  ext f
-  induction f using RatFunc.induction_on with
-      | f a b hb =>
-  simp [equivRatFuncAdjoinX]
-  rfl
+  rw [myAdjoin_X]
+  have : Module.Finite (⊤ : IntermediateField Fq (RatFunc Fq)) (RatFunc Fq) :=
+    Module.Finite.top_left (RatFunc Fq) (RatFunc Fq)
+  exact Module.Finite.trans (RatFunc Fq) _
 
-  -- have : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq) := by
-  --   let : Module Fq⟮X⟯ Fq⟮(X : RatFunc Fq)⟯ := Semiring.toModule -- speed
-  --   let : Module.Finite Fq⟮(X : RatFunc Fq)⟯ Fq⟮(X : RatFunc Fq)⟯ := Module.Finite.self _
-  --   apply FiniteDimensional.of_surjective
-  --     (Algebra.ofId Fq⟮(X : RatFunc Fq)⟯ (RatFunc Fq)).toLinearMap
-  --   intro b
-  --   use ⟨b, by
-  --     rw [mem_adjoin_simple_iff Fq b]
-  --     induction b using RatFunc.induction_on with
-  --     | f a b hb => use a, b; simp_all [aeval_X_left_eq_algebraMap]⟩
-  --   simp
-  -- exact Module.Finite.trans (RatFunc Fq) K
+-- open algebraAdjoinAdjoin Polynomial in
+-- def equivRatFuncAdjoinX : (RatFunc Fq) ≃ₐ[Fq] Fq⟮(X : RatFunc Fq)⟯ :=
+--   letI := instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq {(X : RatFunc Fq)}
+--   IsFractionRing.algEquivOfAlgEquiv
+--     (Transcendental.equivPolynomialAdjoin (X : RatFunc Fq) (RatFunc.transcendental_X))
+
+-- -- TODO: rename Transcendental to IsTranscendental.
+-- -- TODO: rename the following lemmas.
+-- instance FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
+--   apply Module.Finite.of_equiv_equiv (A₁ := RatFunc Fq) (equivRatFuncAdjoinX (Fq := Fq))
+--     (RingEquiv.refl K)
+--   ext f
+--   induction f using RatFunc.induction_on with
+--       | f a b hb =>
+--   simp [equivRatFuncAdjoinX]
+--   rfl
 
 lemma Algebra.IsAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K :=
   Algebra.IsAlgebraic.of_finite _ _
@@ -225,13 +213,13 @@ lemma FunctionField.finiteDimensional_of_transcendental (hy : Transcendental Fq 
   let Fqxy := restrictScalars Fq Fq⟮x⟯⟮y⟯
   -- Recalling instance to speed up search
   let : Algebra Fq⟮y⟯ Fqyx := instAlgebraSubtypeMem_1 Fq⟮y⟯⟮x⟯
-  -- let : Module Fq⟮y⟯ Fqyx := Algebra.toModule
-  -- let : SMul Fq⟮y⟯ Fqyx := Algebra.toSMul
+  let : Module Fq⟮y⟯ Fqyx := Algebra.toModule
+  let : SMul Fq⟮y⟯ Fqyx := Algebra.toSMul
   let : Algebra Fq⟮x⟯ Fqxy := instAlgebraSubtypeMem_1 Fq⟮x⟯⟮y⟯
-  -- let : Module Fq⟮x⟯ Fqxy := Algebra.toModule
-  -- let : SMul Fq⟮x⟯ Fqxy := Algebra.toSMul
-  let : FiniteDimensional Fq⟮y⟯ Fqyx := by
-    exact adjoin.finiteDimensional
+  let : Module Fq⟮x⟯ Fqxy := Algebra.toModule
+  let : SMul Fq⟮x⟯ Fqxy := Algebra.toSMul
+  let : FiniteDimensional Fq⟮y⟯ Fqyx :=
+    adjoin.finiteDimensional
       (isAlgebraic_iff_isIntegral.mp (IsAlgebraic_X_over_adjoin_Transcendental hy))
   let : FiniteDimensional Fqyx K := by
     let := FiniteDimensional.adjoin_algebraMap_X (Fq := Fq) (K := K)
@@ -254,13 +242,6 @@ variable {Fq K : Type*} [Field Fq] [Field K] [Algebra Fq K] [Algebra (RatFunc Fq
   [IsScalarTower Fq (RatFunc Fq) K] [FunctionField Fq K]
 
 open IntermediateField
-
--- These should not be instances but assumptions
-/- local instance : Algebra Fq K :=
-  RingHom.toAlgebra <| (algebraMap (RatFunc Fq) K).comp (algebraMap Fq (RatFunc Fq))
-
-local instance : IsScalarTower Fq (RatFunc Fq) K :=
-  IsScalarTower.of_algebraMap_eq (congrFun rfl) -/
 
 lemma finiteDimensional_of_transcendental' {y : K} (hy : Transcendental Fq y) :
     FiniteDimensional Fq⟮y⟯ K :=
