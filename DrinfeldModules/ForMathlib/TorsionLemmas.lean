@@ -276,15 +276,9 @@ theorem WithZero.exp_int (n : ℤ) : WithZero.exp (n : ℤ) = WithZero.exp (1 : 
 -- Note : This should be in #26872
 open WithZero MonoidWithZeroHom Subgroup Submonoid LinearOrderedCommGroup in
 theorem Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
-    (v : Valuation A ℤᵐ⁰) (hπ : ∃ π, v π = WithZero.exp (-1)) :
-    letI : v.IsNontrivial :=
-      have ⟨π, hπ⟩ := hπ
-      ⟨π, by aesop⟩
+    (v : Valuation A ℤᵐ⁰) [v.IsRankOneDiscrete] (hπ : ∃ π, v π = WithZero.exp (-1)) :
     generator v = exp (-1 : ℤ) := by
   rw [← Valuation.IsRankOneDiscrete.valueGroup_genLTOne_eq_generator]
-  letI : v.IsNontrivial :=
-      have ⟨π, hπ⟩ := hπ
-      ⟨π, by aesop⟩
   suffices Units.mk0 (exp (-1)) (by simp) = (Subgroup.genLTOne (valueGroup v)) by simp [← this]
   apply LinearOrderedCommGroup.Subgroup.genLTOne_unique
   · exact compareOfLessAndEq_eq_lt.mp rfl

@@ -181,6 +181,8 @@ lemma one_lt_absNorm_nnreal (v : Valuation F Γ₀) [hv : IsRankOneDiscrete v] :
 
 open IntermediateField
 
+variable (k F)
+
 theorem prod_abs_eq_one [∀ (x : F), Decidable (IsUnit x)] {x : F} (hx : x ≠ 0) :
     (∏ᶠ w : Place k F, w.1.valuation.norm
       (w.isRankOneDiscrete.rankOne' (one_lt_absNorm_nnreal (k := k) w.1.valuation
@@ -210,5 +212,25 @@ theorem prod_abs_eq_one [∀ (x : F), Decidable (IsUnit x)] {x : F} (hx : x ≠ 
     let S := primesOverFinset I R
     let h := Ideal.sum_ramification_inertia (R := A) R k⟮x⟯ F (p := I) hI0
     sorry
+
+instance (w : Place k F) : Algebra k (w.1.valuation F).valuationSubring := sorry
+
+/-
+        (n.toNat * (WithZero.log (v (algebraMap A F a))).toNat * (deg_v Fq v)) =
+      
+      ((h*e * (deg_v Fq (P.valuation F))) * d.toNat) :=-/
+
+theorem sum_deg_eq_zero {x : F} (hx : x ≠ 0) :
+    (∑ᶠ w : Place k F, Valuation.degree k w.1.valuation.valuationSubring) = 0 := by
+  classical 
+  have heq := prod_abs_eq_one k F hx 
+  /- simp only [Valuation.norm, IsRankOneDiscrete.rankOne'_hom, bar, MulEquiv.toMonoidHom_eq_coe,
+    coe_comp, Function.comp_apply] at heq -/
+  --generalize_proofs hdis h0 hhom hhom' hequiv hinf h1 hmem htop at heq
+  generalize_proofs hdis h1 at heq
+  simp only [Valuation.norm, IsRankOneDiscrete.rankOne'_hom, coe_comp, Function.comp_apply] at heq
+  simp only [bar, MulEquiv.toMonoidHom_eq_coe] at heq
+  
+  sorry
 
 end FunctionField
