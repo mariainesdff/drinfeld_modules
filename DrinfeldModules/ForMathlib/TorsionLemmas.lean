@@ -136,8 +136,6 @@ theorem torsionBySet_le_torsionBySet_pow (i j : ℕ) (h : i ≤ j) (I : Ideal A)
     torsionBySet A M ↑(I ^ i) ≤ torsionBySet A M ↑(I ^ j) :=
   torsionBySet_le_torsionBySet_of_subset (Ideal.pow_le_pow_right h)
 
--- X: Should we rename this to `Module.primaryComponent` to match
--- `AddCommMonoid.primaryComponent`?
 variable (M)
 /--
 The `P`-primaryComponent component of a module `M`. -/
@@ -215,44 +213,28 @@ theorem Submodule.disjoint_iff_add_eq_zero {N₁ N₂ : Submodule A M} :
   aesop (add norm [disjoint_def', AddSubgroup.disjoint_def'])
 
 open Submodule in
-theorem Module.primaryComponent_sup (N₁ N₂ : Submodule A M)
-    (hD : Disjoint N₁ N₂) : (primaryComponent ↥(N₁ ⊔ N₂) P).map (N₁ ⊔ N₂).subtype =
+theorem Module.primaryComponent_sup (N₁ N₂ : Submodule A M) (hD : Disjoint N₁ N₂) :
+    (primaryComponent ↥(N₁ ⊔ N₂) P).map (N₁ ⊔ N₂).subtype =
     ((primaryComponent N₁ P).map N₁.subtype) ⊔ (primaryComponent N₂ P).map N₂.subtype := by
   ext x
   simp_all only [mem_map, primaryComponent_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe,
     Subtype.forall, subtype_apply, Subtype.exists, SetLike.mk_smul_mk, mk_eq_zero, exists_and_left,
-    exists_prop, exists_eq_right_right]
+    exists_prop, exists_eq_right_right, Submodule.mem_sup]
   constructor
-  · intro a
-    obtain ⟨left, right⟩ := a
-    obtain ⟨w, h⟩ := left
-    rw [Submodule.mem_sup] at ⊢ right
-    obtain ⟨y, hy, z, hz, rfl⟩ := right
-    simp_all only [smul_add, mem_map, primaryComponent_mem, mem_torsionBySet_iff,
-      SetLike.coe_sort_coe, Subtype.forall, subtype_apply, Subtype.exists, SetLike.mk_smul_mk,
-      mk_eq_zero, exists_and_left, exists_prop, exists_eq_right_right]
-    refine ⟨y, ⟨⟨w, ?_⟩, by simp [hy]⟩, z, ⟨⟨w, ?_⟩, by simp [hz]⟩, rfl⟩
-    · intro a ha
-      exact ((Submodule.disjoint_iff_add_eq_zero.mp hD) (Submodule.smul_mem N₁ a hy)
-        (Submodule.smul_mem N₂ a hz) (h a ha)).1
-    · intro a ha
-      exact ((Submodule.disjoint_iff_add_eq_zero.mp hD) (Submodule.smul_mem N₁ a hy)
-        (Submodule.smul_mem N₂ a hz) (h a ha)).2
-  · intro a
-    rw [Submodule.mem_sup] at a
-    obtain ⟨y, hy, z, hz, rfl⟩ := a
-    simp only [mem_map, primaryComponent_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe,
-      Subtype.forall, subtype_apply, Subtype.exists, SetLike.mk_smul_mk, mk_eq_zero,
-      exists_and_left, exists_prop, exists_eq_right_right] at hz hy
-    obtain ⟨⟨n₁, hy⟩, hymem⟩ := hy
-    obtain ⟨⟨n₂, hz⟩, hzmem⟩ := hz
+  · rintro ⟨⟨w, h⟩, ⟨y, hy, z, hz, rfl⟩⟩
+    refine ⟨y, ⟨⟨w, fun a ha ↦ ?_⟩, by simp [hy]⟩, z, ⟨⟨w, fun a ha ↦ ?_⟩, by simp [hz]⟩, rfl⟩
+    · exact ((Submodule.disjoint_iff_add_eq_zero.mp hD) (Submodule.smul_mem N₁ a hy)
+        (Submodule.smul_mem N₂ a hz) (h a ha ▸ (smul_add a y z).symm)).1
+    · exact ((Submodule.disjoint_iff_add_eq_zero.mp hD) (Submodule.smul_mem N₁ a hy)
+        (Submodule.smul_mem N₂ a hz) (h a ha ▸ (smul_add a y z).symm)).2
+  · rintro ⟨y, ⟨⟨n₁, hy⟩, hymem⟩, z, ⟨⟨n₂, hz⟩, hzmem⟩, rfl⟩
     constructor
     · use (max n₁ n₂)
       intro a ha
       specialize hy a (Ideal.pow_le_pow_right (by simp : n₁ ≤ max n₁ n₂) ha)
       specialize hz a (Ideal.pow_le_pow_right (by simp : n₂ ≤ max n₁ n₂) ha)
       aesop
-    · rw [Submodule.mem_sup]; use y, hymem, z, hzmem
+    · use y, hymem, z, hzmem
 
 end AddCommGroup
 
