@@ -15,6 +15,7 @@ open Localization IsDedekindDomain.HeightOneSpectrum
 variable {R : Type*} (K : Type*) [CommRing R] [IsDedekindDomain R] [Field K] [Algebra R K]
   [IsFractionRing R K] (v : HeightOneSpectrum R)
 
+set_option backward.isDefEq.respectTransparency false in
 instance : IsDedekindDomain (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) :=
   IsLocalization.AtPrime.isDedekindDomain R v.asIdeal
     (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors)
@@ -23,9 +24,11 @@ instance : IsLocalRing (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDi
   IsLocalization.AtPrime.isLocalRing
     (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) v.asIdeal
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Given a Dedekind domain `R` in `K`, its field of fractions, the localization of `R` at
 a prime is a valuation subring of `K`. -/
-def ValuationSubring.ofPrimeOfIsDedekindDomain : ValuationSubring K := ValuationSubring.ofSubring
+def ValuationSubring.ofPrimeOfIsDedekindDomain : ValuationSubring K :=
+  ValuationSubring.ofSubring
     (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors).toSubring (fun x ↦
       by simpa [IsLocalization.IsInteger] using ValuationRing.isInteger_or_isInteger
           (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors) x)
@@ -48,11 +51,13 @@ abbrev Localization.Subalgebra.atPrime := subalgebra.ofField K _ P.primeCompl_le
 
 open Localization Subalgebra
 
+set_option backward.isDefEq.respectTransparency false in
 def ValuationSubring.ofPrime' [ValuationRing (atPrime K P)] : ValuationSubring K :=
   ValuationSubring.ofSubring (atPrime K P).toSubring (fun x ↦
     by simpa [IsLocalization.IsInteger] using ValuationRing.isInteger_or_isInteger
         (subalgebra.ofField K _ P.primeCompl_le_nonZeroDivisors) x)
 
+set_option backward.isDefEq.respectTransparency false in
 instance (A : ValuationSubring K) (P : Ideal A) [P.IsPrime] : ValuationRing (atPrime K P) :=
   -- this would need to change of course.
   inferInstanceAs (ValuationRing (ValuationSubring.ofPrime A P))

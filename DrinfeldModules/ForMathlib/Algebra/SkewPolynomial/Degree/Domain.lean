@@ -68,7 +68,7 @@ lemma natDegree_smul {S : Type*} [Semiring S] [Module S R] [Module.IsTorsionFree
   · apply natDegree_eq_of_le_of_coeff_ne_zero
     · exact (natDegree_smul_le _ _).trans (le_refl _)
     · simp only [coeff_smul]
-      simp_all [← ne_eq]
+      simp_all only [← ne_eq, coeff_natDegree]
       apply smul_ne_zero ha
       simp [hp]
 

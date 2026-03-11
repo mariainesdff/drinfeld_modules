@@ -26,3 +26,5 @@ variable (A : Type*) [CommRing A] (R : Subring A)
 -- TODO : PR (see #33009)
 theorem bot_toSubring : (⊥ : Subalgebra R A).toSubring = R := by
   aesop (add norm mem_carrier.symm)
+
+end Subalgebra

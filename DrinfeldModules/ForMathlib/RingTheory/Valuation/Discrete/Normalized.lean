@@ -19,66 +19,7 @@ open Valuation Valuation.IsRankOneDiscrete MonoidWithZeroHom
 instance (v : Valuation A Γ) : IsOrderedMonoid (valueGroup v) where
   mul_le_mul_left a b hab c := IsOrderedMonoid.mul_le_mul_left (a : Γˣ) (b : Γˣ) hab c
 
-/-- This is the restriction of `f` as a function taking values in `valueGroup₀ f`. -/
-@[simps!]
-def ValueGroup₀.restrict₀ (f : Valuation A Γ) : A →*₀ ValueGroup₀ f where
-  toFun a :=
-    if h : f a = 0 then 0 else (⟨Units.mk0 (f a) h, mem_valueGroup _ ⟨a, rfl⟩⟩ : valueGroup f)
-  map_one' := by simp; rfl
-  map_mul' := by
-    intro a b
-    simp only [map_mul, Units.mk0_mul, dite_mul, zero_mul]
-    split_ifs with h hb ha
-    any_goals rfl
-    all_goals rw [mul_eq_zero] at h; tauto
-  map_zero' := by simp
-
-def Valuation.restrict (f : Valuation A Γ) : Valuation A (ValueGroup₀ f) where
-  __ := ValueGroup₀.restrict₀ f
-  map_add_le_max' x y := by
-    obtain h | h := map_add' f x y
-    · simp_all only [ValueGroup₀.restrict₀, ZeroHom.toFun_eq_coe, ZeroHom.coe_mk, le_sup_iff]
-      split
-      next h_1 => simp_all only [zero_le', or_self]
-      next h_1 =>
-        split
-        next h_2 => simp_all only [le_zero_iff]
-        next h_2 =>
-          simp_all only [coe_le_coe, Subtype.mk_le_mk]
-          split
-          next h_3 =>
-            simp_all only [le_zero_iff, coe_ne_zero, or_false]
-            exact h
-          next h_3 =>
-            simp_all only [coe_le_coe, Subtype.mk_le_mk]
-            apply Or.inl
-            exact h
-    · simp_all only [ValueGroup₀.restrict₀, ZeroHom.toFun_eq_coe, ZeroHom.coe_mk, le_sup_iff]
-      split
-      next h_1 => simp_all only [zero_le', or_self]
-      next h_1 =>
-        split
-        next h_2 =>
-          simp_all only [le_zero_iff, coe_ne_zero, false_or]
-          split
-          next h_3 => simp_all only [le_zero_iff]
-          next h_3 =>
-            simp_all only [coe_le_coe, Subtype.mk_le_mk]
-            exact h
-        next h_2 =>
-          simp_all only [coe_le_coe, Subtype.mk_le_mk]
-          split
-          next h_3 => simp_all only [le_zero_iff]
-          next h_3 =>
-            simp_all only [coe_le_coe, Subtype.mk_le_mk]
-            apply Or.inr
-            exact h
-
-theorem Valuation.IsEquiv.restrict (f : Valuation A Γ) : f.restrict.IsEquiv f := by
-  intro a b
-  unfold Valuation.restrict
-  aesop
-
+-- TODO: use Mathlib versions (if this file is still needed)
 @[simp]
 def MulZToZpowersHom {G : Type*} [Group G] (γ : G) :
     Multiplicative ℤ →* Subgroup.zpowers γ where
@@ -172,8 +113,11 @@ theorem Valuation.IsRankOneDiscrete.card {G : Type*} [Group G] (γ : G)
 
 end Iso2
 
+#exit
+
+--set_option backward.isDefEq.respectTransparency false in
 def Valuation.normalized : Valuation A ℤᵐ⁰ :=
-    v.restrict.map (myIso v) (myIso.strictMono v).monotone
+    sorry --v.restrict.map (myIso v) (myIso.strictMono v).monotone
 
 instance [hnt : v.IsNontrivial] : v.normalized.IsNontrivial := by
   obtain ⟨a, ha⟩ := hnt

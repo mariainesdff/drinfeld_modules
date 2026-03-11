@@ -1,22 +1,26 @@
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.RingTheory.Valuation.Integers
 
+-- TODO: remove file once Valuation.setoidIsEquiv is unused.
+
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 namespace Valuation
 section Integers
 
 variable {K A : Type*} [CommRing A] [Field K] [Algebra K A] (v : Valuation A Γ)
 
--- In #35503
+/- -- In #35503
 theorem IsTrivialOn.of_le_one (hle : ∀ (x : K), v (algebraMap K A x) ≤ 1) :
     v.IsTrivialOn K where
   eq_one a ha := Valuation.Integers.one_of_isUnit' (IsUnit.mk0 a ha) hle
-
+ -/
 end Integers
 
 end Valuation
 
-namespace FiniteField
+/- namespace FiniteField
+
+-- In #35531
 
 set_option linter.unusedFintypeInType false
 
@@ -37,7 +41,7 @@ lemma valuation_algebraMap_le_one (v : Valuation A Γ) (a : Fq) :
 instance : IsTrivialOn Fq v where
   eq_one a ha := FiniteField.valuation_algebraMap_eq_one v a ha
 
-end FiniteField
+end FiniteField -/
 
 section IsEquiv
 
@@ -51,7 +55,7 @@ instance Valuation.setoidIsEquiv : Setoid (Valuation F Γ) where
   r := IsEquiv
   iseqv := ⟨fun _ ↦ IsEquiv.refl, (IsEquiv.symm ·), (IsEquiv.trans · ·)⟩
 
--- In #35503
+/- -- In #35503
 theorem Valuation.IsEquiv.isTrivialOn [Algebra A F] {v₁ : Valuation F Γ} {v₂ : Valuation F Γ'}
     (h : v₁.IsEquiv v₂) (h₁ : IsTrivialOn A v₁) : IsTrivialOn A v₂ where
   eq_one _ ha := h.eq_one_iff_eq_one.mp (IsTrivialOn.eq_one _ ha)
@@ -60,5 +64,5 @@ theorem Valuation.IsEquiv.isTrivialOn [Algebra A F] {v₁ : Valuation F Γ} {v�
 theorem Valuation.IsEquiv.isTrivialOn_iff [Algebra A F] {v₁ : Valuation F Γ}
     {v₂ : Valuation F Γ'} (h : v₁.IsEquiv v₂) : IsTrivialOn A v₁ ↔ IsTrivialOn A v₂ :=
   ⟨fun h₁ ↦ h.isTrivialOn A h₁, fun h₂ ↦ h.symm.isTrivialOn A h₂⟩
-
+ -/
 end IsEquiv

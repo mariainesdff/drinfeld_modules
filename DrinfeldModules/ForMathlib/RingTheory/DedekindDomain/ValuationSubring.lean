@@ -146,3 +146,5 @@ theorem eq_of_le_of_ne_self (hle : A ≤ B) (hne : A ≠ B) : B = ⊤ := by
 
 theorem eq_of_lt (hlt : A < B) : B = ⊤ := by
   obtain h | h := eq_self_or_eq_top_of_le hlt.le <;> simp_all
+
+end ValuationSubring

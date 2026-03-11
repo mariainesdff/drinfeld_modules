@@ -2,6 +2,7 @@ import Mathlib.Algebra.Order.GroupWithZero.Canonical
 
 namespace WithZero
 
+-- Rename to log_inj
 -- [Mathlib.Algebra.GroupWithZero.WithZero]
 lemma log_eq_log {M : Type*} [AddMonoid M] {x y : Mᵐ⁰} (hx : x ≠ 0) (hy : y ≠ 0) :
     log x = log y ↔ x = y := by

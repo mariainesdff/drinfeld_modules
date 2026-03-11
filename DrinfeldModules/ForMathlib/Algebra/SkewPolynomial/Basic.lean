@@ -72,6 +72,7 @@ section SkewPolynomial
 
 open SkewPolynomial Multiplicative
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Though `SkewPolynomial.support` is not defeq to `SkewMonoidAlgebra.support` we can
 relate them using the following theorem. -/
 theorem support_eq_skewMonoidAlgebra_support (p : SkewPolynomial R) :
@@ -113,6 +114,7 @@ theorem sum_monomial_index {N} [AddCommMonoid N] {n : ℕ} {b : R} {h : ℕ → 
     (h_zero : h n 0 = 0) : (monomial n b).sum h = h n b :=
   SkewMonoidAlgebra.sum_single_index h_zero
 
+set_option backward.isDefEq.respectTransparency false in
 /- Note: the proof "rw [sum_sum_index] <;> aesop" complains about termination.-/
 theorem sum_sum_index {R' P : Type*} [AddCommMonoid P] [Semiring R']
     {f : SkewPolynomial R} {g : ℕ → R → SkewPolynomial R'} {h : ℕ → R' → P}
@@ -132,6 +134,7 @@ theorem sum_zero {N : Type*} [AddCommMonoid N] {f : SkewPolynomial R} :
 theorem sum_monomial (f : SkewPolynomial R) : f.sum (fun (a : ℕ) ↦ monomial a) = f :=
  SkewMonoidAlgebra.sum_single _
 
+set_option backward.isDefEq.respectTransparency false in
 theorem monomial_injective (n : ℕ) : Function.Injective (monomial n : R → SkewPolynomial R) := by
   intro a b h
   simp only [monomial_def] at h
@@ -350,6 +353,7 @@ lemma eq_zero_of_eq_zero (h : (0 : R) = (1 : R)) (p : SkewPolynomial R) : p = 0 
 lemma support_monomial (n) {a : R} (H : a ≠ 0) : (monomial n a).support = singleton n := by
   simpa [support_eq_skewMonoidAlgebra_support] using SkewMonoidAlgebra.support_single_ne_zero _ H
 
+set_option backward.isDefEq.respectTransparency false in
 lemma support_monomial' (n) {a : R} : (monomial n a).support ⊆ singleton n := by
   simpa [support_eq_skewMonoidAlgebra_support] using  SkewMonoidAlgebra.support_single_subset
 
@@ -402,6 +406,7 @@ lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
     rw [pow_succ', hn, X, monomial_mul_monomial]
     simp [add_comm]
 
+set_option backward.isDefEq.respectTransparency false in
 lemma smul_X_eq_monomial {n} [MulSemiringAction (Multiplicative ℕ) R] :
     a • X^n = monomial n (a : R) := by
   rw [eq_comm]
@@ -439,6 +444,7 @@ theorem sum_eq_of_subset {S : Type*} [AddCommMonoid S] {p : SkewPolynomial R} (f
   simp only [mem_support_iff, ne_eq, not_not] at hx
   simp [hx, hf]
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem sum_zero_index {S : Type*} [AddCommMonoid S] (f : ℕ → R → S) :
     (0 : SkewPolynomial R).sum f = 0 := by
@@ -500,9 +506,11 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
 
 instance instRing : Ring (SkewPolynomial R) := SkewMonoidAlgebra.instRing
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma coeff_neg (p : SkewPolynomial R) (n : ℕ) : coeff (-p) n = -coeff p n := by
   simp [← add_eq_zero_iff_eq_neg, coeff, ← coeff_add,]
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma coeff_sub (p q : SkewPolynomial R) (n : ℕ) : coeff (p - q) n = coeff p n - coeff q n := by
   simp_rw [sub_eq_add_neg, ← coeff_neg, coeff, coeff_add _]
@@ -548,11 +556,13 @@ variable [Semiring R]
 def erase (n : ℕ) (p : SkewPolynomial R) : SkewPolynomial R :=
   SkewMonoidAlgebra.erase (ofAdd n) p
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem support_erase (p : SkewPolynomial R) (n : ℕ) :
     support (p.erase n) = (support p).erase (ofAdd n) := by
   simp [support_eq_skewMonoidAlgebra_support, erase]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem monomial_add_erase (p : SkewPolynomial R) (n : ℕ) :
     monomial n (coeff p n) + p.erase n = p := by
   simp only [coeff, monomial_def, erase]
@@ -562,10 +572,12 @@ theorem coeff_erase (p : SkewPolynomial R) (n i : ℕ) :
     (p.erase n).coeff i = if i = n then 0 else p.coeff i := by
   exact ite_congr rfl (fun _ => rfl) (fun _ => rfl)
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem erase_zero (n : ℕ) : (0 : SkewPolynomial R).erase n = 0 := by
   simp [erase]
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem erase_monomial {n : ℕ} {a : R} : erase n (monomial n a) = 0 := by
   simp [erase, monomial_def]

@@ -29,7 +29,7 @@ lemma Algebra.IsIntegral.nontrivial_heightOneSpectrum (R S : Type*) [CommRing R]
     exact Q.ne_bot hQQ'
   exact ⟨ ⟨P', hP'_max.isPrime, hP'⟩, ⟨Q', hQ'_max.isPrime, hQ'⟩, by simp [hne]⟩
 
--- From here, in #35532
+/- -- From here, in #35532
 
 -- Fix theorem in mathlib
 -- Mathlib.RingTheory.Ideal.GoingUp
@@ -63,4 +63,4 @@ theorem Ring.DimensionLEOne.of_ringEquiv {R S : Type*} [CommRing R] [CommRing S]
     rw [← Ideal.map_comap_eq_self_of_equiv e.symm P,
       Ideal.isMaximal_map_iff_of_bijective _ e.symm.bijective]
     apply Ring.DimensionLEOne.maximalOfPrime ?_ (P.comap_isPrime e.symm)
-    simp [Ideal.map_eq_bot_iff_of_injective e.injective, hP_ne]
+    simp [Ideal.map_eq_bot_iff_of_injective e.injective, hP_ne] -/

@@ -122,7 +122,7 @@ theorem eval₂_mul [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] [I
         iterate_map_mul, coeff_X_pow, MonoidWithZeroHom.map_ite_one_zero]
       rw [support_X_mul_of_injective]
       · simp only [Finset.sum_map,]
-        simp only [Embedding.coeFn_mk, Nat.add_eq_zero,
+        simp only [Embedding.coeFn_mk, Nat.add_eq_zero_iff,
           one_ne_zero, and_false,
           ↓reduceIte, add_tsub_cancel_right,]
         simp only [map_mul, sum_def, iterate_map_sum, iterate_map_mul, coeff_X_pow,
@@ -132,7 +132,7 @@ theorem eval₂_mul [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] [I
         · have hsupp : ((X : SkewPolynomial R) * X ^ n).support = {n + 1} := by
             nth_rw 1 [← pow_one X, ← pow_add, add_comm, support_X_pow one_ne_zero (n + 1)]
           simp only [ hsupp,
-            Finset.sum_singleton, Nat.add_eq_zero, one_ne_zero, and_false, ↓reduceIte,
+            Finset.sum_singleton, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
             add_tsub_cancel_right, map_one, mul_one]
           simp only [mul_assoc] at h ⊢
           rw [← Finset.mul_sum] at h ⊢
@@ -634,7 +634,7 @@ section MulSemiringAction
 variable [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R]
 
 -- Acts on coefficients (TODO: golf, move to correct file)
-instance: MulSemiringAction (Multiplicative ℕ) (SkewPolynomial R) where
+instance : MulSemiringAction (Multiplicative ℕ) (SkewPolynomial R) where
   one_smul r := by simp [smul_def]
   mul_smul n m p := by
     induction p using SkewPolynomial.induction_on with

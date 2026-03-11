@@ -43,6 +43,7 @@ instance : IsScalarTower R (ofPrimeOfIsDedekindDomain K v) K :=
 
 instance : Module.IsTorsionFree R (ofPrimeOfIsDedekindDomain K v) := Subalgebra.instIsTorsionFree ..
 
+set_option backward.isDefEq.respectTransparency false in
 instance : IsDedekindDomain (ofPrimeOfIsDedekindDomain K v) :=
   IsLocalization.AtPrime.isDedekindDomain R v.asIdeal
   (subalgebra.ofField K _ v.asIdeal.primeCompl_le_nonZeroDivisors)

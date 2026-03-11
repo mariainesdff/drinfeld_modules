@@ -65,16 +65,16 @@ theorem eq_natDegree_of_le_mem_support (pn : p.natDegree ≤ n) (ns : n ∈ p.su
     p.natDegree = n :=
   le_antisymm pn (le_natDegree_of_mem_supp _ ns)
 
-theorem natDegree_C_mul_eq_of_mul_eq_one [MulSemiringAction (Multiplicative ℕ) R] {ai : R} (au : ai * a = 1) :
-    (C a * p).natDegree = p.natDegree :=
+theorem natDegree_C_mul_eq_of_mul_eq_one [MulSemiringAction (Multiplicative ℕ) R] {ai : R}
+    (au : ai * a = 1) : (C a * p).natDegree = p.natDegree :=
   le_antisymm (natDegree_C_mul_le a p)
     (calc
       p.natDegree = (1 * p).natDegree := by nth_rw 1 [← one_mul p]
       _ = (C ai * (C a * p)).natDegree := by simp [← C_1, ← au, ← CRingHom_eq_C, map_mul, mul_assoc]
       _ ≤ (C a * p).natDegree := natDegree_C_mul_le ai (C a * p))
 
-theorem natDegree_mul_C_eq_of_mul_eq_one [MulSemiringAction (Multiplicative ℕ) R] {ai : R} (au : a * ai = 1) :
-    (p * C a).natDegree = p.natDegree :=
+theorem natDegree_mul_C_eq_of_mul_eq_one [MulSemiringAction (Multiplicative ℕ) R] {ai : R}
+    (au : a * ai = 1) : (p * C a).natDegree = p.natDegree :=
   le_antisymm (natDegree_mul_C_le p a)
     (calc
       p.natDegree = (p * 1).natDegree := by nth_rw 1 [← mul_one p]
@@ -94,13 +94,14 @@ theorem natDegree_mul_C_eq_of_mul_ne_zero [MulSemiringAction (Multiplicative ℕ
 /-- Although not explicitly stated, the assumptions of lemma `natDegree_C_mul_of_mul_ne_zero`
 force the polynomial `p` to be non-zero, via `p.leadingCoeff ≠ 0`.
 -/
-theorem natDegree_C_mul_of_mul_ne_zero [MulSemiringAction (Multiplicative ℕ) R] (h : a * p.leadingCoeff ≠ 0) :
-    (C a * p).natDegree = p.natDegree := by
+theorem natDegree_C_mul_of_mul_ne_zero [MulSemiringAction (Multiplicative ℕ) R]
+    (h : a * p.leadingCoeff ≠ 0) : (C a * p).natDegree = p.natDegree := by
   refine eq_natDegree_of_le_mem_support (natDegree_C_mul_le a p) ?_
   refine mem_support_iff.mpr ?_
   rwa [coeff_C_mul]
 
-lemma degree_C_mul_of_mul_ne_zero [MulSemiringAction (Multiplicative ℕ) R] (h : a * p.leadingCoeff ≠ 0) : (C a * p).degree = p.degree := by
+lemma degree_C_mul_of_mul_ne_zero [MulSemiringAction (Multiplicative ℕ) R]
+    (h : a * p.leadingCoeff ≠ 0) : (C a * p).degree = p.degree := by
   rw [degree_mul' (by simpa)]; simp [left_ne_zero_of_mul h]
 
 theorem natDegree_add_coeff_mul [MulSemiringAction (Multiplicative ℕ) R] (f g : SkewPolynomial R) :
@@ -108,8 +109,8 @@ theorem natDegree_add_coeff_mul [MulSemiringAction (Multiplicative ℕ) R] (f g 
       f.coeff f.natDegree * (⇑φ)^[f.natDegree] (g.coeff g.natDegree) := by
   simp only [coeff_natDegree, coeff_mul_degree_add_degree]
 
-theorem natDegree_lt_coeff_mul [MulSemiringAction (Multiplicative ℕ) R] (h : p.natDegree + q.natDegree < m + n) :
-    (p * q).coeff (m + n) = 0 :=
+theorem natDegree_lt_coeff_mul [MulSemiringAction (Multiplicative ℕ) R]
+    (h : p.natDegree + q.natDegree < m + n) : (p * q).coeff (m + n) = 0 :=
   coeff_eq_zero_of_natDegree_lt (natDegree_mul_le.trans_lt h)
 
 theorem coeff_add_eq_left_of_lt (qn : q.natDegree < n) : (p + q).coeff n = p.coeff n :=
@@ -196,7 +197,8 @@ theorem degree_pos_of_eval₂_root [MulSemiringAction (Multiplicative ℕ) S] {p
   natDegree_pos_iff_degree_pos.mp (natDegree_pos_of_eval₂_root hp f hz inj)
 
 @[simp]
-theorem coe_lt_degree {p : SkewPolynomial R} {n : ℕ} : (n : WithBot ℕ) < degree p ↔ n < natDegree p := by
+theorem coe_lt_degree {p : SkewPolynomial R} {n : ℕ} :
+    (n : WithBot ℕ) < degree p ↔ n < natDegree p := by
   by_cases h : p = 0
   · simp [h]
   simp [degree_eq_natDegree h, Nat.cast_lt]
@@ -272,24 +274,30 @@ variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R] {p q : SkewPolynomi
 
 variable [NoZeroDivisors R]
 
-theorem degree_mul_C [InjectiveSMul (Multiplicative ℕ) R] (a0 : a ≠ 0) : (p * C a).degree = p.degree := by
+theorem degree_mul_C [InjectiveSMul (Multiplicative ℕ) R] (a0 : a ≠ 0) :
+    (p * C a).degree = p.degree := by
   rw [degree_mul, degree_C a0, add_zero]
 
-theorem degree_C_mul [InjectiveSMul (Multiplicative ℕ) R] (a0 : a ≠ 0) : (C a * p).degree = p.degree := by
+theorem degree_C_mul [InjectiveSMul (Multiplicative ℕ) R] (a0 : a ≠ 0) :
+    (C a * p).degree = p.degree := by
   rw [degree_mul, degree_C a0, zero_add]
 
-theorem natDegree_mul_C [InjectiveSMul (Multiplicative ℕ) R] (a0 : a ≠ 0) : (p * C a).natDegree = p.natDegree := by
+theorem natDegree_mul_C [InjectiveSMul (Multiplicative ℕ) R] (a0 : a ≠ 0) :
+    (p * C a).natDegree = p.natDegree := by
   simp only [natDegree, degree_mul_C a0]
 
-theorem natDegree_C_mul [InjectiveSMul (Multiplicative ℕ) R] (a0 : a ≠ 0) : (C a * p).natDegree = p.natDegree := by
+theorem natDegree_C_mul [InjectiveSMul (Multiplicative ℕ) R] (a0 : a ≠ 0) :
+    (C a * p).natDegree = p.natDegree := by
   simp only [natDegree, degree_C_mul a0]
 
 @[simp]
-theorem nextCoeff_C_mul [InjectiveSMul (Multiplicative ℕ) R] : (C a * p).nextCoeff = a * p.nextCoeff := by
+theorem nextCoeff_C_mul [InjectiveSMul (Multiplicative ℕ) R] :
+    (C a * p).nextCoeff = a * p.nextCoeff := by
   by_cases h₀ : a = 0 <;> simp [h₀, nextCoeff, natDegree_C_mul]
 
 @[simp]
-theorem nextCoeff_mul_C [InjectiveSMul (Multiplicative ℕ) R] : (p * C a).nextCoeff = p.nextCoeff * (⇑φ)^[p.natDegree - 1] a := by
+theorem nextCoeff_mul_C [InjectiveSMul (Multiplicative ℕ) R] :
+    (p * C a).nextCoeff = p.nextCoeff * (⇑φ)^[p.natDegree - 1] a := by
   by_cases h₀ : a = 0 <;> simp [h₀, nextCoeff, natDegree_mul_C]
 
 end Ring
@@ -313,7 +321,7 @@ lemma dvd_mul_leadingCoeff_inv {p q : SkewPolynomial K} (hp0 : p ≠ 0) :
     q ∣ p * C (leadingCoeff p)⁻¹ ↔ q ∣ p := by
   sorry --simp [hp0]
 
-theorem monic_mul_leadingCoeff_inv [ InjectiveSMul (Multiplicative ℕ) K]
+theorem monic_mul_leadingCoeff_inv [InjectiveSMul (Multiplicative ℕ) K]
     {p : SkewPolynomial K} (h : p ≠ 0) : Monic (p * C (leadingCoeff p)⁻¹) := by
   sorry/- rw [Monic, leadingCoeff_mul, leadingCoeff_C,
     mul_inv_cancel₀ (show leadingCoeff p ≠ 0 from mt leadingCoeff_eq_zero.1 h)] -/
@@ -343,7 +351,7 @@ theorem natDegree_mul_leadingCoeff_self_inv (p : SkewPolynomial K) :
   natDegree_eq_of_degree_eq (degree_mul_leadingCoeff_self_inv _)
 
 -- `simp` normal form of `degree_mul_leadingCoeff_self_inv`
-@[simp] lemma degree_add_degree_leadingCoeff_inv [ InjectiveSMul (Multiplicative ℕ) K]
+@[simp] lemma degree_add_degree_leadingCoeff_inv [InjectiveSMul (Multiplicative ℕ) K]
     (p : SkewPolynomial K) : degree p + degree (C (leadingCoeff p)⁻¹) = degree p := by
   rw [← degree_mul, degree_mul_leadingCoeff_self_inv]
 

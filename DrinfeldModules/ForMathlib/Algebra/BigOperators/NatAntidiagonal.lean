@@ -17,6 +17,7 @@ lemma mem_ofAdd_antidiagonal_iff_prod_eq {p : Multiplicative A × Multiplicative
   obtain ⟨a, ha, h⟩ := h
   simpa [← h] using ha
 
+set_option backward.isDefEq.respectTransparency false in
 lemma mem_ofAdd_antidiagonal_iff_toAdd_mem_antidiagonal {p : Multiplicative A × Multiplicative A} :
     p ∈ ofAdd_antidiagonal a ↔ toAdd p ∈ antidiagonal a := by
   rw [mem_ofAdd_antidiagonal_iff_prod_eq, mem_antidiagonal]

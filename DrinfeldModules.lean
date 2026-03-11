@@ -43,8 +43,8 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ValuationSubring
 import DrinfeldModules.ForMathlib.RingTheory.Noetherian.Basic -- In #35491
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- Uses sorry; partly in #35479
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Partly in #35503
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- TODO: delete; partly in #35479
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Uses sorry; partly in #35503
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.ForMathlib.TorsionLemmas

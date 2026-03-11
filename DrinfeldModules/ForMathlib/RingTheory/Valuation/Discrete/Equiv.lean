@@ -1,6 +1,7 @@
 import Mathlib.Analysis.AbsoluteValue.Equivalence
-import Mathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.RingTheory.Valuation.RankOne
+import Mathlib.Topology.Algebra.Valued.NormedValued
 
 -- Mathlib.Algebra.Order.GroupWithZero.Unbundled.OrderIso (#33051)
 -- theorem zpow_le_zpow_iff_left₀ {G₀ : Type u_3} [GroupWithZero G₀] [LinearOrder G₀]
@@ -12,7 +13,9 @@ import Mathlib.RingTheory.Valuation.RankOne
 
 namespace Valuation
 
-section norm
+/- section norm
+
+-- In #26872
 
 variable {L : Type*} [Field L] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation L Γ₀)
 
@@ -20,51 +23,55 @@ def norm [hv : RankOne v] : L → ℝ := fun x : L => hv.hom (v x)
 
 lemma norm_def [hv : RankOne v] (x : L) : v.norm x = hv.hom (v x) := rfl
 
-end norm
+end norm -/
 
 section WithZeroMulInt
 
 open WithZero WithZeroMulInt
 
-variable {K : Type*} [Field K] {v w : Valuation K ℤᵐ⁰} [hv : IsRankOneDiscrete v]
-  [hw : IsRankOneDiscrete w] {e : NNReal} (he : 1 < e)
+variable {K Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [Field K] {v w : Valuation K Γ}
+  [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w] {e : NNReal} (he : 1 < e)
 
-@[simps]
+-- In #26872
+/- @[simps]
 noncomputable def IsRankOneDiscrete.rankOne : RankOne v where
   exists_val_nontrivial := by
     obtain ⟨x, hx⟩ := v.exists_isUniformizer_of_isCyclic_of_nontrivial
     exact ⟨x, hx.val_ne_zero, ne_of_lt hx.val_lt_one⟩
-  hom :=  toNNReal (ne_of_gt (lt_trans zero_lt_one he))
-  strictMono' := toNNReal_strictMono he
+  hom' :=  toNNReal (ne_of_gt (lt_trans zero_lt_one he))
+  strictMono' := toNNReal_strictMono he -/
 
 @[simps]
 noncomputable def IsRankOneDiscrete.absoluteValue : AbsoluteValue K ℝ :=
-  letI : v.RankOne := hv.rankOne he
+  letI : v.RankOne := hv.rankOne v he
   { toFun    := v.norm
-    map_mul' := by simp [v.norm_def]
+    map_mul' := by simp [v.norm_def]; sorry
     nonneg'  := by simp [v.norm_def]
-    eq_zero' := by simp [v.norm_def]
+    eq_zero' := by simp [v.norm_def]; sorry
     add_le' x y := by
       calc
         v.norm (x + y) ≤ max (v.norm x) (v.norm y) := by
-          simp only [v.norm_def, rankOne_hom, le_sup_iff, NNReal.coe_le_coe,
+          sorry
+          /- simp only [v.norm_def, rankOne_hom, le_sup_iff, NNReal.coe_le_coe,
             (toNNReal_strictMono he).le_iff_le]
-          exact le_max_iff.mp (Valuation.map_add_le_max' v _ _)
+          exact le_max_iff.mp (Valuation.map_add_le_max' v _ _) -/
         _ ≤ v.norm x + v.norm y :=
           max_le_add_of_nonneg (by simp [v.norm_def]) (by simp [v.norm_def]) }
 
 lemma isEquiv_iff_norm_isEquiv :
     v.IsEquiv w ↔ (hv.absoluteValue he).IsEquiv (hw.absoluteValue he) := by
-  letI : v.RankOne := hv.rankOne he
-  letI : w.RankOne := hw.rankOne he
+  letI : v.RankOne := hv.rankOne v he
+  letI : w.RankOne := hw.rankOne w he
   simp only [Valuation.IsEquiv, AbsoluteValue.IsEquiv, IsRankOneDiscrete.absoluteValue_apply,
     v.norm_def, NNReal.coe_le_coe, w.norm_def, StrictMono.le_iff_le (RankOne.strictMono v),
     StrictMono.le_iff_le (RankOne.strictMono w)]
+  sorry
 
 lemma isEquiv_iff :
     v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v r ^ d = w r ^ n := by
-  letI : v.RankOne := hv.rankOne one_lt_two
-  letI : w.RankOne := hw.rankOne one_lt_two
+  sorry
+  /- letI : v.RankOne := hv.rankOne v one_lt_two
+  letI : w.RankOne := hw.rankOne w one_lt_two
   /- Since w is nontrivial, there exists `a : K` with `w a ≠ 0` and `w a ≠ 1`. -/
   obtain ⟨a, ha0, ha1⟩  : w.IsNontrivial := inferInstance
   have ha0' : v a ≠ 0 := by aesop
@@ -113,7 +120,7 @@ lemma isEquiv_iff :
       rw [zpow_le_zpow_iff_left₀ zero_le' zero_le' hd]
     have hw : w r ≤ w s ↔ (w r)^n ≤ (w s)^n := by
       rw [zpow_le_zpow_iff_left₀ zero_le' zero_le' hn]
-    rw [hv, hw, h r, h s]
+    rw [hv, hw, h r, h s] -/
 
 end WithZeroMulInt
 

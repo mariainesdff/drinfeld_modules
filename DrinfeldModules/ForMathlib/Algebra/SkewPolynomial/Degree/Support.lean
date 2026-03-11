@@ -33,7 +33,8 @@ section Semiring
 
 variable [Semiring R] {p q r : SkewPolynomial R}
 
-/- theorem supDegree_eq_natDegree (p : SkewPolynomial R) : p.toFinsupp.supDegree id = p.natDegree := by
+/- theorem supDegree_eq_natDegree (p : SkewPolynomial R) :
+    p.toFinsupp.supDegree id = p.natDegree := by
   obtain rfl | h := eq_or_ne p 0
   · simp
   apply WithBot.coe_injective
@@ -86,7 +87,8 @@ theorem as_sum_range' (p : SkewPolynomial R) (n : ℕ) (hn : p.natDegree < n) :
     p = ∑ i ∈ range n, monomial i (coeff p i) :=
   p.sum_monomial_eq.symm.trans <| p.sum_over_range' monomial_zero_right _ hn
 
-theorem as_sum_range (p : SkewPolynomial R) : p = ∑ i ∈ range (p.natDegree + 1), monomial i (coeff p i) :=
+theorem as_sum_range (p : SkewPolynomial R) :
+    p = ∑ i ∈ range (p.natDegree + 1), monomial i (coeff p i) :=
   p.as_sum_range' _ (lt_add_one _)
 
 theorem as_sum_range_C_mul_X_pow' [MulSemiringAction (Multiplicative ℕ) R] (p : SkewPolynomial R)

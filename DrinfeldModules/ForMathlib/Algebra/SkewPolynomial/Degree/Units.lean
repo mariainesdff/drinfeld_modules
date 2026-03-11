@@ -20,7 +20,6 @@ section Ring
 variable [Ring R] [NoZeroDivisors R] {p q : SkewPolynomial R}
   [MulSemiringAction (Multiplicative ℕ) R] [int : InjectiveSMul (Multiplicative ℕ) R]
 
-
 lemma natDegree_eq_zero_of_isUnit (h : IsUnit p) : natDegree p = 0 := by
   nontriviality R
   obtain ⟨q, hq⟩ := h.exists_right_inv

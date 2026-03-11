@@ -122,7 +122,6 @@ theorem algHom_eval₂_algebraMap {R A B : Type*} [CommSemiring R] [Semiring A] 
     simp only [Function.iterate_succ', Function.comp_apply]
     simp [hf, hd]
 
-
 -- these used to be about `algebraMap ℤ R`, but now the simp-normal form is `Int.castRingHom R`.
 @[simp]
 theorem ringHom_eval₂_intCastRingHom {R S : Type*} [Ring R] [MulSemiringAction (Multiplicative ℕ) R]

@@ -17,7 +17,7 @@ open Polynomial in
 lemma valuation_aeval_monomial_le_valuation_pow
   (hv : ∀ a : R, a ≠ 0 → v (algebraMap R L a) ≤ 1) (w : L) (n : ℕ) {a : R} (ha : a ≠ 0) :
     v ((monomial n a).aeval w) ≤ (v w) ^ n := by
-  simp [← C_mul_X_pow_eq_monomial, map_mul, map_pow]
+  simp only [← C_mul_X_pow_eq_monomial, map_mul, aeval_C, map_pow, aeval_X]
   refine mul_le_of_le_one_left' (hv a ha)
 
 open Polynomial in
