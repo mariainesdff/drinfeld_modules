@@ -5,6 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.FieldTheory.Finite.Valuation
 
 universe u
 
@@ -29,7 +30,7 @@ def coeffRing [Algebra k F] : Subalgebra k F where
   mul_mem'  := fun hx hy w hw htw hwv ↦ by
     simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
     exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
-  one_mem'  := by simp [mem_setOf_eq, _root_.map_one, le_refl, implies_true]
+  one_mem'  := by simp [mem_setOf_eq, _root_.map_one, implies_true]
   add_mem' ha hb w hw htw hwv := le_trans (w.map_add _ _) (max_le (ha w hwv) (hb w hwv))
   zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
   algebraMap_mem' x w _ _ _ := by
@@ -55,7 +56,7 @@ theorem coeffRing_toSubring_eq_iInf_quotient [Algebra k F] (v : Valuation F ℤ�
     intro w ht hd hw
     have hEquiv : w.IsEquiv ⟦w⟧.out := Setoid.symm (Quotient.mk_out w)
     replace ht : IsTrivialOn k (⟦w⟧ : Quotient setoidIsEquiv).out :=
-      hEquiv.isTrivialOn k (by infer_instance)
+      hEquiv.isTrivialOn (by infer_instance)
     simpa [Valuation.IsEquiv.le_one_iff_le_one hEquiv] using hx
       ⟨⟦w⟧, hEquiv.isRankOneDiscrete hd, ht, by simpa [Quotient.eq]⟩
 
@@ -77,6 +78,7 @@ class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F] [Alg
       (_ : ¬ w.IsEquiv v), w (algebraMap B F x) ≤ 1) →
         ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
+set_option backward.isDefEq.respectTransparency false in
 instance coeffRing_isCoeffRing [Algebra k F] : IsCoeffRing k v (coeffRing k v) where
   reg x w _ _ hwv := x.prop w hwv
   univ := fun B _ _ hB ↦ ⟨RingHom.codRestrict (algebraMap B F) (coeffRing k v) hB, rfl⟩
@@ -86,6 +88,7 @@ section IsCoeffRing
 variable [Algebra k F] (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
   [hA : IsCoeffRing k v A] (a : A)
 
+set_option backward.isDefEq.respectTransparency false in
 -- NOTE: `Type u` is required.
 noncomputable def isCoeffRingEquivCoeffRing :
     A ≃+* (coeffRing k v) := by
@@ -137,6 +140,8 @@ class Valuation.ExistsPole where
   one_lt_valuation_pole : 1 < v (algebraMap A F pole)
 
 section coeffRing
+
+set_option backward.isDefEq.respectTransparency false
 
 variable [p : v.ExistsPole (coeffRing k v)]
 

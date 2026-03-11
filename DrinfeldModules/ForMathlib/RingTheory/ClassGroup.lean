@@ -22,6 +22,7 @@ noncomputable def semilinearEquivOfRingEquiv : K ≃ₛₗ[f.toRingHom] L :=
 lemma semilinearEquivOfRingEquiv_apply (x : K) :
     (semilinearEquivOfRingEquiv K L f) x = (ringEquivOfRingEquiv f) x := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma semilinearEquivOfRingEquiv_algebraMap (a : A) :
     semilinearEquivOfRingEquiv K L f (algebraMap A K a) = algebraMap B L (f a) := by
@@ -61,6 +62,7 @@ theorem IsFractional.map' [RingHomSurjective f.toRingHom]
   rw [Algebra.smul_def, ← IsFractionRing.ringEquivOfRingEquiv_algebraMap f (K := K) (L := L) r,
     ← map_mul, ← Algebra.smul_def, ← hr', IsFractionRing.ringEquivOfRingEquiv_algebraMap]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The map `FractionalIdeal (nonZeroDivisors R) K →+* FractionalIdeal (nonZeroDivisors S) L`
   induced by a ring isomorphism `f : R ≃+* S`. -/
 noncomputable def ringHomOfRingEquiv (f : R ≃+* S) :
@@ -115,6 +117,7 @@ noncomputable def ringHomOfRingEquiv (f : R ≃+* S) :
           · simp [← (LinearEquiv.injective g).eq_iff, hg,
               IsFractionRing.semilinearEquivOfRingEquiv, ← hzy, ← hy]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The equiv `FractionalIdeal (nonZeroDivisors R) K ≃+* FractionalIdeal (nonZeroDivisors S) L`
   induced by a ring isomorphism `f : R ≃+* S`. -/
 noncomputable def ringEquivOfRingEquiv :
@@ -146,6 +149,7 @@ noncomputable def ringEquivOfRingEquiv :
       exact (LinearEquiv.eq_symm_apply
         (IsFractionRing.semilinearEquivOfRingEquiv _ _ f)).mp rfl }
 
+set_option backward.isDefEq.respectTransparency false in
 lemma ringEquivOfRingEquiv_spanSingleton (x : K) :
     FractionalIdeal.ringEquivOfRingEquiv K L f (spanSingleton (nonZeroDivisors R) x) =
       spanSingleton (nonZeroDivisors S) (IsFractionRing.ringEquivOfRingEquiv (L := L) f x) := by

@@ -5,6 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.FieldTheory.Finite.Valuation
 
 universe u
 
@@ -29,7 +30,7 @@ def coeffRing [Algebra k F] : Subalgebra k F where
   mul_mem'  := fun hx hy w hwt hw1 hwd hwv ↦ by
     simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
     exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
-  one_mem'  := by simp [mem_setOf_eq, _root_.map_one, le_refl, implies_true]
+  one_mem'  := by simp [mem_setOf_eq, _root_.map_one]
   add_mem' ha hb w _ _ _ hwv := le_trans (w.valuation.map_add _ _) (max_le (ha w hwv) (hb w hwv))
   zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
   algebraMap_mem' x w _ _ _ _ := by
@@ -61,6 +62,7 @@ class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     (_ : ¬ v.Compatible), w.valuation _ (algebraMap B F x) ≤ 1) →
         ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
+set_option backward.isDefEq.respectTransparency false in
 instance coeffRing_isCoeffRing [Algebra k F] : IsCoeffRing k v (coeffRing k v) where
   reg x w _ _ _ hwv := x.prop w hwv
   univ := fun B _ _ hB ↦ ⟨RingHom.codRestrict (algebraMap B F) (coeffRing k v) hB, rfl⟩
@@ -71,6 +73,7 @@ variable [Algebra k F] (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F
   [hA : IsCoeffRing k v A] (a : A)
 
 -- NOTE: `Type u` is required.
+set_option backward.isDefEq.respectTransparency false in
 noncomputable def isCoeffRingEquivCoeffRing :
     A ≃+* (coeffRing k v) := by
   refine RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (coeffRing k v) hA.1) ?_
@@ -122,6 +125,8 @@ class Valuation.ExistsPole where
 
 section coeffRing
 
+set_option backward.isDefEq.respectTransparency false
+
 variable [p : v.ExistsPole (coeffRing k v)]
 
 noncomputable abbrev coeffRing.pole := p.pole
@@ -152,7 +157,7 @@ theorem coeffRing.pole_add_algebraMap_ne_zero (a : k) [IsTrivialOn k v] :
 
 variable (k)
 
-noncomputable def IsCoeffRing.existsPole [FaithfulSMul A F] [hcr : IsCoeffRing k v A] :
+@[reducible] noncomputable def IsCoeffRing.existsPole [FaithfulSMul A F] [hcr : IsCoeffRing k v A] :
     Valuation.ExistsPole v A where
   pole := (isCoeffRingEquivCoeffRing k v A).symm p.pole
   one_lt_valuation_pole := by simp only [algebraMap_isCoeffRingEquivCoeffRing_symm,

@@ -1,5 +1,4 @@
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import DrinfeldModules.ForMathlib.RingTheory.Noetherian.Basic
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.RingTheory.DedekindDomain.Dvr
 import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
@@ -31,15 +30,15 @@ theorem RingEquiv.mem_range_algebraMap_of_isIntegral {R S : Type*} [CommRing R] 
 theorem IsDedekindDomain.of_ringEquiv {R S : Type*} [CommRing S] [hS : IsDedekindDomain S]
     [CommRing R] (e : R ≃+* S) : IsDedekindDomain R := by
   rw [isDedekindDomain_iff R (FractionRing R)]
-  refine ⟨MulEquiv.isDomain _ (e : R ≃* S), IsNoetherianRing.of_ringEquiv e,
+  refine ⟨MulEquiv.isDomain _ (e : R ≃* S), isNoetherianRing_of_ringEquiv _ e.symm,
     Ring.DimensionLEOne.of_ringEquiv e, ?_⟩
   rw [isDedekindDomain_iff S (FractionRing S)] at hS
   exact RingEquiv.mem_range_algebraMap_of_isIntegral hS.2.2.2 e
 
 -- Mathlib.RingTheory.PrincipalIdealDomain
 /-- If `S` is an Euclidean domain and `f : R ≃+* S`, then `R` is an Euclidean domain. -/
-def EuclideanDomain.of_ringEquiv {R S : Type*} [EuclideanDomain S] [Nontrivial R] [CommRing R]
-    (f : R ≃+* S) : EuclideanDomain R :=
+@[reducible] def EuclideanDomain.of_ringEquiv {R S : Type*} [EuclideanDomain S] [Nontrivial R]
+    [CommRing R] (f : R ≃+* S) : EuclideanDomain R :=
   EuclideanDomain.mk (fun s s' ↦ f.symm (EuclideanDomain.quotient (f s) (f s')))
     (fun _ ↦ by simp only [_root_.map_zero, EuclideanDomain.quotient_zero])
     (fun s s' ↦ f.symm (EuclideanDomain.remainder (f s) (f s')))
