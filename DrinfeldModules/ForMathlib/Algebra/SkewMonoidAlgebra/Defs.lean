@@ -1,19 +1,25 @@
 import Mathlib.Algebra.SkewMonoidAlgebra.Basic
 namespace SkewMonoidAlgebra
 
+-- In #36737
+
 variable {R M : Type*} [Semiring R]
 
+-- This is coeff_single_apply
 theorem coeff_apply {a a' : M} {b : R} [Decidable (a = a')] :
     (single a b).coeff a' = if a = a' then b else 0 :=
   Finsupp.single_apply
 
+-- This is coeff_mul
 lemma mul_apply [Mul M] [SMul M R] [DecidableEq M] (x y : SkewMonoidAlgebra R M) (m : M) :
     (x * y).coeff m =
       x.sum fun m₁ r₁ ↦ y.sum fun m₂ r₂ ↦ if m₁ * m₂ = m then r₁ * (m₁ • r₂) else 0 := by
   rw [mul_def, coeff, toFinsupp_apply, coeff_sum]; congr; ext
   simp only [coeff_sum]; congr; ext
-  apply coeff_apply
+  apply coeff_single_apply
 
+-- This is coeff_mul_antidiagonal_of_finset, but the lemma needs to be generalized in Mathlib.
+-- I opened #36737 to correct the generality
 open Finset in
 lemma mul_apply_antidiagonal [Mul M] [SMulZeroClass M R]
     (x y : SkewMonoidAlgebra R M) (m : M) (s : Finset (M × M))
