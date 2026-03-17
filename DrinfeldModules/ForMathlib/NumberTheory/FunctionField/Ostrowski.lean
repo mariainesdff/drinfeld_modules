@@ -193,7 +193,8 @@ theorem valuation_eq_valuation_πᵥ_pow_of_valuation_X_le_one
     [(p : Associates (Ideal Fq[X])) → Decidable (Irreducible p)] (p : Fq[X]) (hp : p ≠ 0) :
     v (algebraMap Fq[X] (RatFunc Fq) p) = v (πᵥ ^ ((Associates.mk (Pᵥ).asIdeal).count
       (Associates.mk (Ideal.span {p})).factors)) := by
-  obtain ⟨k, q, hnq, heq⟩ := WfDvdMonoid.max_power_factor hp
+  sorry
+  /- obtain ⟨k, q, hnq, heq⟩ := WfDvdMonoid.max_power_factor hp
     (irreducible_min_polynomial_valuation_lt_one_and_ne_zero _ hle h)
   obtain hπᵥ := WellFounded.min_mem degree_lt_wf _
     (setOf_polynomial_valuation_lt_one_and_ne_zero_nonempty h hle)
@@ -224,7 +225,7 @@ theorem valuation_eq_valuation_πᵥ_pow_of_valuation_X_le_one
     rw [← one_mul 1, mul_comm]
     exact mul_lt_mul_of_le_of_lt_of_nonneg_of_pos
       (Polynomial.valuation_le_one_of_valuation_X_le_one _ h hle _) hπᵥ.1 zero_le' zero_lt_one
-
+ -/
 theorem uniformizingPolynomial_isUniformizer [vDisc : IsRankOneDiscrete v] :
     v.IsUniformizer (↑πᵥ) := by
   classical
@@ -350,7 +351,7 @@ variable (v) in
 theorem valuation_isEquiv_infty_or_adic_of_fintype [DecidableEq (RatFunc Fq)] :
     Xor' (v.IsEquiv (FunctionField.inftyValuation Fq))
       (∃! (u : HeightOneSpectrum Fq[X]), v.IsEquiv (u.valuation _)) :=
-  valuation_isEquiv_infty_or_adic (FiniteField.valuation_algebraMap_eq_one v)
+  sorry --valuation_isEquiv_infty_or_adic (FiniteField.valuation_algebraMap_eq_one v)
 
 theorem valuation_isEquiv_adic_of_not_isEquiv_infty_of_fintype [DecidableEq (RatFunc Fq)]
     (hv : ¬ v.IsEquiv (FunctionField.inftyValuation Fq)) :

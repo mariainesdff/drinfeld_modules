@@ -72,6 +72,7 @@ attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra RatFunc.isScal
 
 variable {E : Type*} [Field E] [Algebra Fq E]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem FunctionField.FiniteDimensional_constantExtension_ratFunc (F : Type*) [Field F]
     [Algebra Fq F] [Algebra E F] [IsScalarTower Fq E F] [Algebra Fq[X] F] [Algebra E[X] F]
     [FaithfulSMul Fq[X] F] [FaithfulSMul E[X] F] [IsScalarTower Fq[X] E[X] F] [FunctionField Fq F] :
@@ -107,9 +108,11 @@ variable [IsScalarTower Fq[X] E[X] F]
 
 variable [FunctionField Fq F]
 
+set_option backward.isDefEq.respectTransparency false in
 instance : FiniteDimensional (RatFunc Fq) (RatFunc E) :=
   FunctionField.FiniteDimensional_constantExtension_ratFunc F
 
+set_option backward.isDefEq.respectTransparency false in
 instance [Algebra.IsAlgebraic Fq E] : FiniteDimensional Fq E :=
   FunctionField.FiniteDimensional_constantExtension F
 

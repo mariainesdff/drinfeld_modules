@@ -15,6 +15,8 @@ namespace DrinfeldModule
 
 section Rank
 
+set_option backward.isDefEq.respectTransparency false
+
 variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)]
   {Fq : Type u} [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]

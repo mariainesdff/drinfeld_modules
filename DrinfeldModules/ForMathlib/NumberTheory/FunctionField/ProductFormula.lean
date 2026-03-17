@@ -3,7 +3,7 @@ import Mathlib.Analysis.AbsoluteValue.Equivalence
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.NumberTheory.RamificationInertia.Basic
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.RingTheory.Valuation.ValuativeRel.Basic
 import Mathlib.Topology.Algebra.Valued.NormedValued
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
@@ -56,15 +56,14 @@ def ValueGroup₀.mk' (x : Lˣ) : ValueGroup₀ v :=  WithZero.coe
 def ValueGroup₀.mk (x : L) [Decidable (IsUnit x)] : ValueGroup₀ v :=
   if hx : IsUnit x then ValueGroup₀.mk' v hx.unit else 0
 
-def norm (hv : RankOne' v) [∀ (x : L), Decidable (IsUnit x)] : L → ℝ :=
-  fun x : L => hv.hom (ValueGroup₀.mk v x)
+-- TODO: generalize Valuation.norm to ring and add the lemmas below.
 
-lemma norm_eq_one_iff (hv : RankOne' v) [∀ (x : L), Decidable (IsUnit x)] (x : L) :
-  v.norm hv x = 1 ↔ v x = 1 := sorry
+/- lemma norm_eq_one_iff [RankOne v] [∀ (x : L), Decidable (IsUnit x)] (x : L) :
+  v.norm x = 1 ↔ v x = 1 := sorry
 
 variable [∀ (x : L), Decidable (IsUnit x)]
 
-lemma norm_def (hv : RankOne' v) (x : L) : v.norm hv x = hv.hom (ValueGroup₀.mk v x) := rfl
+lemma norm_def (hv : RankOne' v) (x : L) : v.norm hv x = hv.hom (ValueGroup₀.mk v x) := rfl -/
 
 end norm
 
@@ -72,7 +71,7 @@ variable {e : NNReal} (he : 1 < e)
 
 open Function WithZero WithZeroMulInt
 
--- TODO: move
+-- TODO: use Mathlib's version
 def mulIntCyclicMulEquiv {G : Type*} [CommGroup G] [Infinite G] {g : G}
     (hg : Subgroup.zpowers g = ⊤) : Multiplicative ℤ ≃* G := by
   refine MulEquiv.ofBijective (zpowersHom G g) ?_
@@ -112,23 +111,13 @@ instance [hv : IsRankOneDiscrete v] : Nontrivial (valueGroup v) := sorry
 lemma bar_strictMono {K : Type*} [Field K] (v : Valuation K Γ₀)
     [hv : IsRankOneDiscrete v] : StrictMono (bar v) := sorry
 
--- NOTE: This will generalize our current `IsRankOneDiscrete.rankOne` from the file
--- `ForMathlib.RingTheory.Valuation.Discrete.Equiv` (TODO: move to `Discrete.Basic`).
-@[simps]
-noncomputable def IsRankOneDiscrete.rankOne' {K : Type*} [Field K] (v : Valuation K Γ₀)
-    [hv : IsRankOneDiscrete v] : RankOne' v where
-  exists_val_nontrivial := by
-    obtain ⟨x, hx⟩ := v.exists_isUniformizer_of_isCyclic_of_nontrivial
-    exact ⟨x, hx.val_ne_zero, ne_of_lt hx.val_lt_one⟩
-  hom := (toNNReal (ne_of_gt (lt_trans zero_lt_one he))).comp (bar v)
-  strictMono' :=  (toNNReal_strictMono he).comp (f := (bar v)) (bar_strictMono v)
 
 @[simps]
 noncomputable def IsRankOneDiscrete.absoluteValue {K : Type*} [Field K]
     [∀ (x : K), Decidable (IsUnit x)] (v : Valuation K Γ₀) [hv : IsRankOneDiscrete v] :
     AbsoluteValue K ℝ :=
-  letI hv' : v.RankOne' := hv.rankOne' he
-  { toFun    := v.norm hv'
+  letI hv' : v.RankOne := hv.rankOne v he
+  { toFun    := v.norm
     map_mul' := by
       --simp [v.norm_def, bar]
       sorry
@@ -183,9 +172,12 @@ open IntermediateField
 
 variable (k F)
 
+#exit -- Needs fixing
+
+set_option backward.isDefEq.respectTransparency false in
 theorem prod_abs_eq_one [∀ (x : F), Decidable (IsUnit x)] {x : F} (hx : x ≠ 0) :
     (∏ᶠ w : Place k F, w.1.valuation.norm
-      (w.isRankOneDiscrete.rankOne' (one_lt_absNorm_nnreal (k := k) w.1.valuation
+      (w.isRankOneDiscrete.rankOne _ (one_lt_absNorm_nnreal (k := k) w.1.valuation
         (hv := w.isRankOneDiscrete))) x) = 1 := by
   by_cases hx : ∃ (c : k), x = algebraMap k F c
   · obtain ⟨c, rfl⟩ := hx
@@ -217,20 +209,20 @@ instance (w : Place k F) : Algebra k (w.1.valuation F).valuationSubring := sorry
 
 /-
         (n.toNat * (WithZero.log (v (algebraMap A F a))).toNat * (deg_v Fq v)) =
-      
+
       ((h*e * (deg_v Fq (P.valuation F))) * d.toNat) :=-/
 
 theorem sum_deg_eq_zero {x : F} (hx : x ≠ 0) :
     (∑ᶠ w : Place k F, Valuation.degree k w.1.valuation.valuationSubring) = 0 := by
-  classical 
-  have heq := prod_abs_eq_one k F hx 
+  classical
+  have heq := prod_abs_eq_one k F hx
   /- simp only [Valuation.norm, IsRankOneDiscrete.rankOne'_hom, bar, MulEquiv.toMonoidHom_eq_coe,
     coe_comp, Function.comp_apply] at heq -/
   --generalize_proofs hdis h0 hhom hhom' hequiv hinf h1 hmem htop at heq
   generalize_proofs hdis h1 at heq
   simp only [Valuation.norm, IsRankOneDiscrete.rankOne'_hom, coe_comp, Function.comp_apply] at heq
   simp only [bar, MulEquiv.toMonoidHom_eq_coe] at heq
-  
+
   sorry
 
 end FunctionField

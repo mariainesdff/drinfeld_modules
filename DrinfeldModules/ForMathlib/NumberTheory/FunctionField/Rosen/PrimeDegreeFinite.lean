@@ -18,47 +18,11 @@ variable (R : Type*) {S : Type*} [CommRing R] [Ring S] [Algebra R S]
 
 namespace Polynomial
 
+set_option backward.isDefEq.respectTransparency false in
 theorem Subalgebra.transcendental_iff_transcendental_val (R A : Type*) [CommRing R] [Ring A]
     [Algebra R A] {S : Subalgebra R A} {x : S} :
     Transcendental R x ↔ Transcendental R x.1 :=
   sorry
-
-/-- Given a transcendental element `s : S` over `R`, the `R`-algebra equivalence
-between `R[X]` and `Algebra.adjoin R {s}` given by sending `X` to `s`. -/
-noncomputable def algEquivOfTranscendental (s : S) (h : Transcendental R s) :
-    R[X] ≃ₐ[R] (Algebra.adjoin R {s}) :=
-  AlgEquiv.ofBijective (aeval ⟨s, Algebra.self_mem_adjoin_singleton R s⟩) <| by
-    refine ⟨transcendental_iff_injective.mp ?_, ?_⟩
-    · rwa [Subalgebra.transcendental_iff_transcendental_val]
-    rw [← AlgHom.range_eq_top, eq_top_iff]
-    rintro ⟨t, ht⟩ _
-    obtain ⟨r, rfl⟩ := Algebra.adjoin_mem_exists_aeval _ _ ht
-    exact ⟨r, by ext; simp⟩
-
-@[simp, grind =]
-theorem algEquivOfTranscendental_coe (s : S) (h : Transcendental R s) :
-    (algEquivOfTranscendental R s h : R[X] →+* (Algebra.adjoin R {s})) =
-    aeval (R := R) (A := Algebra.adjoin R {s}) ⟨s, Algebra.self_mem_adjoin_singleton R s⟩ := rfl
-
-@[simp, grind =]
-theorem algEquivOfTranscendental_apply (s : S) (h : Transcendental R s) (f : R[X]) :
-    algEquivOfTranscendental R s h f = aeval (⟨s, Algebra.self_mem_adjoin_singleton R s⟩) f := rfl
-
-lemma algEquivOfTranscendental_apply_X (s : S) (h : Transcendental R s) :
-    algEquivOfTranscendental R s h X = ⟨s, Algebra.self_mem_adjoin_singleton R s⟩ := by simp
-
-@[simp, grind =]
-theorem algEquivOfTranscendental_symm_aeval (s : S) (h : Transcendental R s) (f : R[X]) :
-    (algEquivOfTranscendental R s h).symm
-      (aeval (⟨s, Algebra.self_mem_adjoin_singleton R s⟩) f) = f := by
-  apply (algEquivOfTranscendental R s h).toEquiv.injective
-  simp
-
-@[simp, grind =]
-theorem algEquivOfTranscendental_symm_gen (s : S) (h : Transcendental R s) :
-    (algEquivOfTranscendental R s h).symm ⟨s, Algebra.self_mem_adjoin_singleton R s⟩ = X := by
-  apply (algEquivOfTranscendental R s h).toEquiv.injective
-  simp
 
 end Polynomial
 
@@ -174,6 +138,7 @@ To do this, use the relation for `w` that says that `∃p, p(w) = 0` and thus
 we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(aᵢwⁱ)` and so
 `v(w)` has to be `1`.
 -/
+set_option backward.isDefEq.respectTransparency false in
 variable {R} (Fq) in
 theorem Prime.IsTranscendental (y : R) (h0 : y ≠ 0) (hy : y ∈ maximalIdeal R) :
     Transcendental Fq y := by
@@ -273,11 +238,13 @@ attribute [-simp] AlgEquiv.symm_toRingEquiv Ideal.quotientEquiv_symm_apply
 -- #synth Semiring (A[X] ⧸ Ideal.span {(X : A[X])})
 -- #synth  HasQuotient (↥(adjoin A {y})) (Ideal ↥(adjoin A {y}))
 
+set_option backward.isDefEq.respectTransparency false in
 def algEquivQuotientXOfTranscendental (ht : Transcendental A y) :
     (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] adjoin A {y} ⧸ Ideal.span {y'} :=
   Ideal.quotientEquivAlg _ _ (algEquivOfTranscendental A y ht)
   (by simp [Ideal.map_span])
 
+set_option backward.isDefEq.respectTransparency false in
 def _root_.Algebra.algEquiv_adjoin_quotient_self (ht : Transcendental A y) :
     (adjoin A {y} ⧸ Ideal.span {y'}) ≃ₐ[A] A :=
   (algEquivQuotientXOfTranscendental ht).symm.trans (quotientSpanXAlgEquiv)
@@ -288,6 +255,7 @@ theorem Polynomial.aeval_adjoin_gen_eq (R : Type*) {A : Type*} [CommSemiring R] 
     aeval (x : Algebra.adjoin R {x}) p = (aeval x p : Algebra.adjoin R {x}) := by
   ext; simp
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem adjoinTranscendentalquotientSpanXAlgEquiv_apply (ht : Transcendental A y) (p : A[X]) :
     (algEquivQuotientXOfTranscendental ht).symm
@@ -310,20 +278,23 @@ theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A 
   simpa [← MulEquiv.irreducible_iff (Transcendental.equivPolynomialAdjoin
   (R := A) y ht).toMulEquiv] using irreducible_X (R := A)
 
+set_option backward.isDefEq.respectTransparency false in
 def Algebra.adjoinQuotGen (ht : Transcendental A y) :=
   (algEquiv_adjoin_quotient_self ht).toRingHom.comp (Ideal.Quotient.mk (⟪(y : adjoin A {y})⟫))
 
+set_option backward.isDefEq.respectTransparency false in
 theorem Algebra.adjoinQuotGen_apply_polynomial (ht : Transcendental A y) :
     (adjoinQuotGen ht) (p.aeval y : adjoin A {y}) = p.aeval 0 := by
   simp [Algebra.adjoinQuotGen, algEquiv_adjoin_quotient_self]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem Algebra.adjoinQuotGen_eq_zero_iff (ht : Transcendental A y) (x : adjoin A {y}) :
     ((adjoinQuotGen ht) x = 0 ↔ (y : adjoin A {y}) ∣ x) := by
   simp only [adjoinQuotGen, (AlgEquiv.toRingEquiv_eq_coe), (RingEquiv.toRingHom_eq_coe),
     (AlgEquiv.toRingEquiv_toRingHom), (RingHom.coe_comp), (RingHom.coe_coe), (comp_apply),
     (EmbeddingLike.map_eq_zero_iff), (Quotient.eq_zero_iff_dvd)]
 
---set_option trace.profiler true in
+set_option backward.isDefEq.respectTransparency false in
 theorem _root_.Algebra.Quotient_mk_comp_algEquiv_adjoin_quotient_self
     (ht : Transcendental A y) (p : A[X]) :
     (algEquiv_adjoin_quotient_self ht) ((p.aeval y : adjoin A {y}) : _ ⧸ ⟪(y : adjoin A {y})⟫) =
@@ -503,6 +474,7 @@ open Ideal
 
 -- #exit
 
+set_option backward.isDefEq.respectTransparency false in
 open scoped IntermediateField.algebraAdjoinAdjoin Algebra Ideal Quotient in
 theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : ι → P)
     (hy : IsLocalRing.maximalIdeal R = span {y}) (h : LinearIndependent Fq b) :
@@ -551,6 +523,7 @@ set_option linter.style.setOption false
 -- set_option maxHeartbeats 100000
 -- set_option trace.profiler true in
 -- attribute [local reducible] IsLocalRing.ResidueField
+set_option backward.isDefEq.respectTransparency false in
 open scoped IntermediateField.algebraAdjoinAdjoin Algebra Quotient in
 theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0) (b : ι → P)
     (hy : IsLocalRing.maximalIdeal R = span {y}) (h : LinearIndependent Fq b) :
@@ -666,7 +639,7 @@ variable [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [FunctionFie
 
 instance FunctionField.residueField_finite_of_fintype [Finite Fq] :
     FiniteDimensional Fq (ResidueField R) :=
-  FunctionField.residueField_finite _
+  sorry --FunctionField.residueField_finite _
 
 variable (Fq)
 

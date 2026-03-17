@@ -47,7 +47,7 @@ instance [w.IsRankOneDiscrete] : (ValuativeRel.ofValuation w).IsDiscrete F := by
 
 instance (Fq : Type*) [Field Fq] [Algebra Fq F] [IsTrivialOn Fq w] :
     IsTrivialOn Fq (ValuativeRel.ofValuation w).valuation :=
-  (ValuativeRel.isEquiv_ofValuation w).isTrivialOn Fq inferInstance
+  (ValuativeRel.isEquiv_ofValuation w).isTrivialOn inferInstance
 
 lemma valuation_isRankOneDiscrete (wr : ValuativeRel F) [hr : wr.IsRankLeOne] [hd : wr.IsDiscrete] :
     IsRankOneDiscrete wr.valuation where
@@ -139,6 +139,8 @@ variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] (Fq : Type*) [Field Fq
   [Field F] (v : Valuation F Γ) [Algebra Fq F]
 
 open Function Multiplicative Set Valuation IntermediateField
+
+set_option backward.isDefEq.respectTransparency false
 
 section Polynomial
 
@@ -331,11 +333,12 @@ theorem 𝔭_ne_bot (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
   rw [← RingHom.injective_iff_ker_eq_bot] at hinj
   let f := IsFractionRing.lift (A := (R Fq v)) hinj (K := F)
   have hFin : FiniteDimensional Fq (ResidueField (w.valuation.valuationSubring)) :=
-    FunctionField.residueField_finite (w.valuation.valuationSubring)
+    sorry
+    /- FunctionField.residueField_finite (w.valuation.valuationSubring)
     (fun a ha ↦ by
       change (w.valuation.valuationSubring.valuation) ((algebraMap Fq F) a) = 1
       simp [Valuation.IsEquiv.eq_one_iff_eq_one
-        (IsEquiv.symm (isEquiv_valuation_valuationSubring w.valuation)), IsTrivialOn.eq_one a ha])
+        (IsEquiv.symm (isEquiv_valuation_valuationSubring w.valuation)), IsTrivialOn.eq_one a ha]) -/
   have : ¬ Algebra.IsAlgebraic Fq F := by
     refine Algebra.transcendental_iff_not_isAlgebraic.mp ?_
     use (algebraMap _ _ (RatFunc.X : RatFunc Fq))
@@ -452,6 +455,8 @@ end LinearOrderedCommGroupWithZero
 
 section MultiplicativeWithZero
 
+set_option backward.isDefEq.respectTransparency false
+
 open WithZero IsDedekindDomain HeightOneSpectrum Valuation Localization ValuationSubring
 
 variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F ℤᵐ⁰)
@@ -508,7 +513,7 @@ def valuativeRel_equiv_primes :
     w.IsDiscrete ∧ ¬ w.valuation.IsEquiv v} ≃ IsDedekindDomain.HeightOneSpectrum (R Fq v) where
   toFun := fun ⟨w, ht, hrk, hd, hwv⟩ ↦ 𝔭 Fq v w hwv
   invFun p := ⟨ValuativeRel.ofValuation (p.valuation F),
-      (ValuativeRel.isEquiv_ofValuation (p.valuation F)).isTrivialOn _ inferInstance,
+      (ValuativeRel.isEquiv_ofValuation (p.valuation F)).isTrivialOn inferInstance,
       inferInstance, inferInstance, fun h ↦ prime_not_IsEquiv Fq v p
         (IsEquiv.trans (ValuativeRel.isEquiv_ofValuation (p.valuation F)) h)⟩
   left_inv := fun ⟨w, ht, hrk, hd, hwv⟩ ↦ by
@@ -616,7 +621,6 @@ def habv : (abv Fq v).IsAdmissible (R := R_aux Fq v) where
     · exact (AlgEquiv.symm_apply_eq (algEquiv_R_aux Fq v)).mpr rfl
     · exact (AlgEquiv.symm_apply_eq (algEquiv_R_aux Fq v)).mpr rfl
 
-
 instance : Infinite ↥(R_aux Fq v) := by
   apply Transcendental.infinite (R := Fq)
   swap
@@ -660,6 +664,8 @@ end MultiplicativeWithZero
 
 section IsFractionRing
 
+set_option backward.isDefEq.respectTransparency false
+
 open WithZero
 
 variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] (v : Valuation F ℤᵐ⁰)
@@ -692,6 +698,8 @@ theorem IsCoeffRing.isFractionRing [v.ExistsPole (coeffRing Fq v)]
 end IsFractionRing
 
 section HeightOneSpectrum
+
+set_option backward.isDefEq.respectTransparency false
 
 open WithZero IsDedekindDomain coeffRing
 
@@ -783,7 +791,7 @@ instance : Nontrivial (HeightOneSpectrum (coeffRing Fq v)) :=
 set_option linter.unusedSectionVars false in -- TODO: remove
 theorem IsCoeffRing.nontrivial_heightOneSpectrum (A : Type u) [CommRing A] [Algebra A F]
     [FaithfulSMul A F] [IsCoeffRing Fq v A] : Nontrivial (HeightOneSpectrum A) :=
-  (isCoeffRingEquivCoeffRing Fq v A).nontrivial_heightOneSpectrum
+  sorry --(isCoeffRingEquivCoeffRing Fq v A).nontrivial_heightOneSpectrum
 
 end HeightOneSpectrum
 

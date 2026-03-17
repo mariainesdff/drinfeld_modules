@@ -29,7 +29,6 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 --import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula -- Can't be imported with `Valuation.Discrete.Equiv`. Wait for #26872
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
@@ -40,7 +39,6 @@ import DrinfeldModules.ForMathlib.RingTheory.ClassGroup -- In #35535
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas -- In #35532 and #35533
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ValuationSubring
-import DrinfeldModules.ForMathlib.RingTheory.Noetherian.Basic -- In #35491
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- TODO: delete; partly in #35479

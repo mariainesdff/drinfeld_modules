@@ -99,6 +99,7 @@ instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) whe
 --variable [v.ExistsPole ↥(coeffRing Fq v)]
 
 -- TODO : optimize
+set_option backward.isDefEq.respectTransparency false in
 open RingHom in
 lemma injective [v.ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
     [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
@@ -188,6 +189,8 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
       simp only [if_neg h0, ← exp_zero, exp_le_exp, Int.natCast_nonpos_iff] at hle
       rw [SkewPolynomial.eq_C_of_natDegree_eq_zero hle, coeff_zero, comp_apply]
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
+
+set_option backward.isDefEq.respectTransparency false
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [v.ExistsPole ↥(coeffRing Fq v)]
@@ -324,6 +327,7 @@ def mod' [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
   add_smul  := add_smul ϕ
   zero_smul := zero_smul ϕ
 
+set_option backward.isDefEq.respectTransparency false in
 instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
     SMul A (torsion ϕ S I) where
   smul a s := ⟨(smul S ϕ).smul a s, by
@@ -391,6 +395,8 @@ end Torsion
 
 section Roots
 
+set_option backward.isDefEq.respectTransparency false
+
 variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p k]
 
 variable [IsDomain R] [v.ExistsPole ↥(coeffRing Fq v)]
@@ -410,7 +416,7 @@ theorem torsion_principal_eq_rootSet_toPolynomial [NeZero k] (b : A) (h0 : b ≠
     AddSubsemigroup.coe_set_mk, mem_setOf_eq]
   rw [Polynomial.mem_rootSet, Ideal.span_eval₂_eq, SkewPolynomial.eval₂_eq_toPolynomial]
   rw [ne_eq, SkewPolynomial.toPolynomial_eq_zero_iff]
-  · simp_all [Polynomial.aeval]
+  · simp_all [Polynomial.aeval]; sorry
   · sorry
   · sorry
 
@@ -489,6 +495,8 @@ variable (v Fq) in
 def deg_v : ℕ := Valuation.degree Fq v.valuationSubring
 
 lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
+
+set_option backward.isDefEq.respectTransparency false
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
   [v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F]

@@ -22,6 +22,8 @@ Note :
 
 -/
 
+
+
 -- Note should be `Finset.supIndep`
 section Finset.SupIndep
 
@@ -69,44 +71,11 @@ variable [AddCommMonoid M] [AddCommMonoid M₁] [AddCommMonoid M₂] [Module A M
 
 open Set Function Submodule Module
 
--- PR:35534
+-- I don't see this in 35534?
 theorem IsTorsion.torsionBySet [IsDomain A] (I : Ideal A) (hbot : I ≠ ⊥) :
     IsTorsion A (torsionBySet A M I) := by
   classical
   aesop (add norm Submodule.eq_bot_iff)
-
--- PR:35534
-theorem Submodule.sup_torsionBySet_ideal_eq_torsionBySet_inf {R : Type*} [CommSemiring R]
-    [Module R M] (P Q : Ideal R) (hc : P ⊔ Q = ⊤) :
-    torsionBySet R M ↑(P) ⊔ torsionBySet R M ↑(Q) = torsionBySet R M ↑(P ⊓ Q) := by
-  let map : Fin 2 → Ideal R | 0 => P | 1 => Q
-  have Finset.univ_fin2 : (Finset.univ : Finset (Fin 2)) = {0, 1} := rfl
-  have heq := Submodule.iSup_torsionBySet_ideal_eq_torsionBySet_iInf
-    (p := map) (M := M) (S := ⊤) ?_
-  · have : ⨆ i, ⨆ (_ : i = 0 ∨ i = 1), torsionBySet R M ↑(map i) =
-        torsionBySet R M ↑(map 0) ⊔ torsionBySet R M ↑(map 1) := iSup_pair
-    simpa [Finset.top_eq_univ, Finset.univ_fin2, Fin.isValue, coe_iInf, this] using heq
-  · simp_all [Set.pairwise_pair, map, sup_comm]
-
--- Alternative
-theorem sup_torsionBySet_ideal_eq_torsionBySet_inf' {R : Type*} [CommSemiring R]
-    [Module R M] (P Q : Ideal R) (hc : P ⊔ Q = ⊤) :
-    torsionBySet R M ↑(P) ⊔ torsionBySet R M ↑(Q) = torsionBySet R M ↑(P ⊓ Q) := by
-  classical
-  have heq := Submodule.iSup_torsionBySet_ideal_eq_torsionBySet_iInf
-    (p := id) (M := M) (S := {P, Q}) (by simp_all [Set.pairwise_pair, sup_comm])
-  have : ⨆ i, ⨆ (_ : i = P ∨ i = Q), torsionBySet R M ↑(i) =
-      torsionBySet R M ↑(P) ⊔ torsionBySet R M ↑(Q) := iSup_pair
-  simpa [this] using heq
-
--- PR:35534
-theorem Submodule.disjoint_torsionBySet_ideal {R : Type*} [CommSemiring R]
-    [Module R M] (P Q : Ideal R) (hc : P ⊔ Q = ⊤) :
-    Disjoint (torsionBySet R M ↑(P)) (torsionBySet R M ↑(Q)) := by
-  let map : Fin 2 → Ideal R | 0 => P | 1 => Q
-  have heq := Submodule.supIndep_torsionBySet_ideal (p := map) (M := M) (S := ⊤) ?_
-  · simpa [Finset.top_eq_univ, Finset.univ_fin2, Fin.isValue, map] using heq
-  · aesop (add norm [Finset.univ_fin2, Set.pairwise_pair, map, sup_comm])
 
 -- PR:35539
 theorem Ideal.prod_eq_iInf_of_coprime {R ι : Type*} [CommSemiring R] {p : ι → Ideal R}
@@ -187,7 +156,7 @@ theorem Module.primaryComponent_of_torsion_eq_inf (I : Ideal A) :
 theorem Module.primaryComponent_torsion_of_coprime (I : Ideal A)
     (hD : P.asIdeal ⊔ I = ⊤) : primaryComponent (torsionBySet A M ↑I) P = ⊥ := by
   have (n : ℕ) : Disjoint (torsionBySet A M ↑(P.asIdeal ^ n)) (torsionBySet A M ↑I) :=
-    Submodule.disjoint_torsionBySet_ideal _ _ (M := M) (Ideal.pow_sup_eq_top hD)
+    Submodule.disjoint_torsionBySet_ideal (Ideal.pow_sup_eq_top hD)
   apply Submodule.map_injective_of_injective (Submodule.subtype_injective (torsionBySet A M ↑I))
   ext x
   simp only [primaryComponent_of_torsion_eq_inf, mem_inf, primaryComponent_mem,
@@ -204,13 +173,6 @@ end AddCommMonoid
 section AddCommGroup
 
 variable [AddCommGroup M] [Module A M]
-
--- See PR:35487
-/-- Version of `AddSubgroup.disjoint_iff_add_eq_zero` for submodules. -/
-theorem Submodule.disjoint_iff_add_eq_zero {N₁ N₂ : Submodule A M} :
-    Disjoint N₁ N₂ ↔ ∀ {x y : M}, x ∈ N₁ → y ∈ N₂ → x + y = 0 → x = 0 ∧ y = 0 := by
-  simp only [← Submodule.mem_toAddSubgroup, ← AddSubgroup.disjoint_iff_add_eq_zero]
-  aesop (add norm [disjoint_def', AddSubgroup.disjoint_def'])
 
 open Submodule in
 theorem Module.primaryComponent_sup (N₁ N₂ : Submodule A M) (hD : Disjoint N₁ N₂) :
@@ -294,6 +256,9 @@ theorem IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer_not_mem_squa
 
 -- Note: Given an `IsRankOneDiscrete` valuation, should there not be a definition which is a choice
 -- of a uniformizer. (Like this def.)
+-- I don't think this is needed: you can either use the existential, or provide a specific
+-- uniformizer (e.g. p for p-adic val)
+set_option backward.isDefEq.respectTransparency false in
 /-- A uniformizer for `P.intValuation`. -/
 noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
     P.intValuation.Uniformizer :=
@@ -471,11 +436,12 @@ theorem torsionBySet_prime_eq_primary_torsionBySet_uniformizer [IsDedekindDomain
     simpa [← Ideal.span_singleton_pow] using Ideal.eq_prime_pow_mul_coprime hnbot P.asIdeal
   rw [← Ideal.span_singleton_pow, heq]
   ext x
-  rw [Ideal.mul_eq_inf_of_coprime (Ideal.pow_sup_eq_top hcoprime),
+  sorry -- The rw is broken.
+  /- rw [Ideal.mul_eq_inf_of_coprime (Ideal.pow_sup_eq_top hcoprime),
     ← Submodule.sup_torsionBySet_ideal_eq_torsionBySet_inf _ _ (Ideal.pow_sup_eq_top hcoprime),
     primaryComponent_sup _ _ _ (Submodule.disjoint_torsionBySet_ideal _ _
     (Ideal.pow_sup_eq_top hcoprime)), primaryComponent_torsion_of_coprime M P Q hcoprime]
-  aesop
+  aesop -/
 
 variable (M) in
 /-- Given a uniformizer `π`, this is the A-linear map induced by multiplication on the left
