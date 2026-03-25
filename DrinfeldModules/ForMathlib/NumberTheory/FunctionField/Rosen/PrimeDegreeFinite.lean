@@ -282,6 +282,9 @@ set_option backward.isDefEq.respectTransparency false in
 def Algebra.adjoinQuotGen (ht : Transcendental A y) :=
   (algEquiv_adjoin_quotient_self ht).toRingHom.comp (Ideal.Quotient.mk (⟪(y : adjoin A {y})⟫))
 
+def myAlgMap (ht : Transcendental A y) :=
+  (aeval (R := A) (0 : A)).comp ((algEquivOfTranscendental A y ht).symm).toAlgHom
+
 set_option backward.isDefEq.respectTransparency false in
 theorem Algebra.adjoinQuotGen_apply_polynomial (ht : Transcendental A y) :
     (adjoinQuotGen ht) (p.aeval y : adjoin A {y}) = p.aeval 0 := by
@@ -293,6 +296,15 @@ theorem Algebra.adjoinQuotGen_eq_zero_iff (ht : Transcendental A y) (x : adjoin 
   simp only [adjoinQuotGen, (AlgEquiv.toRingEquiv_eq_coe), (RingEquiv.toRingHom_eq_coe),
     (AlgEquiv.toRingEquiv_toRingHom), (RingHom.coe_comp), (RingHom.coe_coe), (comp_apply),
     (EmbeddingLike.map_eq_zero_iff), (Quotient.eq_zero_iff_dvd)]
+
+theorem myAlgMap_eq_zero_iff (ht : Transcendental A y) (x : adjoin A {y}) :
+    ((myAlgMap ht) x = 0 ↔ (y : adjoin A {y}) ∣ x) := by
+  simp [myAlgMap]
+  induction x using Algebra.adjoin_singleton_induction with
+  | f p =>
+    rw [← aeval_adjoin_gen_eq]
+    simp [-aeval_adjoin_gen_eq]
+    sorry
 
 set_option backward.isDefEq.respectTransparency false in
 theorem _root_.Algebra.Quotient_mk_comp_algEquiv_adjoin_quotient_self
@@ -502,7 +514,7 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : 
     simp only [(Finset.sum_congr hf'sup.symm this), ← Finset.smul_sum,
       smul_eq_zero (r := (y : adjoin Fq {y}) ^ n), pow_eq_zero_iff', ne_eq] at hf
     obtain ⟨h, _⟩ | h := hf <;> tauto
-  · let g := (Algebra.adjoinQuotGen ht).toAddMonoidHom
+  · let g := (myAlgMap ht).toAddMonoidHom
     use Finsupp.mapRange.addMonoidHom g f
     constructor
     · rw [Finsupp.mapRange.addMonoidHom_sum_congr (g₁ := g) (g := fun i n ↦ n • b i) (by simp)]
@@ -511,12 +523,16 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : 
       apply (Finset.sum_congr (by simp) (fun a ha1 ↦ ?_))
       induction f a using adjoin_singleton_induction with
       | f q =>
-        simp [comp_apply, g, adjoinQuotGen_apply_polynomial,
-          smul_def, (coincide' R q hy)]
+        simp only [RingHom.toAddMonoidHom_eq_coe, myAlgMap, AlgEquiv.toAlgHom_eq_coe,
+          AlgHom.toRingHom_eq_coe, AlgHom.toRingHom_toAddMonoidHom, AddMonoidHom.coe_coe,
+          AlgHom.coe_comp, coe_aeval_eq_eval, AlgHom.coe_coe, comp_apply, smul_def,
+          Subalgebra.algebraMap_apply, map_mul, Ideal.Quotient.mk_out, mul_eq_mul_right_iff, g]
+        rw [← aeval_adjoin_gen_eq, algEquivOfTranscendental_symm_aeval Fq y ht q]
+        simp [(coincide' R q hy)]
     obtain ⟨w, hwmem, hw⟩ := hwlog
     simp only [Finsupp.mapRange.addMonoidHom_apply, ne_eq, Finsupp.ext_iff,
       (Finsupp.mapRange_apply), Finsupp.coe_zero, Pi.zero_apply, not_forall]
-    simpa [Algebra.adjoinQuotGen_eq_zero_iff, g] using ⟨w, hw⟩
+    simpa [myAlgMap_eq_zero_iff, g] using ⟨w, hw⟩
 
 -- #check IsLocalRing.ResidueField
 set_option linter.style.setOption false
