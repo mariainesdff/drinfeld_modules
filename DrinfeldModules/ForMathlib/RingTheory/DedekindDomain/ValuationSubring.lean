@@ -108,7 +108,7 @@ variable {A B : ValuationSubring K}
 
 -- This needs #33612, #33609
 
-@[simp]
+-- @[simp]
 theorem idealOfLE_self : A.idealOfLE A (refl _) = IsLocalRing.maximalIdeal A := rfl
 
 @[simp]
@@ -136,7 +136,7 @@ theorem eq_self_or_eq_top_of_le (hle : A ≤ B) : A = B ∨ B = ⊤ := by
     exact fun _ hbot hP ↦ Ring.DimensionLEOne.maximalOfPrime hbot hP
   obtain h | h := Ring.DimensionLEOne.primeSpectrum_eq_of_isLocalRing
     ((primeSpectrumEquiv A).symm ⟨B, hle⟩) <;>
-    (replace h := congr((primeSpectrumEquiv A) $h); simp_all [← idealOfLE_self])
+    (replace h := congr((primeSpectrumEquiv A) $h); simp_all)
 
 theorem eq_of_le_of_ne_top (hle : A ≤ B) (hTop : B ≠ ⊤) : A = B := by
   obtain h | h := eq_self_or_eq_top_of_le hle <;> simp_all
