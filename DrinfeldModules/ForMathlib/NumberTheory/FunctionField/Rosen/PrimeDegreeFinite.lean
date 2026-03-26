@@ -257,8 +257,8 @@ instance [UniqueFactorizationMonoid A] [ht : Fact (Transcendental A y)] :
 
 theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A y)
     [IsDomain A] : Irreducible y' := by
-  simpa [← MulEquiv.irreducible_iff (Transcendental.equivPolynomialAdjoin
-  (R := A) y ht).toMulEquiv] using irreducible_X (R := A)
+  simpa [← MulEquiv.irreducible_iff (Polynomial.algEquivOfTranscendental
+    (R := A) y ht).toMulEquiv] using irreducible_X (R := A)
 
 set_option backward.isDefEq.respectTransparency false in
 def Algebra.adjoinQuotGen (ht : Transcendental A y) :=

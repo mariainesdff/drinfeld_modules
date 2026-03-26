@@ -156,8 +156,7 @@ abbrev fieldAdjoinPole : IntermediateField Fq F :=
   IntermediateField.adjoin Fq {algebraMap (coeffRing Fq v) F (pole Fq v)}
 
 def Polynomial.algEquiv_adjoinPole : Fq[X] ≃ₐ[Fq] (adjoinPole Fq v) :=
-  ((Transcendental.equivPolynomialRangeAEval _ (transcendental_pole _ _))).trans
-    ((Algebra.equivRangeAevalAdjoinSingleton (R := Fq) (pole Fq v)))
+  Polynomial.algEquivOfTranscendental Fq _ (transcendental_pole _ _)
 
 instance : Algebra (adjoinPole Fq v) (RatFunc Fq) :=
   ((algebraMap _ _).comp (Polynomial.algEquiv_adjoinPole Fq v).symm.toRingHom).toAlgebra
@@ -659,21 +658,21 @@ omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq
   [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F] in
 lemma prime_pole : Prime (⟨coeffRing.pole Fq v,
     Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩ : adjoinPole Fq v) := by
-  let x := Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v)
+  let x := Polynomial.algEquivOfTranscendental (R := Fq) (pole Fq v) (transcendental_pole Fq v)
     Polynomial.X
-  have hx : Prime x := (MulEquiv.prime_iff (Transcendental.equivPolynomialAdjoin (pole Fq v)
+  have hx : Prime x := (MulEquiv.prime_iff (Polynomial.algEquivOfTranscendental _ (pole Fq v)
     (transcendental_pole Fq v))).mpr prime_X
   convert hx
-  rw [Transcendental.equivPolynomialAdjoin_apply_X (pole Fq v) (transcendental_pole Fq v)]
+  rw [Polynomial.algEquivOfTranscendental_apply_X _ (pole Fq v) (transcendental_pole Fq v)]
 
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F] in
 lemma prime_pole_sub_C (c : Fq) : Prime (⟨coeffRing.pole Fq v - (algebraMap Fq _ c), by
     have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X - (algebraMap Fq _ c)) (pole Fq v)
     simpa using this⟩ : adjoinPole Fq v) := by
-  let x := Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v)
+  let x := Polynomial.algEquivOfTranscendental (R := Fq) (pole Fq v) (transcendental_pole Fq v)
     (Polynomial.X - (C c))
-  have hx : Prime x := (MulEquiv.prime_iff (Transcendental.equivPolynomialAdjoin (pole Fq v)
+  have hx : Prime x := (MulEquiv.prime_iff (Polynomial.algEquivOfTranscendental _ (pole Fq v)
     (transcendental_pole Fq v))).mpr (prime_X_sub_C c)
   convert hx
   simp

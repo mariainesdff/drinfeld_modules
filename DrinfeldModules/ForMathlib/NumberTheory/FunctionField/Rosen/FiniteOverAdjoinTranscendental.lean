@@ -18,7 +18,6 @@ where the first and the last map are given by `map (aeval x).toRingHom p`
 and the middle map is `Polynomial.evalEval Y X`.
 -/
 
-
 open IntermediateField RatFunc
 
 variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K] [FunctionField Fq K]
