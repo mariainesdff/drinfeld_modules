@@ -1,4 +1,4 @@
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
+import Mathlib.NumberTheory.RatFunc.Ostrowski
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import Mathlib.Analysis.Normed.Ring.Lemmas
 import Mathlib.RingTheory.DiscreteValuationRing.Basic

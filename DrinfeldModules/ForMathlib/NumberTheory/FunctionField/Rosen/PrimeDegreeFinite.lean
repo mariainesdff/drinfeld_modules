@@ -55,24 +55,6 @@ section linearIndep
 
 variable {ι R M R' M' : Type*}
 
-/-
-    let σ : Finset ι := s.filter (fun x ↦ f x ≠ 0)
-    exact this σ (by
-      simp only [ne_eq, Finset.sum_filter, Classical.ite_not, σ, ← hf]
-      exact Finset.sum_congr rfl (by simp_all))
-      (by simp only [ne_eq, Finset.mem_filter, σ]; exact ⟨hi1, hi2⟩) (by simp [σ])
--/
-
-theorem not_linearIndependent_iff_linearCombination [Ring R] [AddCommGroup M] [Module R M]
-    {v : ι → M} :
-    ¬LinearIndependent R v ↔ ∃ l, (Finsupp.linearCombination R v) l = 0 ∧ l ≠ 0 := by
-  simp [linearIndependent_iff_ker, LinearMap.ker_eq_bot']
-
-theorem not_linearIndependent_iff_finsupp [Ring R] [AddCommGroup M] [Module R M]
-    {v : ι → M} :
-    ¬LinearIndependent R v ↔ ∃ (f : ι →₀ R), ∑ x ∈ f.support, f x • v x = 0 ∧ f ≠ 0 := by
-  simp [linearIndependent_iff_ker, LinearMap.ker_eq_bot', Finsupp.linearCombination, Finsupp.sum]
-
 section Module
 
 variable {v : ι → M} [Ring R] [AddCommGroup M] [Module R M] [Semiring R'] [AddCommMonoid M']

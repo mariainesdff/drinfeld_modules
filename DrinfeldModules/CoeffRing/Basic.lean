@@ -7,7 +7,7 @@ import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Subalgebra.Lattice
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
+import Mathlib.NumberTheory.RatFunc.Ostrowski
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
@@ -61,7 +61,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
 theorem polynomial_isCoeffRing : IsCoeffRing Fq (FunctionField.inftyValuation Fq) Fq[X] where
   reg p w hw htw hwv := by
     have : Fintype Fq := Fintype.ofFinite Fq
-    obtain ⟨u, hu, _⟩ := RatFunc.valuation_isEquiv_adic_of_not_isEquiv_infty_of_fintype hwv
+    obtain ⟨u, hu, _⟩ := RatFunc.valuation_isEquiv_adic_of_not_isEquiv_infty hwv
     rw [Valuation.IsEquiv.le_one_iff_le_one hu]
     exact valuation_le_one u p
   univ B _ _ hB := by

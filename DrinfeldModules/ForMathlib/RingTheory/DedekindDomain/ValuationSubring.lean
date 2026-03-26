@@ -109,24 +109,24 @@ variable {A B : ValuationSubring K}
 -- This needs #33612, #33609
 
 -- @[simp]
-theorem idealOfLE_self : A.idealOfLE A (refl _) = IsLocalRing.maximalIdeal A := rfl
+-- theorem idealOfLE_self : A.idealOfLE A (refl _) = IsLocalRing.maximalIdeal A := rfl
 
-@[simp]
-theorem idealOfLE_top : A.idealOfLE ⊤ (fun _ _ => trivial) = ⊥ := by
-  rw [Submodule.eq_bot_iff, ValuationSubring.idealOfLE]
-  intro x hx
-  let := instFieldSubtypeMemTop (K := K)
-  simp only [IsLocalRing.maximalIdeal_eq_bot, Ideal.mem_comap, Submodule.mem_bot, Subtype.ext_iff,
-    ZeroMemClass.coe_zero] at hx ⊢
-  rw [← hx]
-  rfl
+-- @[simp]
+-- theorem idealOfLE_top : A.idealOfLE ⊤ (fun _ _ => trivial) = ⊥ := by
+--   rw [Submodule.eq_bot_iff, ValuationSubring.idealOfLE]
+--   intro x hx
+--   let := instFieldSubtypeMemTop (K := K)
+--   simp only [IsLocalRing.maximalIdeal_eq_bot, Ideal.mem_comap, Submodule.mem_bot,
+--     Subtype.ext_iff, ZeroMemClass.coe_zero] at hx ⊢
+--   rw [← hx]
+--   rfl
 
-@[simp]
-theorem ofPrime_bot : A.ofPrime (⊥ : Ideal A) = ⊤ := by
-  simp [← idealOfLE_top, ValuationSubring.ofPrime_idealOfLE]
+-- @[simp]
+-- theorem ofPrime_bot : A.ofPrime (⊥ : Ideal A) = ⊤ := by
+--   simp [← idealOfLE_top, ValuationSubring.ofPrime_idealOfLE]
 
-@[simp]
-theorem ofPrime_top : A.ofPrime (IsLocalRing.maximalIdeal A) = A := by simp [← idealOfLE_self]
+-- @[simp]
+-- theorem ofPrime_top : A.ofPrime (IsLocalRing.maximalIdeal A) = A := by simp [← idealOfLE_self]
 
 variable [Ring.DimensionLEOne A]
 

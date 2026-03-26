@@ -494,6 +494,7 @@ variable (v Fq) in
   of `v.valuationSubring` as an `Fq`-vector space. -/
 def deg_v : ℕ := Valuation.degree Fq v.valuationSubring
 
+set_option backward.isDefEq.respectTransparency false in
 lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
 
 set_option backward.isDefEq.respectTransparency false
