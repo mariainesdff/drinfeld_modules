@@ -223,10 +223,11 @@ theorem integralClosure_adjoinPole_le_valuationSubring (hw : ¬w.IsEquiv v) :
   simp [Monic.leadingCoeff hpm] at heq
   obtain hle := valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X (adjoinPole Fq v)
     (Γ := Γ) F x this (by aesop) (p := p.eraseLead)
-  sorry/- simp only [aeval, eval₂AlgHom'_apply, Algebra.toRingHom_ofId, heq,
+  -- TODO golf?
+  simp only [aeval, aevalEquiv, Equiv.coe_fn_mk, eval₂AlgHom_apply, Algebra.toRingHom_ofId, heq,
     pow_le_pow_iff_right₀ this] at hle
   replace hle := le_trans hle (p.eraseLead_natDegree_le)
-  grind -/
+  grind
 
 variable (hw : ¬w.IsEquiv v)
 
@@ -348,6 +349,10 @@ instance : FaithfulSMul (R Fq v) (R_𝔭 Fq v w hw) := by
 instance : IsDedekindDomain (R_𝔭 Fq v w hw) :=
   instIsDedekindDomainSubtypeMemSubalgebraSubringROfFieldPrimeComplAsIdeal𝔭 Fq v w hw
 
+-- We shouldn't need this if we have `IsDedekindDomain`.
+instance : Ring.KrullDimLE 1 (R_𝔭 Fq v w hw) :=
+  Ring.KrullDimLE.mk₁' (fun _ hbot _ ↦ IsPrime.to_maximal_ideal hbot)
+
 theorem R_𝔭_le_valuationSubring : (R_𝔭 Fq v w hw) ≤ w.valuationSubring := by
   intro x hx
   simp_all only [mem_valuationSubring_iff]
@@ -366,7 +371,7 @@ theorem R_𝔭_le_valuationSubring : (R_𝔭 Fq v w hw) ≤ w.valuationSubring :
 
 theorem ValuationSubring.localization_at_𝔭_eq_valuationSubring :
     (R_𝔭 Fq v w hw) = w.valuationSubring :=
-  eq_of_le_of_ne_top (R_𝔭_le_valuationSubring ..)
+  eq_of_le_of_ne_top _ (R_𝔭_le_valuationSubring ..)
     (by simpa using IsRankOneDiscrete.instIsNontrivial w)
 
 theorem IsEquiv_val_R_p_w : IsEquiv (R_𝔭 Fq v w hw).valuation w :=
