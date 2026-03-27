@@ -103,7 +103,7 @@ set_option backward.isDefEq.respectTransparency false
 
 variable [IsTrivialOn Fq v] [p : v.ExistsPole (coeffRing Fq v)]
 
-open coeffRing
+open coeffRing Algebra
 
 -- TODO: golf
 lemma Polynomial.aeval_pole_injective : Injective (aeval (R := Fq) (pole Fq v)) := by
@@ -148,8 +148,11 @@ lemma transcendental_pole : Transcendental Fq (pole Fq v) :=
 lemma transcendental_algebraMap_pole : Transcendental Fq (algebraMap _ F (pole Fq v)) :=
     transcendental_iff_injective.mpr (Polynomial.aeval_algebraMap_pole_injective _ _)
 
+-- TODO : I think we should have some notation for the pole (say `π`) and then we can just
+--   write `Fq[π]`. Hopefully we can also open IntermediateField and write `Fq⟮π⟯`.
+
 /-- The `Fq`-subalgebra of `coeffRing Fq v` obtained by adjoining `pole Fq v`. -/
-abbrev adjoinPole : Subalgebra Fq (coeffRing Fq v) := Algebra.adjoin Fq {pole Fq v}
+abbrev adjoinPole : Subalgebra Fq (coeffRing Fq v) := Fq[pole Fq v]
 
 /-- The `Fq`-subextension of `F` obtained by adjoining the image of `pole Fq v`. -/
 abbrev fieldAdjoinPole : IntermediateField Fq F :=
@@ -164,7 +167,7 @@ instance : Algebra (adjoinPole Fq v) (RatFunc Fq) :=
 instance : Algebra (adjoinPole Fq v) (fieldAdjoinPole Fq v) :=
   (RingHom.adjoinAlgebraMapOfAlgebra (pole Fq v)).toAlgebra
 
-instance : Algebra (Algebra.adjoin Fq {algebraMap _ F (pole Fq v)}) (fieldAdjoinPole Fq v) :=
+instance : Algebra (Fq [algebraMap _ F (pole Fq v)]) (fieldAdjoinPole Fq v) :=
   (Subalgebra.inclusion <| algebra_adjoin_le_adjoin _ {((algebraMap _ _) _)}).toRingHom.toAlgebra
 
 instance : IsFractionRing (adjoinPole Fq v) (fieldAdjoinPole Fq v) := by
