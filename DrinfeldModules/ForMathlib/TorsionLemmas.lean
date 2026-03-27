@@ -48,25 +48,6 @@ variable [AddCommMonoid M] [AddCommMonoid M₁] [AddCommMonoid M₂] [Module A M
 
 open Set Function Submodule Module
 
--- I don't see this in 35534?
-theorem IsTorsion.torsionBySet [IsDomain A] (I : Ideal A) (hbot : I ≠ ⊥) :
-    IsTorsion A (torsionBySet A M I) := by
-  classical
-  aesop (add norm Submodule.eq_bot_iff)
-
--- PR:35539
-theorem Ideal.prod_eq_iInf_of_coprime {R ι : Type*} [CommSemiring R] {p : ι → Ideal R}
-    {S : Finset ι} (hp : (S : Set _).Pairwise fun (i j : ι) => p i ⊔ p j = ⊤) :
-    ∏ i ∈ S, p i = ⨅ i ∈ S, p i := by
-  classical
-  induction S using Finset.induction with
-  | empty => simp
-  | insert a s hs ih =>
-    simp_all only [Finset.iInf_insert, Finset.coe_insert, pairwise_insert, SetLike.mem_coe,
-      ne_eq, not_false_eq_true, Finset.prod_insert, forall_const]
-    obtain ⟨hp1, hp2⟩ := hp
-    rw [Ideal.mul_eq_inf_of_coprime (sup_iInf_eq_top (fun i hi ↦ (hp2 i hi (by grind)).1))]
-
 theorem torsionBySet.mul_mem_span_singleton (e : ℕ) {π : A}
     (x : torsionBySet A M ↑(Ideal.span {π ^ (e + 1)})) :
     (π • (x : M)) ∈ (torsionBySet A M ↑(Ideal.span {π ^ (e)})) := by
@@ -185,16 +166,7 @@ variable [AddCommGroup M] [Module A M] [IsDedekindDomain A]
 
 open Function Submodule Module IsDedekindDomain
 
--- See PR:#35488
-instance {R : Type*} [CommRing R] [IsDedekindDomain R] (v : HeightOneSpectrum R) :
-    (v.intValuation).IsNontrivial :=
-  have ⟨π, hπ⟩ := v.intValuation_exists_uniformizer
-  ⟨π, by aesop⟩
-
-theorem WithZero.exp_int (n : ℤ) : WithZero.exp (n : ℤ) = WithZero.exp (1 : ℤ) ^ n := by
-  simp only [← exp_zsmul, Int.zsmul_eq_mul, mul_one]
-
--- Note : This should be in #26872
+-- Note : Generalize result in #26872 with
 open WithZero MonoidWithZeroHom Subgroup Submonoid LinearOrderedCommGroup in
 theorem Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
     (v : Valuation A ℤᵐ⁰) [v.IsRankOneDiscrete] (hπ : ∃ π, v π = WithZero.exp (-1)) :
@@ -245,28 +217,7 @@ noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
     simp [Valuation.IsUniformizer.iff, this.choose_spec,
     Valuation.IsRankOneDiscrete.generator_Zm0 _ this]⟩
 
--- PR:35539
-theorem IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top (P Q : HeightOneSpectrum A)
-    (hPQ : P ≠ Q) (n m : ℕ) : P.asIdeal ^ n ⊔ Q.asIdeal ^ m = ⊤ := by
-  apply Ideal.pow_sup_pow_eq_top (Ideal.IsMaximal.coprime_of_ne P.isMaximal Q.isMaximal
-    (by simpa [HeightOneSpectrum.ext_iff] using hPQ))
-
 open DirectSum IsDedekindDomain Submodule Module HeightOneSpectrum Set
-
--- PR:35539
-theorem Ideal.iInf_heightOneSpectrum_factorization (I : Ideal A) (h0 : I ≠ 0) :
-    I = ⨅ i : HeightOneSpectrum A, i.maxPowDividing I := by
-  nth_rw 1 [← Ideal.finprod_heightOneSpectrum_factorization h0]
-  classical
-  rw [finprod_def, dif_pos (Ideal.hasFiniteMulSupport h0), Ideal.prod_eq_iInf_of_coprime]
-  · ext x
-    constructor
-    · simp only [Finite.mem_toFinset, mem_mulSupport, one_eq_top, ne_eq, Submodule.mem_iInf]
-      intro h i
-      by_cases i.maxPowDividing I = ⊤ <;> simp_all
-    · aesop
-  · intro x hx y hy hxy
-    apply IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top _ _ hxy
 
 theorem iSup_primary_eq_top (h : IsTorsion A M) :
     ⨆ P : HeightOneSpectrum A, primaryComponent M P = ⊤ := by
@@ -277,7 +228,7 @@ theorem iSup_primary_eq_top (h : IsTorsion A M) :
   have hmem : x ∈ torsionBySet A M (Ideal.span {a}) := by
     simp_all [← torsionBySet_eq_torsionBySet_span {a}]
   have ha0 : Ideal.span {a} ≠ 0 := by simpa using nonZeroDivisors.ne_zero ha
-  rw [Ideal.iInf_heightOneSpectrum_factorization _ ha0] at hmem
+  rw [← Ideal.iInf_maxPowDividing_eq ha0] at hmem
   let : Fintype (mulSupport fun v : HeightOneSpectrum A => v.maxPowDividing (Ideal.span {a})) :=
     Finite.fintype (Ideal.hasFiniteMulSupport ha0)
   let S := (mulSupport fun v : HeightOneSpectrum A => v.maxPowDividing (Ideal.span {a})).toFinset
@@ -295,7 +246,7 @@ theorem iSup_primary_eq_top (h : IsTorsion A M) :
     rw [← SetLike.le_def]
     apply iSup_mono (by intro P x hxmem; by_cases hPS : P ∈ S <;> aesop)
   · intro r hr s hs hrs
-    apply IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top _ _ hrs
+    exact (isCoprime_pow_of_ne _ _ hrs _ _).sup_eq
 
 variable (A M) in
 theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primaryComponent M P := by
@@ -311,10 +262,9 @@ theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primaryComp
         (fun i ↦ torsionBySet A M ↑(i.asIdeal ^ m : Ideal A)) (R := A)).mp _ s p _ d
       · rw [iSupIndep_iff_supIndep]
         exact fun _ ↦ Submodule.supIndep_torsionBySet_ideal
-          (fun P hP Q hQ HPQ ↦ pow_sup_pow_eq_top P Q HPQ m m)
+          fun P hP Q hQ hPQ ↦ (isCoprime_pow_of_ne _ _ hPQ _ _).sup_eq
       · exact fun P hP ↦ torsionBySet_le_torsionBySet_pow _ _ (m_prop P hP) _ (h P hP)
-    · intro P hP Q hQ hPQ
-      rw [IsDedekindDomain.HeightOneSpectrum.pow_sup_pow_eq_top P Q hPQ]
+    · exact fun P hP Q hQ hPQ ↦ (isCoprime_pow_of_ne _ _ hPQ _ _).sup_eq
   · simp_all
 
 open Classical in
@@ -322,19 +272,6 @@ theorem primary_isInternal (h : IsTorsion A M) :
     IsInternal (fun P : HeightOneSpectrum A ↦ primaryComponent M P) := by
   rw [isInternal_submodule_iff_iSupIndep_and_iSup_eq_top fun P => primaryComponent M P]
   exact ⟨primary_iSupIndep A M, iSup_primary_eq_top h⟩
-
--- See PR:35482
--- A version of `prod_eq_mul_prod_diff_singleton'` like
--- `prod_eq_single` is to `prod_eq_single_of_mem`.
-@[to_additive]
-theorem Finset.prod_eq_mul_prod_diff_singleton' {ι M : Type*} [CommMonoid M] [DecidableEq ι]
-    {s : Finset ι} (i : ι) (f : ι → M) (h : i ∉ s → f i = 1) :
-    ∏ x ∈ s, f x = f i * ∏ x ∈ s \ {i}, f x := by
-  by_cases hs : i ∈ s
-  · convert (s.prod_inter_mul_prod_diff {i} f).symm
-    simp [hs]
-  · simp_all only [not_false_eq_true, forall_const, one_mul]
-    apply Finset.prod_congr <;> aesop
 
 open Classical in
 theorem Module.primaryComponent.map_surjective (M₂ M₃ : Type*)
@@ -355,14 +292,14 @@ theorem Module.primaryComponent.map_surjective (M₂ M₃ : Type*)
   simp only [map, LinearMap.codRestrict_apply, LinearMap.domRestrict_apply, ← hf, DFinsupp.sum,
     DFinsupp.lsum_apply_apply, DFinsupp.sumAddHom_apply, LinearMap.toAddMonoidHom_coe,
     subtype_apply, map_sum]
-  rw [Finset.sum_eq_add_sum_diff_singleton' P _ (by aesop), left_eq_add]
+  rw [Finset.sum_eq_add_sum_diff_singleton P _ (by aesop), left_eq_add]
   obtain ⟨h1, h2⟩ := by simpa [isInternal_submodule_iff_iSupIndep_and_iSup_eq_top]
     using primary_isInternal hM₃
   specialize h1 P
   simp only [ne_eq, disjoint_iff, Submodule.eq_bot_iff, Submodule.mem_inf] at h1
   apply h1
   constructor
-  · have := (Finset.sum_eq_add_sum_diff_singleton' (s := f.support) P (fun P ↦ φ (f P))
+  · have := (Finset.sum_eq_add_sum_diff_singleton (s := f.support) P (fun P ↦ φ (f P))
       (by clear h1; aesop))
     rw [← sub_eq_of_eq_add' this]
     replace hf := by simpa [DFinsupp.sumAddHom_apply, DFinsupp.sum] using congr(φ $hf)
@@ -497,7 +434,8 @@ theorem torsionBySet.prime_pow_succ_card [DivisibleBy M A] :
   · simp only [LinearMap.toAddMonoidHom_coe]
     apply primaryComponent.map_surjective _ _ _ _ _ _
       (torsionBySet_mul_uniformizer_pow_succ_surj P π e) <;>
-        exact IsTorsion.torsionBySet _ (by simp [Valuation.Uniformizer.ne_zero π])
+        exact torsionBySet_ideal_isTorsion_of_noZeroDivisors
+           (by simp [Valuation.Uniformizer.ne_zero π])
 
 theorem Submodule.card_torsionBySet_prime_pow_eq [DivisibleBy M A] :
     Nat.card (Submodule.torsionBySet A M (P.asIdeal ^ e : Ideal A))
