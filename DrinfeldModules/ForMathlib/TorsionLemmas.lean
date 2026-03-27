@@ -6,7 +6,6 @@ import Mathlib.RingTheory.Valuation.Discrete.Basic
 
 /-
 TODO:
-- Figure out a better way to take the max `n` for `∀ x ∈ s, ∃ n, ...`.
 - Why does this proof work with `simp` but not `rfl`.
   ```
     show ↥(Ideal.primaryComponent.map P (torsionBySet_mul_uniformizer_pow_succ M e π)).ker =
@@ -21,28 +20,6 @@ Note :
   It was, however, sometimes really slow. Why?
 
 -/
-
-
-
--- Note should be `Finset.supIndep`
-section Finset.SupIndep
-
--- See PR#35475
--- The Mathlib version has the extra hypothesis `Set.InjOn f {i : ι | f i ≠ ⊥}` which is a bit
--- inconvenient. It should be fixed by merging it with this one.
-theorem iSupIndep_iff_supIndep' {α ι : Type*} [CompleteLattice α] [IsCompactlyGenerated α]
-    {f : ι → α} : iSupIndep f ↔ ∀ (s : Finset ι), s.SupIndep f := by
-  by_cases hf : Set.InjOn f {i : ι | f i ≠ ⊥}
-  · exact iSupIndep_iff_supIndep_of_injOn hf
-  · refine ⟨fun h ↦ h.supIndep', fun h ↦ ?_⟩
-    classical
-    simp_all only [Set.InjOn, ne_eq, Set.mem_setOf_eq, not_forall]
-    obtain ⟨x₁, hx₁, x₂, hx₂, hfeq, hneq⟩ := hf
-    specialize h ({x₁, x₂} : Finset ι)
-    rw [Finset.supIndep_pair hneq, disjoint_iff, hfeq, inf_idem (f x₂)] at h
-    contradiction
-
-end Finset.SupIndep
 
 section
 
@@ -281,7 +258,7 @@ theorem Ideal.iInf_heightOneSpectrum_factorization (I : Ideal A) (h0 : I ≠ 0) 
     I = ⨅ i : HeightOneSpectrum A, i.maxPowDividing I := by
   nth_rw 1 [← Ideal.finprod_heightOneSpectrum_factorization h0]
   classical
-  rw [finprod_def, dif_pos (Ideal.finite_mulSupport h0), Ideal.prod_eq_iInf_of_coprime]
+  rw [finprod_def, dif_pos (Ideal.hasFiniteMulSupport h0), Ideal.prod_eq_iInf_of_coprime]
   · ext x
     constructor
     · simp only [Finite.mem_toFinset, mem_mulSupport, one_eq_top, ne_eq, Submodule.mem_iInf]
@@ -302,7 +279,7 @@ theorem iSup_primary_eq_top (h : IsTorsion A M) :
   have ha0 : Ideal.span {a} ≠ 0 := by simpa using nonZeroDivisors.ne_zero ha
   rw [Ideal.iInf_heightOneSpectrum_factorization _ ha0] at hmem
   let : Fintype (mulSupport fun v : HeightOneSpectrum A => v.maxPowDividing (Ideal.span {a})) :=
-    Finite.fintype (Ideal.finite_mulSupport ha0)
+    Finite.fintype (Ideal.hasFiniteMulSupport ha0)
   let S := (mulSupport fun v : HeightOneSpectrum A => v.maxPowDividing (Ideal.span {a})).toFinset
   have : (⨅ i : HeightOneSpectrum A, i.maxPowDividing (Ideal.span {a})) =
     (⨅ i ∈ S, i.maxPowDividing (Ideal.span {a})) := by
@@ -332,7 +309,7 @@ theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primaryComp
       have m_prop : ∀ i ∈ s, f i ≤ m := fun i ↦ Finset.le_sup
       apply (iSupIndep_iff_finset_sum_eq_zero_imp_eq_zero
         (fun i ↦ torsionBySet A M ↑(i.asIdeal ^ m : Ideal A)) (R := A)).mp _ s p _ d
-      · rw [iSupIndep_iff_supIndep']
+      · rw [iSupIndep_iff_supIndep]
         exact fun _ ↦ Submodule.supIndep_torsionBySet_ideal
           (fun P hP Q hQ HPQ ↦ pow_sup_pow_eq_top P Q HPQ m m)
       · exact fun P hP ↦ torsionBySet_le_torsionBySet_pow _ _ (m_prop P hP) _ (h P hP)
@@ -436,12 +413,12 @@ theorem torsionBySet_prime_eq_primary_torsionBySet_uniformizer [IsDedekindDomain
     simpa [← Ideal.span_singleton_pow] using Ideal.eq_prime_pow_mul_coprime hnbot P.asIdeal
   rw [← Ideal.span_singleton_pow, heq]
   ext x
-  sorry -- The rw is broken.
-  /- rw [Ideal.mul_eq_inf_of_coprime (Ideal.pow_sup_eq_top hcoprime),
-    ← Submodule.sup_torsionBySet_ideal_eq_torsionBySet_inf _ _ (Ideal.pow_sup_eq_top hcoprime),
-    primaryComponent_sup _ _ _ (Submodule.disjoint_torsionBySet_ideal _ _
+  -- sorry -- The rw is broken.
+  rw [Ideal.mul_eq_inf_of_coprime (Ideal.pow_sup_eq_top hcoprime),
+    ← Submodule.sup_torsionBySet_ideal_eq_torsionBySet_inf (hc := Ideal.pow_sup_eq_top hcoprime),
+    primaryComponent_sup _ _ _ (Submodule.disjoint_torsionBySet_ideal
     (Ideal.pow_sup_eq_top hcoprime)), primaryComponent_torsion_of_coprime M P Q hcoprime]
-  aesop -/
+  aesop
 
 variable (M) in
 /-- Given a uniformizer `π`, this is the A-linear map induced by multiplication on the left
