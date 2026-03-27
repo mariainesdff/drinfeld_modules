@@ -341,9 +341,10 @@ variable {p q : SkewPolynomial R} {ι : Type*}
 set_option backward.isDefEq.respectTransparency false in
 theorem degree_add_le (p q : SkewPolynomial R) : degree (p + q) ≤ max (degree p) (degree q) := by
   simp only [degree, support_eq_skewMonoidAlgebra_support,
-    ← SkewMonoidAlgebra.support_toFinsupp (p + q), SkewMonoidAlgebra.toFinsupp_add p q]
-  apply le_trans (by simpa using Finset.max_mono (Finsupp.support_add ))
-  simp [Finset.max_union, SkewMonoidAlgebra.support_toFinsupp]
+    ← SkewMonoidAlgebra.support_toFinsupp (p + q), SkewMonoidAlgebra.toFinsupp_add p q,
+     ← SkewMonoidAlgebra.support_toFinsupp p, ← SkewMonoidAlgebra.support_toFinsupp q]
+  apply le_trans (Finset.max_mono (map_subset_map.mpr Finsupp.support_add))
+  simp [Finset.map_union, Finset.max_union, SkewMonoidAlgebra.support_toFinsupp]
 
 theorem degree_add_le_of_degree_le {p q : SkewPolynomial R} {n : ℕ} (hp : degree p ≤ n)
     (hq : degree q ≤ n) : degree (p + q) ≤ n :=
@@ -392,7 +393,7 @@ theorem degree_erase_le (p : SkewPolynomial R) (n : ℕ) : degree (p.erase n) �
   simp only [erase, degree]
   apply sup_mono
   simp_rw [support_eq_skewMonoidAlgebra_support]
-  rw [SkewMonoidAlgebra.support_erase (Multiplicative.ofAdd n)]
+  rw [SkewMonoidAlgebra.support_erase (Multiplicative.ofAdd n), Finset.map_subset_map]
   apply Finset.erase_subset
 
 theorem degree_erase_lt (hp : p ≠ 0) : degree (p.erase (natDegree p)) < degree p := by
@@ -437,15 +438,18 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem degree_mul_le (p q : SkewPolynomial R) : degree (p * q) ≤ degree p + degree q := by
   rw [degree, support_eq_skewMonoidAlgebra_support]
-  apply le_trans (max_mono (SkewMonoidAlgebra.support_mul p q)) _
-  simp_all only [max_eq_sup_coe, sup_mul_le, Multiplicative.forall]
-  intro n hn m hm
-  simp only [← ofAdd_add]
-  rw [show (WithBot.some (Multiplicative.ofAdd (n + m))) ≤
-    (p.degree + q.degree) ↔ ↑(n + m) ≤ (p.degree + q.degree) by rfl]
-  push_cast
-  simp_rw [degree, support_eq_skewMonoidAlgebra_support]
-  exact add_le_add (by apply le_max hn) (by apply le_max hm)
+  apply le_trans (Finset.max_mono (map_subset_map.mpr (SkewMonoidAlgebra.support_mul p q)))
+  simp only [Finset.mul_def, Finset.max_le_iff, mem_map_equiv, Multiplicative.toAdd_symm_eq,
+    mem_image, mem_product, SkewMonoidAlgebra.mem_support_iff, ne_eq, Prod.exists,
+    Multiplicative.exists, forall_exists_index, and_imp]
+  intro n a b ha hb hn
+  have ha' : a ∈ map Multiplicative.toAdd.toEmbedding (SkewMonoidAlgebra.support p) := by
+    simp [ha]
+  have hb' : b ∈ map Multiplicative.toAdd.toEmbedding (SkewMonoidAlgebra.support q) := by
+    simp [hb]
+  have hn' : n = a + b := by aesop
+  simp_rw [degree, support_eq_skewMonoidAlgebra_support, hn', WithBot.coe_add]
+  exact add_le_add (le_max ha') (le_max hb')
 
 theorem degree_mul_le_of_le {a b : WithBot ℕ} (hp : degree p ≤ a) (hq : degree q ≤ b) :
     degree (p * q) ≤ a + b := by grw [degree_mul_le, hp, hq]

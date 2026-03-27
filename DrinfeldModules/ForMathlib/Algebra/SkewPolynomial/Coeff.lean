@@ -32,10 +32,6 @@ variable {R S : Type*} {a b : R} {n m : ℕ} [Semiring R] {p q r : SkewPolynomia
 section Coeff
 
 @[simp]
-theorem coeff_add (p q : SkewPolynomial R) (n : ℕ) : coeff (p + q) n = coeff p n + coeff q n :=
-  SkewMonoidAlgebra.coeff_add ..
-
-@[simp]
 theorem coeff_smul [SMulZeroClass S R] (r : S) (p : SkewPolynomial R) (n : ℕ) :
     coeff (r • p) n = r • coeff p n := by rfl
 

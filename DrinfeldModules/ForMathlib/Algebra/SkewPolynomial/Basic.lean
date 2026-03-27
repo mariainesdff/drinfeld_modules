@@ -53,6 +53,7 @@ The definition is inspired of [Add Papikian ref in `docs/references.bib`].
 -/
 
 noncomputable section
+
 open Function Multiplicative SkewMonoidAlgebra
 
 namespace SkewPolynomial
@@ -64,20 +65,15 @@ variable {R : Type u} {a b : R} {m n : ℕ}
 section Semiring
 
 variable [Semiring R] {p q : SkewPolynomial R}
-
-/- This section presents adapted lemmas from `SkewMonoidAlgebra`. In particular,
-these lemmas quantify/take argument over `ℕ` as oposed to `Multiplicative ℕ`.
-This make them more easily usable for the user.-/
 section SkewPolynomial
 
 open SkewPolynomial Multiplicative
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Though `SkewPolynomial.support` is not defeq to `SkewMonoidAlgebra.support` we can
 relate them using the following theorem. -/
 theorem support_eq_skewMonoidAlgebra_support (p : SkewPolynomial R) :
-    p.support = SkewMonoidAlgebra.support p := by
-  aesop (add norm support)
+    p.support = Finset.map (Multiplicative.toAdd (α := ℕ)) (SkewMonoidAlgebra.support p) := by
+  simp only [support]
 
 /-- coeff p n is the coefficient of X^n in p -/
 def coeff (p : SkewPolynomial R) : ℕ → R := fun n ↦ (SkewMonoidAlgebra.coeff p (ofAdd n))
@@ -98,11 +94,12 @@ theorem sum_def' {S : Type*} [AddCommMonoid S] (p : SkewPolynomial R) (f : ℕ �
 
 theorem sum_def {S : Type*} [AddCommMonoid S] (p : SkewPolynomial R) (f : ℕ → R → S) :
     p.sum f = ∑ n ∈ p.support, f n (p.coeff n) := by
-  simp only [sum_def', SkewMonoidAlgebra.sum_def, Finsupp.sum, toFinsupp_apply]
-  congr
-  rw [eq_comm, support_eq_skewMonoidAlgebra_support]
-  ext n
-  simp only [SkewMonoidAlgebra.mem_support_iff, ne_eq, Finsupp.mem_support_iff, toFinsupp_apply]
+  rw [sum_def', SkewMonoidAlgebra.sum_def, Finsupp.sum]
+  simp only [toFinsupp_apply]
+  apply Finset.sum_of_injOn (toAdd) (Injective.injOn fun ⦃a₁ a₂⦄ a ↦ a)
+  · intro; aesop (add norm coeff)
+  · aesop (add norm coeff)
+  · simp [coeff]
 
 theorem mul_def {f g : SkewPolynomial R} [MulSemiringAction (Multiplicative ℕ) R] : f * g =
     f.sum fun (a₁ : ℕ) b₁ => g.sum fun (a₂ : ℕ) b₂ => monomial (a₁ + a₂) (b₁ * (φ^[a₁] b₂)) := by
@@ -114,17 +111,15 @@ theorem sum_monomial_index {N} [AddCommMonoid N] {n : ℕ} {b : R} {h : ℕ → 
     (h_zero : h n 0 = 0) : (monomial n b).sum h = h n b :=
   SkewMonoidAlgebra.sum_single_index h_zero
 
-set_option backward.isDefEq.respectTransparency false in
 /- Note: the proof "rw [sum_sum_index] <;> aesop" complains about termination.-/
 theorem sum_sum_index {R' P : Type*} [AddCommMonoid P] [Semiring R']
     {f : SkewPolynomial R} {g : ℕ → R → SkewPolynomial R'} {h : ℕ → R' → P}
     (h_zero : ∀ (a : ℕ), h a 0 = 0)
     (h_add : ∀ (a : ℕ) (b₁ b₂ : R'), h a (b₁ + b₂) = h a b₁ + h a b₂) :
     sum (sum f g) h = sum f fun (a : ℕ) (b : R) => sum (g a b) h := by
-  simp only [sum_def']
-  rw [SkewMonoidAlgebra.sum_def, toFinsupp_sum', Finsupp.sum_sum_index (fun a ↦ h_zero (toAdd a))
-    (fun n ↦ h_add (toAdd n))]
-  simp [SkewMonoidAlgebra.sum_def]
+  simp only [sum_def', SkewMonoidAlgebra.sum_def]
+  erw [SkewMonoidAlgebra.toFinsupp_sum']
+  rw [Finsupp.sum_sum_index (fun a ↦ h_zero (toAdd a)) (fun n ↦ h_add (toAdd n))]
 
 @[simp]
 theorem sum_zero {N : Type*} [AddCommMonoid N] {f : SkewPolynomial R} :
@@ -134,15 +129,10 @@ theorem sum_zero {N : Type*} [AddCommMonoid N] {f : SkewPolynomial R} :
 theorem sum_monomial (f : SkewPolynomial R) : f.sum (fun (a : ℕ) ↦ monomial a) = f :=
  SkewMonoidAlgebra.sum_single _
 
-set_option backward.isDefEq.respectTransparency false in
 theorem monomial_injective (n : ℕ) : Function.Injective (monomial n : R → SkewPolynomial R) := by
   intro a b h
   simp only [monomial_def] at h
-  rw [← toFinsupp_inj] at h
-  simp only [toFinsupp_single, Finsupp.single_eq_single_iff] at h
-  rcases h with (⟨_, h⟩ | ⟨ha, hb⟩)
-  · exact h
-  · rw [ha, hb]
+  exact single_injective (ofAdd n) h
 
 @[simp]
 theorem monomial_eq_zero_iff (t : R) (n : ℕ) : monomial n t = 0 ↔ t = 0 :=
@@ -209,7 +199,7 @@ lemma monomial_one_one_eq_X : monomial 1 (1 : R) = X := rfl
 
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
-lemma monomial_one_right_eq_X_pow (n : ℕ) : monomial n (1 : R) = X^n := by
+lemma monomial_one_right_eq_X_pow (n : ℕ) : monomial n (1 : R) = X ^ n := by
   induction n with
   | zero      => simp only [monomial_zero_left, ← CRingHom_eq_C, map_one, pow_zero]
   | succ n ih =>
@@ -221,16 +211,16 @@ lemma X_mul : X * p = sum p (fun a b ↦ monomial a (φ b)) * X := by
   rw [sum_monomial_index (by simp), sum_sum_index (by simp) (by simp)]
   simp [add_comm]
 
-lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a (φ^[n] b)) * X^n := by
+lemma X_pow_mul {n : ℕ} : X^n * p = sum p (fun (a : ℕ) b ↦ monomial a (φ^[n] b)) * X ^ n := by
   induction n generalizing p with
   | zero      => simp only [pow_zero, one_mul, Function.iterate_zero, id_eq, sum_monomial, mul_one]
   | succ n ih =>
-    conv_lhs => { rw [pow_succ] }
+    conv_lhs => rw [pow_succ]
     rw [mul_assoc, X_mul, ← mul_assoc, ih, mul_assoc, ← pow_succ, sum_sum_index (by simp) (by simp)]
     simp
 
 @[simp]
-lemma monomial_mul_X (n : ℕ) (r : R) : monomial n r * X = monomial (n+1) r := by
+lemma monomial_mul_X (n : ℕ) (r : R) : monomial n r * X = monomial (n + 1) r := by
   erw [monomial_mul_monomial, iterate_map_one, mul_one]
 
 @[simp]
@@ -346,16 +336,16 @@ lemma addHom_ext {M : Type*} [AddMonoid M] {f g : SkewPolynomial R →+ M}
     f = g :=
   SkewMonoidAlgebra.lhom_ext' h
 
--- this has the same content as the subsingleton
 lemma eq_zero_of_eq_zero (h : (0 : R) = (1 : R)) (p : SkewPolynomial R) : p = 0 := by
-  rw [←one_smul R p, ←h, zero_smul]
+  rw [← one_smul R p, ← h, zero_smul]
 
 lemma support_monomial (n) {a : R} (H : a ≠ 0) : (monomial n a).support = singleton n := by
-  simpa [support_eq_skewMonoidAlgebra_support] using SkewMonoidAlgebra.support_single_ne_zero _ H
+  ext m
+  simp [monomial_def, support_eq_skewMonoidAlgebra_support, coeff_single, Pi.single_apply, H]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma support_monomial' (n) {a : R} : (monomial n a).support ⊆ singleton n := by
-  simpa [support_eq_skewMonoidAlgebra_support] using  SkewMonoidAlgebra.support_single_subset
+  simp only [monomial_def, support_eq_skewMonoidAlgebra_support]
+  refine Finset.subset_map_symm.mp SkewMonoidAlgebra.support_single_subset
 
 theorem support_C {a : R} (h : a ≠ 0) : (C a).support = singleton 0 := support_monomial 0 h
 
@@ -406,14 +396,13 @@ lemma X_pow_eq_monomial (n) [MulSemiringAction (Multiplicative ℕ) R] :
     rw [pow_succ', hn, X, monomial_mul_monomial]
     simp [add_comm]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma smul_X_eq_monomial {n} [MulSemiringAction (Multiplicative ℕ) R] :
     a • X^n = monomial n (a : R) := by
   rw [eq_comm]
   calc monomial n a = monomial n (a * 1) := by simp only [mul_one]
     _ = monomial n (a • 1) := by simp_all only [mul_one, smul_eq_mul]
     _ = a • monomial n 1 := (SkewMonoidAlgebra.smul_single _ _ _).symm
-    _ = a • X^n  := by rw [X_pow_eq_monomial]
+    _ = a • X^n  := by rw [X_pow_eq_monomial]; rfl
 
 lemma support_X_pow (H : ¬ (1 : R) = 0) (n : ℕ) [MulSemiringAction (Multiplicative ℕ) R] :
     (X^n : SkewPolynomial R).support = singleton n := by
@@ -444,11 +433,13 @@ theorem sum_eq_of_subset {S : Type*} [AddCommMonoid S] {p : SkewPolynomial R} (f
   simp only [mem_support_iff, ne_eq, not_not] at hx
   simp [hx, hf]
 
-set_option backward.isDefEq.respectTransparency false in
+-- TODO: move
+theorem zero_def : (0 : SkewPolynomial R) = (0 : SkewMonoidAlgebra R (Multiplicative ℕ)) := rfl
+
 @[simp]
 theorem sum_zero_index {S : Type*} [AddCommMonoid S] (f : ℕ → R → S) :
     (0 : SkewPolynomial R).sum f = 0 := by
-  simp [sum]
+  simp [sum_def', zero_def]
 
 -- the assumption `hf` is only necessary when the ring is trivial
 @[simp]
@@ -488,6 +479,11 @@ theorem induction {motive : SkewPolynomial R → Prop} (p : SkewPolynomial R) (h
     motive (SkewPolynomial.monomial n r + q)) : motive p := by
   apply SkewMonoidAlgebra.induction <;> aesop
 
+@[simp]
+lemma coeff_add (p q : SkewPolynomial R) (n : ℕ) : coeff (p + q) n = coeff p n + coeff q n := by
+  simp only [coeff]
+  exact SkewMonoidAlgebra.coeff_add p q n
+
 end Semiring
 
 section Ring
@@ -506,14 +502,15 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
 
 instance instRing : Ring (SkewPolynomial R) := SkewMonoidAlgebra.instRing
 
-set_option backward.isDefEq.respectTransparency false in
-@[simp] lemma coeff_neg (p : SkewPolynomial R) (n : ℕ) : coeff (-p) n = -coeff p n := by
-  simp [← add_eq_zero_iff_eq_neg, coeff, ← coeff_add,]
+@[simp]
+lemma coeff_neg (p : SkewPolynomial R) (n : ℕ) : coeff (-p) n = -coeff p n := by
+  simp only [coeff, ← add_eq_zero_iff_eq_neg, ← SkewMonoidAlgebra.coeff_add]
+  convert coeff_zero (ofAdd n)
+  exact neg_add_cancel p
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma coeff_sub (p q : SkewPolynomial R) (n : ℕ) : coeff (p - q) n = coeff p n - coeff q n := by
-  simp_rw [sub_eq_add_neg, ← coeff_neg, coeff, coeff_add _]
+  simp_rw [sub_eq_add_neg, ← coeff_neg, SkewPolynomial.coeff_add]
 
 @[simp] lemma monomial_neg (n : ℕ) (a : R) : monomial n (-a) = -(monomial n a) := by
   rw [eq_neg_iff_add_eq_zero, ← monomial_add, neg_add_cancel, monomial_zero_right]
@@ -556,31 +553,27 @@ variable [Semiring R]
 def erase (n : ℕ) (p : SkewPolynomial R) : SkewPolynomial R :=
   SkewMonoidAlgebra.erase (ofAdd n) p
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem support_erase (p : SkewPolynomial R) (n : ℕ) :
-    support (p.erase n) = (support p).erase (ofAdd n) := by
+    support (p.erase n) = (support p).erase n := by
   simp [support_eq_skewMonoidAlgebra_support, erase]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem monomial_add_erase (p : SkewPolynomial R) (n : ℕ) :
     monomial n (coeff p n) + p.erase n = p := by
   simp only [coeff, monomial_def, erase]
-  rw [SkewMonoidAlgebra.single_add_erase]
+  erw [SkewMonoidAlgebra.single_add_erase]
 
 theorem coeff_erase (p : SkewPolynomial R) (n i : ℕ) :
     (p.erase n).coeff i = if i = n then 0 else p.coeff i := by
   exact ite_congr rfl (fun _ => rfl) (fun _ => rfl)
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem erase_zero (n : ℕ) : (0 : SkewPolynomial R).erase n = 0 := by
-  simp [erase]
+  simp [erase, zero_def]
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem erase_monomial {n : ℕ} {a : R} : erase n (monomial n a) = 0 := by
-  simp [erase, monomial_def]
+  simp [erase, monomial_def, zero_def]
 
 @[simp]
 theorem erase_same (p : SkewPolynomial R) (n : ℕ) : coeff (p.erase n) n = 0 := by
@@ -603,8 +596,11 @@ If `p.natDegree < n` and `a ≠ 0`, this increases the degree to `n`. -/
 def update (p : SkewPolynomial R) (n : ℕ) (a : R) : SkewPolynomial R :=
   SkewMonoidAlgebra.update p (ofAdd n) a
 
+lemma update_def (p : SkewPolynomial R) (n : ℕ) (a : R) :
+    p.update n a = SkewMonoidAlgebra.update p (ofAdd n) a := rfl
+
 theorem coeff_update (p : SkewPolynomial R) (n : ℕ) (a : R) :
-    (p.update n a).coeff = Function.update p.coeff (ofAdd n) a :=
+    (p.update n a).coeff = Function.update p.coeff n a :=
   SkewMonoidAlgebra.coeff_update _ _ _
 
 theorem coeff_update_apply (p : SkewPolynomial R) (n : ℕ) (a : R) (i : ℕ) :
@@ -625,10 +621,13 @@ theorem update_zero_eq_erase (p : SkewPolynomial R) (n : ℕ) : p.update n 0 = p
 
 theorem support_update (p : SkewPolynomial R) (n : ℕ) (a : R) [DecidableEq R] :
     support (p.update n a) = if a = 0 then p.support.erase n else insert n p.support := by
-  simpa [support_eq_skewMonoidAlgebra_support] using SkewMonoidAlgebra.support_update ..
+  simp only [update_def, support_eq_skewMonoidAlgebra_support, SkewMonoidAlgebra.support_update]
+  split_ifs with ha
+  · simp
+  · simp
 
 theorem support_update_zero (p : SkewPolynomial R) (n : ℕ) :
-    support (p.update n 0) = p.support.erase (ofAdd n) := by
+    support (p.update n 0) = p.support.erase n := by
   simp
 
 theorem support_update_ne_zero (p : SkewPolynomial R) (n : ℕ) {a : R} (ha : a ≠ 0) :
