@@ -10,7 +10,6 @@ import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal
 import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
-import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Defs -- In #36737
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff

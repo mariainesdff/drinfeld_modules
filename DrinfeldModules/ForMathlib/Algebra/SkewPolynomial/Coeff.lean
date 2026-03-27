@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal
-import DrinfeldModules.ForMathlib.Algebra.SkewMonoidAlgebra.Defs
+import Mathlib.Algebra.SkewMonoidAlgebra.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import Mathlib.Algebra.CharP.Defs
 import Mathlib.Data.Nat.Choose.Sum
@@ -131,7 +131,7 @@ theorem coeff_mul (n : ℕ) :
     refine ⟨fun h ↦ ?_, fun h ↦ ⟨(toAdd p.1, toAdd p.2), ⟨by simpa using h, by simp⟩⟩⟩
     obtain ⟨a, ha, h⟩ := h
     simpa [← h] using ha
-  rw [coeff, SkewMonoidAlgebra.mul_apply_antidiagonal _ _ _ s hs]
+  rw [coeff, SkewMonoidAlgebra.coeff_mul_antidiagonal_of_finset _ _ _ s hs]
   exact Finset.sum_bij (fun a _ ↦ (toAdd a.1, toAdd a.2))
     (fun _ hd ↦ (mem_ofAdd_antidiagonal_iff_toAdd_mem_antidiagonal n).mp hd)
     (fun _ _ _ _ h ↦ by simpa [Prod.ext_iff] using h)
