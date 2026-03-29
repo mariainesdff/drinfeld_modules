@@ -18,11 +18,12 @@ variable (R : Type*) {S : Type*} [CommRing R] [Ring S] [Algebra R S]
 
 namespace Polynomial
 
-set_option backward.isDefEq.respectTransparency false in
-theorem Subalgebra.transcendental_iff_transcendental_val (R A : Type*) [CommRing R] [Ring A]
-    [Algebra R A] {S : Subalgebra R A} {x : S} :
-    Transcendental R x ↔ Transcendental R x.1 :=
-  sorry
+-- set_option backward.isDefEq.respectTransparency false in
+-- theorem Subalgebra.transcendental_iff_transcendental_val (R A : Type*) [CommRing R] [Ring A]
+--     [Algebra R A] {S : Subalgebra R A} {x : S} :
+--     Transcendental R x ↔ Transcendental R x.1 := by exact
+--       _root_.Subalgebra.transcendental_iff_transcendental_val
+--   sorry
 
 end Polynomial
 
@@ -133,9 +134,8 @@ theorem Prime.IsTranscendental (y : R) (h0 : y ≠ 0) (hy : y ∈ maximalIdeal R
   rw [← IsAlgebraic.inv_iff] at ha
   obtain ⟨p, hpnt, hp⟩ := ha
   suffices R.valuation (y⁻¹) ^ p.natDegree = 0 by simp_all
-  sorry -- This will need #35979
-  -- rw [← valuation_aeval_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
-  --   (v := R.valuation) _ _ hv _ (by exact_mod_cast hy)] <;> simp_all
+  rw [← valuation_aeval_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
+    (v := R.valuation) _ _ _ (by exact_mod_cast hy)] <;> simp_all
 
 -- Note: This is never used/
 
@@ -281,7 +281,8 @@ theorem Algebra.adjoinQuotGen_eq_zero_iff (ht : Transcendental A y) (x : adjoin 
 
 theorem myAlgMap_eq_zero_iff (ht : Transcendental A y) (x : adjoin A {y}) :
     ((myAlgMap ht) x = 0 ↔ (y : adjoin A {y}) ∣ x) := by
-  simp [myAlgMap]
+  simp only [myAlgMap, AlgEquiv.toAlgHom_eq_coe, AlgHom.coe_comp, coe_aeval_eq_eval, AlgHom.coe_coe,
+    comp_apply]
   induction x using Algebra.adjoin_singleton_induction with
   | f p =>
     rw [← aeval_adjoin_gen_eq]
@@ -477,7 +478,7 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : 
   suffices LinearIndependent ((adjoin Fq {y})) (Quotient.out ∘ b) from
     LinearIndependent.map_of_surjective_injective this
       (algebraMap _ (adjoin Fq {(algebraMap R F) y})) (algebraMap R F).toAddMonoidHom
-      (RingHom.adjoin_algebraMap_surjective y) (by simp) (fun _ _ ↦ (rfl))
+      (RingHom.adjoinAlgebraMap_surjective y) (by simp) (fun _ _ ↦ (rfl))
   contrapose! h
   simp only [not_linearIndependent_iff_finsupp] at h ⊢
   obtain ⟨f, hf, hf0⟩ := h
@@ -622,7 +623,6 @@ lemma FunctionField.residueField_finite :
     simp [← Ideal.span_singleton_eq_bot, ← Ideal.submodule_span_eq, ← hy,
       IsDiscreteValuationRing.not_a_field]
   have hyt := Prime.IsTranscendental Fq y h0 (hy ▸ Ideal.mem_span_singleton_self _)
-  -- use `transcendental_iff_transcendental_val` from Mathlib.
   replace hyt := (by simpa [← transcendental_algebraMap_iff
                         (algebraMap_injective_of_field_isFractionRing R F F F)] using hyt)
   letI := finiteDimensional_of_transcendental' (Fq := Fq) (K := F) (y := y) hyt
@@ -633,11 +633,11 @@ end IsTrivialOn
 section Finite
 
 variable [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [FunctionField Fq F]
-  [IsDiscreteValuationRing ↥R]
+  [IsDiscreteValuationRing ↥R] [IsTrivialOn Fq R.valuation]
 
 instance FunctionField.residueField_finite_of_fintype [Finite Fq] :
     FiniteDimensional Fq (ResidueField R) :=
-  sorry --FunctionField.residueField_finite _
+  FunctionField.residueField_finite _
 
 variable (Fq)
 
