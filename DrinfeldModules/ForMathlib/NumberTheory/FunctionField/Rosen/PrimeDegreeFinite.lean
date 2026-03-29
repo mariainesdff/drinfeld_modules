@@ -11,24 +11,10 @@ Xavier Comments:
 -/
 
 -- WIP!
-
--- It's a little bit tricky to update mathlib currently since the defeq abuse fix.
-section FromMathlib
-
-variable (R : Type*) {S : Type*} [CommRing R] [Ring S] [Algebra R S]
-
-namespace Polynomial
-
--- set_option backward.isDefEq.respectTransparency false in
--- theorem Subalgebra.transcendental_iff_transcendental_val (R A : Type*) [CommRing R] [Ring A]
---     [Algebra R A] {S : Subalgebra R A} {x : S} :
---     Transcendental R x ↔ Transcendental R x.1 := by exact
---       _root_.Subalgebra.transcendental_iff_transcendental_val
---   sorry
-
-end Polynomial
-
-end FromMathlib
+-- TODO:
+-- 1. Final clean up pass
+-- 2. Rename and properly integrate `myAlgMap`.
+-- 3. Finish `quotientSpanXAlgEquiv` PR.
 
 section Finset
 
@@ -122,7 +108,6 @@ To do this, use the relation for `w` that says that `∃p, p(w) = 0` and thus
 we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(aᵢwⁱ)` and so
 `v(w)` has to be `1`.
 -/
-set_option backward.isDefEq.respectTransparency false in
 variable {R} (Fq) in
 theorem Prime.IsTranscendental (y : R) (h0 : y ≠ 0) (hy : y ∈ maximalIdeal R) :
     Transcendental Fq y := by
@@ -221,13 +206,11 @@ attribute [-simp] AlgEquiv.symm_toRingEquiv Ideal.quotientEquiv_symm_apply
 -- #synth Semiring (A[X] ⧸ Ideal.span {(X : A[X])})
 -- #synth  HasQuotient (↥(adjoin A {y})) (Ideal ↥(adjoin A {y}))
 
-set_option backward.isDefEq.respectTransparency false in
 def algEquivQuotientXOfTranscendental (ht : Transcendental A y) :
     (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] adjoin A {y} ⧸ Ideal.span {y'} :=
   Ideal.quotientEquivAlg _ _ (algEquivOfTranscendental A y ht)
   (by simp [Ideal.map_span])
 
-set_option backward.isDefEq.respectTransparency false in
 def _root_.Algebra.algEquiv_adjoin_quotient_self (ht : Transcendental A y) :
     (adjoin A {y} ⧸ Ideal.span {y'}) ≃ₐ[A] A :=
   (algEquivQuotientXOfTranscendental ht).symm.trans (quotientSpanXAlgEquiv)
@@ -238,7 +221,6 @@ theorem Polynomial.aeval_adjoin_gen_eq (R : Type*) {A : Type*} [CommSemiring R] 
     aeval (x : Algebra.adjoin R {x}) p = (aeval x p : Algebra.adjoin R {x}) := by
   ext; simp
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem adjoinTranscendentalquotientSpanXAlgEquiv_apply (ht : Transcendental A y) (p : A[X]) :
     (algEquivQuotientXOfTranscendental ht).symm
@@ -261,19 +243,16 @@ theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A 
   simpa [← MulEquiv.irreducible_iff (Polynomial.algEquivOfTranscendental
     (R := A) y ht).toMulEquiv] using irreducible_X (R := A)
 
-set_option backward.isDefEq.respectTransparency false in
 def Algebra.adjoinQuotGen (ht : Transcendental A y) :=
   (algEquiv_adjoin_quotient_self ht).toRingHom.comp (Ideal.Quotient.mk (⟪(y : adjoin A {y})⟫))
 
 def myAlgMap (ht : Transcendental A y) :=
   (aeval (R := A) (0 : A)).comp ((algEquivOfTranscendental A y ht).symm).toAlgHom
 
-set_option backward.isDefEq.respectTransparency false in
 theorem Algebra.adjoinQuotGen_apply_polynomial (ht : Transcendental A y) :
     (adjoinQuotGen ht) (p.aeval y : adjoin A {y}) = p.aeval 0 := by
   simp [Algebra.adjoinQuotGen, algEquiv_adjoin_quotient_self]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem Algebra.adjoinQuotGen_eq_zero_iff (ht : Transcendental A y) (x : adjoin A {y}) :
     ((adjoinQuotGen ht) x = 0 ↔ (y : adjoin A {y}) ∣ x) := by
   simp only [adjoinQuotGen, (AlgEquiv.toRingEquiv_eq_coe), (RingEquiv.toRingHom_eq_coe),
@@ -290,7 +269,6 @@ theorem myAlgMap_eq_zero_iff (ht : Transcendental A y) (x : adjoin A {y}) :
     simp [-aeval_adjoin_gen_eq]
     sorry
 
-set_option backward.isDefEq.respectTransparency false in
 theorem _root_.Algebra.Quotient_mk_comp_algEquiv_adjoin_quotient_self
     (ht : Transcendental A y) (p : A[X]) :
     (algEquiv_adjoin_quotient_self ht) ((p.aeval y : adjoin A {y}) : _ ⧸ ⟪(y : adjoin A {y})⟫) =
@@ -303,11 +281,10 @@ theorem _root_.Algebra.Quotient_mk_comp_algEquiv_adjoin_quotient_self
     creates such a slowdown.-/
   -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
 
-set_option linter.unusedDecidableInType false -- TODO fix.
 theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
-    {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0)
-    [∀ x, Decidable (x ∈ s)] :
+    {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0) :
     ∃ (n : ℕ), (∀ i ∈ s, b ^ n ∣ f i) ∧ ∃ j ∈ s, ¬ (b ^ (n + 1) ∣ f j) := by
+  classical
   let σ : Finset ℕ := s.image (fun x ↦ if hx : x ∈ s then multiplicity b (f x) else 0)
   have hσ : σ.Nonempty := by simp [σ, Finset.image_nonempty, hsNe]
   use (σ.min' hσ)
@@ -324,13 +301,9 @@ theorem WfDvdMonoid.multiplicity_finsupp [IsDomain B] [WfDvdMonoid B] (b : B) (h
     {ι : Type*} (f : ι →₀ B) (h0 : f ≠ 0) :
     ∃ (n : ℕ), (∀ i , b ^ n ∣ f i) ∧ ∃ j ∈ f.support, ¬ (b ^ (n + 1) ∣ f j) := by
   classical
-  have ⟨n, h1, h2⟩ := WfDvdMonoid.multiplicity_finset b hbI f.support (by simp [*]) f (by simp)
-  use n
-  refine ⟨?_, h2⟩
-  intro i
-  by_cases hi : i ∈ f.support
-  · grind
-  · aesop
+  have ⟨n, h1, h2⟩ := multiplicity_finset b hbI f.support (by simp [*]) f (by simp)
+  refine ⟨n, fun i ↦ ?_, h2⟩
+  by_cases hi : i ∈ f.support <;> aesop
 
 set_option linter.unusedDecidableInType false -- TODO fix.
 theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B]
@@ -470,6 +443,7 @@ open Ideal
 
 -- #exit
 
+set_option trace.profiler true in
 set_option backward.isDefEq.respectTransparency false in
 open scoped IntermediateField.algebraAdjoinAdjoin Algebra Ideal Quotient in
 theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : ι → P)
@@ -486,8 +460,7 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : 
   wlog hwlog : ∃ i ∈ f.support, ¬ (y : adjoin Fq {y}) ∣ f i generalizing f
   · simp only [not_and, not_exists, not_not] at hwlog
     have h0' : (y : adjoin Fq {y}) ≠ 0 := by simp [Subsemiring.mk_eq_zero y, h0]
-    letI instWfDvdMonoid : WfDvdMonoid (adjoin Fq {y}) :=
-        adjoin_wfDvdMonoid_of_transcendental ht
+    letI instWfDvdMonoid : WfDvdMonoid (adjoin Fq {y}) := adjoin_wfDvdMonoid_of_transcendental ht
     have hIrr : Irreducible (y : adjoin Fq {y}) := adjoin_irreducible_gen_of_transcendental ht
     obtain ⟨n, f', h0f', hf'sup, hfdiv, hf'⟩ :=
       WfDvdMonoid.max_power_factor_of_family_finsupp _ hIrr f hf0
@@ -523,7 +496,6 @@ set_option linter.style.setOption false
 -- set_option maxHeartbeats 100000
 -- set_option trace.profiler true in
 -- attribute [local reducible] IsLocalRing.ResidueField
-set_option backward.isDefEq.respectTransparency false in
 open scoped IntermediateField.algebraAdjoinAdjoin Algebra Quotient in
 theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0) (b : ι → P)
     (hy : IsLocalRing.maximalIdeal R = span {y}) (h : LinearIndependent Fq b) :
