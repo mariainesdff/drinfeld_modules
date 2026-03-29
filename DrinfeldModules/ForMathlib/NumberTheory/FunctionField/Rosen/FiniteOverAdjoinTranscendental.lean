@@ -55,7 +55,6 @@ instance FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯
 --   simp [equivRatFuncAdjoinX]
 --   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 lemma Algebra.IsAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K :=
   Algebra.IsAlgebraic.of_finite _ _
 
@@ -65,20 +64,17 @@ theorem FiniteDimensional.adjoin_algebraMap_X :
     FiniteDimensional (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
   Module.Finite.of_restrictScalars_finite Fq⟮(X : RatFunc Fq)⟯ _ _
 
-set_option backward.isDefEq.respectTransparency false in
 theorem Algebra.IsAlgebraic.adjoin_algebraMap_X :
     Algebra.IsAlgebraic (Fq⟮(algebraMap _ K (X : RatFunc Fq))⟯) K :=
   tower_top (K := Fq⟮(X : RatFunc Fq)⟯) _
 
 variable {y : K}
 
-set_option backward.isDefEq.respectTransparency false in
 theorem FunctionField.IsAlgebraic_X_over_adjoin_Transcendental (hy : Transcendental Fq y) :
     IsAlgebraic Fq⟮y⟯ (algebraMap _ K (X : RatFunc Fq)) :=
   IntermediateField.isAlgebraic_adjoin_iff.mpr (.adjoin_singleton transcendental_X hy
     (IntermediateField.isAlgebraic_adjoin_iff.mp (Algebra.IsAlgebraic.isAlgebraic y)))
 
-set_option backward.isDefEq.respectTransparency false in
 lemma FunctionField.finiteDimensional_of_transcendental (hy : Transcendental Fq y) :
     FiniteDimensional Fq⟮y⟯ K :=
   -- Local Definitions for convenience
@@ -104,7 +100,6 @@ lemma FunctionField.finiteDimensional_of_transcendental (hy : Transcendental Fq 
   let : IsScalarTower Fq⟮y⟯ Fqyx K := isScalarTower_mid' Fq⟮y⟯⟮x⟯
   .trans Fq⟮y⟯ Fqyx K
 
-set_option backward.isDefEq.respectTransparency false in
 lemma Algebra.IsAlgebraic_of_transcendental {y : K} (hy : Transcendental Fq y) :
     Algebra.IsAlgebraic Fq⟮y⟯ K := by
   have := FunctionField.finiteDimensional_of_transcendental hy
