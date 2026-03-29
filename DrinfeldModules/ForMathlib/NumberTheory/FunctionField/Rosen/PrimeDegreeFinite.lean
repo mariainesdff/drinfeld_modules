@@ -1,6 +1,7 @@
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
+import Mathlib.RingTheory.Valuation.FiniteField
 
 /-
 Xavier Comments:
@@ -633,11 +634,11 @@ end IsTrivialOn
 section Finite
 
 variable [Algebra (RatFunc Fq) F] [IsScalarTower Fq (RatFunc Fq) F] [FunctionField Fq F]
-  [IsDiscreteValuationRing ↥R] [IsTrivialOn Fq R.valuation]
+  [IsDiscreteValuationRing R]
 
 instance FunctionField.residueField_finite_of_fintype [Finite Fq] :
     FiniteDimensional Fq (ResidueField R) :=
-  FunctionField.residueField_finite _
+  residueField_finite _
 
 variable (Fq)
 
