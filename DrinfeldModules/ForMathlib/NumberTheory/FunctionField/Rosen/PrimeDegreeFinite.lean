@@ -268,7 +268,7 @@ theorem myAlgMap_eq_zero_iff (ht : Transcendental A y) (x : adjoin A {y}) :
     rw [← aeval_adjoin_gen_eq]
     simp [-aeval_adjoin_gen_eq]
     sorry
-
+↑
 theorem _root_.Algebra.Quotient_mk_comp_algEquiv_adjoin_quotient_self
     (ht : Transcendental A y) (p : A[X]) :
     (algEquiv_adjoin_quotient_self ht) ((p.aeval y : adjoin A {y}) : _ ⧸ ⟪(y : adjoin A {y})⟫) =
