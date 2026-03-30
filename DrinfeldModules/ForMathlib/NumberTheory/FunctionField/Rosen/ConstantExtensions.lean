@@ -51,9 +51,6 @@ I think that's probably fine what do you think?
 
 ## TODO
 
-Adapt the following proof for `RatFunc Fq` by adapting the following missing instances:
-
-- Change the proof of `FractionRing.instIsScalarTower`
 - Figure out a good way to find already existing instances
 
 -/
@@ -72,12 +69,11 @@ attribute [local instance] Polynomial.algebra RatFunc.liftAlgebra RatFunc.isScal
 
 variable {E : Type*} [Field E] [Algebra Fq E]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem FunctionField.FiniteDimensional_constantExtension_ratFunc (F : Type*) [Field F]
     [Algebra Fq F] [Algebra E F] [IsScalarTower Fq E F] [Algebra Fq[X] F] [Algebra E[X] F]
     [FaithfulSMul Fq[X] F] [FaithfulSMul E[X] F] [IsScalarTower Fq[X] E[X] F] [FunctionField Fq F] :
     FiniteDimensional (RatFunc Fq) (RatFunc E) :=
-  Module.Finite.equiv (AlgEquiv.ofInjectiveField
+  .equiv (AlgEquiv.ofInjectiveField
     (IsScalarTower.toAlgHom (RatFunc Fq) (RatFunc E) F)).toLinearEquiv.symm
 
 variable [Algebra.IsAlgebraic Fq E]
@@ -106,13 +102,11 @@ variable (E : IntermediateField Fq F)
 variable [Algebra Fq[X] F] [Algebra E[X] F] [FaithfulSMul Fq[X] F] [FaithfulSMul E[X] F]
 variable [IsScalarTower Fq[X] E[X] F]
 
-variable [FunctionField Fq F]
+variable [FunctionField Fq F] [Algebra.IsAlgebraic Fq E]
 
-set_option backward.isDefEq.respectTransparency false in
 instance : FiniteDimensional (RatFunc Fq) (RatFunc E) :=
   FunctionField.FiniteDimensional_constantExtension_ratFunc F
 
-set_option backward.isDefEq.respectTransparency false in
 instance [Algebra.IsAlgebraic Fq E] : FiniteDimensional Fq E :=
   FunctionField.FiniteDimensional_constantExtension F
 
