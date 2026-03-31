@@ -268,7 +268,7 @@ theorem myAlgMap_eq_zero_iff (ht : Transcendental A y) (x : adjoin A {y}) :
     rw [← aeval_adjoin_gen_eq]
     simp [-aeval_adjoin_gen_eq]
     sorry
-↑
+
 theorem _root_.Algebra.Quotient_mk_comp_algEquiv_adjoin_quotient_self
     (ht : Transcendental A y) (p : A[X]) :
     (algEquiv_adjoin_quotient_self ht) ((p.aeval y : adjoin A {y}) : _ ⧸ ⟪(y : adjoin A {y})⟫) =
@@ -443,7 +443,7 @@ open Ideal
 
 -- #exit
 
-set_option trace.profiler true in
+-- set_option trace.profiler true in
 set_option backward.isDefEq.respectTransparency false in
 open scoped IntermediateField.algebraAdjoinAdjoin Algebra Ideal Quotient in
 theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : ι → P)
