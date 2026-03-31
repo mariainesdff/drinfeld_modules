@@ -7,13 +7,14 @@ import DrinfeldModules.CoeffRing.Defs3
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
+--import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
+import Mathlib.NumberTheory.RatFunc.Ostrowski
 import Mathlib.RingTheory.Valuation.RankOne
 
 universe u
@@ -102,7 +103,7 @@ theorem polynomial_isCoeffRing : IsCoeffRing Fq (FunctionField.inftyValuation Fq
     have : (w.valuation (RatFunc Fq)).IsRankOneDiscrete :=
       ValuativeRel.valuation_isRankOneDiscrete w
     have : ¬ w.valuation.IsEquiv (FunctionField.inftyValuation Fq) := sorry
-    obtain ⟨u, hu, _⟩ := RatFunc.valuation_isEquiv_adic_of_not_isEquiv_infty_of_fintype this
+    obtain ⟨u, hu, _⟩ := RatFunc.valuation_isEquiv_adic_of_not_isEquiv_infty this
     rw [Valuation.IsEquiv.le_one_iff_le_one hu]
     exact valuation_le_one u p
   univ B _ _ hB := by
@@ -199,8 +200,7 @@ abbrev K_aux : IntermediateField Fq F :=
   IntermediateField.adjoin Fq {algebraMap (coeffRing Fq v) F (pole Fq v)}
 
 def Polynomial.algEquiv_R_aux : Fq[X] ≃ₐ[Fq] (R_aux Fq v) :=
-  ((Transcendental.equivPolynomialRangeAEval _ (Polynomial.transcendental_pole _ _))).trans
-    ((Algebra.equivRangeAevalAdjoinSingleton (R := Fq) (pole Fq v)))
+  Polynomial.algEquivOfTranscendental Fq _ (transcendental_pole _ _)
 
 instance : Algebra (R_aux Fq v) (RatFunc Fq) :=
   ((algebraMap _ _).comp (Polynomial.algEquiv_R_aux Fq v).symm.toRingHom).toAlgebra
@@ -266,11 +266,18 @@ theorem integralClosure_R_aux_le_valuationSubring (hwv : ¬ w.valuation.IsEquiv 
   simp [Monic.leadingCoeff hpm] at heq
   sorry
   /- obtain hle := valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X (R_aux Fq v)
+    (Γ := Γ) F x h (by aesop) (p := p.eraseLead)
+  -- TODO golf?
+  simp only [aeval, aevalEquiv, Equiv.coe_fn_mk, eval₂AlgHom_apply, Algebra.toRingHom_ofId, heq,
+    pow_le_pow_iff_right₀ this] at hle
+  replace hle := le_trans hle (p.eraseLead_natDegree_le)
+  grind -/
+  /- obtain hle := valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X (R_aux Fq v)
      F x h (by aesop) (p := p.eraseLead)
   simp only [aeval, eval₂AlgHom'_apply, Algebra.toRingHom_ofId, heq,
     pow_le_pow_iff_right₀ h] at hle
   replace hle := le_trans hle (p.eraseLead_natDegree_le)
-  grind -/
+  grind  -/
 
 variable (hwv : ¬ w.valuation.IsEquiv v)
 
