@@ -52,6 +52,8 @@ this can be the $q$-th Frobenius endomorphism - so $\varphi(a) = a^q$.
 The definition is inspired of [Add Papikian ref in `docs/references.bib`].
 -/
 
+-- In #37437 and #37438.
+
 noncomputable section
 
 open Function Multiplicative SkewMonoidAlgebra
@@ -105,11 +107,6 @@ lemma sum_def {S : Type*} [AddCommMonoid S] (p : SkewPolynomial R) (f : ℕ → 
   · aesop (add norm coeff)
   · simp [coeff]
 
-lemma mul_def {f g : SkewPolynomial R} [MulSemiringAction (Multiplicative ℕ) R] : f * g =
-    f.sum fun (a₁ : ℕ) b₁ => g.sum fun (a₂ : ℕ) b₂ => monomial (a₁ + a₂) (b₁ * (φ^[a₁] b₂)) := by
-  simp_rw [φ_iterate_apply]
-  rfl
-
 @[simp]
 lemma sum_monomial_index {N} [AddCommMonoid N] {n : ℕ} {b : R} {h : ℕ → R → N}
     (h_zero : h n 0 = 0) : (monomial n b).sum h = h n b :=
@@ -147,6 +144,11 @@ lemma monomial_eq_monomial_iff {m n : ℕ} {a b : R} :
   rw [← Finsupp.single_eq_single_iff m n a b]
   simp only [monomial_def, ← toFinsupp_single, toFinsupp_inj]
   rfl -- abuses ℕ ≃ Multiplicative ℕ
+
+lemma mul_def {f g : SkewPolynomial R} [MulSemiringAction (Multiplicative ℕ) R] : f * g =
+    f.sum fun (a₁ : ℕ) b₁ => g.sum fun (a₂ : ℕ) b₂ => monomial (a₁ + a₂) (b₁ * (φ^[a₁] b₂)) := by
+  simp_rw [φ_iterate_apply]
+  rfl
 
 end SkewPolynomial
 

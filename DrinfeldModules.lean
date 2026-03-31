@@ -10,7 +10,7 @@ import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic -- In #37434
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic -- In #37437 and #37438.
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
