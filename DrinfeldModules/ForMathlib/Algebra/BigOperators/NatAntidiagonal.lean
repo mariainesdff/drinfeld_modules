@@ -1,5 +1,7 @@
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 
+-- In #37432
+
 namespace Multiplicative
 
 open Finset Multiplicative
