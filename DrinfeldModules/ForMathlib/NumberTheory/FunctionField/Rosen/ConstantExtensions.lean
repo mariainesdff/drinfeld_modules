@@ -55,6 +55,7 @@ I think that's probably fine what do you think?
 
 -/
 
+-- This is in #37388
 noncomputable section
 
 open Polynomial nonZeroDivisors
@@ -80,6 +81,29 @@ variable [Algebra.IsAlgebraic Fq E]
 
 -- TODO: This needs to be fixed, we get two smul which are not defeq.
 attribute [-instance] RatFunc.instSMulOfFractionRingPolynomial
+
+-- Uncomment the following code block to reveal the diamond.
+-- (I'll keep it here while #37388 is in review.)
+
+-- variable (F : Type*) [Field F] [Algebra Fq F]
+--   [Algebra E F] [IsScalarTower Fq E F] [Algebra Fq[X] F] [Algebra E[X] F] [FaithfulSMul Fq[X] F]
+--   [FaithfulSMul E[X] F] [IsScalarTower Fq[X] E[X] F] [FunctionField Fq F]
+
+-- attribute [local instance] FractionRing.liftAlgebra
+
+-- #synth SMul (RatFunc Fq) (RatFunc E) -- (RatFunc.liftAlgebra Fq (FractionRing E[X]))
+
+-- theorem t : @RatFunc.instSMulOfFractionRingPolynomial _ _ (RatFunc Fq)
+-- (RatFunc.liftAlgebra Fq (FractionRing E[X])).toSMul
+--     = (RatFunc.liftAlgebra Fq (RatFunc E)).toSMul := by
+--   unfold RatFunc.instSMulOfFractionRingPolynomial
+--   dsimp [(· • ·), SMul.smul]
+--   rw [RatFunc.liftAlgebra, IsFractionRing.lift]
+--   ext x y
+--   dsimp [(· • ·), SMul.smul]
+--   rw [RatFunc.ofFractionRing_mul]
+--   congr 1
+
 
 theorem FunctionField.FiniteDimensional_constantExtension (F : Type*) [Field F] [Algebra Fq F]
     [Algebra E F] [IsScalarTower Fq E F] [Algebra Fq[X] F] [Algebra E[X] F] [FaithfulSMul Fq[X] F]
