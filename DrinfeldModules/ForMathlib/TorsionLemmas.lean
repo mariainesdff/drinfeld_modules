@@ -168,10 +168,10 @@ variable [AddCommGroup M] [Module A M] [IsDedekindDomain A]
 
 open Function Submodule Module IsDedekindDomain
 
--- TODO : Generalize result in #26872 with
+-- in #37497
 open WithZero MonoidWithZeroHom Subgroup Submonoid LinearOrderedCommGroup in
 theorem Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
-    (v : Valuation A ℤᵐ⁰) [v.IsRankOneDiscrete] (hπ : ∃ π, v π = WithZero.exp (-1)) :
+    (v : Valuation A ℤᵐ⁰) [v.IsRankOneDiscrete] (hπ : exp (-1) ∈ Set.range v) :
     generator v = exp (-1 : ℤ) := by
   rw [← Valuation.IsRankOneDiscrete.valueGroup_genLTOne_eq_generator]
   suffices Units.mk0 (exp (-1)) (by simp) = (Subgroup.genLTOne (valueGroup v)) by simp [← this]
@@ -187,6 +187,7 @@ theorem Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
     | ofNat n => refine ⟨1, ?_, π ^ n, ?_⟩ <;> simp [hπ]
     | negSucc n => refine ⟨π ^ (n + 1), ?_, 1, ?_⟩ <;> simp [hπ, Int.negSucc_eq, mul_assoc]
 
+-- I tried to PR this in #37501 but it looks a bit hard.
 theorem IsDedekindDomain.HeightOneSpectrum.intValuation_val_uniformizer_eq
     (π : P.intValuation.Uniformizer) : P.intValuation (π.val : A) = WithZero.exp (-1) := by
   simp only [Valuation.IsUniformizer.val π.valuation_gt_one, Int.reduceNeg]
