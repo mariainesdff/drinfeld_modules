@@ -160,13 +160,15 @@ end AddCommGroup
 
 end CommRing
 
+-- The results on `primaryComponent` above this line have been merged.
+
 section IsDedekindDomain
 
 variable [AddCommGroup M] [Module A M] [IsDedekindDomain A]
 
 open Function Submodule Module IsDedekindDomain
 
--- Note : Generalize result in #26872 with
+-- TODO : Generalize result in #26872 with
 open WithZero MonoidWithZeroHom Subgroup Submonoid LinearOrderedCommGroup in
 theorem Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
     (v : Valuation A ℤᵐ⁰) [v.IsRankOneDiscrete] (hπ : ∃ π, v π = WithZero.exp (-1)) :
@@ -219,6 +221,7 @@ noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
 
 open DirectSum IsDedekindDomain Submodule Module HeightOneSpectrum Set
 
+-- #37466
 theorem iSup_primary_eq_top (h : IsTorsion A M) :
     ⨆ P : HeightOneSpectrum A, primaryComponent M P = ⊤ := by
   rw [eq_top_iff']
@@ -244,10 +247,24 @@ theorem iSup_primary_eq_top (h : IsTorsion A M) :
   · clear h0
     revert x
     rw [← SetLike.le_def]
-    apply iSup_mono (by intro P x hxmem; by_cases hPS : P ∈ S <;> aesop)
+    refine iSup_mono (fun P x hxmem ↦ ?_)
+    by_cases hPS : P ∈ S
+    · simp_all only [Subtype.exists, Submonoid.mk_smul, mem_nonZeroDivisors_iff_ne_zero, ne_eq,
+      exists_prop,
+      mem_toFinset, mem_mulSupport, Ideal.one_eq_top, primaryComponent_mem, mem_torsionBySet_iff,
+      SetLike.coe_sort_coe, Subtype.forall, iSup_pos, S]
+      apply Exists.intro
+      · intro a_1 b
+        apply hxmem
+        exact b
+    · simp_all only [Subtype.exists, Submonoid.mk_smul, mem_nonZeroDivisors_iff_ne_zero,
+      ne_eq, exists_prop, mem_toFinset, mem_mulSupport, Ideal.one_eq_top, Decidable.not_not,
+      primaryComponent_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe, not_false_eq_true,
+      iSup_neg, mem_bot, smul_zero, implies_true, exists_const, S]
   · intro r hr s hs hrs
     exact (isCoprime_pow_of_ne _ _ hrs _ _).sup_eq
 
+-- #37466
 variable (A M) in
 theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primaryComponent M P := by
   rw [iSupIndep_iff_finset_sum_eq_zero_imp_eq_zero]
@@ -267,12 +284,14 @@ theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primaryComp
     · exact fun P hP Q hQ hPQ ↦ (isCoprime_pow_of_ne _ _ hPQ _ _).sup_eq
   · simp_all
 
+-- #37466
 open Classical in
 theorem primary_isInternal (h : IsTorsion A M) :
     IsInternal (fun P : HeightOneSpectrum A ↦ primaryComponent M P) := by
   rw [isInternal_submodule_iff_iSupIndep_and_iSup_eq_top fun P => primaryComponent M P]
   exact ⟨primary_iSupIndep A M, iSup_primary_eq_top h⟩
 
+-- #37492
 open Classical in
 theorem Module.primaryComponent.map_surjective (M₂ M₃ : Type*)
     [AddCommGroup M₂] [AddCommGroup M₃] [Module A M₂] [Module A M₃]
