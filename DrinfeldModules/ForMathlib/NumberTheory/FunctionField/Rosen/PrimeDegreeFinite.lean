@@ -21,20 +21,6 @@ section linearIndep
 
 variable {ι R M R' M' : Type*}
 
-section Module
-
-variable {v : ι → M} [Ring R] [AddCommGroup M] [Module R M] [Semiring R'] [AddCommMonoid M']
-  [Module R' M']
-
-open Function
-
-theorem LinearIndependent.map_of_surjective_injective' (hv : LinearIndependent R v)
-    (i : R →+* R') (j : M →ₛₗ[i] M') (hi : Surjective i) (hj : ∀ (m : M), j m = 0 → m = 0) :
-    LinearIndependent R' (⇑j ∘ v) :=
-  .map_of_surjective_injective hv i j.toAddMonoidHom hi hj (by simp)
-
-end Module
-
 end linearIndep
 
 noncomputable section
@@ -53,28 +39,17 @@ open Function Multiplicative Set Valuation Algebra IsLocalRing
 
 /-
 ## Notation
-In what follows, `F` is a function field over `Fq`, a finite field.
--/
+In what follows, `F` is a function field over `Fq`, a finite field. -/
 
-variable {Fq F : Type*} [Field Fq] [Field F]
-
-open Polynomial
-
-variable (R : ValuationSubring F)
+variable {Fq F : Type*} [Field Fq] [Field F] (R : ValuationSubring F)
 variable [Algebra Fq F] [Algebra Fq R] [IsScalarTower Fq R F]
 
-/- Xavier: I don't think this is needed (`Valuation.IsNontrivial.exists_lt_one` is enough.)
-  MI: I renamed this. It is equivalent to `Valuation.IsNontrivial.exists_lt_one ` (for fields),
-  but perhaps this version is sometimes useful. -/
-theorem Valuation.IsNontrivial.exists_unit_valuation_lt_one {Γ₀ : Type*}
-    [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀)
-    [nt : v.IsNontrivial] : ∃ y : Fˣ, v y < 1 := by
-  obtain ⟨x, hx⟩ := Valuation.IsNontrivial.exists_lt_one (v := v)
-  exact ⟨(Units.mk0 x (by simp_all) : Fˣ) , hx.2⟩
+open Polynomial
 
 open ValuationRing
 
 section IsTrivialOn
+
 
 variable [R.valuation.IsTrivialOn Fq]
 
@@ -111,14 +86,6 @@ variable [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C] (a : B)
 
 open Algebra
 
-def quotientSpanXAlgEquiv : (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] A :=
-  (Ideal.quotientEquivAlg _ _ (AlgEquiv.refl) (by simp)).trans (quotientSpanXSubCAlgEquiv (0 : A))
-
-@[simp]
-theorem quotientSpanXAlgEquiv_mk (p : A[X]) :
-    quotientSpanXAlgEquiv (Ideal.Quotient.mk (Ideal.span {(X : A[X])}) p) = p.eval 0 :=
-  rfl
-
 variable {y : B}
 
 /-
@@ -145,28 +112,35 @@ variable (x : A) (p : Polynomial A)
 
 open Ideal
 
-def algEquivQuotientXOfTranscendental (ht : Transcendental A y) :
-    (A[X] ⧸ span {(X : A[X])}) ≃ₐ[A] A[y] ⧸ span {y'} :=
-  quotientEquivAlg _ _ (algEquivOfTranscendental A y ht)
-  (by simp [Ideal.map_span])
+-- def quotientSpanXAlgEquiv : (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] A :=
+--   (Ideal.quotientEquivAlg _ _ (AlgEquiv.refl)
+-- (by simp)).trans (quotientSpanXSubCAlgEquiv (0 : A))
 
-def _root_.Algebra.algEquiv_adjoin_quotient_self (ht : Transcendental A y) :
-    (A[y] ⧸ span {y'}) ≃ₐ[A] A :=
-  (algEquivQuotientXOfTranscendental ht).symm.trans (quotientSpanXAlgEquiv)
+-- @[simp]
+-- theorem quotientSpanXAlgEquiv_mk (p : A[X]) :
+--     quotientSpanXAlgEquiv (Ideal.Quotient.mk (Ideal.span {(X : A[X])}) p) = p.eval 0 :=
+--   rfl
+
+-- def algEquivQuotientXOfTranscendental (ht : Transcendental A y) :
+--     (A[X] ⧸ span {(X : A[X])}) ≃ₐ[A] A[y] ⧸ span {(y : A[y])} :=
+--   quotientEquivAlg _ _ (algEquivOfTranscendental A y ht)
+--   (by simp [Ideal.map_span])
+
+-- def _root_.Algebra.algEquiv_adjoin_quotient_self (ht : Transcendental A y) :
+--     (A[y] ⧸ span {(y : A[y])}) ≃ₐ[A] A :=
+--   (algEquivQuotientXOfTranscendental ht).symm.trans (quotientSpanXAlgEquiv)
 
 @[simp]
 theorem Polynomial.aeval_adjoin_gen_eq (R : Type*) {A : Type*} [CommSemiring R] [Semiring A]
     [Algebra R A] {p : Polynomial R} (x : A) :
-    aeval (x : R[x]) p = (aeval x p : R[x]) := by
+    (aeval x p : R[x]) = aeval (x : R[x]) p := by
   ext; simp
 
-@[simp]
-theorem adjoinTranscendentalquotientSpanXAlgEquiv_apply (ht : Transcendental A y) (p : A[X]) :
-    (algEquivQuotientXOfTranscendental ht).symm
-    (((p.aeval y : A[y]) : _ ⧸ (span {(y : A[y])})))
-    = (p : A[X] ⧸ (span {(X : A[X])})) :=
-  (algEquivQuotientXOfTranscendental ht).injective
-    (by simp [algEquivQuotientXOfTranscendental])
+-- @[simp]
+-- theorem adjoinTranscendentalquotientSpanXAlgEquiv_apply (ht : Transcendental A y) (p : A[X]) :
+--     (algEquivQuotientXOfTranscendental ht).symm ((p.aeval y : A[y]) : _ ⧸ span {(y : A[y])})
+--     = (p : A[X] ⧸ (span {(X : A[X])})) :=
+--   (algEquivQuotientXOfTranscendental ht).injective (by simp [algEquivQuotientXOfTranscendental])
 
 -- TODO : PR these
 theorem Algebra.adjoin_wfDvdMonoid_of_transcendental [UniqueFactorizationMonoid A]
@@ -174,53 +148,54 @@ theorem Algebra.adjoin_wfDvdMonoid_of_transcendental [UniqueFactorizationMonoid 
   ((algEquivOfTranscendental (R := A) y ht).toMulEquiv.uniqueFactorizationMonoid
     uniqueFactorizationMonoid).toIsWellFounded
 
-instance [UniqueFactorizationMonoid A] [ht : Fact (Transcendental A y)] :
-    WfDvdMonoid A[y] :=
-  Algebra.adjoin_wfDvdMonoid_of_transcendental ht.out
+-- instance [UniqueFactorizationMonoid A] [ht : Fact (Transcendental A y)] :
+--     WfDvdMonoid A[y] :=
+--   Algebra.adjoin_wfDvdMonoid_of_transcendental ht.out
 
-theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A y)
-    [IsDomain A] : Irreducible y' := by
-  simpa [← MulEquiv.irreducible_iff (Polynomial.algEquivOfTranscendental
-    (R := A) y ht).toMulEquiv] using irreducible_X (R := A)
+theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A y) [IsDomain A] :
+    Irreducible (y : A[y]) := by
+  simpa [← MulEquiv.irreducible_iff (algEquivOfTranscendental (R := A) y ht)]
+    using irreducible_X (R := A)
 
-def Algebra.adjoinQuotGen (ht : Transcendental A y) :=
-  (algEquiv_adjoin_quotient_self ht).toRingHom.comp (Ideal.Quotient.mk (span {(y : A[y])}))
+-- def Algebra.adjoinQuotGen (ht : Transcendental A y) :=
+--   (algEquiv_adjoin_quotient_self ht).toRingHom.comp (Ideal.Quotient.mk (span {(y : A[y])}))
 
-def myAlgMap (ht : Transcendental A y) :=
-  (aeval (R := A) (0 : A)).comp ((algEquivOfTranscendental A y ht).symm).toAlgHom
+def Algebra.adjoin.evalOfTranscendental (ht : Transcendental A y) (c : A) : A[y] →ₐ[A] A :=
+  (aeval c).comp (algEquivOfTranscendental A y ht).symm
 
+@[simp]
+theorem Algebra.adjoin.evalOfTranscendental_aeval (ht : Transcendental A y) (c : A) :
+    (evalOfTranscendental ht c) (p.aeval y : A[y]) = p.aeval c := by
+  simp_all [evalOfTranscendental, algEquivOfTranscendental_symm_aeval A y ht p]
+
+theorem Algebra.adjoin.evalOfTranscendental_eq_zero_iff (ht : Transcendental A y) (x : A[y])
+    (c : A) : evalOfTranscendental ht c x = 0 ↔ ((y : A[y]) - algebraMap A A[y] c) ∣ x := by
+  simp [evalOfTranscendental, ← map_dvd_iff (algEquivOfTranscendental A y ht).symm,
+    Polynomial.dvd_iff_isRoot]
+
+def myAlgMap (ht : Transcendental A y) : A[y] →ₐ[A] A :=
+  (aeval 0).comp (algEquivOfTranscendental A y ht).symm
+
+@[simp]
+theorem myAlgMap_apply_polynomial (ht : Transcendental A y) :
+    (myAlgMap ht) (p.aeval y : A[y]) = p.aeval 0 := by
+  simp_all [myAlgMap, algEquivOfTranscendental_symm_aeval A y ht p]
+
+-- @[simp]
 -- theorem Algebra.adjoinQuotGen_apply_polynomial (ht : Transcendental A y) :
 --     (adjoinQuotGen ht) (p.aeval y : A[y]) = p.aeval 0 := by
 --   simp [Algebra.adjoinQuotGen, algEquiv_adjoin_quotient_self]
 
 -- theorem Algebra.adjoinQuotGen_eq_zero_iff (ht : Transcendental A y) (x : A[y]) :
---     ((adjoinQuotGen ht) x = 0 ↔ (y : A[y]) ∣ x) := by
---   simp only [adjoinQuotGen, (AlgEquiv.toRingEquiv_eq_coe), (RingEquiv.toRingHom_eq_coe),
+--     (adjoinQuotGen ht x = 0 ↔ (y : A[y]) ∣ x) := by
+--   simp only [adjoinQuotGen, AlgEquiv.toRingEquiv_eq_coe, (RingEquiv.toRingHom_eq_coe),
 --     (AlgEquiv.toRingEquiv_toRingHom), (RingHom.coe_comp), (RingHom.coe_coe), (comp_apply),
 --     (EmbeddingLike.map_eq_zero_iff), (Quotient.eq_zero_iff_dvd)]
 
-theorem myAlgMap_eq_zero (ht : Transcendental A y) (x : A[y])
-    (h0 : myAlgMap ht x = 0) : (y : A[y]) ∣ x := by
-  simp only [myAlgMap, AlgEquiv.toAlgHom_eq_coe, AlgHom.coe_comp, coe_aeval_eq_eval, AlgHom.coe_coe,
-    comp_apply] at *
-  induction x using Algebra.adjoin_singleton_induction with
-  | f p =>
-    rw [← aeval_adjoin_gen_eq]
-    -- simp [algEquivOfTranscendental_symm_aeval] at h0
-    nth_rw 1 [show (y : A[y]) = aeval (y : A[y]) (X : A[X]) by simp]
-    have := Polynomial.algEquivOfTranscendental_symm_aeval A y ht p
-    simp_all only [aeval_adjoin_gen_eq]
-    clear this
-    simp only [aeval, aevalEquiv, Equiv.coe_fn_mk, eval₂AlgHom_apply, toRingHom_ofId, ]
-    rw [dvd_def]
-    simp only [eval₂_X, Subtype.exists, MulMemClass.mk_mul_mk, Subtype.mk.injEq, exists_prop]
-    rw [← IsRoot.def] at h0
-    rw [← dvd_iff_isRoot] at h0
-    simp only [map_zero, sub_zero] at h0
-    obtain ⟨q, hq⟩ := h0
-    use q.aeval y
-    simp_all
-    congr
+theorem myAlgMap_eq_zero_iff (ht : Transcendental A y) (x : A[y]) :
+    myAlgMap ht x = 0 ↔ (y : A[y]) ∣ x := by
+  simp [myAlgMap, ← map_dvd_iff (algEquivOfTranscendental A y ht).symm,
+    Polynomial.X_dvd_iff, coeff_zero_eq_eval_zero]
 
 -- theorem _root_.Algebra.Quotient_mk_comp_algEquiv_adjoin_quotient_self
 --     (ht : Transcendental A y) (p : A[X]) :
@@ -238,7 +213,6 @@ theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hb
     {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0) :
     ∃ (n : ℕ), (∀ i ∈ s, b ^ n ∣ f i) ∧ ∃ j ∈ s, ¬ (b ^ (n + 1) ∣ f j) := by
   classical
-  -- let σ : Finset ℕ := s.image (fun x ↦ if hx : x ∈ s then multiplicity b (f x) else 0)
   let σ : Finset ℕ := s.image (fun x ↦ multiplicity b (f x))
   have hσ : σ.Nonempty := by simp [σ, Finset.image_nonempty, hsNe]
   use (σ.min' hσ)
@@ -300,8 +274,8 @@ local notation "P" => (ResidueField R)
 
 omit [Algebra Fq F] [IsScalarTower Fq (↥R) F] in
 theorem coincide_explicit_quot (p : Fq[X]) {y : R} (hy : maximalIdeal R = Ideal.span {y}) :
-    algebraMap Fq (R ⧸ (maximalIdeal R)) (p.aeval 0) =
-    algebraMap R (R ⧸ (maximalIdeal R)) (p.aeval y) := by
+    algebraMap Fq (R ⧸ maximalIdeal R) (p.aeval 0) =
+    algebraMap R (R ⧸ maximalIdeal R) (p.aeval y) := by
   rw [show algebraMap Fq (R ⧸ (maximalIdeal R))
       = (Ideal.Quotient.mk (maximalIdeal R)).comp (algebraMap Fq R) by rfl]
   rw [show algebraMap R (R ⧸ (maximalIdeal R)) = (Ideal.Quotient.mk (maximalIdeal R)) by rfl]
@@ -317,25 +291,23 @@ theorem coincide (p : Fq[X]) {y : R} (hy : IsLocalRing.maximalIdeal R = Ideal.sp
 
 omit [Algebra Fq F] [IsScalarTower Fq (↥R) F] [IsTrivialOn Fq R.valuation] in
 theorem coincide' (p : Fq[X]) {y : R} (hy : IsLocalRing.maximalIdeal R = Ideal.span {y}) :
-    algebraMap Fq P (p.eval 0) = (Ideal.Quotient.mk (maximalIdeal ↥R)) ((aeval y) p) :=
+    algebraMap Fq P (p.eval 0) = (Ideal.Quotient.mk (maximalIdeal R)) (aeval y p) :=
   coincide_explicit_quot R p hy
 
 open Algebra
 
 open Ideal
 
-
-set_option backward.isDefEq.respectTransparency false in
-open scoped IntermediateField.algebraAdjoinAdjoin Algebra Ideal Quotient in
+open scoped Algebra in
 theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : ι → P)
     (hy : IsLocalRing.maximalIdeal R = span {y}) (h : LinearIndependent Fq b) :
-    LinearIndependent Fq[y : F] ((algebraMap R F) ∘ (Quotient.out ∘ b)) := by
+    LinearIndependent Fq[y : F] ((algebraMap R F) ∘ Quotient.out ∘ b) := by
   have ht := ValuationSubring.transcendental_of_mem_maximalIdeal Fq y h0
     (hy ▸ mem_span_singleton_self y)
   suffices LinearIndependent Fq[y] (Quotient.out ∘ b) from
     LinearIndependent.map_of_surjective_injective this
-      (algebraMap _ Fq[(algebraMap R F) y]) (algebraMap R F).toAddMonoidHom
-      (RingHom.adjoinAlgebraMap_surjective y) (by simp) (fun _ _ ↦ (rfl))
+      (algebraMap _ Fq[algebraMap R F y]) (algebraMap R F).toAddMonoidHom
+      (RingHom.adjoinAlgebraMap_surjective y) (by simp) (fun _ _ ↦ rfl)
   contrapose! h
   simp only [not_linearIndependent_iff_linearCombination, Finsupp.linearCombination_apply] at h ⊢
   obtain ⟨f, hf, hf0⟩ := h
@@ -353,7 +325,7 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : 
     simp only [Finsupp.sum, (Finset.sum_congr hf'sup.symm this), ← Finset.smul_sum,
       smul_eq_zero (r := (y : Fq[y]) ^ n), pow_eq_zero_iff', ne_eq] at hf
     obtain ⟨h, _⟩ | h := hf <;> tauto
-  · let g := (myAlgMap ht).toAddMonoidHom
+  · let g := (Algebra.adjoin.evalOfTranscendental ht 0)
     use Finsupp.mapRange g (by simp) f
     constructor
     · rw [Finsupp.sum_mapRange_index (by simp)]
@@ -362,24 +334,19 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : 
       apply (Finset.sum_congr (by simp) (fun a ha1 ↦ ?_))
       induction f a using adjoin_singleton_induction with
       | f q =>
-        simp only [RingHom.toAddMonoidHom_eq_coe, myAlgMap, AlgEquiv.toAlgHom_eq_coe,
-          AlgHom.toRingHom_eq_coe, AlgHom.toRingHom_toAddMonoidHom, AddMonoidHom.coe_coe,
-          AlgHom.coe_comp, coe_aeval_eq_eval, AlgHom.coe_coe, comp_apply, smul_def,
-          Subalgebra.algebraMap_apply, map_mul, Ideal.Quotient.mk_out, mul_eq_mul_right_iff, g]
-        rw [← aeval_adjoin_gen_eq, algEquivOfTranscendental_symm_aeval Fq y ht q]
-        simp [(coincide' R q hy)]
-    obtain ⟨w, hwmem, hw⟩ := hwlog
-    simp only [ne_eq, Finsupp.ext_iff, (Finsupp.mapRange_apply), Finsupp.coe_zero,
-      Pi.zero_apply, not_forall]
-    use w
-    contrapose! hw
-    unfold g at hw
-    simp [myAlgMap] at hw
-    apply myAlgMap_eq_zero ht
-    simpa using hw
+        simp only [Algebra.adjoin.evalOfTranscendental, AlgHom.coe_comp,
+          coe_aeval_eq_eval, AlgHom.coe_coe, comp_apply, Polynomial.aeval_adjoin_gen_eq,
+          algEquivOfTranscendental_symm_aeval Fq y ht q, smul_def, Subalgebra.algebraMap_apply,
+          coe_aeval_mk_apply, map_mul, Ideal.Quotient.mk_out, g]
+        congr
+        apply coincide_explicit_quot R _ hy
+    · obtain ⟨w, hwmem, hw⟩ := hwlog
+      simp_all only [ne_eq, comp_apply, Finsupp.ext_iff, Finsupp.coe_zero, Pi.ofNat_apply,
+        not_forall, Finsupp.mem_support_iff, Finsupp.mapRange_apply,
+        adjoin.evalOfTranscendental_eq_zero_iff, map_zero, sub_zero, g]
+      use w
 
-
-open scoped IntermediateField.algebraAdjoinAdjoin IntermediateField Algebra Quotient in
+open scoped IntermediateField IntermediateField.algebraAdjoinAdjoin in
 theorem lift_LinearIndependent_family {ι : Type*} (y : R) (h0 : y ≠ 0) (b : ι → P)
     (hy : IsLocalRing.maximalIdeal R = span {y}) (h : LinearIndependent Fq b) :
     ∃ b' : ι → F, LinearIndependent Fq⟮(y : F)⟯ b' := by
