@@ -142,19 +142,6 @@ theorem Algebra.adjoin.evalOfTranscendental_eq_zero_iff (ht : Transcendental A y
   simp [evalOfTranscendental, ← map_dvd_iff (algEquivOfTranscendental A y ht).symm,
     Polynomial.dvd_iff_isRoot]
 
-def myAlgMap (ht : Transcendental A y) : A[y] →ₐ[A] A :=
-  (aeval 0).comp (algEquivOfTranscendental A y ht).symm
-
-@[simp]
-theorem myAlgMap_apply_polynomial (ht : Transcendental A y) :
-    (myAlgMap ht) (p.aeval y : A[y]) = p.aeval 0 := by
-  simp_all [myAlgMap, algEquivOfTranscendental_symm_aeval A y ht p]
-
-theorem myAlgMap_eq_zero_iff (ht : Transcendental A y) (x : A[y]) :
-    myAlgMap ht x = 0 ↔ (y : A[y]) ∣ x := by
-  simp [myAlgMap, ← map_dvd_iff (algEquivOfTranscendental A y ht).symm,
-    Polynomial.X_dvd_iff, coeff_zero_eq_eval_zero]
-
 theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
     {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0) :
     ∃ (n : ℕ), (∀ i ∈ s, b ^ n ∣ f i) ∧ ∃ j ∈ s, ¬ (b ^ (n + 1) ∣ f j) := by
