@@ -112,35 +112,11 @@ variable (x : A) (p : Polynomial A)
 
 open Ideal
 
--- def quotientSpanXAlgEquiv : (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] A :=
---   (Ideal.quotientEquivAlg _ _ (AlgEquiv.refl)
--- (by simp)).trans (quotientSpanXSubCAlgEquiv (0 : A))
-
--- @[simp]
--- theorem quotientSpanXAlgEquiv_mk (p : A[X]) :
---     quotientSpanXAlgEquiv (Ideal.Quotient.mk (Ideal.span {(X : A[X])}) p) = p.eval 0 :=
---   rfl
-
--- def algEquivQuotientXOfTranscendental (ht : Transcendental A y) :
---     (A[X] ⧸ span {(X : A[X])}) ≃ₐ[A] A[y] ⧸ span {(y : A[y])} :=
---   quotientEquivAlg _ _ (algEquivOfTranscendental A y ht)
---   (by simp [Ideal.map_span])
-
--- def _root_.Algebra.algEquiv_adjoin_quotient_self (ht : Transcendental A y) :
---     (A[y] ⧸ span {(y : A[y])}) ≃ₐ[A] A :=
---   (algEquivQuotientXOfTranscendental ht).symm.trans (quotientSpanXAlgEquiv)
-
 @[simp]
 theorem Polynomial.aeval_adjoin_gen_eq (R : Type*) {A : Type*} [CommSemiring R] [Semiring A]
     [Algebra R A] {p : Polynomial R} (x : A) :
     (aeval x p : R[x]) = aeval (x : R[x]) p := by
   ext; simp
-
--- @[simp]
--- theorem adjoinTranscendentalquotientSpanXAlgEquiv_apply (ht : Transcendental A y) (p : A[X]) :
---     (algEquivQuotientXOfTranscendental ht).symm ((p.aeval y : A[y]) : _ ⧸ span {(y : A[y])})
---     = (p : A[X] ⧸ (span {(X : A[X])})) :=
---   (algEquivQuotientXOfTranscendental ht).injective (by simp [algEquivQuotientXOfTranscendental])
 
 -- TODO : PR these
 theorem Algebra.adjoin_wfDvdMonoid_of_transcendental [UniqueFactorizationMonoid A]
@@ -148,17 +124,10 @@ theorem Algebra.adjoin_wfDvdMonoid_of_transcendental [UniqueFactorizationMonoid 
   ((algEquivOfTranscendental (R := A) y ht).toMulEquiv.uniqueFactorizationMonoid
     uniqueFactorizationMonoid).toIsWellFounded
 
--- instance [UniqueFactorizationMonoid A] [ht : Fact (Transcendental A y)] :
---     WfDvdMonoid A[y] :=
---   Algebra.adjoin_wfDvdMonoid_of_transcendental ht.out
-
 theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A y) [IsDomain A] :
     Irreducible (y : A[y]) := by
   simpa [← MulEquiv.irreducible_iff (algEquivOfTranscendental (R := A) y ht)]
     using irreducible_X (R := A)
-
--- def Algebra.adjoinQuotGen (ht : Transcendental A y) :=
---   (algEquiv_adjoin_quotient_self ht).toRingHom.comp (Ideal.Quotient.mk (span {(y : A[y])}))
 
 def Algebra.adjoin.evalOfTranscendental (ht : Transcendental A y) (c : A) : A[y] →ₐ[A] A :=
   (aeval c).comp (algEquivOfTranscendental A y ht).symm
@@ -181,33 +150,10 @@ theorem myAlgMap_apply_polynomial (ht : Transcendental A y) :
     (myAlgMap ht) (p.aeval y : A[y]) = p.aeval 0 := by
   simp_all [myAlgMap, algEquivOfTranscendental_symm_aeval A y ht p]
 
--- @[simp]
--- theorem Algebra.adjoinQuotGen_apply_polynomial (ht : Transcendental A y) :
---     (adjoinQuotGen ht) (p.aeval y : A[y]) = p.aeval 0 := by
---   simp [Algebra.adjoinQuotGen, algEquiv_adjoin_quotient_self]
-
--- theorem Algebra.adjoinQuotGen_eq_zero_iff (ht : Transcendental A y) (x : A[y]) :
---     (adjoinQuotGen ht x = 0 ↔ (y : A[y]) ∣ x) := by
---   simp only [adjoinQuotGen, AlgEquiv.toRingEquiv_eq_coe, (RingEquiv.toRingHom_eq_coe),
---     (AlgEquiv.toRingEquiv_toRingHom), (RingHom.coe_comp), (RingHom.coe_coe), (comp_apply),
---     (EmbeddingLike.map_eq_zero_iff), (Quotient.eq_zero_iff_dvd)]
-
 theorem myAlgMap_eq_zero_iff (ht : Transcendental A y) (x : A[y]) :
     myAlgMap ht x = 0 ↔ (y : A[y]) ∣ x := by
   simp [myAlgMap, ← map_dvd_iff (algEquivOfTranscendental A y ht).symm,
     Polynomial.X_dvd_iff, coeff_zero_eq_eval_zero]
-
--- theorem _root_.Algebra.Quotient_mk_comp_algEquiv_adjoin_quotient_self
---     (ht : Transcendental A y) (p : A[X]) :
---     (algEquiv_adjoin_quotient_self ht) ((p.aeval y : A[y]) : _ ⧸ ⟪(y : A[y])⟫) =
---       p.aeval 0 := by
---   simp [algEquiv_adjoin_quotient_self, (AlgEquiv.trans_apply)]
-  -- Update: It is now fast with both lemmas but only with `rw`!
-  /- Update2: In Oxford we figured out this is due to the fact that the DiscTree key that
-    `simp` creates is different for `(name)` vs `name` as one is an `Expr` and the other
-    is an identifier. However, I don't know why the key that comes from the identifier
-    creates such a slowdown.-/
-  -- Used to be `RingEquiv.coe_trans` (from the simp set), but DefEq takes 17 seconds on my machine!
 
 theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
     {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0) :
