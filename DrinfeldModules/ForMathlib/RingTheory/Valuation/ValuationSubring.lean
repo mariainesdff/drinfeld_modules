@@ -16,6 +16,7 @@ theorem ValuationSubring.ofSubring_toSubring (hR : ∀ x : K, x ∈ R ∨ x⁻¹
 
 end ValuationSubring
 
+-- This section is in #33010
 noncomputable section
 
 open IsDedekindDomain
