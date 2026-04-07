@@ -3,20 +3,6 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
 import Mathlib.RingTheory.Valuation.FiniteField
 
-/-
-Xavier Comments:
-
-- Should `ResidueField` be an abbrev? I feel like it being a def just makes things annoying.
-- Not sure what to do about the deciable instance stuff. Should we just say `classical` everywhere?
--/
-
--- WIP!
--- TODO:
--- 1. Final clean up pass
--- 2. Rename and properly integrate `myAlgMap`.
--- 3. Finish `quotientSpanXAlgEquiv` PR.
-
-
 section linearIndep
 
 variable {ι R M R' M' : Type*}
@@ -112,13 +98,14 @@ variable (x : A) (p : Polynomial A)
 
 open Ideal
 
+-- See #37723 for this section
+
 @[simp]
 theorem Polynomial.aeval_adjoin_gen_eq (R : Type*) {A : Type*} [CommSemiring R] [Semiring A]
     [Algebra R A] {p : Polynomial R} (x : A) :
     (aeval x p : R[x]) = aeval (x : R[x]) p := by
   ext; simp
 
--- TODO : PR these
 theorem Algebra.adjoin_wfDvdMonoid_of_transcendental [UniqueFactorizationMonoid A]
     (ht : Transcendental A y) : WfDvdMonoid A[y] :=
   ((algEquivOfTranscendental (R := A) y ht).toMulEquiv.uniqueFactorizationMonoid
@@ -141,6 +128,10 @@ theorem Algebra.adjoin.evalOfTranscendental_eq_zero_iff (ht : Transcendental A y
     (c : A) : evalOfTranscendental ht c x = 0 ↔ ((y : A[y]) - algebraMap A A[y] c) ∣ x := by
   simp [evalOfTranscendental, ← map_dvd_iff (algEquivOfTranscendental A y ht).symm,
     Polynomial.dvd_iff_isRoot]
+
+-----
+
+-- In #37724
 
 theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
     {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0) :
@@ -175,7 +166,11 @@ theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B]
   use n, f', hf, j, hmem
   replace hf := hf j hmem
   contrapose! hj
-  aesop (add norm [dvd_def], safe tactic (by ring_nf))
+  simp_all only [ne_eq, dvd_def]
+  obtain ⟨w, h⟩ := hj
+  simp_all only
+  (ring_nf)
+  simp_all only [mul_eq_mul_left_iff, mul_eq_zero, pow_eq_zero_iff', ne_eq, exists_or_eq_left']
 
 theorem WfDvdMonoid.max_power_factor_of_family_finsupp [IsDomain B] [WfDvdMonoid B]
     {ι : Type*} (b : B) (hbI : Irreducible b) (f : ι →₀ B) (h0 : f ≠ 0) :
@@ -194,7 +189,11 @@ theorem WfDvdMonoid.max_power_factor_of_family_finsupp [IsDomain B] [WfDvdMonoid
     refine ⟨by aesop, ?_⟩
     replace hf := hf j
     contrapose! hj
-    aesop (add norm [dvd_def], safe tactic (by ring_nf))
+    simp_all only [ne_eq, dvd_def]
+    obtain ⟨w, h⟩ := hj
+    simp_all only
+    (ring_nf)
+    simp_all only [mul_eq_mul_left_iff, mul_eq_zero, pow_eq_zero_iff', ne_eq, exists_or_eq_left']
 
 end CommRing
 
