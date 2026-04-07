@@ -11,16 +11,6 @@ end linearIndep
 
 noncomputable section
 
-section Subring
-
--- See #27826
-@[simp]
-theorem Subsemiring.mk_eq_zero {R : Type*} [Semiring R] {S : Subsemiring R} (r : R)
-    (hr : r ∈ S) :
-  (⟨r, hr⟩ : S) = 0 ↔ r = 0 := Subtype.ext_iff
-
-end Subring
-
 open Function Multiplicative Set Valuation Algebra IsLocalRing
 
 /-
@@ -40,14 +30,6 @@ section IsTrivialOn
 variable [R.valuation.IsTrivialOn Fq]
 
 -- A version of this (in terms of `Valuation`) is in #37512.
-/-
-Instead of showing that `¬ isUnit → Trans` one could show that
-every (nonzero) algebraic element is a unit.
-
-To do this, use the relation for `w` that says that `∃p, p(w) = 0` and thus
-we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(aᵢwⁱ)` and so
-`v(w)` has to be `1`.
--/
 variable {R} (Fq) in
 theorem ValuationSubring.transcendental_of_mem_maximalIdeal (y : R) (h0 : y ≠ 0)
     (hy : y ∈ maximalIdeal R) : Transcendental Fq y := by
@@ -245,7 +227,7 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : R) (h0 : y ≠ 0) (b : 
   obtain ⟨f, hf, hf0⟩ := h
   wlog hwlog : ∃ i ∈ f.support, ¬ (y : Fq[y]) ∣ f i generalizing f
   · simp only [not_and, not_exists, not_not] at hwlog
-    have h0' : (y : Fq[y]) ≠ 0 := by simp [Subsemiring.mk_eq_zero y, h0]
+    have h0' : (y : Fq[y]) ≠ 0 := by simp [Subtype.ext_iff, h0]
     letI instWfDvdMonoid : WfDvdMonoid Fq[y] := adjoin_wfDvdMonoid_of_transcendental ht
     have hIrr : Irreducible (y : Fq[y]) := adjoin_irreducible_gen_of_transcendental ht
     obtain ⟨n, f', h0f', hf'sup, hfdiv, hf'⟩ :=
