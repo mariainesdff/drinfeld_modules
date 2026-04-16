@@ -62,7 +62,7 @@ open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
 variable (Fq : Type*) [Field Fq] (F : Type u) [Field F] [Finite Fq] [DecidableEq (RatFunc Fq)]
 
 lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B (RatFunc Fq)]
-    (hB : ∀ (x : B), algebraMap _ _ x ∈ coeffRing Fq (FunctionField.inftyValuation Fq)) :
+    (hB : ∀ (x : B), algebraMap _ _ x ∈ coeffRing Fq (inftyValuation Fq)) :
     ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
   have : Fintype Fq := Fintype.ofFinite Fq
   simp only [coeffRing, Subalgebra.mem_mk, Subsemiring.mem_mk, Submonoid.mem_mk,
@@ -97,12 +97,13 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
   exact ⟨inferInstance, inferInstance,
     RatFunc.adicValuation_not_isEquiv_infty_valuation mp, hp_dvd⟩ -/
 
-theorem polynomial_isCoeffRing : IsCoeffRing Fq (FunctionField.inftyValuation Fq) Fq[X] where
+open RatFunc in
+theorem polynomial_isCoeffRing : IsCoeffRing Fq (inftyValuation Fq) Fq[X] where
   reg p w hwt hwrk hwd hwv := by
     have : Fintype Fq := Fintype.ofFinite Fq
     have : (w.valuation (RatFunc Fq)).IsRankOneDiscrete :=
       ValuativeRel.valuation_isRankOneDiscrete w
-    have : ¬ w.valuation.IsEquiv (FunctionField.inftyValuation Fq) := sorry
+    have : ¬ w.valuation.IsEquiv (inftyValuation Fq) := sorry
     obtain ⟨u, hu, _⟩ := RatFunc.valuation_isEquiv_adic_of_not_isEquiv_infty this
     rw [Valuation.IsEquiv.le_one_iff_le_one hu]
     exact valuation_le_one u p
@@ -321,7 +322,8 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
   [IsTrivialOn Fq v]
 
 local instance : FiniteDimensional (K_aux Fq v) F :=
-  FunctionField.finiteDimensional_of_transcendental (Polynomial.transcendental_algebraMap_pole _ _)
+  FunctionField.finiteDimensional_of_adjoin_transcendental
+    (Polynomial.transcendental_algebraMap_pole _ _)
 
 local instance : Algebra.IsAlgebraic (R_aux Fq v) F :=
   have := IsLocalization.isAlgebraic (K_aux Fq v) (nonZeroDivisors (R_aux Fq v))
@@ -381,37 +383,9 @@ variable [Algebra.IsSeparable (K_aux Fq v) F]
 
 open Localization ValuationSubring
 
-instance : IsDedekindDomain (subalgebra.ofField F _
-    (𝔭 Fq v w hwv).asIdeal.primeCompl_le_nonZeroDivisors) :=
-  IsLocalization.AtPrime.isDedekindDomain (R Fq v) (𝔭 Fq v w hwv).asIdeal
-  (subalgebra.ofField F _ (𝔭 Fq v w hwv).asIdeal.primeCompl_le_nonZeroDivisors)
+local notation "R_𝔭" => valuationSubringAtPrime F (𝔭 Fq v w hwv)
 
-instance : IsLocalRing (subalgebra.ofField F _
-    (𝔭 Fq v w hwv).asIdeal.primeCompl_le_nonZeroDivisors) :=
-  IsLocalization.AtPrime.isLocalRing (subalgebra.ofField F _
-    (𝔭 Fq v w hwv).asIdeal.primeCompl_le_nonZeroDivisors) (𝔭 Fq v w hwv).asIdeal
-
-def R_𝔭 : ValuationSubring F := .ofSubring
-    (subalgebra.ofField F _ (𝔭 Fq v w hwv).asIdeal.primeCompl_le_nonZeroDivisors).toSubring (fun x ↦
-      by simpa [IsLocalization.IsInteger] using ValuationRing.isInteger_or_isInteger
-          (subalgebra.ofField F _ (𝔭 Fq v w hwv).asIdeal.primeCompl_le_nonZeroDivisors) x)
-
-instance : Algebra (R Fq v) (R_𝔭 Fq v w hwv) :=
-  (subalgebra.ofField F _ (𝔭 Fq v w hwv).asIdeal.primeCompl_le_nonZeroDivisors).algebra'
-
-instance : IsScalarTower (R Fq v) (R_𝔭 Fq v w hwv) F := .of_algebraMap_eq (fun _ ↦ rfl)
-
-instance : FaithfulSMul (R Fq v) (R_𝔭 Fq v w hwv) := by
-  rw [faithfulSMul_iff_algebraMap_injective]
-  obtain h : Function.Injective (algebraMap (R Fq v) F) := IsFractionRing.injective (R Fq v) F
-  rw [IsScalarTower.algebraMap_eq _ (R_𝔭 Fq v w hwv) _] at h
-  simpa [Function.Injective.of_comp_iff (FaithfulSMul.algebraMap_injective (R_𝔭 Fq v w hwv) F)]
-    using h
-
-instance : IsDedekindDomain (R_𝔭 Fq v w hwv) :=
-  instIsDedekindDomainSubtypeMemSubalgebraSubringROfFieldPrimeComplAsIdeal𝔭 Fq v w hwv
-
-theorem R_𝔭_le_valuationSubring : (R_𝔭 Fq v w hwv) ≤ w.valuation.valuationSubring := by
+theorem R_𝔭_le_valuationSubring : R_𝔭 ≤ w.valuation.valuationSubring := by
   intro x hx
   simp_all only [mem_valuationSubring_iff]
   obtain ⟨a, s, hs, rfl⟩ := hx
@@ -428,19 +402,19 @@ theorem R_𝔭_le_valuationSubring : (R_𝔭 Fq v w hwv) ≤ w.valuation.valuati
   apply mul_le_one' hle1 (by simpa using h1le)
 
 theorem ValuationSubring.localization_at_𝔭_eq_valuationSubring :
-    (R_𝔭 Fq v w hwv) = w.valuation.valuationSubring :=
+    R_𝔭 = w.valuation.valuationSubring :=
   have : w.valuation.IsRankOneDiscrete := ValuativeRel.valuation_isRankOneDiscrete w
-  eq_of_le_of_ne_top (R_𝔭_le_valuationSubring ..)
+  eq_of_le_of_ne_top _ (R_𝔭_le_valuationSubring ..)
     (by simpa using IsRankOneDiscrete.instIsNontrivial w.valuation)
 
-theorem IsEquiv_val_R_p_w : IsEquiv (R_𝔭 Fq v w hwv).valuation w.valuation :=
+theorem IsEquiv_val_R_p_w : IsEquiv (R_𝔭).valuation w.valuation :=
   sorry/- (isEquiv_iff_valuationSubring _ _).mpr (by simpa using
     (localization_at_𝔭_eq_valuationSubring Fq v w hw)) -/
 
 theorem IsEquiv_val_R_p_val_p :
-  IsEquiv (R_𝔭 Fq v w hwv).valuation ((𝔭 Fq v w hwv).valuation F) :=
+  IsEquiv (R_𝔭).valuation ((𝔭 Fq v w hwv).valuation F) :=
   (isEquiv_iff_valuationSubring _ _).mpr
-    (by simpa using ofPrimeOfIsDedekindDomain_eq_valuationSubring ..)
+    (by simpa using valuationSubringAtPrime_eq_valuationSubring ..)
 
 theorem IsEquiv_w_val_p : IsEquiv w.valuation ((𝔭 Fq v w hwv).valuation F) :=
   IsEquiv.trans (IsEquiv_val_R_p_w Fq v w hwv).symm (IsEquiv_val_R_p_val_p Fq v w hwv)
@@ -448,7 +422,7 @@ theorem IsEquiv_w_val_p : IsEquiv w.valuation ((𝔭 Fq v w hwv).valuation F) :=
 theorem prime_not_IsEquiv (p : IsDedekindDomain.HeightOneSpectrum (R Fq v)) :
     ¬ (p.valuation F).IsEquiv v := by
   simp only [isEquiv_iff_val_le_one, not_forall]
-  push_neg
+  push Not
   use (pole Fq v).val
   obtain hv := pole_spec Fq v
   simp_all only [Subalgebra.algebraMap_apply, and_true]
@@ -564,7 +538,8 @@ instance inst_isIntegralClosure : IsIntegralClosure (coeffRing Fq v) (R_aux Fq v
 end integralClosure
 
 local instance : FiniteDimensional (K_aux Fq v) F :=
-  FunctionField.finiteDimensional_of_transcendental (Polynomial.transcendental_algebraMap_pole _ _)
+  FunctionField.finiteDimensional_of_adjoin_transcendental
+    (Polynomial.transcendental_algebraMap_pole _ _)
 
 instance coeffRing_isDedekindDomain : IsDedekindDomain (coeffRing Fq v) :=
   IsIntegralClosure.isDedekindDomain (R_aux Fq v) (K_aux Fq v) F (coeffRing Fq v)
@@ -751,21 +726,21 @@ omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq
   [Algebra.IsSeparable (↥(K_aux Fq v)) F] in
 lemma prime_pole : Prime (⟨coeffRing.pole Fq v,
     Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩ : R_aux Fq v) := by
-  let x := Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v)
+  let x := algEquivOfTranscendental (R := Fq) (pole Fq v) (transcendental_pole Fq v)
     Polynomial.X
-  have hx : Prime x := (MulEquiv.prime_iff (Transcendental.equivPolynomialAdjoin (pole Fq v)
+  have hx : Prime x := (MulEquiv.prime_iff (algEquivOfTranscendental Fq (pole Fq v)
     (transcendental_pole Fq v))).mpr prime_X
   convert hx
-  rw [Transcendental.equivPolynomialAdjoin_apply_X (pole Fq v) (transcendental_pole Fq v)]
+  rw [algEquivOfTranscendental_apply_X Fq (pole Fq v) (transcendental_pole Fq v)]
 
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [Algebra.IsSeparable (↥(K_aux Fq v)) F] in
 lemma prime_pole_sub_C (c : Fq) : Prime (⟨coeffRing.pole Fq v - (algebraMap Fq _ c), by
     have := Polynomial.aeval_mem_adjoin_singleton Fq (p := X - (algebraMap Fq _ c)) (pole Fq v)
     simpa using this⟩ : R_aux Fq v) := by
-  let x := Transcendental.equivPolynomialAdjoin (R := Fq) (pole Fq v) (transcendental_pole Fq v)
+  let x := algEquivOfTranscendental (R := Fq) (pole Fq v) (transcendental_pole Fq v)
     (Polynomial.X - (C c))
-  have hx : Prime x := (MulEquiv.prime_iff (Transcendental.equivPolynomialAdjoin (pole Fq v)
+  have hx : Prime x := (MulEquiv.prime_iff (algEquivOfTranscendental Fq (pole Fq v)
     (transcendental_pole Fq v))).mpr (prime_X_sub_C c)
   convert hx
   simp
