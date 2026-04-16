@@ -3,6 +3,8 @@ import Mathlib.Algebra.Polynomial.Bivariate
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Adjoin.Polynomial.Bivariate
 
+-- This file has been merged into `Mathlib.NumberTheory.FunctionField` in #37447.
+
 /-
 We formalise here the second step of the set up in Rosen's "Number Theory in Function Fields".
 (p.46)

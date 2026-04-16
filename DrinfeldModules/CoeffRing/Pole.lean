@@ -10,7 +10,7 @@ section Polynomial
 
 variable {k Γ : Type*} [Field k] [DecidableEq (RatFunc k)]
 
-open FunctionField Polynomial WithZero
+open RatFunc Polynomial WithZero
 
 noncomputable example : Valuation.ExistsPole (inftyValuation k) k[X] where
   pole := X

@@ -412,7 +412,7 @@ lemma smul_X_eq_monomial {n} [MulSemiringAction (Multiplicative ℕ) R] :
   calc monomial n a = monomial n (a * 1) := by simp only [mul_one]
     _ = monomial n (a • 1) := by simp_all only [mul_one, smul_eq_mul]
     _ = a • monomial n 1 := (SkewMonoidAlgebra.smul_single _ _ _).symm
-    _ = a • X ^ n  := by rw [X_pow_eq_monomial]; rfl
+    _ = a • X ^ n  := by rw [X_pow_eq_monomial]
 
 lemma support_X_pow (H : ¬ (1 : R) = 0) (n : ℕ) [MulSemiringAction (Multiplicative ℕ) R] :
     (X ^ n : SkewPolynomial R).support = singleton n := by

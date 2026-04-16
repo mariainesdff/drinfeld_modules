@@ -79,7 +79,7 @@ theorem Module.primaryComponent_mem (x : M) :
     · simp only [Directed]
       intro x y
       use max x y
-      aesop (add safe torsionBySet_le_torsionBySet_pow)
+      aesop (add safe Submodule.torsionBySet_le_torsionBySet_pow)
   · aesop (add norm Submodule.mem_iSup)
 
 theorem Module.primaryComponent_map_mem (φ : M₁ →ₗ[A] M₂) (c : primaryComponent M₁ P) :
@@ -281,7 +281,7 @@ theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primaryComp
       · rw [iSupIndep_iff_supIndep]
         exact fun _ ↦ Submodule.supIndep_torsionBySet_ideal
           fun P hP Q hQ hPQ ↦ (isCoprime_pow_of_ne _ _ hPQ _ _).sup_eq
-      · exact fun P hP ↦ torsionBySet_le_torsionBySet_pow _ _ (m_prop P hP) _ (h P hP)
+      · exact fun P hP ↦ Submodule.torsionBySet_le_torsionBySet_pow _ _ (m_prop P hP) _ (h P hP)
     · exact fun P hP Q hQ hPQ ↦ (isCoprime_pow_of_ne _ _ hPQ _ _).sup_eq
   · simp_all
 

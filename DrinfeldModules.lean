@@ -29,9 +29,7 @@ import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 --import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula -- Can't be imported with `Valuation.Discrete.Equiv`. Wait for #26872
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PseudoDivisorDimension -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup -- In #35535
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas -- In #35532 and #35533

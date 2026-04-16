@@ -1,4 +1,4 @@
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.FiniteOverAdjoinTranscendental
+import Mathlib.NumberTheory.FunctionField
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
 import Mathlib.RingTheory.Valuation.FiniteField
@@ -296,7 +296,7 @@ lemma FunctionField.residueField_finite :
     (hy ▸ Ideal.mem_span_singleton_self _)
   replace hyt := (by simpa [← transcendental_algebraMap_iff
                         (algebraMap_injective_of_field_isFractionRing R F F F)] using hyt)
-  letI := finiteDimensional_of_transcendental' (Fq := Fq) (K := F) (y := y) hyt
+  letI := finiteDimensional_of_adjoin_transcendental (F := Fq) (K := F) (y := y) hyt
   exact FunctionField.residueField_finite_aux _ y h0 hy
 
 end IsTrivialOn
