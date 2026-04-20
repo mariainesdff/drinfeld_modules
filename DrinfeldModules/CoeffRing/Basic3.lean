@@ -23,6 +23,7 @@ section names
 
 variable {F : Type u} {Γ : Type*} [Field F] [LinearOrderedCommGroupWithZero Γ]
 
+-- Adding this abbrev for now to be able to access `wr`.
 abbrev Valuation.IsCompatible {R Γ : Type*} [CommRing R] [LinearOrderedCommMonoidWithZero Γ]
   (v : Valuation R Γ) [wr : ValuativeRel R] := @Valuation.Compatible _ _ _ _ v wr
 
