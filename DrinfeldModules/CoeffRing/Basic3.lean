@@ -141,8 +141,6 @@ variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] (Fq : Type*) [Field Fq
 
 open Function Multiplicative Set Valuation IntermediateField
 
-set_option backward.isDefEq.respectTransparency false
-
 section Polynomial
 
 variable [IsTrivialOn Fq v] [p : v.ExistsPole (coeffRing Fq v)]
@@ -212,6 +210,7 @@ instance : Algebra (R_aux Fq v) (K_aux Fq v) :=
 instance : Algebra (Algebra.adjoin Fq {algebraMap _ F (pole Fq v)}) (K_aux Fq v) :=
   (Subalgebra.inclusion <| algebra_adjoin_le_adjoin _ {((algebraMap _ _) _)}).toRingHom.toAlgebra
 
+set_option backward.isDefEq.respectTransparency false in
 instance : IsFractionRing (R_aux Fq v) (K_aux Fq v) := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv (K_aux Fq v)
     (Algebra.RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) (pole Fq v))]

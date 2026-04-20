@@ -44,7 +44,7 @@ theorem coeffRing_toSubring_eq_iInf [Algebra k F] (v : Valuation F Γ) :
         x.val.valuation.valuationSubring.toSubring := by
   aesop (add norm [Subring.mem_iInf])
 
-theorem coeffRing_toSubring_eq_iInf_of_Finite [Finite k] [Algebra k F] (v : Valuation F ℤᵐ⁰) :
+theorem coeffRing_toSubring_eq_iInf_of_finite [Finite k] [Algebra k F] (v : Valuation F ℤᵐ⁰) :
     (coeffRing k v).toSubring = ⨅ (x : {w : ValuativeRel F //
       w.IsRankLeOne ∧ w.IsDiscrete ∧ ¬ v.Compatible}),
         x.val.valuation.valuationSubring.toSubring := by
@@ -62,7 +62,6 @@ class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     (_ : ¬ v.Compatible), w.valuation _ (algebraMap B F x) ≤ 1) →
         ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
-set_option backward.isDefEq.respectTransparency false in
 instance coeffRing_isCoeffRing [Algebra k F] : IsCoeffRing k v (coeffRing k v) where
   reg x w _ _ _ hwv := x.prop w hwv
   univ := fun B _ _ hB ↦ ⟨RingHom.codRestrict (algebraMap B F) (coeffRing k v) hB, rfl⟩
@@ -73,7 +72,6 @@ variable [Algebra k F] (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F
   [hA : IsCoeffRing k v A] (a : A)
 
 -- NOTE: `Type u` is required.
-set_option backward.isDefEq.respectTransparency false in
 noncomputable def isCoeffRingEquivCoeffRing :
     A ≃+* (coeffRing k v) := by
   refine RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (coeffRing k v) hA.1) ?_
