@@ -60,7 +60,7 @@ theorem coeffRing_toSubring_eq_iInf_quotient [Algebra k F] (v : Valuation F ℤ�
     simpa [Valuation.IsEquiv.le_one_iff_le_one hEquiv] using hx
       ⟨⟦w⟧, hEquiv.isRankOneDiscrete hd, ht, by simpa [Quotient.eq]⟩
 
-theorem coeffRing_toSubring_eq_iInf_quotient_of_fintype [Fintype k] [Algebra k F]
+theorem coeffRing_toSubring_eq_iInf_quotient_of_fintype [Finite k] [Algebra k F]
     (v : Valuation F ℤᵐ⁰) : (coeffRing k v).toSubring =
       ⨅ (x : {w : Quotient setoidIsEquiv // w.out.IsRankOneDiscrete ∧ w ≠ ⟦v⟧}),
     x.val.out.valuationSubring.toSubring := by
@@ -183,4 +183,4 @@ end coeffRing
 
 end pole
 
---#lint -- Now only missing docs
+end CoeffRing
