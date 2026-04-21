@@ -3,6 +3,8 @@ import Mathlib.Algebra.Polynomial.Bivariate
 import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Adjoin.Polynomial.Bivariate
 
+-- This file has been merged into `Mathlib.NumberTheory.FunctionField` in #37447.
+
 /-
 We formalise here the second step of the set up in Rosen's "Number Theory in Function Fields".
 (p.46)
@@ -22,7 +24,7 @@ open IntermediateField RatFunc
 
 variable {Fq K : Type*} [Field Fq] [Field K] [Algebra (RatFunc Fq) K] [FunctionField Fq K]
 
--- from #34215
+-- this is now in `Mathlib.FieldTheory.RatFunc.IntermediateField` if we update mathlib
 theorem myAdjoin_X : K⟮(X : RatFunc K)⟯ = ⊤ :=
   eq_top_iff.mpr fun g _ ↦ (mem_adjoin_simple_iff _ _).mpr ⟨g.num, g.denom, by simp⟩
 
@@ -38,22 +40,7 @@ instance FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯
     Module.Finite.top_left (RatFunc Fq) (RatFunc Fq)
   exact Module.Finite.trans (RatFunc Fq) _
 
--- open algebraAdjoinAdjoin Polynomial in
--- def equivRatFuncAdjoinX : (RatFunc Fq) ≃ₐ[Fq] Fq⟮(X : RatFunc Fq)⟯ :=
---   letI := instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq {(X : RatFunc Fq)}
---   IsFractionRing.algEquivOfAlgEquiv
---     (Transcendental.equivPolynomialAdjoin (X : RatFunc Fq) (RatFunc.transcendental_X))
-
--- -- TODO: rename Transcendental to IsTranscendental.
--- -- TODO: rename the following lemmas.
--- instance FiniteDimensional.adjoin_X : FiniteDimensional Fq⟮(X : RatFunc Fq)⟯ K := by
---   apply Module.Finite.of_equiv_equiv (A₁ := RatFunc Fq) (equivRatFuncAdjoinX (Fq := Fq))
---     (RingEquiv.refl K)
---   ext f
---   induction f using RatFunc.induction_on with
---       | f a b hb =>
---   simp [equivRatFuncAdjoinX]
---   rfl
+-- Rest of this file is in #37447
 
 lemma Algebra.IsAlgebraic.adjoin_X : Algebra.IsAlgebraic (↥Fq⟮(X : RatFunc Fq)⟯) K :=
   Algebra.IsAlgebraic.of_finite _ _

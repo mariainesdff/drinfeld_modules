@@ -94,3 +94,11 @@ Given two Algebra instances `[Algebra A B]` and `[Algebra B C]`, instead of defi
 `Algebra A C := (Algebra A B).comp (Algebra B C)` it is better to add
 `[Algebra A C]` + `[IsScalarTower A B C]` as hypotheses.
 Why?
+
+## Alternative proof for `Valuation.transcendental_of_lt_one`
+Instead of showing that `¬ isUnit → Trans` one could show that
+every (nonzero) algebraic element is a unit.
+
+To do this, use the relation for `w` that says that `∃p, p(w) = 0` and thus
+we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(aᵢwⁱ)` and so
+`v(w)` has to be `1`.
