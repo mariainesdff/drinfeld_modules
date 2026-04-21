@@ -67,6 +67,7 @@ lemma foo [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsPrime] (hP : P �
 lemma fin [IsDomain A] [IsDedekindDomain A] (P : HeightOneSpectrum A) :
     Finite (Localization.AtPrime P.asIdeal ⧸
        IsLocalRing.maximalIdeal (Localization.AtPrime P.asIdeal)) := by
+
   sorry
 
 lemma cor2 [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P ≠ ⊥) (n : ℕ) :
@@ -75,12 +76,12 @@ lemma cor2 [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P
   have hfin0 : Finite (A ⧸ P) := by
     have := IsLocalization.AtPrime.equivQuotMaximalIdeal P (Localization.AtPrime P)
     have : Finite (Localization.AtPrime P ⧸ IsLocalRing.maximalIdeal (Localization.AtPrime P)) := by
-      have P' : HeightOneSpectrum A := by
+      set P' : HeightOneSpectrum A := by
         apply HeightOneSpectrum.ofPrime (p := P)
         rw [propext (Ideal.prime_iff_isPrime hP)]
         infer_instance
       --TODO: unify variables with fin
-      sorry
+      exact fin P'
     exact Finite.of_equiv
       (Localization.AtPrime P ⧸ IsLocalRing.maximalIdeal (Localization.AtPrime P))
       (IsLocalization.AtPrime.equivQuotMaximalIdeal P (Localization.AtPrime P)).toEquiv.symm

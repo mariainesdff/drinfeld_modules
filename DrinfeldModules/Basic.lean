@@ -1,6 +1,5 @@
 import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.CoeffRing.Basic
-import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.RingTheory.Valuation.Extension
@@ -121,7 +120,8 @@ lemma injective [v.ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
     obtain ⟨b ,left⟩ := h.mul_inv_cancel h0
     refine ⟨b, left, by rwa [h.mul_comm] at left⟩
   replace h (a : A) (h0 : ϕ a ≠ 0) : IsUnit (ϕ a) :=
-    IsUnit.of_submonoid _ _ (h a (by simp [h0, Subtype.ext_iff]))
+    (h a (by simp [h0, Subtype.ext_iff])).map ϕ.range.subtype
+    /- IsUnit.of_submonoid _ _ (h a (by simp [h0, Subtype.ext_iff])) -/
   simp only [ne_eq, SkewPolynomial.isUnit_iff] at h
   obtain ⟨x, hx⟩ := by simpa [funext_iff] using DrinfeldModule.nontrivial ϕ
   by_cases h0 : ϕ x = 0
