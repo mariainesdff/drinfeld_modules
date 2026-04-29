@@ -18,6 +18,8 @@ import Mathlib.NumberTheory.ClassNumber.Finite
 import Mathlib.NumberTheory.RatFunc.Ostrowski
 import Mathlib.RingTheory.Valuation.DiscreteValuativeRel
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
+import Mathlib.RingTheory.Valuation.RankOne
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 
 universe u
 
@@ -355,8 +357,19 @@ lemma val_le_one_of_not_isEquiv (hwv : ¬ Compatible v)
   refine pow_le_one₀ zero_le' ?_ --((pole Fq v).prop w hw)
   exact (pole Fq v).prop w hwv
 
-theorem integralClosure_R_aux_le_valuationSubring (hwv : ¬ Compatible v) :
+theorem integralClosure_R_aux_le_valuationSubring [hwv : Fact ¬ Compatible v] :
     (integralClosure (R_aux Fq v) F).toSubring ≤ w.valuation.valuationSubring.toSubring := by
+  obtain ⟨hwv⟩ := hwv
+  -- rw [Subring.integralClosure_le_iff]
+  -- intro y
+  -- simp only [Subalgebra.algebraMap_apply, ValuationSubring.mem_toSubring]
+  -- rw [show
+  --     ((algebraMap (↥(R_aux Fq v)) F) y ∈ (ValuativeRel.valuation F).valuationSubring) =
+  --       ((ValuativeRel.valuation F) ((algebraMap (↥(R_aux Fq v)) F) y) ≤ 1)
+  --     from rfl]
+  -- apply val_le_one_of_not_isEquiv
+  -- apply Fqx_le_valuationSubring Fq x S
+  -- aesop
   intro x hx
   simp only [ValuationSubring.mem_toSubring, mem_valuationSubring_iff]
   obtain ⟨p, hpm, heq⟩ := hx
@@ -379,7 +392,7 @@ theorem integralClosure_R_aux_le_valuationSubring (hwv : ¬ Compatible v) :
   replace hle := le_trans hle (p.eraseLead_natDegree_le)
   grind
 
-variable (hwv : ¬ Compatible v)
+variable [hwv : Fact (¬ Compatible v)]
 
 open Set
 
@@ -406,14 +419,14 @@ def R : Subring F := (integralClosure (R_aux Fq v) F).toSubring
 local instance : Algebra Fq (R Fq v) := (integralClosure (R_aux Fq v) F).algebra'
 
 -- TODO: change hypotheses
-def g (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
-    [w.IsRankLeOne] [w.IsDiscrete] (hwv : ¬ Compatible v) :
-    R Fq v →+* w.valuation.valuationSubring where
-  toFun x := ⟨x, integralClosure_R_aux_le_valuationSubring Fq v w hwv (SetLike.coe_mem x)⟩
-  map_one' := rfl
-  map_mul' x y := by simp
-  map_zero' := rfl
-  map_add' x y := by simp
+-- def g (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
+--     [w.IsRankLeOne] [w.IsDiscrete] (hwv : ¬ Compatible v) :
+--     R Fq v →+* w.valuation.valuationSubring where
+--   toFun x := ⟨x, integralClosure_R_aux_le_valuationSubring Fq v w hwv (SetLike.coe_mem x)⟩
+--   map_one' := rfl
+--   map_mul' x y := by simp
+--   map_zero' := rfl
+--   map_add' x y := by simp
 
 instance : IsScalarTower Fq (R Fq v) F := IsScalarTower.of_algebraMap_eq (congrFun rfl)
 
@@ -430,44 +443,17 @@ local instance : Algebra.IsAlgebraic (R_aux Fq v) F :=
 
 instance : IsFractionRing (R Fq v) F := integralClosure.isFractionRing_of_algebraic (by simp)
 
-open IsLocalRing in
-theorem 𝔭_ne_bot (w : ValuativeRel F) [ht : IsTrivialOn Fq w.valuation]
-    [w.IsRankLeOne] [w.IsDiscrete] (hwv : ¬ Compatible v) :
-    (RingHom.ker ((residue w.valuation.valuationSubring).comp (g Fq v w hwv))) ≠ ⊥ := by
-  have : IsRankOneDiscrete w.valuation := ValuativeRel.valuation_isRankOneDiscrete w
-  have : IsDiscreteValuationRing w.valuation.valuationSubring := inferInstance
-  by_contra! hinj
-  rw [← RingHom.injective_iff_ker_eq_bot] at hinj
-  let f := IsFractionRing.lift (A := (R Fq v)) hinj (K := F)
-  have hFin : FiniteDimensional Fq (ResidueField (w.valuation.valuationSubring)) :=
-    let : IsTrivialOn Fq (ValuativeRel.valuation F).valuationSubring.valuation :=
-      Valuation.IsEquiv.isTrivialOn (isEquiv_valuation_valuationSubring _) ht
-    FunctionField.residueField_finite (w.valuation.valuationSubring)
-  have : ¬ Algebra.IsAlgebraic Fq F := by
-    refine Algebra.transcendental_iff_not_isAlgebraic.mp ?_
-    use (algebraMap _ _ (RatFunc.X : RatFunc Fq))
-    exact (transcendental_algebraMap_iff (FaithfulSMul.algebraMap_injective (RatFunc Fq) F)).mpr
-      RatFunc.transcendental_X
-  apply this (@Algebra.IsAlgebraic.of_finite _ _ _ _ _ _ ?_)
-  let : Algebra F (ResidueField (w.valuation.valuationSubring)) := f.toAlgebra
-  have : IsScalarTower Fq F (ResidueField (w.valuation.valuationSubring)) := by
-    apply IsScalarTower.of_algebraMap_eq
-    intro a
-    rw [RingHom.algebraMap_toAlgebra f, IsScalarTower.algebraMap_apply _ (R Fq v) F _,
-      IsFractionRing.lift_algebraMap]
-    rfl -- TODO?: add a lemma for this
-  exact FiniteDimensional.left Fq F (ResidueField w.valuation.valuationSubring)
+local instance : Algebra (R Fq v) w.valuation.valuationSubring :=
+  RingHom.toAlgebra (Subring.inclusion (integralClosure_R_aux_le_valuationSubring Fq v w))
+
+local instance : IsScalarTower (R Fq v) w.valuation.valuationSubring F :=
+  IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
 
 def 𝔭 (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
-    [w.IsRankLeOne] [w.IsDiscrete] (hwv : ¬ Compatible v) :
-    IsDedekindDomain.HeightOneSpectrum (R Fq v) where
-  asIdeal := (RingHom.ker ((IsLocalRing.residue w.valuation.valuationSubring).comp
-    (g Fq v w hwv)))
-  isPrime :=
-    have := RingHom.ker_isPrime (IsLocalRing.residue w.valuation.valuationSubring)
-    Ideal.comap_isPrime (g Fq v w hwv)
-      (RingHom.ker (IsLocalRing.residue w.valuation.valuationSubring))
-  ne_bot := 𝔭_ne_bot _ _ _ _
+    [w.IsRankLeOne] [w.IsDiscrete] [hwv : Fact ¬v.Compatible] :
+    IsDedekindDomain.HeightOneSpectrum (R Fq v) :=
+  comapMaximalIdeal (S := w.valuation.valuationSubring) (comap_maximalIdeal_ne_bot (K := F)
+    (by exact IsDiscreteValuationRing.not_a_field ↥(ValuativeRel.valuation F).valuationSubring))
 
 instance : IsDedekindDomain (R_aux Fq v) :=
   IsDedekindDomain.of_ringEquiv (Polynomial.algEquiv_R_aux Fq v).symm.toRingEquiv
@@ -479,29 +465,12 @@ variable [Algebra.IsSeparable (K_aux Fq v) F]
 
 open Localization ValuationSubring
 
-local notation "R_𝔭" => valuationSubringAtPrime F (𝔭 Fq v w hwv)
-
-theorem R_𝔭_le_valuationSubring : R_𝔭 ≤ w.valuation.valuationSubring := by
-  intro x hx
-  simp_all only [mem_valuationSubring_iff]
-  obtain ⟨a, s, hs, rfl⟩ := hx
-  simp only [Ideal.mem_primeCompl_iff, map_mul, map_inv₀] at hs ⊢
-  have h1le : 1 ≤ w.valuation _ (algebraMap (R Fq v) F s) := by
-    apply le_of_eq (Eq.symm _)
-    simpa [𝔭, ValuationSubring.valuation_eq_one_iff,
-      ← (w.valuation.isEquiv_valuation_valuationSubring).eq_one_iff_eq_one] using hs
-  have hle1 : w.valuation _ (algebraMap (R Fq v) F a) ≤ 1 := by
-    obtain ⟨a, ha⟩ := a
-    apply integralClosure_R_aux_le_valuationSubring Fq v w hwv
-    simpa using ha
-  rw [one_le_val_iff w.valuation (by intro h; simp [h] at h1le)] at h1le
-  apply mul_le_one' hle1 (by simpa using h1le)
+local notation "R_𝔭" => valuationSubringAtPrime F (𝔭 Fq v w)
 
 theorem ValuationSubring.localization_at_𝔭_eq_valuationSubring :
-    R_𝔭 = w.valuation.valuationSubring :=
-  have : w.valuation.IsRankOneDiscrete := ValuativeRel.valuation_isRankOneDiscrete w
-  eq_of_le_of_ne_top _ (R_𝔭_le_valuationSubring ..)
-    (by simpa using IsRankOneDiscrete.instIsNontrivial w.valuation)
+    R_𝔭 = w.valuation.valuationSubring := by
+  apply valuationSubringAtPrime_comapMaximalIdeal_eq
+  exact IsDiscreteValuationRing.not_a_field ↥(ValuativeRel.valuation F).valuationSubring
 
 -- Do we want to change all of this in terms of compatible? I don't think so since these
 -- are not refering to a general valuativeRel. We would have to write something like
@@ -511,15 +480,15 @@ theorem ValuationSubring.localization_at_𝔭_eq_valuationSubring :
 
 theorem IsEquiv_val_R_p_w : IsEquiv (R_𝔭).valuation w.valuation :=
   (isEquiv_iff_valuationSubring _ _).mpr (by simpa using
-    (localization_at_𝔭_eq_valuationSubring Fq v w hwv))
+    (localization_at_𝔭_eq_valuationSubring Fq v w))
 
 theorem IsEquiv_val_R_p_val_p :
-  IsEquiv (R_𝔭).valuation ((𝔭 Fq v w hwv).valuation F) :=
+  IsEquiv (R_𝔭).valuation ((𝔭 Fq v w).valuation F) :=
   (isEquiv_iff_valuationSubring _ _).mpr
     (by simpa using valuationSubringAtPrime_eq_valuationSubring ..)
 
-theorem IsEquiv_w_val_p : IsEquiv w.valuation ((𝔭 Fq v w hwv).valuation F) :=
-  IsEquiv.trans (IsEquiv_val_R_p_w Fq v w hwv).symm (IsEquiv_val_R_p_val_p Fq v w hwv)
+theorem IsEquiv_w_val_p : IsEquiv w.valuation ((𝔭 Fq v w).valuation F) :=
+  IsEquiv.trans (IsEquiv_val_R_p_w Fq v w).symm (IsEquiv_val_R_p_val_p Fq v w)
 
 theorem prime_not_IsEquiv (p : IsDedekindDomain.HeightOneSpectrum (R Fq v)) :
     ¬ (p.valuation F).IsEquiv v := by
@@ -593,7 +562,7 @@ instance (p : HeightOneSpectrum (R Fq v)) : IsTrivialOn Fq (p.valuation F) := by
 def valuativeRel_equiv_primes :
     {w : ValuativeRel F // IsTrivialOn Fq w.valuation ∧ w.IsRankLeOne ∧
     w.IsDiscrete ∧ ¬ Compatible v} ≃ IsDedekindDomain.HeightOneSpectrum (R Fq v) where
-  toFun := fun ⟨w, ht, hrk, hd, hwv⟩ ↦ 𝔭 Fq v w hwv
+  toFun := fun ⟨w, ht, hrk, hd, hwv⟩ ↦ 𝔭 Fq v w (hwv := ⟨hwv⟩)
   invFun p := ⟨ValuativeRel.ofValuation (p.valuation F),
       (ValuativeRel.isEquiv_ofValuation (p.valuation F)).isTrivialOn inferInstance,
       inferInstance, inferInstance, fun h ↦ prime_not_IsEquiv Fq v p
@@ -602,22 +571,21 @@ def valuativeRel_equiv_primes :
   left_inv := fun ⟨w, ht, hrk, hd, hwv⟩ ↦ by
     simp only [Subtype.mk.injEq]
     ext x y
-    rw [(Compatible.ofValuation ((𝔭 Fq v w hwv).valuation F)).vle_iff_le, w.valuation.vle_iff_le]
-    exact iff_comm.mp (IsEquiv_w_val_p Fq v w hwv x y)
+    have : Fact ¬v.Compatible := ⟨hwv⟩
+    rw [(Compatible.ofValuation ((𝔭 Fq v w).valuation F)).vle_iff_le, w.valuation.vle_iff_le]
+    exact iff_comm.mp (IsEquiv_w_val_p Fq v w x y)
   right_inv p := by
     ext x
     simp only [← intValuation_lt_one_iff_mem, ← valuation_of_algebraMap (K := F)]
-    have heq : (p.valuation F).IsEquiv
-      ((𝔭 Fq v (ValuativeRel.ofValuation (p.valuation F)) (fun h ↦ prime_not_IsEquiv Fq v p
+    have : Fact ¬v.IsCompatible (wr := (.ofValuation (p.valuation F))) :=
+      ⟨(fun h ↦ prime_not_IsEquiv Fq v p
           ((ValuativeRel.isEquiv_ofValuation (p.valuation F)).trans
           (@ValuativeRel.isEquiv _ _
-            (.ofValuation (p.valuation F)) _ _ _ _ _ _ _ _)))).valuation F) := by
+            (.ofValuation (p.valuation F)) _ _ _ _ _ _ _ _)))⟩
+    have heq : (p.valuation F).IsEquiv
+      ((𝔭 Fq v (ValuativeRel.ofValuation (p.valuation F))).valuation F) := by
       apply IsEquiv.trans (ValuativeRel.isEquiv_ofValuation (p.valuation F))
-        (IsEquiv_w_val_p Fq v (ValuativeRel.ofValuation (p.valuation F))
-          ((fun h ↦ prime_not_IsEquiv Fq v p
-            ((ValuativeRel.isEquiv_ofValuation (p.valuation F)).trans
-            (@ValuativeRel.isEquiv _ _ (.ofValuation (p.valuation F))
-              _ _ _ _ _ _ _ _)))))
+        (IsEquiv_w_val_p Fq v (ValuativeRel.ofValuation (p.valuation F)))
     rw [isEquiv_iff_val_lt_one.mp heq]
 
 theorem coeffRing_eq_R : R Fq v = (coeffRing Fq v).toSubring := by
@@ -629,8 +597,8 @@ theorem coeffRing_eq_R : R Fq v = (coeffRing Fq v).toSubring := by
   rw [← Algebra.toSubring_bot _ (R Fq v), ← heq, coeffRing_toSubring_eq_iInf]
   symm
   apply Equiv.iInf_congr (valuativeRel_equiv_primes Fq v) (fun ⟨w, hD, ht, hw1, hw2⟩ ↦ ?_)
-  simp [← localization_at_𝔭_eq_valuationSubring Fq v w
-    (by simpa [Quotient.eq_mk_iff_out] using hw2), valuativeRel_equiv_primes,
+  have : Fact ¬v.Compatible := ⟨by simpa [Quotient.eq_mk_iff_out] using hw2⟩
+  simp [← localization_at_𝔭_eq_valuationSubring Fq v w, valuativeRel_equiv_primes,
     valuationSubringAtPrime]
 
 theorem coeffRing_eq_integralClosure :
