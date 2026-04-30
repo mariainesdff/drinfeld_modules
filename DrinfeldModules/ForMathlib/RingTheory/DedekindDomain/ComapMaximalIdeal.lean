@@ -30,7 +30,8 @@ TODO:
 Notes:
 - It would be nice if `not_is_field` was a type class - so we would not have to provide
   it in thm applications and it would automatically apply for IsDVR.
-
+- The theorem `Valuation.HasExtension.maximalIdeal_comap_algebraMap_eq_maximalIdeal` looks
+  like a special case of `comapMaximalIdeal`.
 -/
 
 universe u
@@ -104,8 +105,8 @@ variable [IsLocalRing S] [Algebra R S]
 This is also known as the center of `S` in `R`. -/
 def comapMaximalIdeal (hbot : Ideal.comap (algebraMap R S) (maximalIdeal S) ≠ ⊥) :
     IsDedekindDomain.HeightOneSpectrum R where
-  asIdeal := Ideal.comap (algebraMap R S) (maximalIdeal S)
-  isPrime := Ideal.comap_isPrime (algebraMap R S) (maximalIdeal S)
+  asIdeal := (maximalIdeal S).comap (algebraMap R S)
+  isPrime := (maximalIdeal S).comap_isPrime (algebraMap R S)
   ne_bot  := hbot
 
 end comapMaximalIdeal
@@ -151,7 +152,7 @@ theorem valuation_valuationSubring_injective :
 
 open IsDiscreteValuationRing in
 @[simp]
-theorem ofLE_valuation_valuationSubring (p : HeightOneSpectrum R) :
+theorem comapMaximalIdeal_valuationSubring_valuation (p : HeightOneSpectrum R) :
     comapMaximalIdeal R (valuation F p).valuationSubring (by grind) = p := by
   apply valuation_valuationSubring_injective
   simp [not_a_field (valuation F p).valuationSubring]
