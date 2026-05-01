@@ -26,27 +26,27 @@ such that `w x ≤ 1` for every discrete valuation on `F` which is trivial on co
 equivalent to `v`. -/
 def coeffRing [Algebra k F] : Subalgebra k F where
   carrier   := {x : F | ∀ (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne]
-    [w.IsDiscrete] (_ : ¬ v.Compatible), w.valuation F x ≤ 1}
-  mul_mem'  := fun hx hy w hwt hw1 hwd hwv ↦ by
+    [w.IsDiscrete] [w.IsNontrivial] (_ : ¬ v.Compatible), w.valuation F x ≤ 1}
+  mul_mem'  := fun hx hy w hwt hw1 hwd hwnt hwv ↦ by
     simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
     exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
   one_mem'  := by simp [mem_setOf_eq, _root_.map_one]
-  add_mem' ha hb w _ _ _ hwv := le_trans (w.valuation.map_add _ _) (max_le (ha w hwv) (hb w hwv))
+  add_mem' ha hb w _ _ _ _ hwv := le_trans (w.valuation.map_add _ _) (max_le (ha w hwv) (hb w hwv))
   zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
-  algebraMap_mem' x w _ _ _ _ := by
+  algebraMap_mem' x w _ _ _ _ _ := by
     by_cases hx : x = 0
     · simp [hx]
     · exact le_of_eq (IsTrivialOn.eq_one _ hx)
 
 theorem coeffRing_toSubring_eq_iInf [Algebra k F] (v : Valuation F Γ) :
     (coeffRing k v).toSubring = ⨅ (x : {w : ValuativeRel F //
-      IsTrivialOn k w.valuation ∧ w.IsRankLeOne ∧ w.IsDiscrete ∧ ¬ v.Compatible}),
+      IsTrivialOn k w.valuation ∧ w.IsRankLeOne ∧ w.IsDiscrete ∧ w.IsNontrivial ∧ ¬ v.Compatible}),
         x.val.valuation.valuationSubring.toSubring := by
   aesop (add norm [Subring.mem_iInf])
 
 theorem coeffRing_toSubring_eq_iInf_of_finite [Finite k] [Algebra k F] (v : Valuation F ℤᵐ⁰) :
     (coeffRing k v).toSubring = ⨅ (x : {w : ValuativeRel F //
-      w.IsRankLeOne ∧ w.IsDiscrete ∧ ¬ v.Compatible}),
+      w.IsRankLeOne ∧ w.IsDiscrete ∧ w.IsNontrivial ∧ ¬ v.Compatible}),
         x.val.valuation.valuationSubring.toSubring := by
   rw [coeffRing_toSubring_eq_iInf]
   aesop (add norm [Subring.mem_iInf])
@@ -55,15 +55,15 @@ class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     [Algebra k F] : Prop where
   /- Regularity condition. -/
   reg : ∀ (x : A) (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne] [w.IsDiscrete]
-    (_ : ¬ v.Compatible), w.valuation _ (algebraMap A F x) ≤ 1
+    [w.IsNontrivial] (_ : ¬ v.Compatible), w.valuation _ (algebraMap A F x) ≤ 1
   /- Universal condition. -/
   univ : ∀ (B : Type u) [CommRing B] [Algebra B F],
     (∀ (x : B) (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne] [w.IsDiscrete]
-    (_ : ¬ v.Compatible), w.valuation _ (algebraMap B F x) ≤ 1) →
+    [w.IsNontrivial] (_ : ¬ v.Compatible), w.valuation _ (algebraMap B F x) ≤ 1) →
         ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
 instance coeffRing_isCoeffRing [Algebra k F] : IsCoeffRing k v (coeffRing k v) where
-  reg x w _ _ _ hwv := x.prop w hwv
+  reg x w _ _ _ _ hwv := x.prop w hwv
   univ := fun B _ _ hB ↦ ⟨RingHom.codRestrict (algebraMap B F) (coeffRing k v) hB, rfl⟩
 
 section IsCoeffRing
