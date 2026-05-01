@@ -52,7 +52,7 @@ section comap
 
 open IsDedekindDomain HeightOneSpectrum ValuationSubring Valuation
 
-variable {S : Type*} (R K : Type*) [CommRing R] [IsDomain R]
+variable (R : Type*) {S : Type*} (K : Type*) [CommRing R] [IsDomain R]
 variable [Field K] [Algebra R K] [IsFractionRing R K]
 variable [CommRing S] [Algebra R S] [Algebra S K] [IsScalarTower R S K]
 
