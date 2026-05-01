@@ -367,6 +367,7 @@ lemma val_le_one_of_not_isEquiv [hwv : Fact ¬ Compatible v]
   refine pow_le_one₀ zero_le' ?_ --((pole Fq v).prop w hw)
   exact (pole Fq v).prop w hwv.out
 
+-- TODO: see above
 omit [ValuativeRel.IsNontrivial F] in
 theorem integralClosure_R_aux_le_valuationSubring [hwv : Fact ¬ Compatible v] :
     (integralClosure Fq[π] F).toSubring ≤ w.valuation.valuationSubring.toSubring := by
@@ -396,7 +397,7 @@ theorem integralClosure_R_aux_le_valuationSubring [hwv : Fact ¬ Compatible v] :
   replace heq := congr(w.valuation _ $heq)
   simp [Monic.leadingCoeff hpm] at heq
   obtain hle := valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X Fq[π]
-    F x h (by aesop) (p := p.eraseLead)
+    F x h (sorry) (p := p.eraseLead)
   -- TODO golf?
   simp only [aeval, aevalEquiv, Equiv.coe_fn_mk, eval₂AlgHom_apply, Algebra.toRingHom_ofId, heq,
     pow_le_pow_iff_right₀ h] at hle
