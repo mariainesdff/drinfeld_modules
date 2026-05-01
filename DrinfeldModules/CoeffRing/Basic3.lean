@@ -428,7 +428,7 @@ theorem pole_mem_R : (pole Fq v).val ∈ (integralClosure Fq[π] F) := by
 -- instances fail to synthesize.
 def R : Subring F := (integralClosure Fq[π] F).toSubring
 
-local instance : Algebra Fq ((integralClosure Fq[π] F)) := (integralClosure Fq[π] F).algebra'
+local instance : Algebra Fq (integralClosure Fq[π] F) := (integralClosure Fq[π] F).algebra'
 
 -- TODO: change hypotheses
 -- def g (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
@@ -440,7 +440,7 @@ local instance : Algebra Fq ((integralClosure Fq[π] F)) := (integralClosure Fq[
 --   map_zero' := rfl
 --   map_add' x y := by simp
 
-instance : IsScalarTower Fq ((integralClosure Fq[π] F)) F := IsScalarTower.of_algebraMap_eq (congrFun rfl)
+instance : IsScalarTower Fq (integralClosure Fq[π] F) F := .of_algebraMap_eq (congrFun rfl)
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [IsTrivialOn Fq v]
@@ -453,12 +453,13 @@ local instance : Algebra.IsAlgebraic Fq[π] F :=
   have := IsLocalization.isAlgebraic (K_aux Fq v) (nonZeroDivisors Fq[π])
   Algebra.IsAlgebraic.trans Fq[π] (K_aux Fq v) F
 
-instance : IsFractionRing ((integralClosure Fq[π] F)) F := integralClosure.isFractionRing_of_algebraic (by simp)
+instance : IsFractionRing (integralClosure Fq[π] F) F :=
+  integralClosure.isFractionRing_of_algebraic (by simp)
 
-local instance : Algebra ((integralClosure Fq[π] F)) w.valuation.valuationSubring :=
+local instance : Algebra (integralClosure Fq[π] F) w.valuation.valuationSubring :=
   RingHom.toAlgebra (Subring.inclusion (integralClosure_R_aux_le_valuationSubring Fq v w))
 
-local instance : IsScalarTower ((integralClosure Fq[π] F)) w.valuation.valuationSubring F :=
+local instance : IsScalarTower (integralClosure Fq[π] F) w.valuation.valuationSubring F :=
   IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
 
 instance : IsRankOneDiscrete (ValuativeRel.valuation F) :=
@@ -476,7 +477,7 @@ def 𝔭 (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
 instance : IsDedekindDomain Fq[π] :=
   IsDedekindDomain.of_ringEquiv (Polynomial.algEquiv_R_aux Fq v).symm.toRingEquiv
 
-instance [Algebra.IsSeparable (K_aux Fq v) F] : IsDedekindDomain ((integralClosure Fq[π] F)) :=
+instance [Algebra.IsSeparable (K_aux Fq v) F] : IsDedekindDomain (integralClosure Fq[π] F) :=
   integralClosure.isDedekindDomain Fq[π] (K_aux Fq v) F
 
 variable [Algebra.IsSeparable (K_aux Fq v) F]
@@ -492,7 +493,7 @@ theorem ValuationSubring.localization_at_𝔭_eq_valuationSubring :
 
 -- Do we want to change all of this in terms of compatible? I don't think so since these
 -- are not refering to a general valuativeRel. We would have to write something like
--- theorem prime_not_compatible (p : IsDedekindDomain.HeightOneSpectrum ((integralClosure Fq[π] F))) :
+-- theorem prime_not_compatible (p : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F)) :
 --     ¬ IsCompatible v (wr := ValuativeRel.ofValuation (p.valuation F)) := by
 -- which is a bit more awkward to use.
 
@@ -508,7 +509,7 @@ theorem IsEquiv_val_R_p_val_p :
 theorem IsEquiv_w_val_p : IsEquiv w.valuation ((𝔭 Fq v w).valuation F) :=
   IsEquiv.trans (IsEquiv_val_R_p_w Fq v w).symm (IsEquiv_val_R_p_val_p Fq v w)
 
-theorem prime_not_IsEquiv (p : IsDedekindDomain.HeightOneSpectrum ((integralClosure Fq[π] F))) :
+theorem prime_not_IsEquiv (p : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F)) :
     ¬ (p.valuation F).IsEquiv v := by
   simp only [isEquiv_iff_val_le_one, not_forall]
   push Not
@@ -536,7 +537,7 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [Algebra Fq F]
 open Algebra
 local notation "π" => (coeffRing.pole Fq v)
 
-local instance (p : IsDedekindDomain.HeightOneSpectrum ((integralClosure Fq[π] F))) :
+local instance (p : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F)) :
     (⟦p.valuation F⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete :=
   IsEquiv.isRankOneDiscrete
     ((Quotient.mk_out (s := Valuation.setoidIsEquiv) (p.valuation F) :
@@ -544,17 +545,18 @@ local instance (p : IsDedekindDomain.HeightOneSpectrum ((integralClosure Fq[π] 
 
 section integralClosure
 
-local instance : Algebra Fq ((integralClosure Fq[π] F)) := (integralClosure Fq[π] F).algebra'
+local instance : Algebra Fq (integralClosure Fq[π] F) := (integralClosure Fq[π] F).algebra'
 
-instance (p : HeightOneSpectrum ((integralClosure Fq[π] F))) : IsTrivialOn Fq (p.valuation F) := by
+instance (p : HeightOneSpectrum (integralClosure Fq[π] F)) : IsTrivialOn Fq (p.valuation F) := by
   apply IsTrivialOn.of_le_one
   intro x
-  rw [IsScalarTower.algebraMap_apply Fq ((integralClosure Fq[π] F)) F]
+  rw [IsScalarTower.algebraMap_apply Fq (integralClosure Fq[π] F) F]
   apply IsDedekindDomain.HeightOneSpectrum.valuation_le_one
 
 /- def valuation_equiv_primes :
     {w : Quotient Valuation.setoidIsEquiv // w.out.IsRankOneDiscrete ∧
-      (IsTrivialOn Fq w.out) ∧ w ≠ ⟦v⟧} ≃ IsDedekindDomain.HeightOneSpectrum ((integralClosure Fq[π] F)) where
+      (IsTrivialOn Fq w.out) ∧ w ≠ ⟦v⟧} ≃
+        IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) where
   toFun := fun ⟨w, hD, ht, hw⟩ ↦ (𝔭 Fq v w.out (by simpa [Quotient.eq_mk_iff_out] using hw))
   invFun p := by
     refine ⟨⟦p.valuation F⟧, ?_, ?_ ,?_⟩
@@ -582,7 +584,8 @@ instance (p : HeightOneSpectrum ((integralClosure Fq[π] F))) : IsTrivialOn Fq (
 
 def valuativeRel_equiv_primes :
     {w : ValuativeRel F // IsTrivialOn Fq w.valuation ∧ w.IsRankLeOne ∧ w.IsDiscrete
-    ∧ w.IsNontrivial ∧ ¬ Compatible v} ≃ IsDedekindDomain.HeightOneSpectrum ((integralClosure Fq[π] F)) where
+    ∧ w.IsNontrivial ∧ ¬ Compatible v} ≃
+      IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) where
   toFun := fun ⟨w, ht, hrk, hd, hnt, hwv⟩ ↦ 𝔭 Fq v w (hwv := ⟨hwv⟩)
   invFun p := ⟨ValuativeRel.ofValuation (p.valuation F),
       (ValuativeRel.isEquiv_ofValuation (p.valuation F)).isTrivialOn inferInstance,
@@ -611,12 +614,13 @@ def valuativeRel_equiv_primes :
     rw [isEquiv_iff_val_lt_one.mp heq]
 
 theorem coeffRing_eq_R : (integralClosure Fq[π] F).toSubring = (coeffRing Fq v).toSubring := by
-  have heq : (⨅ v' : IsDedekindDomain.HeightOneSpectrum ((integralClosure Fq[π] F)),
+  have heq : (⨅ v' : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F),
       (subalgebra.ofField F _ v'.asIdeal.primeCompl_le_nonZeroDivisors).toSubring)
-      = (⊥ : Subalgebra ((integralClosure Fq[π] F)) F).toSubring := by
+      = (⊥ : Subalgebra (integralClosure Fq[π] F) F).toSubring := by
     ext x
-    simp [← IsDedekindDomain.HeightOneSpectrum.iInf_localization_eq_bot ((integralClosure Fq[π] F)) F]
-  rw [← Algebra.toSubring_bot _ ((integralClosure Fq[π] F).toSubring), ← heq, coeffRing_toSubring_eq_iInf]
+    simp [← IsDedekindDomain.HeightOneSpectrum.iInf_localization_eq_bot (integralClosure Fq[π] F) F]
+  rw [← Algebra.toSubring_bot _ ((integralClosure Fq[π] F).toSubring), ← heq,
+    coeffRing_toSubring_eq_iInf]
   symm
   apply Equiv.iInf_congr (valuativeRel_equiv_primes Fq v) (fun ⟨w, hD, ht, hnt, hw1, hw2⟩ ↦ ?_)
   have : Fact ¬v.Compatible := ⟨by simpa [Quotient.eq_mk_iff_out] using hw2⟩
@@ -791,7 +795,7 @@ variable [Finite Fq] [Algebra Fq F] [Algebra (RatFunc Fq) F] [FunctionField Fq F
 
 local notation "π" => (coeffRing.pole Fq v)
 
-instance : Algebra Fq[π] ((integralClosure Fq[π] F)) := (integralClosure Fq[π] F).algebra
+instance : Algebra Fq[π] (integralClosure Fq[π] F) := (integralClosure Fq[π] F).algebra
 
 attribute [-instance] Subalgebra.instSMulSubtypeMem -- This instance is quite problematic..
 
