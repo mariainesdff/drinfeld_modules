@@ -126,7 +126,7 @@ theorem valuationSubringAtPrime_comapMaximalIdeal_eq
   simp_all [IsScalarTower.algebraMap_eq R S F, comapMaximalIdeal, valuation_eq_one_iff]
 
 @[simp]
-theorem comapMaximalIdeal_valuation_valuationSubring_eq (hbot : maximalIdeal S ≠ ⊥) :
+theorem valuationSubring_valuation_comapMaximalIdeal_eq (hbot : maximalIdeal S ≠ ⊥) :
     ((comapMaximalIdeal R S (by grind)).valuation F).valuationSubring = S := by
   rw [← valuationSubringAtPrime_eq_valuationSubring,
     valuationSubringAtPrime_comapMaximalIdeal_eq _ hbot]
@@ -143,7 +143,7 @@ local instance (p : HeightOneSpectrum R) : IsScalarTower R (valuation F p).valua
 
 -- TODO: PR
 open WithZero Function in
-theorem valuation_valuationSubring_injective :
+theorem valuationSubring_valuation_injective :
     Injective (fun (v : HeightOneSpectrum R) ↦ (v.valuation F).valuationSubring) := by
   intro x y hxy
   ext r
@@ -154,7 +154,7 @@ open IsDiscreteValuationRing in
 @[simp]
 theorem comapMaximalIdeal_valuationSubring_valuation (p : HeightOneSpectrum R) :
     comapMaximalIdeal R (valuation F p).valuationSubring (by grind) = p := by
-  apply valuation_valuationSubring_injective
+  apply valuationSubring_valuation_injective
   simp [not_a_field (valuation F p).valuationSubring]
 
 end IsDedekindDomain.HeightOneSpectrum

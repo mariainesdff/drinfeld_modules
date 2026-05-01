@@ -119,19 +119,6 @@ open IsDedekindDomain.HeightOneSpectrum
 
 variable (p : Ideal (R Fq x)) (hp : p ∈ factors (span {(x : R Fq x)}))
 
-theorem adj_le_valuationSubring :
-    Fq[x].toSubring ≤ ((𝔭 Fq x p hp).valuation F).valuationSubring.toSubring := by
-  intro y hy
-  simp_all only [Subring.mem_mk, Subalgebra.mem_toSubsemiring, mem_toSubring,
-    mem_valuationSubring_iff]
-  have : y ∈ R Fq x := by
-    unfold R
-    simp only [Subring.mem_mk, Subalgebra.mem_toSubsemiring, mem_integralClosure_iff]
-    change IsIntegral Fq[x] (algebraMap _ F (⟨y, hy⟩ : Fq[x]))
-    exact isIntegral_algebraMap
-  change (valuation F (𝔭 Fq x p hp)) ((⟨y, hy⟩ : Fq[x]) : F) ≤ 1
-  apply IsDedekindDomain.HeightOneSpectrum.valuation_le_one (𝔭 Fq x p hp) (⟨y, this⟩ : R Fq x)
-
 theorem 𝔭_isZero : ((𝔭 Fq x p hp).valuation F) x < 1 :=
   (valuation_lt_one_iff_dvd (𝔭 Fq x p hp) (x : R Fq x)).mpr (dvd_of_mem_factors hp)
 
@@ -156,7 +143,7 @@ noncomputable section IsFactor
 variable (S : ValuationSubring F) [S.valuation.IsTrivialOn Fq] [hS : Fact (S.valuation x < 1)]
 -- Note : `Fact` is needed for algebra instances
 
-theorem Fqx_le_valuationSubring : Fq[x].toSubring ≤ S.toSubring := by
+theorem adjoin_le_valuationSubring : Fq[x].toSubring ≤ S.toSubring := by
   letI S' : Subalgebra Fq F := { S with
     algebraMap_mem' r := by simp [← valuation_le_one_iff] }
   apply Algebra.adjoin_singleton_le (S := S')
@@ -175,7 +162,7 @@ theorem R_le_valuationSubring : R Fq x ≤ S.toSubring := by
   rw [Subring.integralClosure_le_iff]
   intro y
   simp only [Subalgebra.algebraMap_apply, mem_toSubring]
-  apply Fqx_le_valuationSubring Fq x S
+  apply adjoin_le_valuationSubring Fq x S
   aesop
 
 open IsDedekindDomain HeightOneSpectrum
