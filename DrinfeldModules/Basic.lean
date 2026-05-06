@@ -437,14 +437,15 @@ theorem torsion_principal_eq_rootSet_toPolynomial [NeZero k] (b : A) (h0 : b ≠
     contrapose! h0
     apply DrinfeldModule.injective ϕ
     simp [h0]
+  have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
+  have hk : k ≠ 0 := NeZero.ne k
   ext x
   simp only [Subtype.forall, AddSubgroup.coe_set_mk, AddSubmonoid.coe_set_mk,
     AddSubsemigroup.coe_set_mk, mem_setOf_eq]
   rw [Polynomial.mem_rootSet, Ideal.span_eval₂_eq, SkewPolynomial.eval₂_eq_toPolynomial]
-  rw [ne_eq, SkewPolynomial.toPolynomial_eq_zero_iff]
-  · simp_all [Polynomial.aeval]; sorry
-  · sorry
-  · sorry
+  rw [ne_eq, SkewPolynomial.toPolynomial_eq_zero_iff _ hp hk]
+  simp_all [Polynomial.aeval]
+  rfl
 
 variable [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M]
 variable [IsAlgClosed M]
@@ -478,26 +479,26 @@ theorem card_torsion_principal (b : A) (hb : b ∉ RingHom.ker (algebraMap A R))
     contrapose! h0
     apply DrinfeldModule.injective ϕ
     simp [h0]
+  have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
+  have hk : k ≠ 0 := NeZero.ne k
   rw [show Nat.card (ϕ.torsion M (Ideal.span {b})) =
     Nat.card (ϕ.torsion M (Ideal.span {b}) : Set M) by simp,
     torsion_principal_eq_rootSet_toPolynomial _ _ h0,
-    ← SkewPolynomial.toPolynomial_degree _ _ this,
+    ← SkewPolynomial.toPolynomial_degree hp hk this,
     Polynomial.rootSet_algebraMap (FractionRing R)]
   have hdeg : ((ϕ b).toPolynomial.map (algebraMap R (FractionRing R))).natDegree
-      = ((ϕ b).toPolynomial).natDegree := by sorry --aesop
+      = ((ϕ b).toPolynomial).natDegree := by aesop
   simp only [Nat.card_eq_fintype_card, ← hdeg]
   apply Polynomial.card_rootSet_eq_natDegree
   · use 0, Polynomial.C (algebraMap R (FractionRing R) ((algebraMap A R) b))⁻¹
-    sorry
-    /- simp only [zero_mul, Polynomial.derivative_map, zero_add,
-      SkewPolynomial.toPolynomial_derivative (ϕ b), coeff_zero, Polynomial.map_C]
-    rw [← Polynomial.C_mul, inv_mul_cancel₀ (by simp_all), map_one] -/
+    simp only [zero_mul, Polynomial.derivative_map,
+      SkewPolynomial.toPolynomial_derivative (ϕ b) hp hk, coeff_zero, Polynomial.map_C,
+      zero_add]
+    rw [← Polynomial.C_mul, inv_mul_cancel₀ (by simp_all), map_one]
   · exact
     IsAlgClosed.splits
       (Polynomial.map (algebraMap (FractionRing R) M)
         (Polynomial.map (algebraMap R (FractionRing R)) (ϕ b).toPolynomial))
-  · sorry
-  · sorry
 
 theorem torsion_principal_finite (b : A) (hb : b ∉ RingHom.ker (algebraMap A R)) :
     Finite (torsion ϕ M (Ideal.span {b})) := by
@@ -538,7 +539,7 @@ lemma exists_nonzero_rank :
     rw [Valuation.compatible_iff_isEquiv] at this
     exact this.trans (ValuativeRel.isEquiv_ofValuation ϕ.deg_tau_valuation).symm
   obtain ⟨n, d, hn, hd, h⟩ :=
-    Valuation.isEquiv_iff_of_withZeroMulInt.mp hv_comp.symm
+    (Valuation.isEquiv_iff_of_withZeroMulInt _ _).mp hv_comp.symm
   exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
 
 end Rank
