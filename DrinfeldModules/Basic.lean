@@ -242,14 +242,39 @@ instance deg_tau_valuation_isRankOneDiscrete :
     deg_tau_valuation_valueGroup_nontrivial _
   Valuation.IsRankOneDiscrete.mk' (deg_tau_valuation ϕ)
 
-lemma deg_tau_valuation_equiv_vA : -- TODO: replace by `Compatible` statement
+lemma deg_tau_valuation_compatible_v :
+    @v.Compatible _ _ _ _ (ValuativeRel.ofValuation (deg_tau_valuation ϕ)) := by
+  by_contra! h
+  obtain ⟨a, ha⟩ := deg_tau_valuation_exists_pole ϕ
+  -- TODO: rename IsCoeffRing.reg
+  let wr := (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
+  have : ϕ.deg_tau_valuation.Compatible := Compatible.ofValuation ϕ.deg_tau_valuation
+  have : wr.IsNontrivial := by
+    rw [ValuativeRel.isNontrivial_iff_isNontrivial (deg_tau_valuation ϕ)]
+    infer_instance
+  obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a
+    (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
+  specialize hreg h
+  have : ϕ.deg_tau_valuation ((algebraMap A F) a) ≤ 1 := by
+    have : ϕ.deg_tau_valuation.IsEquiv wr.valuation :=
+      ValuativeRel.isEquiv_ofValuation ϕ.deg_tau_valuation
+    rwa [isEquiv_iff_val_le_one.mp this]
+  grind
+
+/- lemma deg_tau_valuation_equiv_vA : -- TODO: replace by `Compatible` statement (DONE above)
     (deg_tau_valuation ϕ).IsEquiv v := by
   by_contra! hnEquiv
   obtain ⟨a, ha⟩ := deg_tau_valuation_exists_pole ϕ
   -- TODO: rename IsCoeffRing.reg
-  obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a (deg_tau_valuation ϕ)
-  specialize hreg hnEquiv
-  grind only
+  let wr := (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
+  have : wr.IsNontrivial := sorry
+  obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a
+    (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
+  have hneq :  ¬v.Compatible := sorry
+  specialize hreg hneq
+  sorry
+  /- specialize hreg hnEquiv
+  grind only -/
   -- DO NOT DELETE: Keep comment for when we switch to importing `Basic3`.
   /- obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a
     (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
@@ -257,7 +282,7 @@ lemma deg_tau_valuation_equiv_vA : -- TODO: replace by `Compatible` statement
     (ValuativeRel.ofValuation (deg_tau_valuation ϕ)).valuation v := sorry
   specialize hreg hneq
   sorry --doable
-  --grind only -/
+  --grind only -/ -/
 
 
 end Valuation
@@ -280,7 +305,7 @@ def torsion (I : Ideal A) : AddSubgroup S where
     simp only [eval₂_def] at *
     simp [iterate_map_neg, sum_neg, hx a ha]
 
-@[simps]
+@[simps, implicit_reducible]
 def smul (ϕ : DrinfeldModule A R p k Fq v) :
     SMul A S where
   smul a s  := eval₂ (algebraMap _ _ ) s (ϕ a)
@@ -317,6 +342,7 @@ theorem add_smul (ϕ : DrinfeldModule A R p k Fq v) (a b : A) (s : S) :
 
 variable (S) in
 --TODO: rename
+@[implicit_reducible]
 def mod' [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
     (ϕ : DrinfeldModule A R p k Fq v) : Module A S where
   smul a s  := (smul S ϕ).smul a s
@@ -507,8 +533,12 @@ lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
       ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (deg_v Fq v)) := by
   have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
+  have hv_comp : v.IsEquiv ϕ.deg_tau_valuation := by
+    have := (deg_tau_valuation_compatible_v ϕ)
+    rw [Valuation.compatible_iff_isEquiv] at this
+    exact this.trans (ValuativeRel.isEquiv_ofValuation ϕ.deg_tau_valuation).symm
   obtain ⟨n, d, hn, hd, h⟩ :=
-    Valuation.isEquiv_iff.mp (deg_tau_valuation_equiv_vA ϕ)
+    Valuation.isEquiv_iff_of_withZeroMulInt.mp hv_comp.symm
   exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
 
 end Rank

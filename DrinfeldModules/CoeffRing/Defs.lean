@@ -25,62 +25,45 @@ section CoeffRing
 such that `w x ≤ 1` for every discrete valuation on `F` which is trivial on constants and not
 equivalent to `v`. -/
 def coeffRing [Algebra k F] : Subalgebra k F where
-  carrier   := {x : F | ∀ (w : Valuation F Γ) [IsTrivialOn k w] [w.IsRankOneDiscrete]
-    (_ : ¬ w.IsEquiv v), w x ≤ 1}
-  mul_mem'  := fun hx hy w hw htw hwv ↦ by
+  carrier   := {x : F | ∀ (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne]
+    [w.IsDiscrete] [w.IsNontrivial] (_ : ¬ v.Compatible), w.valuation F x ≤ 1}
+  mul_mem'  := fun hx hy w hwt hw1 hwd hwnt hwv ↦ by
     simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
     exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
-  one_mem'  := by simp [mem_setOf_eq, _root_.map_one, implies_true]
-  add_mem' ha hb w hw htw hwv := le_trans (w.map_add _ _) (max_le (ha w hwv) (hb w hwv))
+  one_mem'  := by simp [mem_setOf_eq, _root_.map_one]
+  add_mem' ha hb w _ _ _ _ hwv := le_trans (w.valuation.map_add _ _) (max_le (ha w hwv) (hb w hwv))
   zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
-  algebraMap_mem' x w _ _ _ := by
+  algebraMap_mem' x w _ _ _ _ _ := by
     by_cases hx : x = 0
     · simp [hx]
     · exact le_of_eq (IsTrivialOn.eq_one _ hx)
 
 theorem coeffRing_toSubring_eq_iInf [Algebra k F] (v : Valuation F Γ) :
-    (coeffRing k v).toSubring = ⨅ (x : {w : Valuation F Γ //
-      IsTrivialOn k w ∧ w.IsRankOneDiscrete ∧ ¬ w.IsEquiv v}),
-        x.val.valuationSubring.toSubring := by
+    (coeffRing k v).toSubring = ⨅ (x : {w : ValuativeRel F //
+      IsTrivialOn k w.valuation ∧ w.IsRankLeOne ∧ w.IsDiscrete ∧ w.IsNontrivial ∧ ¬ v.Compatible}),
+        x.val.valuation.valuationSubring.toSubring := by
   aesop (add norm [Subring.mem_iInf])
 
-theorem coeffRing_toSubring_eq_iInf_quotient [Algebra k F] (v : Valuation F ℤᵐ⁰) :
-    (coeffRing k v).toSubring =
-      ⨅ (x : {w : Quotient setoidIsEquiv // w.out.IsRankOneDiscrete ∧
-        IsTrivialOn k w.out ∧ w ≠ ⟦v⟧}), x.val.out.valuationSubring.toSubring := by
-  ext x
-  constructor
-  · aesop (add norm [Subring.mem_iInf, Quotient.eq_mk_iff_out])
-  · intro hx
-    rw [Subring.mem_iInf] at hx
-    intro w ht hd hw
-    have hEquiv : w.IsEquiv ⟦w⟧.out := Setoid.symm (Quotient.mk_out w)
-    replace ht : IsTrivialOn k (⟦w⟧ : Quotient setoidIsEquiv).out :=
-      hEquiv.isTrivialOn (by infer_instance)
-    simpa [Valuation.IsEquiv.le_one_iff_le_one hEquiv] using hx
-      ⟨⟦w⟧, hEquiv.isRankOneDiscrete hd, ht, by simpa [Quotient.eq]⟩
-
-theorem coeffRing_toSubring_eq_iInf_quotient_of_fintype [Finite k] [Algebra k F]
-    (v : Valuation F ℤᵐ⁰) : (coeffRing k v).toSubring =
-      ⨅ (x : {w : Quotient setoidIsEquiv // w.out.IsRankOneDiscrete ∧ w ≠ ⟦v⟧}),
-    x.val.out.valuationSubring.toSubring := by
-  rw [coeffRing_toSubring_eq_iInf_quotient]
+theorem coeffRing_toSubring_eq_iInf_of_finite [Finite k] [Algebra k F] (v : Valuation F ℤᵐ⁰) :
+    (coeffRing k v).toSubring = ⨅ (x : {w : ValuativeRel F //
+      w.IsRankLeOne ∧ w.IsDiscrete ∧ w.IsNontrivial ∧ ¬ v.Compatible}),
+        x.val.valuation.valuationSubring.toSubring := by
+  rw [coeffRing_toSubring_eq_iInf]
   aesop (add norm [Subring.mem_iInf])
 
-class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F] [Algebra k F] :
-    Prop where
+class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F]
+    [Algebra k F] : Prop where
   /- Regularity condition. -/
-  reg : ∀ (x : A) (w : Valuation F Γ) [IsTrivialOn k w] [w.IsRankOneDiscrete]
-    (_ : ¬ w.IsEquiv v), w (algebraMap A F x) ≤ 1
+  reg : ∀ (x : A) (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne] [w.IsDiscrete]
+    [w.IsNontrivial] (_ : ¬ v.Compatible), w.valuation _ (algebraMap A F x) ≤ 1
   /- Universal condition. -/
   univ : ∀ (B : Type u) [CommRing B] [Algebra B F],
-    (∀ (x : B) (w : Valuation F Γ) [IsTrivialOn k w] [w.IsRankOneDiscrete]
-      (_ : ¬ w.IsEquiv v), w (algebraMap B F x) ≤ 1) →
+    (∀ (x : B) (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne] [w.IsDiscrete]
+    [w.IsNontrivial] (_ : ¬ v.Compatible), w.valuation _ (algebraMap B F x) ≤ 1) →
         ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
-set_option backward.isDefEq.respectTransparency false in
 instance coeffRing_isCoeffRing [Algebra k F] : IsCoeffRing k v (coeffRing k v) where
-  reg x w _ _ hwv := x.prop w hwv
+  reg x w _ _ _ _ hwv := x.prop w hwv
   univ := fun B _ _ hB ↦ ⟨RingHom.codRestrict (algebraMap B F) (coeffRing k v) hB, rfl⟩
 
 section IsCoeffRing
@@ -88,7 +71,6 @@ section IsCoeffRing
 variable [Algebra k F] (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
   [hA : IsCoeffRing k v A] (a : A)
 
-set_option backward.isDefEq.respectTransparency false in
 -- NOTE: `Type u` is required.
 noncomputable def isCoeffRingEquivCoeffRing :
     A ≃+* (coeffRing k v) := by
@@ -101,8 +83,8 @@ noncomputable def isCoeffRingEquivCoeffRing :
   refine bijective_iff_has_inverse.mpr ⟨g, ?_, ?_⟩
   · have : g.comp f = RingHom.id _ := by
       nth_rewrite 1 [hg, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap A F)] at hf
-      exact ((RingHom.Injective.right_cancellable
-        (FaithfulSMul.algebraMap_injective ..)).mp hf).symm
+      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp
+        hf).symm
     rw [Function.leftInverse_iff_comp]
     simp only [RingHom.ext_iff, RingHom.coe_comp, comp_apply, RingHom.id_apply] at this
     ext x
@@ -173,7 +155,7 @@ theorem coeffRing.pole_add_algebraMap_ne_zero (a : k) [IsTrivialOn k v] :
 
 variable (k)
 
-noncomputable def IsCoeffRing.existsPole [FaithfulSMul A F] [hcr : IsCoeffRing k v A] :
+@[reducible] noncomputable def IsCoeffRing.existsPole [FaithfulSMul A F] [hcr : IsCoeffRing k v A] :
     Valuation.ExistsPole v A where
   pole := (isCoeffRingEquivCoeffRing k v A).symm p.pole
   one_lt_valuation_pole := by simp only [algebraMap_isCoeffRingEquivCoeffRing_symm,
