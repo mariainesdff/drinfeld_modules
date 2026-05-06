@@ -51,6 +51,7 @@ Notes:
 
 - I have some private definitions for this file - they are just to make the proof of
   `factors_equiv_zeros` a bit more convient - they should not be exported.
+- In general I think most of the proof should be private and the theorem (the equivalence) public.
 
 -/
 
@@ -142,7 +143,7 @@ variable (S : ValuationSubring F) [S.valuation.IsTrivialOn Fq] [hS : Fact (S.val
 -- Note : `Fact` is needed for algebra instances
 
 theorem adjoin_le_valuationSubring : Fq[x].toSubring ≤ S.toSubring := by
-  letI S' : Subalgebra Fq F := { S with
+  let S' : Subalgebra Fq F := { S with
     algebraMap_mem' r := by simp [← valuation_le_one_iff] }
   apply Algebra.adjoin_singleton_le (S := S')
   change x ∈ S
@@ -153,9 +154,6 @@ variable [hD : IsDiscreteValuationRing S]
 
 include hS in
 theorem R_le_valuationSubring : R Fq x ≤ S.toSubring := by
-  have hnF : ¬IsField ↥S := IsDiscreteValuationRing.not_isField _
-  obtain ⟨H1, _⟩ := (((IsDiscreteValuationRing.TFAE S hnF).out 0 3).mp hD)
-  unfold R
   have : IsIntegrallyClosedIn S.toSubring F := IsIntegralClosure.of_isIntegrallyClosed S S F
   rw [Subring.integralClosure_le_iff]
   intro y
