@@ -15,6 +15,7 @@ import Mathlib.RingTheory.Radical.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
+import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 
 /-!
 # The Product Formula for function fields
@@ -63,13 +64,9 @@ section integralClosure
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [ht : Fact (Transcendental Fq x)]
 
-instance : IsDedekindDomain Fq[x] :=
-  IsDedekindDomain.of_ringEquiv (Polynomial.algEquivOfTranscendental Fq x ht.out).symm.toRingEquiv
-
 -- X : Add this as a global instance given `[ht : Fact (Transcendental Fq x)]`?
 local instance : FiniteDimensional Fq⟮x⟯ F :=
-  FunctionField.finiteDimensional_of_adjoin_transcendental
-    ht.out
+  FunctionField.finiteDimensional_of_adjoin_transcendental ht.out
 
 instance : Algebra.IsAlgebraic Fq[x] F :=
   have := IsLocalization.isAlgebraic Fq⟮x⟯ (nonZeroDivisors Fq[x])
@@ -85,6 +82,8 @@ instance : IsFractionRing (R Fq x) F := integralClosure.isFractionRing_of_algebr
 instance : FiniteDimensional Fq⟮x⟯ F :=
   FunctionField.finiteDimensional_of_adjoin_transcendental ht.out
 
+-- This needs to be explicit because of `R`. The instance is in
+-- `DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental`
 instance [Algebra.IsSeparable Fq⟮x⟯ F] : IsDedekindDomain (R Fq x) :=
   integralClosure.isDedekindDomain Fq[x] Fq⟮x⟯ F
 
@@ -109,7 +108,6 @@ noncomputable section IsZero
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 variable [Algebra.IsSeparable Fq⟮x⟯ F] [ht : Fact (Transcendental Fq x)]
-
 
 private def 𝔭 (p : Ideal (R Fq x)) (hp : p ∈ factors (span {(x : R Fq x)})) :
     IsDedekindDomain.HeightOneSpectrum (R Fq x) :=
@@ -199,10 +197,8 @@ theorem 𝔮_isFactor : (𝔮 Fq x S).asIdeal ∈ factors (span {(x : R Fq x)}) 
 
 end IsFactor
 
-
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [ht : Fact (Transcendental Fq x)] [Algebra.IsSeparable Fq⟮x⟯ F]
-
 
 def factors_equiv_zeros : (factors (span {(x : R Fq x)})).toFinset ≃
     {S : ValuationSubring F | IsDiscreteValuationRing S ∧ S.valuation.IsTrivialOn Fq ∧
@@ -250,7 +246,7 @@ namespace Valuation
 
 variable {R Γ₀ : Type*} [Ring R] [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation R Γ₀)
 
--- NOTE: this needs to be fixed in Mathlib, see #26588 and #26872.
+-- NOTE: Use the one in Mathlib
 class RankOne' (v : Valuation R Γ₀) extends Valuation.IsNontrivial v where
   /-- The inclusion morphism from `ValueGroup₀ v` to `ℝ≥0`. -/
   hom (v) : ValueGroup₀ v →*₀ ℝ≥0
@@ -355,6 +351,7 @@ variable {k F Γ₀ : Type*} [Field k] [Field F] [Algebra k F] [Algebra (RatFunc
   [FunctionField k F]
   /- [∀ (x : F), Decidable (IsUnit x)] -/ [LinearOrderedCommGroupWithZero Γ₀] --[Finite k]
 
+-- Use `ValuationSubring`?
 variable (k F) in
 def Place := {vr : ValuativeRel F // vr.IsRankLeOne ∧ vr.IsDiscrete ∧ vr.valuation.IsTrivialOn k}
 --def Place := {vr : ValuativeRel F // IsRankOneDiscrete vr.valuation}
@@ -423,6 +420,8 @@ instance (w : Place k F) : Algebra k (w.1.valuation F).valuationSubring := sorry
         (n.toNat * (WithZero.log (v (algebraMap A F a))).toNat * (deg_v Fq v)) =
 
       ((h*e * (deg_v Fq (P.valuation F))) * d.toNat) :=-/
+
+-- `∏_f (v.normalized x : ℤᵐ⁰) ^ n`
 
 theorem sum_deg_eq_zero {x : F} (hx : x ≠ 0) :
     (∑ᶠ w : Place k F, Valuation.degree k w.1.valuation.valuationSubring) = 0 := by

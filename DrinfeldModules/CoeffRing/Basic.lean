@@ -20,6 +20,7 @@ import Mathlib.RingTheory.Valuation.DiscreteValuativeRel
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.RingTheory.Valuation.RankOne
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
+import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 
 universe u
 
@@ -232,7 +233,7 @@ theorem polynomial_isCoeffRing : IsCoeffRing Fq (inftyValuation Fq) Fq[X] where
     set f : B →+* Fq[X] := {
       toFun x       := (algebraMap B (RatFunc Fq) x).num
       map_one'      := by simp only [_root_.map_one, RatFunc.num_one]
-      map_mul' x y  :=  by simpa using RatFunc.mul_num_of_denom_eq_one (hdenom x) (hdenom y)
+      map_mul' x y  := by simpa using RatFunc.mul_num_of_denom_eq_one (hdenom x) (hdenom y)
       map_zero'     := by simp only [_root_.map_zero, RatFunc.num_zero]
       map_add' x y  := by simpa using RatFunc.add_num_of_denom_eq_one (hdenom x) (hdenom y)
     } with hf
@@ -311,8 +312,8 @@ local notation "π" => (coeffRing.pole Fq v)
 open Algebra
 -- TODO: rename
 -- abbrev adjoinPole : Subalgebra Fq (coeffRing Fq v) := Algebra.adjoin Fq {(pole Fq v)}
--- #check (π : F)
 
+-- TODO: Use Fq⟮(π : F)⟯?
 abbrev fieldAdjoinPole : IntermediateField Fq F :=
   IntermediateField.adjoin Fq {algebraMap (coeffRing Fq v) F (pole Fq v)}
 
@@ -435,21 +436,12 @@ theorem pole_mem_R : (pole Fq v).val ∈ (integralClosure Fq[π] F) := by
     : (Algebra.adjoin Fq {(pole Fq v)}))))
   exact isIntegral_algebraMap
 
+-- X : Maybe we should try this again.
 -- When using `(integralClosure Fq[π] F)`, everything breaks - almost all associated
 -- instances fail to synthesize.
 def R : Subring F := (integralClosure Fq[π] F).toSubring
 
 local instance : Algebra Fq (integralClosure Fq[π] F) := (integralClosure Fq[π] F).algebra'
-
--- TODO: change hypotheses
--- def g (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
---     [w.IsRankLeOne] [w.IsDiscrete] (hwv : ¬ Compatible v) :
---     (integralClosure Fq[π] F) →+* w.valuation.valuationSubring where
---   toFun x := ⟨x, integralClosure_adjoinPole_le_valuationSubring Fq v w hwv (SetLike.coe_mem x)⟩
---   map_one' := rfl
---   map_mul' x y := by simp
---   map_zero' := rfl
---   map_add' x y := by simp
 
 instance : IsScalarTower Fq (integralClosure Fq[π] F) F := .of_algebraMap_eq (congrFun rfl)
 
@@ -468,7 +460,7 @@ instance : IsFractionRing (integralClosure Fq[π] F) F :=
   integralClosure.isFractionRing_of_algebraic (by simp)
 
 local instance : Algebra (integralClosure Fq[π] F) w.valuation.valuationSubring :=
-  RingHom.toAlgebra (Subring.inclusion (integralClosure_adjoinPole_le_valuationSubring Fq v w))
+  (Subring.inclusion (integralClosure_adjoinPole_le_valuationSubring Fq v w)).toAlgebra
 
 local instance : IsScalarTower (integralClosure Fq[π] F) w.valuation.valuationSubring F :=
   IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
@@ -485,8 +477,8 @@ def 𝔭 (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
   comapMaximalIdeal (integralClosure Fq[π] F) w.valuation.valuationSubring
   (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
 
-instance : IsDedekindDomain Fq[π] :=
-  IsDedekindDomain.of_ringEquiv (Polynomial.algEquiv_adjoinPole Fq v).symm.toRingEquiv
+-- This enables the instances coming from the iso with `R[X]`.
+instance : Fact (Transcendental Fq π) := ⟨transcendental_pole Fq v⟩
 
 instance [Algebra.IsSeparable (fieldAdjoinPole Fq v) F] :
     IsDedekindDomain (integralClosure Fq[π] F) :=
@@ -502,12 +494,6 @@ theorem ValuationSubring.localization_at_𝔭_eq_valuationSubring :
     R_𝔭 = w.valuation.valuationSubring := by
   apply valuationSubringAtPrime_comapMaximalIdeal_eq
   exact IsDiscreteValuationRing.not_a_field ↥(ValuativeRel.valuation F).valuationSubring
-
--- Do we want to change all of this in terms of compatible? I don't think so since these
--- are not refering to a general valuativeRel. We would have to write something like
--- theorem prime_not_compatible (p : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F)) :
---     ¬ IsCompatible v (wr := ValuativeRel.ofValuation (p.valuation F)) := by
--- which is a bit more awkward to use.
 
 theorem IsEquiv_val_R_p_w : IsEquiv (R_𝔭).valuation w.valuation :=
   (isEquiv_iff_valuationSubring _ _).mpr (by simpa using
@@ -674,9 +660,6 @@ instance inst_isAlgebraic :
     Algebra.IsAlgebraic Fq[π] (coeffRing Fq v) := Algebra.IsIntegral.isAlgebraic
 
 open Polynomial
-
-instance : EuclideanDomain ↥Fq[π] :=
-  EuclideanDomain.of_ringEquiv (S := Fq[X]) (Polynomial.algEquiv_adjoinPole Fq v).symm
 
 variable [Finite Fq]
 -- Fintype.ofFinite Fq
