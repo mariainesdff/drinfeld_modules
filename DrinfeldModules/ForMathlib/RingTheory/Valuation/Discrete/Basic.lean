@@ -1,4 +1,3 @@
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 
 open WithZero
@@ -11,18 +10,6 @@ noncomputable section
 open MonoidWithZeroHom Valuation
 
 variable {v : Valuation F Γ} {v' : Valuation F Γ'}
-
--- In #35479
-theorem Ring.isNontrivial_of_isEquiv (h : v.IsEquiv v') (hv : v.IsNontrivial) :
-    v'.IsNontrivial := by
-  obtain ⟨x, hx⟩ := hv
-  use x
-  simpa only [ne_eq, ← Valuation.IsEquiv.eq_zero h, ← Valuation.IsEquiv.eq_one_iff_eq_one h]
-
--- In #35479
-theorem Ring.isNontrivial_iff (h : v.IsEquiv v') :
-    v.IsNontrivial ↔ v'.IsNontrivial :=
-  ⟨fun hv ↦ isNontrivial_of_isEquiv h hv, fun hv ↦ Ring.isNontrivial_of_isEquiv h.symm hv⟩
 
 -- Wait for #26872 API
 def Valuation.IsEquiv.valueGroup_monoidHom {v : Valuation F Γ} {w : Valuation F Γ'}
@@ -38,10 +25,16 @@ def Valuation.IsEquiv.valueGroup_mulEquiv {v : Valuation F Γ} {w : Valuation F 
   refine MulEquiv.ofBijective h.valueGroup_monoidHom ?_
   sorry
 
-theorem Valuation.IsEquiv.isRankOneDiscrete {v : Valuation F Γ} {w : Valuation F Γ'}
+theorem Valuation.isRankOneDiscrete_of_isEquiv {v : Valuation F Γ} {w : Valuation F Γ'}
     (h : v.IsEquiv w) (hv : IsRankOneDiscrete v) : IsRankOneDiscrete w := by
-  have : w.IsNontrivial := (Ring.isNontrivial_iff h).mp (by infer_instance)
+  have : w.IsNontrivial := (IsEquiv.isNontrivial_iff h).mp (by infer_instance)
   have : IsCyclic (valueGroup w) := by
     rw [← MulEquiv.isCyclic h.valueGroup_mulEquiv]
     exact IsRankOneDiscrete.instIsCyclicSubtypeUnitsMemSubgroupValueGroup v
   exact Valuation.IsRankOneDiscrete.mk' w
+
+theorem Valuation.IsEquiv.isRankOneDiscrete_iff {R Γ₀ Γ'₀ : Type*} [Ring R]
+    [LinearOrderedCommGroupWithZero Γ₀] [LinearOrderedCommGroupWithZero Γ'₀] {v : Valuation R Γ₀}
+    {v' : Valuation R Γ'₀} (h : v.IsEquiv v') :
+    v.IsRankOneDiscrete ↔ v'.IsRankOneDiscrete :=
+  ⟨fun hv ↦ isRankOneDiscrete_of_isEquiv h hv, fun hv ↦ isRankOneDiscrete_of_isEquiv h.symm hv⟩

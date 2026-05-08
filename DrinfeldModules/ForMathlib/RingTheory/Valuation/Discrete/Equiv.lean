@@ -107,7 +107,7 @@ lemma valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq (v : Valuation K ℤ�
 
 -- TODO: golf, clean up
 set_option backward.isDefEq.respectTransparency false in
-lemma isEquiv_iff_of_withZeroMulInt (v w : Valuation K ℤᵐ⁰)
+lemma isEquiv_iff_of_withZeroMulInt {v w : Valuation K ℤᵐ⁰}
     [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w] :
     v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v r ^ d = w r ^ n := by
   letI : v.RankOne := hv.rankOne v one_lt_two

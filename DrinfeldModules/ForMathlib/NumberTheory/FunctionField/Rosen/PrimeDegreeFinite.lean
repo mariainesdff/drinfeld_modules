@@ -1,7 +1,7 @@
 import Mathlib.NumberTheory.FunctionField
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
+import Mathlib.RingTheory.Valuation.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.Valuation.FiniteField
+import Mathlib.FieldTheory.Finite.Valuation
 
 section linearIndep
 
