@@ -3,7 +3,7 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.CoeffRing.Defs
+import DrinfeldModules.Discussion.OldDefs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import Mathlib.NumberTheory.RatFunc.Ostrowski
@@ -399,7 +399,7 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [Algebra Fq F]
 
 local instance (p : IsDedekindDomain.HeightOneSpectrum (R Fq v)) :
     (⟦valuation F p⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete :=
-  IsEquiv.isRankOneDiscrete
+  isRankOneDiscrete_of_isEquiv
     ((Quotient.mk_out (s := Valuation.setoidIsEquiv) (valuation F p) :
       Valuation.IsEquiv (⟦(valuation F p)⟧.out) (valuation F p))).symm (by infer_instance)
 
@@ -419,7 +419,7 @@ def valuation_equiv_primes :
   toFun := fun ⟨w, hD, ht, hw⟩ ↦ (𝔭 Fq v w.out (by simpa [Quotient.eq_mk_iff_out] using hw))
   invFun p := by
     refine ⟨⟦p.valuation F⟧, ?_, ?_ ,?_⟩
-    · exact IsEquiv.isRankOneDiscrete
+    · exact isRankOneDiscrete_of_isEquiv
         (Quotient.mk_out (s := Valuation.setoidIsEquiv) (valuation F p)).symm (by infer_instance)
     · exact Valuation.IsEquiv.isTrivialOn
         (Quotient.mk_out (s := Valuation.setoidIsEquiv) (HeightOneSpectrum.valuation F p)).symm

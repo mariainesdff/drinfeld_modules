@@ -3,6 +3,7 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
+import DrinfeldModules.Discussion.OldValuationBasic
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.FieldTheory.Finite.Valuation
@@ -58,7 +59,7 @@ theorem coeffRing_toSubring_eq_iInf_quotient [Algebra k F] (v : Valuation F ℤ�
     replace ht : IsTrivialOn k (⟦w⟧ : Quotient setoidIsEquiv).out :=
       hEquiv.isTrivialOn (by infer_instance)
     simpa [Valuation.IsEquiv.le_one_iff_le_one hEquiv] using hx
-      ⟨⟦w⟧, hEquiv.isRankOneDiscrete hd, ht, by simpa [Quotient.eq]⟩
+      ⟨⟦w⟧, isRankOneDiscrete_of_isEquiv hEquiv hd, ht, by simpa [Quotient.eq]⟩
 
 theorem coeffRing_toSubring_eq_iInf_quotient_of_fintype [Finite k] [Algebra k F]
     (v : Valuation F ℤᵐ⁰) : (coeffRing k v).toSubring =
@@ -173,6 +174,7 @@ theorem coeffRing.pole_add_algebraMap_ne_zero (a : k) [IsTrivialOn k v] :
 
 variable (k)
 
+@[implicit_reducible]
 noncomputable def IsCoeffRing.existsPole [FaithfulSMul A F] [hcr : IsCoeffRing k v A] :
     Valuation.ExistsPole v A where
   pole := (isCoeffRingEquivCoeffRing k v A).symm p.pole
