@@ -36,28 +36,27 @@ theorem IsDedekindDomain.of_ringEquiv {R S : Type*} [CommRing S] [hS : IsDedekin
   exact RingEquiv.mem_range_algebraMap_of_isIntegral hS.2.2.2 e
 
 -- Mathlib.RingTheory.PrincipalIdealDomain
-/-- If `S` is an Euclidean domain and `f : R ≃+* S`, then `R` is an Euclidean domain. -/
-@[reducible] def EuclideanDomain.of_ringEquiv {R S : Type*} [EuclideanDomain S] [Nontrivial R]
-    [CommRing R] (f : R ≃+* S) : EuclideanDomain R :=
-  EuclideanDomain.mk (fun s s' ↦ f.symm (EuclideanDomain.quotient (f s) (f s')))
-    (fun _ ↦ by simp only [_root_.map_zero, EuclideanDomain.quotient_zero])
-    (fun s s' ↦ f.symm (EuclideanDomain.remainder (f s) (f s')))
-    (by
-      intro s s'
-      have hs : s = f.symm (f s) := EquivLike.inv_apply_eq.mp rfl
-      have hs' : s' = f.symm (f s') := EquivLike.inv_apply_eq.mp rfl
-      nth_rewrite 1 [hs']
-      nth_rewrite 3 [hs]
-      simp only [← _root_.map_mul, ← _root_.map_add, EuclideanDomain.quotient_mul_add_remainder_eq])
-    (fun s s' ↦ EuclideanDomain.r (f s) (f s'))
-    (RelEmbedding.wellFounded (RelEmbedding.mk f.toEquiv.toEmbedding (by aesop))
-      (EuclideanDomain.r_wellFounded))
-    (by
-      intro _ _ hs'
-      rw [RingEquiv.apply_symm_apply]
-      exact EuclideanDomain.remainder_lt _ ((RingEquiv.map_ne_zero_iff f).mpr hs'))
-    (by
-      simp only [map_mul]
-      exact fun _ _ h ↦ EuclideanDomain.mul_left_not_lt _ ((RingEquiv.map_ne_zero_iff f).mpr h))
+-- In #38723
+-- Note : PRed to `EuclideanDomain.Basic` as `RingEquiv.euclideanDomain`.
+
+/-- If `S` is a nontrivial commutative ring isomorphic to a Euclidean domain
+ `R` then it is also a Euclidean domain. -/
+protected abbrev RingEquiv.euclideanDomain {R S : Type*} [EuclideanDomain R] [CommRing S]
+    (e : S ≃+* R) : EuclideanDomain S where
+  toNontrivial := e.nontrivial
+  quotient a b := e.symm (e a / e b)
+  remainder a b := e.symm (e a % e b)
+  r a b := EuclideanDomain.r (e a) (e b)
+  r_wellFounded := InvImage.wf e EuclideanDomain.r_wellFounded
+  quotient_zero a := by simp
+  quotient_mul_add_remainder_eq a b := by
+    apply e.injective
+    simpa using EuclideanDomain.quotient_mul_add_remainder_eq (e a) (e b)
+  remainder_lt a b hb := by
+    have hb' : e b ≠ 0 := by simpa using hb
+    simpa using EuclideanDomain.remainder_lt (e a) hb'
+  mul_left_not_lt a b hb := by
+    have hb' : e b ≠ 0 := by simpa using hb
+    simpa using EuclideanDomain.mul_left_not_lt (e a) hb'
 
 end Ring

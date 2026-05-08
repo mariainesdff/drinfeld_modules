@@ -21,6 +21,7 @@ import Mathlib.RingTheory.Valuation.DiscreteValuativeRel
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.RingTheory.Valuation.RankOne
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
+import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 
 universe u
 
@@ -100,7 +101,7 @@ theorem polynomial_isCoeffRing : IsCoeffRing Fq (inftyValuation Fq) Fq[X] where
     set f : B →+* Fq[X] := {
       toFun x       := (algebraMap B (RatFunc Fq) x).num
       map_one'      := by simp only [_root_.map_one, RatFunc.num_one]
-      map_mul' x y  :=  by simpa using RatFunc.mul_num_of_denom_eq_one (hdenom x) (hdenom y)
+      map_mul' x y  := by simpa using RatFunc.mul_num_of_denom_eq_one (hdenom x) (hdenom y)
       map_zero'     := by simp only [_root_.map_zero, RatFunc.num_zero]
       map_add' x y  := by simpa using RatFunc.add_num_of_denom_eq_one (hdenom x) (hdenom y)
     } with hf
@@ -179,8 +180,8 @@ local notation "π" => (coeffRing.pole Fq v)
 open Algebra
 -- TODO: rename
 -- abbrev adjoinPole : Subalgebra Fq (coeffRing Fq v) := Algebra.adjoin Fq {(pole Fq v)}
--- #check (π : F)
 
+-- TODO: Use Fq⟮(π : F)⟯?
 abbrev fieldAdjoinPole : IntermediateField Fq F :=
   IntermediateField.adjoin Fq {algebraMap (coeffRing Fq v) F (pole Fq v)}
 
@@ -223,65 +224,22 @@ local notation "π" => (coeffRing.pole Fq v)
 variable {Γ' : Type*} [LinearOrderedCommGroupWithZero Γ'] [v.ExistsPole (coeffRing Fq v)]
   (w : ValuativeRel F) [IsTrivialOn Fq w.valuation] [w.IsRankLeOne] [w.IsDiscrete] [w.IsNontrivial]
 
-example [hwv : Fact ¬ Compatible v] :
-    Fq[(π : F)].toSubring ≤ w.valuation.valuationSubring.toSubring := by
-  letI S' : Subalgebra Fq F := { w.valuation.valuationSubring with
+-- Note : This mirrors what is done in product formula but I think this is fine
+theorem adjoin_pole_le_valuationSubring [hwv : Fact ¬ Compatible v] :
+    Fq[(algebraMap _ F π)].toSubring ≤ w.valuation.valuationSubring.toSubring := by
+  let S' : Subalgebra Fq F := { w.valuation.valuationSubring with
     algebraMap_mem' r := by simp }
   apply Algebra.adjoin_singleton_le (S := S')
   simp [S', (pole Fq v).prop w hwv.out]
 
--- TODO : Unify the next two proofs with ProductFormula. (example above + integral closure.)
-lemma val_le_one_of_not_isEquiv [hwv : Fact ¬ Compatible v]
-    (x : Algebra.adjoin Fq {(pole Fq v).val}) :
-    w.valuation _ ((Algebra.adjoin Fq {(pole Fq v).val}).val.toRingHom x) ≤ 1 := by
-  obtain ⟨p, hp⟩ := by simpa only
-    [Algebra.adjoin_singleton_eq_range_aeval, AlgHom.mem_range] using x.2
-  change w.valuation _ (x : F) ≤ 1
-  simp only [← hp, Polynomial.aeval_def, Polynomial.eval₂_def]
-  apply Valuation.map_sum_le _ (fun n hn ↦ ?_)
-  rw [Valuation.map_mul, Valuation.map_pow]
-  simp only [IsTrivialOn.eq_one _ (Polynomial.mem_support_iff.mp hn), one_mul]
-  refine pow_le_one₀ zero_le' ?_ --((pole Fq v).prop w hw)
-  exact (pole Fq v).prop w hwv.out
-
--- TODO: see above
-omit [ValuativeRel.IsNontrivial F] in
-theorem integralClosure_adjoinPole_le_valuationSubring [hwv : Fact ¬ Compatible v] :
+theorem integralClosure_adjoin_pole_le_valuationSubring [hwv : Fact ¬ Compatible v] :
     (integralClosure Fq[π] F).toSubring ≤ w.valuation.valuationSubring.toSubring := by
-  obtain ⟨hwv⟩ := hwv
-  -- rw [Subring.integralClosure_le_iff]
-  -- intro y
-  -- simp only [Subalgebra.algebraMap_apply, ValuationSubring.mem_toSubring]
-  -- rw [show
-  --     ((algebraMap (↥Fq[π]) F) y ∈ (ValuativeRel.valuation F).valuationSubring) =
-  --       ((ValuativeRel.valuation F) ((algebraMap (↥Fq[π]) F) y) ≤ 1)
-  --     from rfl]
-  -- apply val_le_one_of_not_isEquiv
-  -- apply Fqx_le_valuationSubring Fq x S
-  -- aesop
-  intro x hx
-  simp only [ValuationSubring.mem_toSubring, mem_valuationSubring_iff]
-  obtain ⟨p, hpm, heq⟩ := hx
-  have hdeg : 1 ≤ p.natDegree := by
-    by_contra!
-    simp only [Nat.lt_one_iff, Polynomial.natDegree_eq_zero] at this
-    obtain ⟨a, rfl⟩ := this
-    aesop
-  by_contra! h
-  rw [← Polynomial.eraseLead_add_C_mul_X_pow p, eval₂_add, eval₂_mul, eval₂_C, eval₂_X_pow] at heq
-  replace heq : eval₂ (algebraMap (↥Fq[π]) F) x p.eraseLead =
-    - (algebraMap (↥Fq[π]) F) p.leadingCoeff * x ^ p.natDegree := by grind
-  replace heq := congr(w.valuation _ $heq)
-  simp [Monic.leadingCoeff hpm] at heq
-  obtain hle := valuation_aeval_le_valuation_X_pow_natDegree_of_one_lt_valuation_X Fq[π]
-    F x h (by
-      intro a ha
-      sorry) (p := p.eraseLead)
-  -- TODO golf?
-  simp only [aeval, aevalEquiv, Equiv.coe_fn_mk, eval₂AlgHom_apply, Algebra.toRingHom_ofId, heq,
-    pow_le_pow_iff_right₀ h] at hle
-  replace hle := le_trans hle (p.eraseLead_natDegree_le)
-  grind
+  have : IsIntegrallyClosedIn w.valuation.valuationSubring.toSubring F :=
+    IsIntegralClosure.of_isIntegrallyClosed w.valuation.valuationSubring _ F
+  rw [Subring.integralClosure_le_iff]
+  intro y
+  apply adjoin_pole_le_valuationSubring Fq v
+  exact (algebraMap Fq[π] Fq[algebraMap _ F π] y).property
 
 variable [hwv : Fact (¬ Compatible v)]
 
@@ -303,21 +261,12 @@ theorem pole_mem_R : (pole Fq v).val ∈ (integralClosure Fq[π] F) := by
     : (Algebra.adjoin Fq {(pole Fq v)}))))
   exact isIntegral_algebraMap
 
+-- X : Maybe we should try this again.
 -- When using `(integralClosure Fq[π] F)`, everything breaks - almost all associated
 -- instances fail to synthesize.
 def R : Subring F := (integralClosure Fq[π] F).toSubring
 
 local instance : Algebra Fq (integralClosure Fq[π] F) := (integralClosure Fq[π] F).algebra'
-
--- TODO: change hypotheses
--- def g (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
---     [w.IsRankLeOne] [w.IsDiscrete] (hwv : ¬ Compatible v) :
---     (integralClosure Fq[π] F) →+* w.valuation.valuationSubring where
---   toFun x := ⟨x, integralClosure_adjoinPole_le_valuationSubring Fq v w hwv (SetLike.coe_mem x)⟩
---   map_one' := rfl
---   map_mul' x y := by simp
---   map_zero' := rfl
---   map_add' x y := by simp
 
 instance : IsScalarTower Fq (integralClosure Fq[π] F) F := .of_algebraMap_eq (congrFun rfl)
 
@@ -336,7 +285,7 @@ instance : IsFractionRing (integralClosure Fq[π] F) F :=
   integralClosure.isFractionRing_of_algebraic (by simp)
 
 local instance : Algebra (integralClosure Fq[π] F) w.valuation.valuationSubring :=
-  RingHom.toAlgebra (Subring.inclusion (integralClosure_adjoinPole_le_valuationSubring Fq v w))
+  (Subring.inclusion (integralClosure_adjoin_pole_le_valuationSubring Fq v w)).toAlgebra
 
 local instance : IsScalarTower (integralClosure Fq[π] F) w.valuation.valuationSubring F :=
   IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
@@ -353,8 +302,8 @@ def 𝔭 (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
   comapMaximalIdeal (integralClosure Fq[π] F) w.valuation.valuationSubring
   (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
 
-instance : IsDedekindDomain Fq[π] :=
-  IsDedekindDomain.of_ringEquiv (Polynomial.algEquiv_adjoinPole Fq v).symm.toRingEquiv
+-- This enables the instances coming from the iso with `R[X]`.
+instance : Fact (Transcendental Fq π) := ⟨transcendental_pole Fq v⟩
 
 instance [Algebra.IsSeparable (fieldAdjoinPole Fq v) F] :
     IsDedekindDomain (integralClosure Fq[π] F) :=
@@ -370,12 +319,6 @@ theorem ValuationSubring.localization_at_𝔭_eq_valuationSubring :
     R_𝔭 = w.valuation.valuationSubring := by
   apply valuationSubringAtPrime_comapMaximalIdeal_eq
   exact IsDiscreteValuationRing.not_a_field ↥(ValuativeRel.valuation F).valuationSubring
-
--- Do we want to change all of this in terms of compatible? I don't think so since these
--- are not refering to a general valuativeRel. We would have to write something like
--- theorem prime_not_compatible (p : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F)) :
---     ¬ IsCompatible v (wr := ValuativeRel.ofValuation (p.valuation F)) := by
--- which is a bit more awkward to use.
 
 theorem IsEquiv_val_R_p_w : IsEquiv (R_𝔭).valuation w.valuation :=
   (isEquiv_iff_valuationSubring _ _).mpr (by simpa using
@@ -536,9 +479,6 @@ instance inst_isAlgebraic :
     Algebra.IsAlgebraic Fq[π] (coeffRing Fq v) := Algebra.IsIntegral.isAlgebraic
 
 open Polynomial
-
-instance : EuclideanDomain ↥Fq[π] :=
-  EuclideanDomain.of_ringEquiv (S := Fq[X]) (Polynomial.algEquiv_adjoinPole Fq v).symm
 
 variable [Finite Fq]
 -- Fintype.ofFinite Fq
