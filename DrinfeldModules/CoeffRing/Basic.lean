@@ -417,12 +417,6 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [Algebra Fq F]
 open Algebra
 local notation "π" => (coeffRing.pole Fq v)
 
-local instance (p : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F)) :
-    (⟦p.valuation F⟧ : Quotient Valuation.setoidIsEquiv).out.IsRankOneDiscrete :=
-  IsEquiv.isRankOneDiscrete
-    ((Quotient.mk_out (s := Valuation.setoidIsEquiv) (p.valuation F) :
-      Valuation.IsEquiv (⟦(p.valuation F)⟧.out) (p.valuation F))).symm (by infer_instance)
-
 section integralClosure
 
 local instance : Algebra Fq (integralClosure Fq[π] F) := (integralClosure Fq[π] F).algebra'

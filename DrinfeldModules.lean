@@ -1,7 +1,8 @@
 import DrinfeldModules.AdditivePolynomial
-import DrinfeldModules.Basic -- Uses sorry
-import DrinfeldModules.CoeffRing.Basic -- Uses sorry
+import DrinfeldModules.Basic
+import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
+import DrinfeldModules.CoeffRing.Equiv
 --import DrinfeldModules.CoeffRing.Defs2
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
@@ -34,10 +35,10 @@ import DrinfeldModules.ForMathlib.RingTheory.ClassGroup -- In #35535
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas -- In #35532 and #35533
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- TODO: delete; partly in #35479
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Uses sorry; partly in #35503
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Uses sorry
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Morphism
