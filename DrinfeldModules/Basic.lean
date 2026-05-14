@@ -539,7 +539,7 @@ lemma exists_nonzero_rank :
     rw [Valuation.compatible_iff_isEquiv] at this
     exact this.trans (ValuativeRel.isEquiv_ofValuation ϕ.deg_tau_valuation).symm
   obtain ⟨n, d, hn, hd, h⟩ :=
-    (Valuation.isEquiv_iff_of_withZeroMulInt _ _).mp hv_comp.symm
+    (Valuation.isEquiv_iff_of_withZeroMulInt).mp hv_comp.symm
   exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
 
 end Rank

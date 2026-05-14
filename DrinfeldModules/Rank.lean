@@ -148,10 +148,12 @@ lemma exists_nat_rank' :
       ring_nf
       rw [pow_right_inj₀ (by exact Nat.pos_of_neZero q) (by exact Ne.symm (Nat.ne_of_lt hq))]
       have := congr(WithZero.log $(hndA (algebraMap A F a)))
-      simp_all [deg_tau_valuation']
+      simp_all only [ne_eq, deg_tau_valuation_apply_algebraMap, deg_tau_valuation', coe_mk,
+        MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ↓reduceIte, ← exp_zsmul, Int.zsmul_eq_mul,
+        log_exp, log_zpow]
       have := congr(Int.toNat $this)
       rw [Int.toNat_mul (hd0.le) (by simp), mul_comm] at this
-      simp at this
+      simp only [Int.toNat_natCast] at this
       rw [this]
       rw [Int.toNat_mul (mul_nonneg hn0.le (by simp))]
       · rw [Int.toNat_mul hn0.le (by simp)]
