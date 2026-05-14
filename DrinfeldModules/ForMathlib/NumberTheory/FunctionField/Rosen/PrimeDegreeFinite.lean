@@ -313,6 +313,7 @@ instance FunctionField.residueField_finite_of_fintype [Finite Fq] :
 variable (Fq)
 
 -- TODO: State in terms of ValuativeRel?
+-- X : Check after coeffRing decision.
 def _root_.Valuation.degree : ℕ := Module.finrank Fq (ResidueField R)
 
 end Finite

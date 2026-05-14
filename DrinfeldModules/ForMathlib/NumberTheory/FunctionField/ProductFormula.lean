@@ -32,7 +32,6 @@ section RosenPartOne
 /-
 TODO :
 - Clean-up proofs
-- reorganize RosenP1-P2
 - Use a different notation instead of `Fq` (We will need to change it when we PR.)
 - We need to rename `Valuation.degree` to `ValuationSubring.degree`
 
@@ -42,6 +41,7 @@ Notes:
 
   When #38723 is merged I will update #37723 to also include `EuclideanDomain Fq[x]` which
   will give us what we need.
+  Question: Should Transcendental be a class?
 
 - I have some private definitions for this file - they are just to make the proof of
   `primesOverFinsetEquivPlaceLtOne` a bit more convient - they should not be exported.
@@ -126,6 +126,9 @@ A place over a base field `Fq` is a discrete valuation subring which contains it
 
 attribute [instance] Place.isDiscrete Place.isTrivialOn
 
+variable {Fq} in
+abbrev Place.valuation (w : Place Fq F) := w.valuationSubring.valuation
+
 instance : CoeOut (Place Fq F) (ValuationSubring F) where
   coe p := p.valuationSubring
 
@@ -138,6 +141,9 @@ instance (w : Place Fq F) : Algebra Fq w.valuationSubring := by
 
 instance (w : Place Fq F) : IsScalarTower Fq w.valuationSubring F :=
   .of_algebraMap_eq (congrFun rfl)
+
+/-- The degree of a place. -/
+abbrev Place.degree (w : Place Fq F) := Valuation.degree Fq w.valuationSubring
 
 /-- Package a valuation subring with the three structural conditions into a `Place`. -/
 @[simps]
@@ -183,7 +189,7 @@ the ideal`(x)` in R.
 
 section IsFactor
 
-variable (P : Place Fq F) [hlt : Fact (P.valuationSubring.valuation x < 1)]
+variable (P : Place Fq F) [hlt : Fact (P.valuation x < 1)]
 
 theorem adjoin_le_valuationSubring : Fq[x].toSubring ≤ P := by
   let S' : Subalgebra Fq F := { P.valuationSubring with
@@ -243,14 +249,14 @@ variable [ht : Fact (Transcendental Fq x)] [Algebra.IsSeparable Fq⟮x⟯ F]
 has `P.valuationSubring` as its valuation subring. -/
 @[simp]
 private lemma 𝔭_𝔮_valuationSubring (P : Place Fq F)
-    [Fact (P.valuationSubring.valuation x < 1)] :
+    [Fact (P.valuation x < 1)] :
     ((𝔭 Fq x ⟨(𝔮 Fq x P).asIdeal, (𝔮_isFactor Fq x P)⟩).valuation F).valuationSubring =
       P.valuationSubring := by
   simp [𝔭, 𝔮, IsDiscreteValuationRing.not_a_field P.valuationSubring]
 
 def primesOverFinsetEquivPlaceLtOne :
     primesOverFinset (span {(x : Fq[x])}) (R Fq x) ≃
-    {P : Place Fq F |  P.valuationSubring.valuation x < 1 } where
+    {P : Place Fq F |  P.valuation x < 1 } where
   toFun := fun y ↦
     let S := ((𝔭 Fq x y).valuation F).valuationSubring
     have hlt : S.valuation x < 1 :=
@@ -260,13 +266,13 @@ def primesOverFinsetEquivPlaceLtOne :
       infer_instance
     ⟨⟨S, inferInstance, ht⟩, hlt⟩
   invFun := fun ⟨P, hP⟩ ↦
-    haveI : Fact (P.valuationSubring.valuation x < 1) := ⟨hP⟩
+    haveI : Fact (P.valuation x < 1) := ⟨hP⟩
     ⟨(𝔮 Fq x P).asIdeal, 𝔮_isFactor Fq x P⟩
   left_inv y := by
     simp [𝔭, 𝔮]
   right_inv y := by
     obtain ⟨P, hP⟩ := y
-    haveI : Fact (P.valuationSubring.valuation x < 1) := ⟨hP⟩
+    haveI : Fact (P.valuation x < 1) := ⟨hP⟩
     ext : 2
     exact 𝔭_𝔮_valuationSubring Fq x P
 
@@ -278,12 +284,12 @@ lemma primesOverFinsetEquivPlaceLtOne_apply_coe
 
 @[simp]
 lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place Fq F)
-    (hP : P.valuationSubring.valuation x < 1) :
-    haveI : Fact (P.valuationSubring.valuation x < 1) := ⟨hP⟩
+    (hP : P.valuation x < 1) :
+    haveI : Fact (P.valuation x < 1) := ⟨hP⟩
     (((primesOverFinsetEquivPlaceLtOne Fq x).symm ⟨P, hP⟩)) =
       ⟨(𝔮 Fq x P).asIdeal, 𝔮_isFactor Fq x P⟩ := rfl
 
-theorem finite_zeros : {P : Place Fq F | P.valuationSubring.valuation x < 1}.Finite :=
+theorem finite_zeros : {P : Place Fq F | P.valuation x < 1}.Finite :=
   Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne Fq x)
 
 instance [Fact (Transcendental Fq x)] : Fact (Transcendental Fq x⁻¹) := by
@@ -296,7 +302,7 @@ instance [Algebra.IsSeparable Fq⟮x⟯ F] : Algebra.IsSeparable Fq⟮x⁻¹⟯ 
 
 open IntermediateField Set
 
-theorem finite_poles : {P : Place Fq F | 1 < P.valuationSubring.valuation x}.Finite := by
+theorem finite_poles : {P : Place Fq F | 1 < P.valuation x}.Finite := by
   have := Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne Fq x⁻¹)
   simp_rw [← Valuation.one_lt_val_iff (x := x) _ (ht.out.ne_zero)] at this
   exact this
@@ -313,17 +319,17 @@ def Place.support : Finset (Place Fq F) := Place.zeros Fq x ∪ Place.poles Fq x
 
 @[simp, grind =]
 theorem Place.mem_zeros_iff {w : Place Fq F} :
-    w ∈ Place.zeros Fq x ↔ w.valuationSubring.valuation x < 1 := by
+    w ∈ Place.zeros Fq x ↔ w.valuation x < 1 := by
   simp [Place.zeros]
 
 @[simp, grind =]
 theorem Place.mem_poles_iff {w : Place Fq F} :
-    w ∈ Place.poles Fq x ↔ 1 < w.valuationSubring.valuation x := by
+    w ∈ Place.poles Fq x ↔ 1 < w.valuation x := by
   simp [Place.poles]
 
 @[simp]
 theorem Place.mem_support_iff {w : Place Fq F} :
-    w ∈ Place.support Fq x ↔ w.valuationSubring.valuation x ≠ 1 := by
+    w ∈ Place.support Fq x ↔ w.valuation x ≠ 1 := by
   classical
   simp only [Place.support, Finset.mem_union, Place.mem_zeros_iff, Place.mem_poles_iff]
   exact lt_or_lt_iff_ne
@@ -466,47 +472,47 @@ def Place.zerosEquivFactors :
 
 @[simp]
 lemma Place.zerosEquivFactors_apply_coe (w : Place Fq F) (hw : w ∈ Place.zeros Fq x) :
-    haveI : Fact (w.valuationSubring.valuation x < 1) :=
+    haveI : Fact (w.valuation x < 1) :=
       ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
     ((Place.zerosEquivFactors Fq x ⟨w, hw⟩)) = ⟨(𝔮 Fq x w).asIdeal, 𝔮_isFactor Fq x w⟩ := rfl
 
-theorem Place.valuation_pow_degree_finite : Function.HasFiniteMulSupport fun w : Place Fq F ↦
-    w.valuationSubring.valuation.normalized x ^ degree Fq w.valuationSubring := by
-  apply Set.Finite.subset (Place.support Fq x).finite_toSet
+theorem Place.mulSupport_valuation_pow_degree_subset :
+    (Function.mulSupport fun w : Place Fq F ↦ w.valuation.normalized x
+      ^ w.degree Fq) ⊆ Place.support Fq x := by
   intro w hw
   simp only [Function.mem_mulSupport] at hw
   rw [Finset.mem_coe, Place.mem_support_iff]
   intro hv
   apply hw
-  have : w.valuationSubring.valuation.normalized x = 1 :=
-    (Valuation.IsEquiv.normalized w.valuationSubring.valuation).eq_one_iff_eq_one.mp hv
+  have : w.valuation.normalized x = 1 :=
+    (Valuation.IsEquiv.normalized w.valuation).eq_one_iff_eq_one.mp hv
   rw [this]
   simp
 
 /-- Bridge: the per-term value `(normalized x)^deg` computed on the `Place` side equals the
 analogous expression computed on the corresponding `HeightOneSpectrum` side. This packages the
 two facts `w.valuationSubring = (q.valuation F).valuationSubring` and
-`w.valuationSubring.valuation.normalized x = q.valuation F x` into a single equality of full
+`w.valuation.normalized x = q.valuation F x` into a single equality of full
 expressions. -/
 private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.zeros Fq x) :
-    (w.valuationSubring.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
+    (w.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
     ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F x) ^ Valuation.degree Fq
       ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F).valuationSubring := by
   let P := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)
   let q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P
-  haveI : Fact (w.valuationSubring.valuation x < 1) :=
+  haveI : Fact (w.valuation x < 1) :=
     ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
   -- The Place's normalized valuation agrees with `q.valuation F` at `x`.
-  have hnorm : w.valuationSubring.valuation.normalized x = q.valuation F x := by
-    haveI : w.valuationSubring.valuation.normalized.IsRankOneDiscrete :=
+  have hnorm : w.valuation.normalized x = q.valuation F x := by
+    haveI : w.valuation.normalized.IsRankOneDiscrete :=
       Valuation.isRankOneDiscrete_of_isEquiv (Valuation.IsEquiv.normalized _) inferInstance
-    have h_equiv : w.valuationSubring.valuation.normalized.IsEquiv (q.valuation F) := by
+    have h_equiv : w.valuation.normalized.IsEquiv (q.valuation F) := by
       simp [isEquiv_iff_valuationSubring, zerosEquivFactors_apply_coe, 𝔭_𝔮_valuationSubring, q, P]
-    have h_range1 : WithZero.exp (-1 : ℤ) ∈ Set.range w.valuationSubring.valuation.normalized :=
-      w.valuationSubring.valuation.normalized_exp_neg_one_mem_range
+    have h_range1 : WithZero.exp (-1 : ℤ) ∈ Set.range w.valuation.normalized :=
+      w.valuation.normalized_exp_neg_one_mem_range
     have h_range2 : WithZero.exp (-1 : ℤ) ∈ Set.range (q.valuation F) :=
       q.valuation_exists_uniformizer F
-    have h_eq : w.valuationSubring.valuation.normalized = q.valuation F :=
+    have h_eq : w.valuation.normalized = q.valuation F :=
       IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range _ _ h_equiv h_range1 h_range2
     rw [h_eq]
   rw [hnorm]
@@ -530,7 +536,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.z
 `P ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x)` via `Place.zerosEquivFactors`, the contribution
 `(normalized x)^deg` equals `exp(-(e_P · f_P))`. -/
 private lemma Place.zeros_term_eq_exp (w : Place Fq F) (hw : w ∈ Place.zeros Fq x) :
-    (w.valuationSubring.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
+    (w.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
     WithZero.exp (-(Ideal.ramificationIdx (Ideal.span {(x : Fq[x])})
         ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).val *
       Ideal.inertiaDeg (Ideal.span {(x : Fq[x])})
@@ -561,13 +567,13 @@ via `Place.zerosEquivFactors`, then collapse `∏ exp(-(e·f)) = exp(-∑ e·f)`
 `Ideal.sum_ramification_inertia` to identify `∑ e·f = [Fq⟮x⟯ : F]`. -/
 lemma Place.prod_zeros_eq :
     ∏ w ∈ Place.zeros Fq x,
-      (w.valuationSubring.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
+      (w.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
     WithZero.exp (- (Module.finrank Fq⟮x⟯ F : ℤ)) := by
   -- Step 1: transport the product to one over `primesOverFinset` via `Place.zerosEquivFactors`,
   -- rewriting each term to `exp(-(e_P · f_P))` using `Place.zeros_term_eq_exp`.
   have step1 :
       ∏ w ∈ Place.zeros Fq x,
-        (w.valuationSubring.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
+        (w.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
       ∏ P ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x),
         WithZero.exp (-(Ideal.ramificationIdx (Ideal.span {(x : Fq[x])}) P *
           Ideal.inertiaDeg (Ideal.span {(x : Fq[x])}) P : ℤ)) := by
@@ -591,12 +597,12 @@ Mirror of `prod_zeros_eq`: poles of `x` are zeros of `x⁻¹` (in the integral c
 exponent flips sign. -/
 lemma Place.prod_poles_eq :
     ∏ w ∈ Place.poles Fq x,
-      (w.valuationSubring.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
+      (w.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
     WithZero.exp ((Module.finrank Fq⟮x⟯ F : ℤ)) := by
   rw [Place.poles_eq_zeros_inv]
   have hterm : ∀ w : Place Fq F,
-      (w.valuationSubring.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
-      ((w.valuationSubring.valuation.normalized x⁻¹) ^
+      (w.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
+      ((w.valuation.normalized x⁻¹) ^
       (Valuation.degree Fq w.valuationSubring))⁻¹ := by
     simp
   simp_rw [hterm, Finset.prod_inv_distrib, Place.prod_zeros_eq Fq x⁻¹, ← WithZero.exp_neg, neg_neg]
@@ -605,19 +611,10 @@ lemma Place.prod_poles_eq :
 /-- **The product formula** for a function field `F` over `Fq`: for any non-zero `x : F`, the
 product of `(|x|_w)^(deg w)` over all places of `F` (trivial on `Fq`) equals `1`. -/
 theorem Place.prod_normalized_eq_one :
-    (∏ᶠ w : Place Fq F, (w.valuationSubring.valuation.normalized x)
-        ^ (Valuation.degree Fq w.valuationSubring)) = 1 := by
-  rw [finprod_eq_prod_of_mulSupport_subset _
-          (s := Place.support Fq x) (by
-            intro w hw
-            rw [Finset.mem_coe, Place.mem_support_iff]
-            intro hv
-            apply hw
-            change w.valuationSubring.valuation.normalized x ^ _ = 1
-            rw [(Valuation.IsEquiv.normalized w.valuationSubring.valuation).eq_one_iff_eq_one.mp hv]
-            simp)]
+    (∏ᶠ w : Place Fq F, (w.valuation.normalized x) ^ (w.degree Fq)) = 1 := by
   classical
-  simp [← Place.zeros_union_poles_eq_support, Finset.prod_union (Place.zeros_disjoint_poles Fq x),
+  simp [finprod_eq_prod_of_mulSupport_subset _ (Place.mulSupport_valuation_pow_degree_subset Fq x),
+    ← Place.zeros_union_poles_eq_support, Finset.prod_union (Place.zeros_disjoint_poles Fq x),
     Place.prod_zeros_eq Fq x, Place.prod_poles_eq Fq x]
 
 -- TODO:
