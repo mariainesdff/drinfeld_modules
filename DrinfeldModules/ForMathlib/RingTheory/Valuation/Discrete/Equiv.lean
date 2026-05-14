@@ -5,6 +5,7 @@ import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.RingTheory.Valuation.RankOne
 import Mathlib.Topology.Algebra.Valued.NormedValued
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 
 -- Mathlib.Algebra.Order.GroupWithZero.Unbundled.OrderIso (#33051)
 -- theorem zpow_le_zpow_iff_left₀ {G₀ : Type u_3} [GroupWithZero G₀] [LinearOrder G₀]
@@ -27,6 +28,88 @@ def norm [hv : RankOne v] : L → ℝ := fun x : L => hv.hom (v x)
 lemma norm_def [hv : RankOne v] (x : L) : v.norm x = hv.hom (v x) := rfl
 
 end norm -/
+
+section IsEquiv
+
+open Valuation
+
+variable {K : Type*} [Field K]
+variable {Γ₀ Γ₁ : Type*} [LinearOrderedCommGroupWithZero Γ₀] [LinearOrderedCommGroupWithZero Γ₁]
+lemma IsEquiv.isUniformizer
+    {Γ₀ Γ₁ : Type*} [LinearOrderedCommGroupWithZero Γ₀] [LinearOrderedCommGroupWithZero Γ₁]
+    {v₁ : Valuation K Γ₀} {v₂ : Valuation K Γ₁}
+    [v₁.IsRankOneDiscrete] [v₂.IsRankOneDiscrete]
+    (h : v₁.IsEquiv v₂) {π : K} (hπ : v₁.IsUniformizer π) : v₂.IsUniformizer π := by
+  have h_sub : v₁.valuationSubring = v₂.valuationSubring :=
+    (Valuation.isEquiv_iff_valuationSubring _ _).mp h
+  have hmem : π ∈ v₁.valuationSubring := hπ.val_lt_one.le -- with mem_valuationSubring_iff
+  let y := (⟨π, by simpa [h_sub] using hmem⟩ : v₂.valuationSubring)
+  change v₁.IsUniformizer (⟨π, hmem⟩ : v₁.valuationSubring) at hπ
+  have heq := hπ.is_generator
+  change v₂.IsUniformizer y
+  apply isUniformizer_of_maximalIdeal_eq_span
+  grind
+  --
+  -- Note this grind is doing a lot here!
+  -- It is solving the goal through hEq - which I believe would be quite
+  -- hard to do manually!
+  -- TODO: Add note about this.
+
+
+theorem IsEquiv.isUniformizer_iff
+    {Γ₀ Γ₁ : Type*} [LinearOrderedCommGroupWithZero Γ₀] [LinearOrderedCommGroupWithZero Γ₁]
+    {v₁ : Valuation K Γ₀} {v₂ : Valuation K Γ₁}
+    [v₁.IsRankOneDiscrete] [v₂.IsRankOneDiscrete]
+    (h : v₁.IsEquiv v₂) {π : K} : v₁.IsUniformizer π ↔ v₂.IsUniformizer π :=
+  ⟨h.isUniformizer, h.symm.isUniformizer⟩
+
+theorem IsUniformizer.eq_one_iff_mul_isUniformizer
+    {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+    {v : Valuation K Γ} [v.IsRankOneDiscrete] {π : K} (hπ : v.IsUniformizer π) (y : K) :
+    v y = 1 ↔ v.IsUniformizer (π * y) := by
+  rw [Valuation.IsUniformizer.iff, map_mul, hπ.val]
+  exact ⟨fun h => h ▸ mul_one _,
+    fun h => mul_left_cancel₀ (Valuation.IsRankOneDiscrete.generator_ne_zero v)
+      (h.trans (mul_one _).symm)⟩
+
+theorem isEquiv_iff_isUniformizer
+    {Γ₀ Γ₁ : Type*} [LinearOrderedCommGroupWithZero Γ₀] [LinearOrderedCommGroupWithZero Γ₁]
+    (v₁ : Valuation K Γ₀) (v₂ : Valuation K Γ₁)
+    [v₁.IsRankOneDiscrete] [v₂.IsRankOneDiscrete] :
+    v₁.IsEquiv v₂ ↔ ∀ π : K, v₁.IsUniformizer π ↔ v₂.IsUniformizer π := by
+  refine ⟨fun h _ => h.isUniformizer_iff, fun h => ?_⟩
+  rw [Valuation.isEquiv_iff_valuationSubring, ValuationSubring.eq_iff_unitGroup]
+  obtain ⟨π, hπ₁⟩ := exists_isUniformizer_of_isCyclic_of_nontrivial v₁
+  have hπ₂ : v₂.IsUniformizer (π : K) := (h _).mp hπ₁
+  ext x
+  simp only [ValuationSubring.mem_unitGroup_iff,
+    ← (Valuation.isEquiv_valuation_valuationSubring _).eq_one_iff_eq_one,
+    hπ₁.eq_one_iff_mul_isUniformizer, hπ₂.eq_one_iff_mul_isUniformizer, h]
+
+open IsRankOneDiscrete
+
+theorem eq_of_valuationSubring_eq_of_mem_range
+    (v₁ v₂ : Valuation K (WithZero (Multiplicative ℤ)))
+    [v₁.IsRankOneDiscrete] [v₂.IsRankOneDiscrete]
+    (h_equiv : v₁.IsEquiv v₂)
+    (h_gen₁ : WithZero.exp (-1) ∈ Set.range v₁)
+    (h_gen₂ : WithZero.exp (-1) ∈ Set.range v₂) :
+    v₁ = v₂ := by
+  have h_gen_eq : generator v₁ = generator v₂ := by
+    rw [generator_eq_exp_neg_one_of_mem_range h_gen₁, generator_eq_exp_neg_one_of_mem_range h_gen₂]
+  ext x
+  by_cases hx : x = 0
+  · simp [hx]
+  obtain ⟨π, hπ₁⟩ := Valuation.exists_isUniformizer_of_isCyclic_of_nontrivial v₁
+  have hπ₂ : v₂.IsUniformizer (π : K) := h_equiv.isUniformizer_iff.mp hπ₁
+  obtain ⟨n, u, hn₁⟩ := exists_zpow_Uniformizer (by simpa using hx)
+    (Valuation.Uniformizer.mk' hπ₁)
+  have h1 : v₁ ((u : v₁.valuationSubring) : K) = 1 := by
+    simp [Valuation.isEquiv_iff_val_eq_one.mp v₁.isEquiv_valuation_valuationSubring]
+  simp [hn₁, map_mul, map_zpow₀, hπ₁.val, hπ₂.val, h_gen_eq, h1,
+    h_equiv.eq_one_iff_eq_one.mp h1, Valuation.Uniformizer.mk']
+
+end IsEquiv
 
 section WithZeroMulInt
 

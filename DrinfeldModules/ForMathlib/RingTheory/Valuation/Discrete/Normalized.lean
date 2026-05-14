@@ -31,8 +31,28 @@ instance : v.normalized.IsNontrivial := by
   rw [← (IsEquiv.normalized _).isNontrivial_iff]
   infer_instance
 
+/-- For any `IsRankOneDiscrete` valuation `v` on a field, its normalized form
+`v.normalized : K → ℤᵐ⁰` is surjective. -/
+lemma normalized_surjective {K Γ₀ : Type*} [Field K]
+    [LinearOrderedCommGroupWithZero Γ₀]
+    (v : Valuation K Γ₀) [v.IsRankOneDiscrete] :
+    Function.Surjective v.normalized := by
+  intro z
+  obtain ⟨y, hy⟩ := (Valuation.IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt v).surjective z
+  obtain ⟨r, hr⟩ := MonoidWithZeroHom.ValueGroup₀.restrict₀_surjective (f := (v : K →*₀ Γ₀)) y
+  refine ⟨r, ?_⟩
+  rw [← hy, ← hr]
+  rfl
 
+/-- `exp(-1) ∈ Set.range v.normalized` for any `IsRankOneDiscrete` valuation `v` on a field. -/
+lemma normalized_exp_neg_one_mem_range {K Γ₀ : Type*} [Field K]
+    [LinearOrderedCommGroupWithZero Γ₀]
+    (v : Valuation K Γ₀) [v.IsRankOneDiscrete] :
+    WithZero.exp (-1 : ℤ) ∈ Set.range v.normalized :=
+  v.normalized_surjective _
 
 /- noncomputable def IsRankOneDiscrete.valueGroup₀_orderMonoidIso_withZeroMulInt :
     (ValueGroup₀ v) ≃*o ℤᵐ⁰ :=
   ⟨valueGroup₀_equiv_withZeroMulInt v, (valueGroup₀_equiv_withZeroMulInt_strictMono v).le_iff_le⟩ -/
+
+end Valuation
