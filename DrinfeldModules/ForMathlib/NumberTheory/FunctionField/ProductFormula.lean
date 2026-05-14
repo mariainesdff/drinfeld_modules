@@ -61,43 +61,21 @@ instance : Algebra Fq v.valuationSubring := by
 
 end IsTrivialOn
 
-attribute [grind .] Fact.out
+section ProductFormula
 
 variable (Fq : Type*) [Field Fq] {F : Type*} [Field F] [Algebra Fq F]
 variable (x : F)
+
 open IntermediateField Algebra ValuationSubring Valuation
 open Ideal algebraAdjoinAdjoin UniqueFactorizationMonoid
 
 section integralClosure
-
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [ht : Fact (Transcendental Fq x)]
-
--- X : Add this as a global instance given `[ht : Fact (Transcendental Fq x)]`?
-local instance : FiniteDimensional Fq⟮x⟯ F :=
-  FunctionField.finiteDimensional_of_adjoin_transcendental ht.out
-
-instance : Algebra.IsAlgebraic Fq[x] F :=
-  have := IsLocalization.isAlgebraic Fq⟮x⟯ (nonZeroDivisors Fq[x])
-  Algebra.IsAlgebraic.trans Fq[x] Fq⟮x⟯ F
 
 -- This might not be necessary.
 private abbrev R : Subring F := (integralClosure Fq[x] F).toSubring
 
 instance : Algebra Fq (R Fq x) := (integralClosure Fq[x] F).algebra'
 
-instance : IsFractionRing (R Fq x) F := integralClosure.isFractionRing_of_algebraic (by simp)
-
-instance : FiniteDimensional Fq⟮x⟯ F :=
-  FunctionField.finiteDimensional_of_adjoin_transcendental ht.out
-
--- This needs to be explicit because of `R`. The instance is in
--- `DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental`
-instance [Algebra.IsSeparable Fq⟮x⟯ F] : IsDedekindDomain (R Fq x) :=
-  integralClosure.isDedekindDomain Fq[x] Fq⟮x⟯ F
-
-omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [ht : Fact (Transcendental Fq x)]
-    [IsScalarTower Fq (RatFunc Fq) F] in
 theorem mem_integralClosure_adjoin : x ∈ integralClosure Fq[x] F := by
   simp only [mem_integralClosure_iff]
   change IsIntegral Fq[x] (algebraMap _ F (⟨x, self_mem_adjoin_singleton Fq x⟩ : Fq[x]))
@@ -109,6 +87,23 @@ instance : Algebra Fq[x] (R Fq x) := Subalgebra.algebra' _
 
 instance : IsScalarTower Fq (R Fq x) F := .of_algebraMap_eq (congrFun rfl)
 
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+variable [ht : Fact (Transcendental Fq x)]
+
+instance : FiniteDimensional Fq⟮x⟯ F :=
+  FunctionField.finiteDimensional_of_adjoin_transcendental ht.out
+
+instance : Algebra.IsAlgebraic Fq[x] F :=
+  have := IsLocalization.isAlgebraic Fq⟮x⟯ (nonZeroDivisors Fq[x])
+  Algebra.IsAlgebraic.trans Fq[x] Fq⟮x⟯ F
+
+instance : IsFractionRing (R Fq x) F := integralClosure.isFractionRing_of_algebraic (by simp)
+
+-- This needs to be explicit because of `R`. The instance is in
+-- `DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental`
+instance [Algebra.IsSeparable Fq⟮x⟯ F] : IsDedekindDomain (R Fq x) :=
+  integralClosure.isDedekindDomain Fq[x] Fq⟮x⟯ F
+
 instance [Algebra.IsSeparable Fq⟮x⟯ F] (w : IsDedekindDomain.HeightOneSpectrum (R Fq x)) :
     (w.valuation F).IsTrivialOn Fq := by
   apply IsTrivialOn.of_le_one
@@ -118,40 +113,7 @@ instance [Algebra.IsSeparable Fq⟮x⟯ F] (w : IsDedekindDomain.HeightOneSpectr
 
 end integralClosure
 
-
-/-! ### Prime factors of the ideal `(x)` are in correspondance with the zeros of `x`
-
-Given `𝔭` a prime factor of the ideal `(x)` in `R` the place associated with `𝔭` is a zero of `x`.
--/
-
-noncomputable section IsZero
-
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-variable [Algebra.IsSeparable Fq⟮x⟯ F] [ht : Fact (Transcendental Fq x)]
-
-/-- Prime ideals in the integral closure over `span {(x : Fq[x])}` are non zero primes. -/
-private def 𝔭 (p : primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
-    IsDedekindDomain.HeightOneSpectrum (R Fq x) :=
-  .ofPrime (prime_of_factor p.1 (Multiset.mem_toFinset.mp p.2))
-
-open IsDedekindDomain.HeightOneSpectrum
-
-variable (p : primesOverFinset (span {(x : Fq[x])}) (R Fq x))
-
-/-- Prime ideals in the integral closure over `span {(x : Fq[x])}` are zeros of `x`. -/
-theorem 𝔭_isZero : ((𝔭 Fq x p).valuation F) x < 1 := by
-  apply (valuation_lt_one_iff_dvd (𝔭 Fq x p) (x : R Fq x)).mpr
-  simpa [Ideal.map_span] using dvd_of_mem_factors (Multiset.mem_toFinset.mp p.2)
-
-end IsZero
-
-/-! ### Zeros of `x` are in correspondance with the prime factors of the ideal `(x)` in R
-
-Given a place `S` which is a zero of `x`, the associated prime `𝔮` is a factor of
-the ideal`(x)` in R.
--/
-
-noncomputable section IsFactor
+section Place
 
 variable (F) in
 /--
@@ -185,6 +147,42 @@ def Place.ofValuationSubring (S : ValuationSubring F)
   isDiscrete := inferInstance
   isTrivialOn := inferInstance
 
+end Place
+
+/-! ### Prime factors of the ideal `(x)` are in correspondance with the zeros of `x`
+
+Given `𝔭` a prime factor of the ideal `(x)` in `R` the place associated with `𝔭` is a zero of `x`.
+-/
+
+section IsZero
+
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+variable [Algebra.IsSeparable Fq⟮x⟯ F] [ht : Fact (Transcendental Fq x)]
+
+/-- Prime ideals in the integral closure over `span {(x : Fq[x])}` are non zero primes. -/
+private def 𝔭 (p : primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
+    IsDedekindDomain.HeightOneSpectrum (R Fq x) :=
+  .ofPrime (prime_of_factor p.1 (Multiset.mem_toFinset.mp p.2))
+
+open IsDedekindDomain.HeightOneSpectrum
+
+variable (p : primesOverFinset (span {(x : Fq[x])}) (R Fq x))
+
+/-- Prime ideals in the integral closure over `span {(x : Fq[x])}` are zeros of `x`. -/
+theorem 𝔭_isZero : ((𝔭 Fq x p).valuation F) x < 1 := by
+  apply (valuation_lt_one_iff_dvd (𝔭 Fq x p) (x : R Fq x)).mpr
+  simpa [Ideal.map_span] using dvd_of_mem_factors (Multiset.mem_toFinset.mp p.2)
+
+end IsZero
+
+/-! ### Zeros of `x` are in correspondance with the prime factors of the ideal `(x)` in R
+
+Given a place `S` which is a zero of `x`, the associated prime `𝔮` is a factor of
+the ideal`(x)` in R.
+-/
+
+section IsFactor
+
 variable (P : Place Fq F) [hlt : Fact (P.valuationSubring.valuation x < 1)]
 
 theorem adjoin_le_valuationSubring : Fq[x].toSubring ≤ P := by
@@ -212,7 +210,7 @@ instance : IsScalarTower (R Fq x) P.valuationSubring F :=
   IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [ht : Fact (Transcendental Fq x)]
+variable [ht : Fact (Transcendental Fq x)]
 
 private def 𝔮 : IsDedekindDomain.HeightOneSpectrum (R Fq x) :=
   comapMaximalIdeal (R Fq x) P.valuationSubring (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
@@ -239,7 +237,7 @@ theorem 𝔮_isFactor :
 end IsFactor
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [ht : Fact (Transcendental Fq x)] [Algebra.IsSeparable Fq⟮x⟯ F]
+variable [ht : Fact (Transcendental Fq x)] [Algebra.IsSeparable Fq⟮x⟯ F]
 
 /-- Round-trip: applying `𝔭` to `(𝔮 P).asIdeal` produces a `HeightOneSpectrum` whose valuation
 has `P.valuationSubring` as its valuation subring. -/
@@ -341,30 +339,10 @@ theorem Place.poles_eq_zeros_inv : Place.poles Fq x = Place.zeros Fq x⁻¹ := b
     ext w
     simp [Valuation.one_lt_val_iff _ ht.out.ne_zero]
 
-end RosenPartOne
-
-section RosenPartTwo
-
-variable (Fq : Type*) [Field Fq] {F : Type*} [Field F] [Algebra Fq F]
-variable (x : F) [ht : Fact (Transcendental Fq x)]
-open IntermediateField Algebra ValuationSubring Valuation
-open algebraAdjoinAdjoin UniqueFactorizationMonoid
-
 section HeightOneSpectrum
 
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Algebra.IsSeparable Fq⟮x⟯ F]
+open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
 
-open  IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
-
-instance : IsDedekindDomain (R Fq x) := integralClosure.isDedekindDomain Fq[x] Fq⟮x⟯ F
-local instance : FiniteDimensional Fq⟮x⟯ F :=
-  FunctionField.finiteDimensional_of_adjoin_transcendental ht.out
-instance : Algebra.IsAlgebraic Fq[x] F :=
-  have := IsLocalization.isAlgebraic Fq⟮x⟯ (nonZeroDivisors Fq[x])
-  Algebra.IsAlgebraic.trans Fq[x] Fq⟮x⟯ F
-instance : IsFractionRing (R Fq x) F := integralClosure.isFractionRing_of_algebraic (by simp)
-instance : Algebra Fq[x] ↥(R Fq x) := Subalgebra.algebra' _
 instance : IsScalarTower Fq[x] (↥(R Fq x)) F :=
   IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
 instance : IsIntegralClosure (↥(R Fq x)) Fq[x] F := by
@@ -466,8 +444,6 @@ lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R Fq x))
 
 end HeightOneSpectrum
 
-section formula
-
 -- TODO : PR
 instance (S : ValuationSubring F) [IsDiscreteValuationRing S] :
     IsRankOneDiscrete S.valuation := by
@@ -481,12 +457,9 @@ instance (S : ValuationSubring F) [IsDiscreteValuationRing S] :
 
 open WithZero
 
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Algebra.IsSeparable Fq⟮x⟯ F]
-
 /-- The zeros of `x` (as `Place`s) are in bijection with the primes of `R Fq x` lying over
 `Ideal.span {(x : Fq[x])}`. -/
-noncomputable def Place.zerosEquivFactors :
+def Place.zerosEquivFactors :
     Place.zeros Fq x ≃ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x) :=
   (Equiv.subtypeEquivRight (fun w => Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w))).trans
     (primesOverFinsetEquivPlaceLtOne Fq x).symm
@@ -520,7 +493,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.z
     ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F x) ^ Valuation.degree Fq
       ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F).valuationSubring := by
   let P := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)
-  set q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P with hq_def
+  let q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P
   haveI : Fact (w.valuationSubring.valuation x < 1) :=
     ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
   -- The Place's normalized valuation agrees with `q.valuation F` at `x`.
@@ -564,7 +537,7 @@ private lemma Place.zeros_term_eq_exp (w : Place Fq F) (hw : w ∈ Place.zeros F
         ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).val : ℤ)) := by
   rw [Place.zeros_term_eq_heightOne Fq x w hw]
   let P := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)
-  set q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P with hq_def
+  let q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P
   have hq_mem : q.asIdeal ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x) := P.2
   rw [val_eq_ramificationIdx Fq x q hq_mem, deg_place_eq_inertiaDeg Fq x q hq_mem,
       under_w_eq_span_x Fq x q hq_mem, show q.asIdeal = P from rfl, ← WithZero.exp_nsmul]
@@ -574,7 +547,7 @@ private lemma Place.zeros_term_eq_exp (w : Place Fq F) (hw : w ∈ Place.zeros F
 -- TODO : PR?
 /-- Helper: the product over a finset of `exp(-n_i)` equals `exp(-∑ n_i)`. -/
 lemma WithZero.prod_exp {α : Type*} (s : Finset α) (f : α → ℤ) :
-    ∏ i ∈ s, exp (f i) =exp (∑ i ∈ s, f i) := by
+    ∏ i ∈ s, exp (f i) = exp (∑ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
@@ -629,7 +602,6 @@ lemma Place.prod_poles_eq :
   simp_rw [hterm, Finset.prod_inv_distrib, Place.prod_zeros_eq Fq x⁻¹, ← WithZero.exp_neg, neg_neg]
   rw [← adjoin_eq_adjoin_inv]
 
-open Classical in
 /-- **The product formula** for a function field `F` over `Fq`: for any non-zero `x : F`, the
 product of `(|x|_w)^(deg w)` over all places of `F` (trivial on `Fq`) equals `1`. -/
 theorem Place.prod_normalized_eq_one :
@@ -644,6 +616,7 @@ theorem Place.prod_normalized_eq_one :
             change w.valuationSubring.valuation.normalized x ^ _ = 1
             rw [(Valuation.IsEquiv.normalized w.valuationSubring.valuation).eq_one_iff_eq_one.mp hv]
             simp)]
+  classical
   simp [← Place.zeros_union_poles_eq_support, Finset.prod_union (Place.zeros_disjoint_poles Fq x),
     Place.prod_zeros_eq Fq x, Place.prod_poles_eq Fq x]
 
@@ -651,10 +624,7 @@ theorem Place.prod_normalized_eq_one :
 -- Note : We are missing the case where `x` is a unit.
 -- For the theorem, I believe we need some hypothesis like `IsIntegrallyClosedIn Fq F`.
 
-
-end formula
-
-end RosenPartTwo
+end ProductFormula
 
 open MonoidWithZeroHom NNReal Valuation
 
