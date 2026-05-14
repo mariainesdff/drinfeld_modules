@@ -438,7 +438,7 @@ lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R Fq x))
   rw [Ideal.inertiaDeg_algebraMap]
   have h_base_deg : finrank Fq (Fq[x] ⧸ (under Fq[x] w).asIdeal) = 1 := by
     rw [under_w_eq_span_x _ _ _ hw, LinearEquiv.finrank_eq (N := Fq), finrank_self]
-    sorry -- This was in PrimeDegreeFinite at some point...
+    exact (Algebra.algEquiv_adjoin_quotient_self ht.out).toLinearEquiv
   have h_max_under : (under Fq[x] w).asIdeal.IsMaximal := isMaximal (under Fq[x] w)
   let : Field (Fq[x] ⧸ (under Fq[x] w).asIdeal) := Ideal.Quotient.field (under Fq[x] w).asIdeal
   have : IsScalarTower Fq (Fq[x] ⧸ (under Fq[x] w).asIdeal) (R Fq x ⧸ w.asIdeal) :=

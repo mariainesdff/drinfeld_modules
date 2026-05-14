@@ -42,3 +42,33 @@ instance [Algebra.IsSeparable F⟮x⟯ K] [FiniteDimensional F⟮x⟯ K] [Fact (
   integralClosure.isDedekindDomain F[x] F⟮x⟯ K
 
 end IntegralClosure
+
+noncomputable section RingEquiv
+
+open Ideal Polynomial
+
+variable {A B : Type*} [CommRing A] [CommRing B] {y : B} [Algebra A B]
+
+-- Duplicated from `PrimeDegreeFinite`, in #36439
+instance dup {A B : Type*} [CommSemiring A] [Semiring B] [Algebra A B] (x : B) :
+    CoeT B x (Algebra.adjoin A {x}) where
+  coe := ⟨x, (Algebra.self_mem_adjoin_singleton A x)⟩
+
+def quotientSpanXAlgEquiv : (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] A :=
+  (Ideal.quotientEquivAlg _ _ (AlgEquiv.refl) (by simp)).trans (quotientSpanXSubCAlgEquiv (0 : A))
+
+@[simp]
+theorem quotientSpanXAlgEquiv_mk (p : A[X]) :
+    quotientSpanXAlgEquiv (Ideal.Quotient.mk (Ideal.span {(X : A[X])}) p) = p.eval 0 :=
+  rfl
+
+def algEquivQuotientXOfTranscendental (ht : Transcendental A y) :
+    (A[X] ⧸ span {(X : A[X])}) ≃ₐ[A] A[y] ⧸ span {(y : A[y])} :=
+  quotientEquivAlg _ _ (algEquivOfTranscendental A y ht)
+  (by simp [Ideal.map_span])
+
+def _root_.Algebra.algEquiv_adjoin_quotient_self (ht : Transcendental A y) :
+    (A[y] ⧸ span {(y : A[y])}) ≃ₐ[A] A :=
+  (algEquivQuotientXOfTranscendental ht).symm.trans (quotientSpanXAlgEquiv)
+
+end RingEquiv
