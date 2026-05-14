@@ -130,19 +130,18 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
 variable [Algebra.IsSeparable Fq⟮x⟯ F] [ht : Fact (Transcendental Fq x)]
 
 /-- Prime ideals in the integral closure over `span {(x : Fq[x])}` are non zero primes. -/
-private def 𝔭 (p : Ideal (R Fq x))
-    (hp : p ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
+private def 𝔭 (p : primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
     IsDedekindDomain.HeightOneSpectrum (R Fq x) :=
-  .ofPrime (prime_of_factor p (Multiset.mem_toFinset.mp hp))
+  .ofPrime (prime_of_factor p.1 (Multiset.mem_toFinset.mp p.2))
 
 open IsDedekindDomain.HeightOneSpectrum
 
-variable (p : Ideal (R Fq x)) (hp : p ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x))
+variable (p : primesOverFinset (span {(x : Fq[x])}) (R Fq x))
 
 /-- Prime ideals in the integral closure over `span {(x : Fq[x])}` are zeros of `x`. -/
-theorem 𝔭_isZero : ((𝔭 Fq x p hp).valuation F) x < 1 := by
-  apply (valuation_lt_one_iff_dvd (𝔭 Fq x p hp) (x : R Fq x)).mpr
-  simpa [Ideal.map_span] using dvd_of_mem_factors (Multiset.mem_toFinset.mp hp)
+theorem 𝔭_isZero : ((𝔭 Fq x p).valuation F) x < 1 := by
+  apply (valuation_lt_one_iff_dvd (𝔭 Fq x p) (x : R Fq x)).mpr
+  simpa [Ideal.map_span] using dvd_of_mem_factors (Multiset.mem_toFinset.mp p.2)
 
 end IsZero
 
@@ -247,17 +246,17 @@ has `P.valuationSubring` as its valuation subring. -/
 @[simp]
 private lemma 𝔭_𝔮_valuationSubring (P : Place Fq F)
     [Fact (P.valuationSubring.valuation x < 1)] :
-    ((𝔭 Fq x (𝔮 Fq x P).asIdeal (𝔮_isFactor Fq x P)).valuation F).valuationSubring =
+    ((𝔭 Fq x ⟨(𝔮 Fq x P).asIdeal, (𝔮_isFactor Fq x P)⟩).valuation F).valuationSubring =
       P.valuationSubring := by
   simp [𝔭, 𝔮, IsDiscreteValuationRing.not_a_field P.valuationSubring]
 
 def primesOverFinsetEquivPlaceLtOne :
     primesOverFinset (span {(x : Fq[x])}) (R Fq x) ≃
     {P : Place Fq F |  P.valuationSubring.valuation x < 1 } where
-  toFun := fun ⟨y, hy⟩ ↦
-    let S := ((𝔭 Fq x y hy).valuation F).valuationSubring
+  toFun := fun y ↦
+    let S := ((𝔭 Fq x y).valuation F).valuationSubring
     have hlt : S.valuation x < 1 :=
-      (IsEquiv.lt_one_iff_lt_one (isEquiv_valuation_valuationSubring _)).mp (𝔭_isZero Fq x y hy)
+      (IsEquiv.lt_one_iff_lt_one (isEquiv_valuation_valuationSubring _)).mp (𝔭_isZero Fq x y)
     have ht : S.valuation.IsTrivialOn Fq := by
       rw [← IsEquiv.isTrivialOn_iff (isEquiv_valuation_valuationSubring _)]
       infer_instance
@@ -274,17 +273,17 @@ def primesOverFinsetEquivPlaceLtOne :
     exact 𝔭_𝔮_valuationSubring Fq x P
 
 @[simp]
-lemma primesOverFinsetEquivPlaceLtOne_apply_coe (y : Ideal (R Fq x))
-    (hy : y ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
-    ((primesOverFinsetEquivPlaceLtOne Fq x ⟨y, hy⟩) : Place Fq F).valuationSubring =
-      ((𝔭 Fq x y hy).valuation F).valuationSubring := rfl
+lemma primesOverFinsetEquivPlaceLtOne_apply_coe
+    (y : primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
+    ((primesOverFinsetEquivPlaceLtOne Fq x y) : Place Fq F).valuationSubring =
+      ((𝔭 Fq x y).valuation F).valuationSubring := rfl
 
 @[simp]
 lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place Fq F)
     (hP : P.valuationSubring.valuation x < 1) :
     haveI : Fact (P.valuationSubring.valuation x < 1) := ⟨hP⟩
-    (((primesOverFinsetEquivPlaceLtOne Fq x).symm ⟨P, hP⟩) : Ideal (R Fq x)) =
-      (𝔮 Fq x P).asIdeal := rfl
+    (((primesOverFinsetEquivPlaceLtOne Fq x).symm ⟨P, hP⟩)) =
+      ⟨(𝔮 Fq x P).asIdeal, 𝔮_isFactor Fq x P⟩ := rfl
 
 theorem finite_zeros : {P : Place Fq F | P.valuationSubring.valuation x < 1}.Finite :=
   Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne Fq x)
@@ -501,8 +500,7 @@ noncomputable def Place.zerosEquivFactors :
 lemma Place.zerosEquivFactors_apply_coe (w : Place Fq F) (hw : w ∈ Place.zeros Fq x) :
     haveI : Fact (w.valuationSubring.valuation x < 1) :=
       ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
-    ((Place.zerosEquivFactors Fq x ⟨w, hw⟩) : Ideal (R Fq x)) =
-      (𝔮 Fq x w).asIdeal := rfl
+    ((Place.zerosEquivFactors Fq x ⟨w, hw⟩)) = ⟨(𝔮 Fq x w).asIdeal, 𝔮_isFactor Fq x w⟩ := rfl
 
 theorem Place.valuation_pow_degree_finite : Function.HasFiniteMulSupport fun w : Place Fq F ↦
     w.valuationSubring.valuation.normalized x ^ degree Fq w.valuationSubring := by
@@ -524,14 +522,12 @@ two facts `w.valuationSubring = (q.valuation F).valuationSubring` and
 expressions. -/
 private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.zeros Fq x) :
     (w.valuationSubring.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
-    ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).val
-        ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).property).valuation F x) ^
-      Valuation.degree Fq ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).val
-        ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).property).valuation F).valuationSubring := by
-  set P : Ideal (R Fq x) := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).val with hP_def
-  have hP_mem : P ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x) :=
-    ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).property
-  set q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P hP_mem with hq_def
+    ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F x) ^ Valuation.degree Fq
+      ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F).valuationSubring := by
+  let P := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)
+  -- have hP_mem : P ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x) :=
+  --   ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).property
+  set q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P with hq_def
   -- The Place's valuation subring is the same as `q`'s, by the `𝔭 ∘ 𝔮` round-trip.
   haveI : Fact (w.valuationSubring.valuation x < 1) :=
     ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
@@ -586,11 +582,9 @@ private lemma Place.zeros_term_eq_exp (w : Place Fq F) (hw : w ∈ Place.zeros F
       Ideal.inertiaDeg (Ideal.span {(x : Fq[x])})
         ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).val : ℤ)) := by
   rw [Place.zeros_term_eq_heightOne Fq x w hw]
-  set P : Ideal (R Fq x) := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).val with hP_def
-  have hP_mem : P ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x) :=
-    ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).property
-  set q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P hP_mem with hq_def
-  have hq_mem : q.asIdeal ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x) := hP_mem
+  let P := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)
+  set q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P with hq_def
+  have hq_mem : q.asIdeal ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x) := P.2
   rw [val_eq_ramificationIdx Fq x q hq_mem,
       deg_place_eq_inertiaDeg Fq x q hq_mem,
       under_w_eq_span_x Fq x q hq_mem,
