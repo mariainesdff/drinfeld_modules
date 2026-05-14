@@ -415,7 +415,6 @@ instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := 
   apply (IsLocalization.isLocalization_iff_of_ringEquiv _ hEquiv).mp h
 
 open Module in
--- Note: this proof is really slow.
 lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R Fq x))
   (hw : w.asIdeal ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
     Valuation.degree Fq (w.valuation F).valuationSubring =
@@ -432,19 +431,17 @@ lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R Fq x))
         (p := w.asIdeal) (R := R Fq x) (w.valuation F).valuationSubring)
       sorry
     exact hlEquiv.toLinearEquiv
-  rw [h_lhs]
   have : w.asIdeal.LiesOver (under Fq[x] w).asIdeal :=
     (Ideal.liesOver_iff w.asIdeal (under Fq[x] w).asIdeal).mpr rfl
-  rw [Ideal.inertiaDeg_algebraMap]
-  have h_base_deg : finrank Fq (Fq[x] ⧸ (under Fq[x] w).asIdeal) = 1 := by
-    rw [under_w_eq_span_x _ _ _ hw, LinearEquiv.finrank_eq (N := Fq), finrank_self]
-    exact (Algebra.algEquiv_adjoin_quotient_self ht.out).toLinearEquiv
-  have h_max_under : (under Fq[x] w).asIdeal.IsMaximal := isMaximal (under Fq[x] w)
-  let : Field (Fq[x] ⧸ (under Fq[x] w).asIdeal) := Ideal.Quotient.field (under Fq[x] w).asIdeal
-  have : IsScalarTower Fq (Fq[x] ⧸ (under Fq[x] w).asIdeal) (R Fq x ⧸ w.asIdeal) :=
-    IsScalarTower.of_algebraMap_eq (congrFun rfl)
-  rw [← finrank_mul_finrank _ (Fq[x] ⧸ (under Fq[x] w).asIdeal), h_base_deg]
-  simp
+  have : IsScalarTower Fq Fq[x] (R Fq x) := .of_algebraMap_eq (congrFun rfl)
+  rw [h_lhs, Ideal.inertiaDeg_algebraMap]
+  have e : (Fq[x] ⧸ (under Fq[x] w).asIdeal) ≃ₐ[Fq] Fq :=
+    (Ideal.quotientEquivAlgOfEq Fq (under_w_eq_span_x Fq x w hw)).trans
+      (Algebra.algEquiv_adjoin_quotient_self ht.out)
+  refine Algebra.finrank_eq_of_equiv_equiv e.symm (.refl _) ?_
+  ext r
+  change algebraMap _ _ (e.symm ((algebraMap Fq Fq) r)) = algebraMap Fq _ r
+  rw [e.symm.commutes r, (IsScalarTower.algebraMap_apply Fq _ _ r).symm]
 
 end HeightOneSpectrum
 
