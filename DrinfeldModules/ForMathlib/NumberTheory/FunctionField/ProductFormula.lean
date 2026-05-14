@@ -420,17 +420,11 @@ lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R Fq x))
     Valuation.degree Fq (w.valuation F).valuationSubring =
       Ideal.inertiaDeg (under Fq[x] w).asIdeal w.asIdeal := by
   have h_lhs : Valuation.degree Fq (w.valuation F).valuationSubring =
-      finrank Fq (R Fq x ⧸ w.asIdeal) := by
-    apply LinearEquiv.finrank_eq
-    symm
-    -- need to fix this in Mathlib there is an AlgEquiv just for powers only
-    -- In PR #39287
-    have hlEquiv : (R Fq x ⧸ w.asIdeal) ≃ₐ[Fq] (w.valuation F).valuationSubring
-        ⧸ IsLocalRing.maximalIdeal (w.valuation F).valuationSubring := by
-      apply AlgEquiv.ofRingEquiv (R := Fq) (f := IsLocalization.AtPrime.equivQuotMaximalIdeal
-        (p := w.asIdeal) (R := R Fq x) (w.valuation F).valuationSubring)
-      sorry
-    exact hlEquiv.toLinearEquiv
+      finrank Fq (R Fq x ⧸ w.asIdeal) :=
+    LinearEquiv.finrank_eq <|
+    -- Bundled version in PR #39287
+    (AlgEquiv.ofRingEquiv (f := IsLocalization.AtPrime.equivQuotMaximalIdeal _ _)
+      (fun a ↦ rfl)).toLinearEquiv.symm
   have : w.asIdeal.LiesOver (under Fq[x] w).asIdeal :=
     (Ideal.liesOver_iff w.asIdeal (under Fq[x] w).asIdeal).mpr rfl
   have : IsScalarTower Fq Fq[x] (R Fq x) := .of_algebraMap_eq (congrFun rfl)
@@ -467,9 +461,8 @@ def Place.zerosEquivFactors :
 
 @[simp]
 lemma Place.zerosEquivFactors_apply_coe (w : Place Fq F) (hw : w ∈ Place.zeros Fq x) :
-    haveI : Fact (w.valuation x < 1) :=
-      ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
-    ((Place.zerosEquivFactors Fq x ⟨w, hw⟩)) = ⟨(𝔮 Fq x w).asIdeal, 𝔮_isFactor Fq x w⟩ := rfl
+    have : Fact (w.valuation x < 1) := ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
+    Place.zerosEquivFactors Fq x ⟨w, hw⟩ = ⟨(𝔮 Fq x w).asIdeal, 𝔮_isFactor Fq x w⟩ := rfl
 
 theorem Place.mulSupport_valuation_pow_degree_subset :
     (Function.mulSupport fun w : Place Fq F ↦ w.valuation.normalized x
