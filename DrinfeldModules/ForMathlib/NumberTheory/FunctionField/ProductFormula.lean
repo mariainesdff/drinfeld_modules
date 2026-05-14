@@ -397,24 +397,20 @@ lemma under_w_intValuation_x
   rw [HeightOneSpectrum.valuation_of_algebraMap]
   have h_span_eq : Ideal.span {(x : Fq[x])} = (under Fq[x] w).asIdeal :=
     (under_w_eq_span_x Fq x w hw).symm
-  have h_span_ne_bot : (x : Fq[x]) ≠ 0 := by
-    simpa [Subtype.ext_iff] using ht.out.ne_zero
+  have h_span_ne_bot : (x : Fq[x]) ≠ 0 := by simpa [Subtype.ext_iff] using ht.out.ne_zero
   unfold intValuation intValuationDef
   simp only [under_asIdeal, WithZero.exp_neg, coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk,
-    Int.reduceNeg]
-  rw [h_span_eq]
-  rw [if_neg h_span_ne_bot]
-  simp only [under_asIdeal, inv_inj]
-  rw [Associates.count_self ?_]
-  · rfl
-  · simp only [Associates.irreducible_mk]
-    exact irreducible (under Fq[x] w)
+    Int.reduceNeg, h_span_eq, if_neg h_span_ne_bot, under_asIdeal, inv_inj, exp_inj,
+    Nat.cast_eq_one]
+  apply Associates.count_self
+  simp only [Associates.irreducible_mk]
+  exact irreducible (under Fq[x] w)
 
 open WithZero in
 lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R Fq x))
   (hw : w.asIdeal ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x)) :
     w.valuation F x = exp (- Ideal.ramificationIdx (under Fq[x] w).asIdeal w.asIdeal : ℤ) := by
-  change (HeightOneSpectrum.valuation F w) (algebraMap Fq⟮x⟯ F (algebraMap Fq[x] _ x : Fq⟮x⟯))
+  change (w.valuation F) (algebraMap Fq⟮x⟯ F (algebraMap Fq[x] _ x : Fq⟮x⟯))
     = exp (- (under Fq[x] w).asIdeal.ramificationIdx w.asIdeal : ℤ)
   rw [← valuation_comap Fq[x] Fq⟮x⟯, under_w_intValuation_x _ _ _ hw]
   simp
@@ -472,10 +468,9 @@ end HeightOneSpectrum
 
 section formula
 
-variable (S : ValuationSubring F) [IsDiscreteValuationRing S]
-
 -- TODO : PR
-instance : IsRankOneDiscrete S.valuation := by
+instance (S : ValuationSubring F) [IsDiscreteValuationRing S] :
+    IsRankOneDiscrete S.valuation := by
   apply Valuation.isRankOneDiscrete_of_isEquiv (hv := IsDiscreteValuationRing.isRankOneDiscrete S F)
   -- This part needs to be PRed
   rw [isEquiv_iff_valuationSubring ((IsDiscreteValuationRing.maximalIdeal S).valuation F)
@@ -525,10 +520,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.z
     ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F x) ^ Valuation.degree Fq
       ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F).valuationSubring := by
   let P := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)
-  -- have hP_mem : P ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x) :=
-  --   ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).property
   set q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P with hq_def
-  -- The Place's valuation subring is the same as `q`'s, by the `𝔭 ∘ 𝔮` round-trip.
   haveI : Fact (w.valuationSubring.valuation x < 1) :=
     ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
   -- The Place's normalized valuation agrees with `q.valuation F` at `x`.
@@ -536,30 +528,22 @@ private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.z
     haveI : w.valuationSubring.valuation.normalized.IsRankOneDiscrete :=
       Valuation.isRankOneDiscrete_of_isEquiv (Valuation.IsEquiv.normalized _) inferInstance
     have h_equiv : w.valuationSubring.valuation.normalized.IsEquiv (q.valuation F) := by
-      rw [Valuation.isEquiv_iff_valuationSubring]
-      simp only [zerosEquivFactors_apply_coe, 𝔭_𝔮_valuationSubring, q, P]
-      rw [← (Valuation.isEquiv_iff_valuationSubring _ _).mp (Valuation.IsEquiv.normalized _)]
-      exact ValuationSubring.valuationSubring_valuation w.valuationSubring
+      simp [isEquiv_iff_valuationSubring, zerosEquivFactors_apply_coe, 𝔭_𝔮_valuationSubring, q, P]
     have h_range1 : WithZero.exp (-1 : ℤ) ∈ Set.range w.valuationSubring.valuation.normalized :=
       w.valuationSubring.valuation.normalized_exp_neg_one_mem_range
     have h_range2 : WithZero.exp (-1 : ℤ) ∈ Set.range (q.valuation F) :=
       q.valuation_exists_uniformizer F
     have h_eq : w.valuationSubring.valuation.normalized = q.valuation F :=
-      eq_of_valuationSubring_eq_of_mem_range _ _ h_equiv h_range1 h_range2
+      IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range _ _ h_equiv h_range1 h_range2
     rw [h_eq]
   rw [hnorm]
   congr 1
-  -- Goal: `Valuation.degree Fq w.valuationSubring =`
-  -- `Valuation.degree Fq (q.valuation F).valuationSubring`.
-  -- Naive `rw [← hSubring]` fails because `Valuation.degree Fq A` carries a dependent
-  -- `[Algebra Fq ↥A]` instance whose type changes when `A` does. Instead, mirror the pattern in
-  -- `deg_place_eq_inertiaDeg` / the `IsLocalization.AtPrime` instance: unfold to `Module.finrank`,
-  -- and apply `LinearEquiv.finrank_eq` with an iso of residue fields built from the underlying
-  -- subring equality via `RingEquiv.subringCongr`.
+  -- Note here we already know that `w.valuationSubring = (q.valuation F).valuationSubring`.
+  -- However, a rewrite will not work.
   change Module.finrank Fq (IsLocalRing.ResidueField w.valuationSubring) =
     Module.finrank Fq (IsLocalRing.ResidueField (q.valuation F).valuationSubring)
   refine LinearEquiv.finrank_eq (R := Fq) ?_
-  -- Step 1: `RingEquiv` between carriers via `subringCongr` (uses `hSubring`).
+  -- Step 1: `RingEquiv` between carriers via `subringCongr`
   let e_ring : ↥w.valuationSubring ≃+* ↥(q.valuation F).valuationSubring :=
     RingEquiv.subringCongr (congrArg ValuationSubring.toSubring (by simp [q, P]))
   -- Step 2: push through residue field via `IsLocalRing.ResidueField.mapEquiv`.
@@ -567,9 +551,6 @@ private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.z
       IsLocalRing.ResidueField ↥(q.valuation F).valuationSubring :=
     IsLocalRing.ResidueField.mapEquiv e_ring
   -- Step 3: promote `e_resid` to an `AlgEquiv` over `Fq`, then convert to `LinearEquiv`.
-  -- The algebra compatibility check (`e_resid` commutes with `algebraMap Fq`) reduces to
-  -- `e_ring (algebraMap Fq ↥w.vSR r) = algebraMap Fq ↥(q.val F).vSR r`, which holds because
-  -- `e_ring` is identity on underlying elements and both algebra maps factor through `Fq → F`.
   exact (AlgEquiv.ofRingEquiv (R := Fq) (f := e_resid) (fun r => rfl)).toLinearEquiv
 
 /-- Per-term identity for the zero side: for `w ∈ Place.zeros Fq x` corresponding to a prime
@@ -585,29 +566,27 @@ private lemma Place.zeros_term_eq_exp (w : Place Fq F) (hw : w ∈ Place.zeros F
   let P := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)
   set q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P with hq_def
   have hq_mem : q.asIdeal ∈ primesOverFinset (Ideal.span {(x : Fq[x])}) (R Fq x) := P.2
-  rw [val_eq_ramificationIdx Fq x q hq_mem,
-      deg_place_eq_inertiaDeg Fq x q hq_mem,
-      under_w_eq_span_x Fq x q hq_mem,
-      show q.asIdeal = P from rfl,
-      ← WithZero.exp_nsmul]
+  rw [val_eq_ramificationIdx Fq x q hq_mem, deg_place_eq_inertiaDeg Fq x q hq_mem,
+      under_w_eq_span_x Fq x q hq_mem, show q.asIdeal = P from rfl, ← WithZero.exp_nsmul]
   congr 1
   ring
 
+-- TODO : PR?
 /-- Helper: the product over a finset of `exp(-n_i)` equals `exp(-∑ n_i)`. -/
-private lemma WithZero.prod_exp_neg {α : Type*} (s : Finset α) (f : α → ℤ) :
-    ∏ i ∈ s, WithZero.exp (-(f i)) = WithZero.exp (-(∑ i ∈ s, f i)) := by
+lemma WithZero.prod_exp {α : Type*} (s : Finset α) (f : α → ℤ) :
+    ∏ i ∈ s, exp (f i) =exp (∑ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a t hat ih =>
-    rw [Finset.prod_insert hat, ih, Finset.sum_insert hat, neg_add, WithZero.exp_add]
+    rw [Finset.prod_insert hat, ih, Finset.sum_insert hat, WithZero.exp_add]
 
 /-- The product of `(normalized x)^deg` over zeros of `x` equals `exp(-[Fq⟮x⟯ : F])`.
 This is the zero-side of the product formula: combine `val_eq_ramificationIdx`
 (giving `exp(-e_p)` per factor) and `deg_place_eq_inertiaDeg` (giving `f_p` per factor)
 via `Place.zerosEquivFactors`, then collapse `∏ exp(-(e·f)) = exp(-∑ e·f)` and apply
 `Ideal.sum_ramification_inertia` to identify `∑ e·f = [Fq⟮x⟯ : F]`. -/
-private lemma Place.prod_zeros_eq :
+lemma Place.prod_zeros_eq :
     ∏ w ∈ Place.zeros Fq x,
       (w.valuationSubring.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
     WithZero.exp (- (Module.finrank Fq⟮x⟯ F : ℤ)) := by
@@ -624,23 +603,20 @@ private lemma Place.prod_zeros_eq :
     exact Fintype.prod_equiv (Place.zerosEquivFactors Fq x) _ _ fun ⟨w, hw⟩ =>
       Place.zeros_term_eq_exp Fq x w hw
   rw [step1]
-  -- Step 2: ∏ exp(-(e · f)) = exp(-∑ e · f)
-  rw [WithZero.prod_exp_neg]
-  -- Step 3: apply `Ideal.sum_ramification_inertia` to identify the sum with `finrank`.
-  -- TODO : Prove these in Adjoin.Transcendental
+  rw [WithZero.prod_exp]
   have hp_ne_bot : Ideal.span {(x : Fq[x])} ≠ ⊥ := by simpa [Subtype.ext_iff] using ht.out.ne_zero
   have hp_max : (Ideal.span {(x : Fq[x])}).IsMaximal :=
     Ideal.IsPrime.isMaximal (adjoin_transcendental_self_isPrime x) hp_ne_bot
   have hModuleFinite : Module.Finite Fq[x] (R Fq x) := IsIntegralClosure.finite Fq[x] Fq⟮x⟯ F _
   congr 1
-  rw [neg_inj]
+  simp only [Finset.sum_neg_distrib, neg_inj]
   exact_mod_cast Ideal.sum_ramification_inertia (R Fq x) Fq⟮x⟯ F hp_ne_bot
 
 /-- The product of `(normalized x)^deg` over poles of `x` equals `exp([Fq⟮x⁻¹⟯ : F])`.
 Mirror of `prod_zeros_eq`: poles of `x` are zeros of `x⁻¹` (in the integral closure of
 `Fq[x⁻¹]`), and at each such place `normalized x = (normalized x⁻¹)⁻¹`, so the per-term
 exponent flips sign. -/
-private lemma Place.prod_poles_eq :
+lemma Place.prod_poles_eq :
     ∏ w ∈ Place.poles Fq x,
       (w.valuationSubring.valuation.normalized x) ^ (Valuation.degree Fq w.valuationSubring) =
     WithZero.exp ((Module.finrank Fq⟮x⟯ F : ℤ)) := by

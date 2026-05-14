@@ -88,7 +88,7 @@ theorem isEquiv_iff_isUniformizer
 
 open IsRankOneDiscrete
 
-theorem eq_of_valuationSubring_eq_of_mem_range
+theorem IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range
     (v₁ v₂ : Valuation K (WithZero (Multiplicative ℤ)))
     [v₁.IsRankOneDiscrete] [v₂.IsRankOneDiscrete]
     (h_equiv : v₁.IsEquiv v₂)

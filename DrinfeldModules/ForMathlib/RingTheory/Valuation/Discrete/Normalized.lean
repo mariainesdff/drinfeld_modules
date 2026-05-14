@@ -27,6 +27,12 @@ protected theorem IsEquiv.normalized : v.IsEquiv v.normalized :=
   IsEquiv.trans v.isEquiv_restrict (IsEquiv.map_self
     (valueGroup₀_equiv_withZeroMulInt_strictMono v) v.restrict)
 
+@[simp]
+theorem valuationSubring_normalized_eq_valuationSubring {R : Type*} [Field R]
+    (v : Valuation R Γ₀) [hv : v.IsRankOneDiscrete] :
+    v.normalized.valuationSubring = v.valuationSubring :=
+  (isEquiv_iff_valuationSubring v.normalized v).mp (IsEquiv.normalized v).symm
+
 instance : v.normalized.IsNontrivial := by
   rw [← (IsEquiv.normalized _).isNontrivial_iff]
   infer_instance
