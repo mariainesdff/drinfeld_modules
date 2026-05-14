@@ -9,6 +9,7 @@ import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+import DrinfeldModules.ForMathlib.RingTheory.Algebraic.Basic
 
 open Algebra
 
@@ -20,6 +21,12 @@ variable [Ring S] [Algebra F S] (s : S)
 
 noncomputable instance [Fact (Transcendental F s)] : EuclideanDomain F[s] :=
   (Polynomial.algEquivOfTranscendental F s Fact.out).symm.euclideanDomain
+
+theorem Algebra.adjoin_transcendental_self_isPrime [ht : Fact (Transcendental F s)] :
+    (Ideal.span {(⟨s, self_mem_adjoin_singleton F s⟩ : F[s])}).IsPrime := by
+  refine (Ideal.span_singleton_prime (by simpa [Subtype.ext_iff] using ht.out.ne_zero)).mpr ?_
+  simp [← MulEquiv.prime_iff (Polynomial.algEquivOfTranscendental F s ht.out).symm,
+    Polynomial.prime_X]
 
 end EuclideanDomain
 

@@ -640,6 +640,7 @@ instance : Module.IsTorsionFree ↥Fq[π] ↥(integralClosure (↥Fq[π]) F) :=
   Subalgebra.instIsTorsionFree (integralClosure (↥Fq[π]) F)
 
 open coeffRing Polynomial
+-- TODO: Move to `DrinfeldModules.ForMathlib.RingTheory.Algebraic.Basic`.
 
 -- TODO: reorganize variables
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
