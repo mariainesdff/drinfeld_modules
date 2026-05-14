@@ -14,29 +14,24 @@ open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 
 -- NOTE: `Type u` is required for universe reasons (see `IsCoeffRing`).
-variable (k : Type*) [Field k] {F : Type u} [Field F] (v : Valuation F Γ)
+variable (k : Type*) [Field k] {F : Type u} [Field F] (R : ValuationSubring F)
 
 open Function Multiplicative Set Valuation
 
 section CoeffRing
 
-/-- Given a valuation `v : Valuation F Γ` on a field extension of `k`, `coeffRing k v` is the
-`k`-subalgebra of `F` of elements regular away from `v`, that is, consisting on elements `x : F`
-such that `w x ≤ 1` for every discrete valuation on `F` which is trivial on constants and not
-equivalent to `v`. -/
+/-- Given a valuation subring `R` of a field extension `F` of `k`, `coeffRing k R` is the
+`k`-subalgebra of `F` of elements regular away from `R`, that is, consisting of elements `x : F`
+such that `x ∈ S` for every valuation subring `S` of `F` containing `k`, such that `S` is a
+discrete valuation ring and `S ≠ R`. -/
 def coeffRing [Algebra k F] : Subalgebra k F where
-  carrier   := {x : F | ∀ (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne]
-    [w.IsDiscrete] [w.IsNontrivial] (_ : ¬ v.Compatible), w.valuation F x ≤ 1}
-  mul_mem'  := fun hx hy w hwt hw1 hwd hwnt hwv ↦ by
-    simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
-    exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
-  one_mem'  := by simp [mem_setOf_eq, _root_.map_one]
-  add_mem' ha hb w _ _ _ _ hwv := le_trans (w.valuation.map_add _ _) (max_le (ha w hwv) (hb w hwv))
-  zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
-  algebraMap_mem' x w _ _ _ _ _ := by
-    by_cases hx : x = 0
-    · simp [hx]
-    · exact le_of_eq (IsTrivialOn.eq_one _ hx)
+  carrier   := {x : F | ∀ (S : ValuationSubring F) (_ : ∀ c : k, algebraMap k F c ∈ S)
+      [IsDiscreteValuationRing S] (_ : S ≠ R), x ∈ S}
+  mul_mem'  := fun hx hy S hk _ h ↦ mul_mem (hx S hk h) (hy S hk h)
+  one_mem'  := fun _ _ _ _ ↦ one_mem _
+  add_mem'  := fun ha hb S hk _ h ↦ add_mem (ha S hk h) (hb S hk h)
+  zero_mem' := fun _ _ _ _ ↦ zero_mem _
+  algebraMap_mem' := fun x _ hk _ _ ↦ hk x
 
 theorem coeffRing_toSubring_eq_iInf [Algebra k F] (v : Valuation F Γ) :
     (coeffRing k v).toSubring = ⨅ (x : {w : ValuativeRel F //
