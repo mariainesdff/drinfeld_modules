@@ -3,6 +3,7 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFi
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.FromFLT.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.RamificationInertia.Basic
 /-!
@@ -472,7 +473,7 @@ theorem Place.mulSupport_valuation_pow_degree_subset :
   rw [Finset.mem_coe, Place.mem_support_iff]
   intro hv
   apply hw
-  have : w.valuation.normalized x = 1 := (IsEquiv.normalized w.valuation).eq_one_iff_eq_one.mp hv
+  have : w.valuation.normalized x = 1 := w.valuation.normalized_isEquiv.eq_one_iff_eq_one.mp hv
   simp [this]
 
 /-- Bridge: the per-term value `(normalized x)^deg` computed on the `Place` side equals the
@@ -488,7 +489,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.z
   -- The Place's normalized valuation agrees with `q.valuation F` at `x`.
   have hval : w.valuation.normalized x = q.valuation F x := by
     haveI : w.valuation.normalized.IsRankOneDiscrete :=
-      Valuation.isRankOneDiscrete_of_isEquiv (Valuation.IsEquiv.normalized _) inferInstance
+      Valuation.isRankOneDiscrete_of_isEquiv w.valuation.normalized_isEquiv inferInstance
     have h_equiv : w.valuation.normalized.IsEquiv (q.valuation F) := by
       simp [isEquiv_iff_valuationSubring, zerosEquivFactors_apply_coe, 𝔭_𝔮_valuationSubring, q, P]
     have h_range1 : exp (-1 : ℤ) ∈ Set.range w.valuation.normalized :=
@@ -699,6 +700,8 @@ lemma bar_strictMono {K : Type*} [Field K] (v : Valuation K Γ₀)
 end Valuation
 
 end Preliminaries
+
+#exit
 
 namespace FunctionField
 

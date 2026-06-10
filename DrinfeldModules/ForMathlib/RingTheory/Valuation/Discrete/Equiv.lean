@@ -4,7 +4,6 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.RingTheory.Valuation.RankOne
 import Mathlib.Topology.Algebra.Valued.NormedValued
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 
 -- Mathlib.Algebra.Order.GroupWithZero.Unbundled.OrderIso (#33051)
@@ -118,15 +117,6 @@ open WithZero WithZeroMulInt
 -- TODO: Can we generalize to `Ring K`?
 variable {K Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [Field K] {v w : Valuation K Γ}
   [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w] {e : NNReal} (he : 1 < e)
-
--- In #26872
-/- @[simps]
-noncomputable def IsRankOneDiscrete.rankOne : RankOne v where
-  exists_val_nontrivial := by
-    obtain ⟨x, hx⟩ := v.exists_isUniformizer_of_isCyclic_of_nontrivial
-    exact ⟨x, hx.val_ne_zero, ne_of_lt hx.val_lt_one⟩
-  hom' :=  toNNReal (ne_of_gt (lt_trans zero_lt_one he))
-  strictMono' := toNNReal_strictMono he -/
 
 set_option backward.isDefEq.respectTransparency false in
 @[simps]
@@ -281,13 +271,6 @@ lemma isEquiv_iff_of_withZeroMulInt {v w : Valuation K ℤᵐ⁰}
     have hw : w r ≤ w s ↔ (w r) ^ n ≤ (w s) ^ n := by
       rw [zpow_le_zpow_iff_left₀ zero_le' zero_le' hn]
     rw [hv, hw, h r, h s]
-
-lemma isEquiv_iff :
-    v.IsEquiv w ↔
-      ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v.normalized r ^ d = w.normalized r ^ n := by
-  rw [← isEquiv_iff_of_withZeroMulInt]
-  exact ⟨fun h ↦(IsEquiv.normalized _).symm.trans (h.trans (IsEquiv.normalized _)),
-    fun h ↦ (IsEquiv.normalized _).trans (h.trans (IsEquiv.normalized _).symm)⟩
 
 end WithZeroMulInt
 
