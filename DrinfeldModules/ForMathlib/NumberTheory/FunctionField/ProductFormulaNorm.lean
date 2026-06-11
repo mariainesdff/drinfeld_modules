@@ -56,9 +56,10 @@ instance (w : Place k F) : Algebra k w.valuationSubring := by
   apply ((algebraMap k F).codRestrict w.valuationSubring ?_).toAlgebra
   simp [← ValuationSubring.valuation_le_one_iff w.valuationSubring ((algebraMap k F) _)]
 
-instance foo (w : Place k F) :  Algebra k w.valuation.valuationSubring := by
-  convert instAlgebraSubtypeMemValuationSubringValuationSubring k w <;>
-  rw [ValuationSubring.valuationSubring_valuation]
+-- instance foo1 (w : Place k F) : Algebra k w.valuation.valuationSubring := by
+--   letI hEquiv : w.valuationSubring ≃+* w.valuation.valuationSubring :=
+--     .subringCongr (by grind [ValuationSubring.valuationSubring_valuation])
+--   exact (hEquiv.toRingHom.comp (algebraMap k w.valuationSubring)).toAlgebra
 
 instance (w : Place k F) : IsScalarTower k w.valuationSubring F :=
   .of_algebraMap_eq (congrFun rfl)
@@ -74,11 +75,16 @@ def Place.ofValuationSubring (S : ValuationSubring F)
   isDiscrete := inferInstance
   isTrivialOn := inferInstance
 
+-- TODO : PR
 instance (S : ValuationSubring F) [IsDiscreteValuationRing S] :
     Valuation.IsRankOneDiscrete S.valuation := by
   apply Valuation.isRankOneDiscrete_of_isEquiv (hv := IsDiscreteValuationRing.isRankOneDiscrete S F)
   -- This part needs to be PRed
-  sorry
+  rw [Valuation.isEquiv_iff_valuationSubring ((IsDiscreteValuationRing.maximalIdeal S).valuation F)
+      S.valuation]
+  apply ValuationSubring.toSubring_injective
+  ext
+  simp [← IsDiscreteValuationRing.map_algebraMap_eq_valuationSubring]
 
 -- New content starts here:
 
@@ -87,24 +93,23 @@ open NNReal Valuation
 open Classical in
 def absNorm : ℕ := if Finite k then Nat.card k else 6
 
-variable {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀)
-  [IsRankOneDiscrete v] [Algebra k v.valuationSubring]
+variable (S : ValuationSubring F) [IsDiscreteValuationRing S] [Algebra k S]
 
 /-- The norm of a maximal ideal is `> 1` -/
 lemma one_lt_absNorm :
-    1 < (absNorm k) ^ (Valuation.degree k v.valuationSubring) := by
+    1 < (absNorm k) ^ (Valuation.degree k S) := by
   sorry
 
 /-- The norm of a maximal ideal as an element of `ℝ≥0` is `> 1` -/
 lemma one_lt_absNorm_nnreal :
-    1 < ((absNorm k) ^ (Valuation.degree k v.valuationSubring) : ℝ≥0) := mod_cast one_lt_absNorm k v
+    1 < ((absNorm k) ^ (Valuation.degree k S) : ℝ≥0) := mod_cast one_lt_absNorm k S
 
 variable {k}
 
 --TODO: open Place namespace, add `w` as variable
 @[implicit_reducible]
 def Place.rankOne (w : Place k F) : RankOne w.valuation :=
-  IsRankOneDiscrete.rankOne w.valuation (one_lt_absNorm_nnreal k w.valuation)
+  IsRankOneDiscrete.rankOne w.valuation (one_lt_absNorm_nnreal k w.valuationSubring)
 
 abbrev Place.norm (w : Place k F) : F → ℝ :=
   let := w.rankOne
@@ -148,13 +153,13 @@ theorem FunctionField.prod_norm_eq_one' (hx : x ≠ 0) : (∏ᶠ w : Place k F, 
   rw [this, coe_inj]
   calc
     _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation k).normalized
-        (one_lt_absNorm_nnreal k w.valuation)).hom.comp (w.valuation k).normalizedValueGroupHom)
+        (one_lt_absNorm_nnreal k w.valuationSubring)).hom.comp (w.valuation k).normalizedValueGroupHom)
           ((w.valuation k).restrict x) := by
       apply finprod_congr (fun _ ↦  by rw [IsRankOneDiscrete.rankOne_hom_eq_normalized])
     _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation k).normalized
-        (one_lt_absNorm_nnreal k w.valuation)).hom)
+        (one_lt_absNorm_nnreal k w.valuationSubring)).hom)
           ((w.valuation k).normalized.restrict x) := by simp [normalizedValueGroupHom_restrict]
-    _ = (∏ᶠ (w : Place k F), (↑(absNorm k) ^ degree k (Place.valuation k w).valuationSubring) ^
+    _ = (∏ᶠ (w : Place k F), (↑(absNorm k) ^ degree k w.valuationSubring) ^
         Multiplicative.toAdd (WithZero.unzero (hx0 w))) := by
       simp only [IsRankOneDiscrete.rankOne_hom_eq, MonoidWithZeroHom.coe_comp,
         MonoidWithZeroHom.coe_coe, Function.comp_apply, Valuation.foo]
@@ -170,12 +175,12 @@ theorem FunctionField.prod_norm_eq_one' (hx : x ≠ 0) : (∏ᶠ w : Place k F, 
 -/
 set_option backward.isDefEq.respectTransparency false in
 theorem aux (n : ℝ≥0) (hx : x ≠ 0) :
-    ∏ᶠ (w : Place k F), (n ^ degree k (Place.valuation k w).valuationSubring) ^
+    ∏ᶠ (w : Place k F), (n ^ degree k w.valuationSubring) ^
       ((Place.valuation k w).normalized x).log = 1 := by
   classical
-  have : ∏ᶠ (w : Place k F), n ^ ((degree k (Place.valuation k w).valuationSubring : ℤ) *
+  have : ∏ᶠ (w : Place k F), n ^ ((degree k w.valuationSubring : ℤ) *
     ((Place.valuation k w).normalized x).log) =
-    n ^ ∑ᶠ (w : Place k F), ((degree k (Place.valuation k w).valuationSubring : ℤ) *
+    n ^ ∑ᶠ (w : Place k F), ((degree k w.valuationSubring : ℤ) *
     ((Place.valuation k w).normalized x).log) := sorry
   have h0 := FunctionField.sum_normalized_additive_valuation_eq_zero k hx
   simp_rw [← zpow_natCast]
@@ -188,21 +193,23 @@ theorem aux (n : ℝ≥0) (hx : x ≠ 0) :
     (degree k w.valuationSubring : ℤ) * ((Place.valuation k w).normalized x).log := sorry
   specialize h0 h'
   convert zpow_zero n
-  have hw (w : Place k F) : (Place.valuation k w).valuationSubring = w.valuationSubring := by
-    rw [ValuationSubring.valuationSubring_valuation]
-  convert h0 using 2
-  · congr
-    ext x
-    congr
-    · sorry
-    --simp? [ValuationSubring.valuationSubring_valuation]
-    · sorry
-  · congr
-    · rw [ValuationSubring.valuationSubring_valuation]
-    · refine heq_of_eqRec_eq ?_ ?_
-      · rw [ValuationSubring.valuationSubring_valuation]
-      · simp only [_root_.foo, eq_mpr_eq_cast]
-        sorry
+  -- have hw (w : Place k F) : (Place.valuation k w).valuationSubring = w.valuationSubring := by
+  --   rw [ValuationSubring.valuationSubring_valuation]
+
+  -- convert h0 using 2
+  -- · congr
+  --   ext x
+  --   congr
+  --   · sorry
+  --   --simp? [ValuationSubring.valuationSubring_valuation]
+  --   · unfold foo1
+  --     grind
+  -- · congr
+  --   · rw [ValuationSubring.valuationSubring_valuation]
+  --   · refine heq_of_eqRec_eq ?_ ?_
+  --     · rw [ValuationSubring.valuationSubring_valuation]
+  --     · simp only [_root_.foo, eq_mpr_eq_cast]
+  --       sorry
 
 
 --set_option backward.isDefEq.respectTransparency false in
@@ -221,13 +228,13 @@ theorem FunctionField.prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w
   rw [this, coe_inj]
   calc
     _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation k).normalized
-        (one_lt_absNorm_nnreal k w.valuation)).hom.comp (w.valuation k).normalizedValueGroupHom)
+        (one_lt_absNorm_nnreal k w.valuationSubring)).hom.comp (w.valuation k).normalizedValueGroupHom)
           ((w.valuation k).restrict x) := by
       apply finprod_congr (fun _ ↦  by rw [IsRankOneDiscrete.rankOne_hom_eq_normalized])
     _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation k).normalized
-        (one_lt_absNorm_nnreal k w.valuation)).hom)
+        (one_lt_absNorm_nnreal k w.valuationSubring)).hom)
           ((w.valuation k).normalized.restrict x) := by simp [normalizedValueGroupHom_restrict]
-    _ = (∏ᶠ (w : Place k F), (↑(absNorm k) ^ degree k (Place.valuation k w).valuationSubring) ^
+    _ = (∏ᶠ (w : Place k F), (↑(absNorm k) ^ degree k w.valuationSubring) ^
         WithZero.log ((Place.valuation k w).normalized x)) := by
       simp only [IsRankOneDiscrete.rankOne_hom_eq, MonoidWithZeroHom.coe_comp,
         MonoidWithZeroHom.coe_coe, Function.comp_apply, Valuation.foo]
