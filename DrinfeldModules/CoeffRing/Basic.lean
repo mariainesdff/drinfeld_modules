@@ -539,7 +539,7 @@ instance fintype_classGroup' :
 lemma finite_classGroup [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
     Finite (ClassGroup A) :=
-  have : Fintype Fq := Fintype.ofFinite Fq
+  -- have : Fintype Fq := Fintype.ofFinite Fq
   Finite.of_equiv _ (RingEquiv.classGroupEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
 
 -- TODO: add namespaces in this file

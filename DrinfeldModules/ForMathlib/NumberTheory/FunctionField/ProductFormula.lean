@@ -114,6 +114,14 @@ end integralClosure
 
 section Place
 
+/-
+TODO:
+
+Try with
+structure Place' extends ValuationSubring F, Subalgebra k F where
+  isDiscrete : IsDiscreteValuationRing toValuationSubring
+-/
+
 variable (F) in
 /--
 A place over a base field `Fq` is a discrete valuation subring which contains its base field.

@@ -51,7 +51,7 @@ instance instIsRankLeOneOfIsRankOneDiscrete [w.IsRankOneDiscrete] :
 instance instIsDiscreteOfIsRankOneDiscrete [w.IsRankOneDiscrete] :
     (ValuativeRel.ofValuation w).IsDiscrete F := by
   let wr := ofValuation w
-  let hw : wr.valuation.normalized.IsEquiv wr.valuation := (IsEquiv.normalized _).symm
+  let hw : wr.valuation.normalized.IsEquiv wr.valuation := (Valuation.normalized_isEquiv _).symm
   rw [← compatible_iff_isEquiv] at hw
   exact ValuativeRel.IsDiscrete.of_compatible_withZeroMulInt wr.valuation.normalized
 
@@ -119,7 +119,7 @@ instance valuation_isRankOneDiscrete (wr : ValuativeRel F) [hd : wr.IsDiscrete]
 lemma valuation_isRankOneDiscrete_iff (wr : ValuativeRel F) :
     wr.IsDiscrete ∧ wr.IsNontrivial ∧ wr.IsRankLeOne ↔ IsRankOneDiscrete wr.valuation := by
   refine ⟨fun ⟨hd, ht, hr⟩ ↦ valuation_isRankOneDiscrete wr, fun h ↦ ⟨?_, ?_, ?_⟩⟩
-  · let hw : wr.valuation.normalized.IsEquiv wr.valuation := (IsEquiv.normalized _).symm
+  · let hw : wr.valuation.normalized.IsEquiv wr.valuation := (Valuation.normalized_isEquiv _).symm
     rw [← compatible_iff_isEquiv] at hw
     exact ValuativeRel.IsDiscrete.of_compatible_withZeroMulInt wr.valuation.normalized
   · rw [ValuativeRel.isNontrivial_iff_isNontrivial wr.valuation]

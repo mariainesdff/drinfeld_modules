@@ -33,13 +33,13 @@ lemma mem_coeffRing_iff_valuation : x ∈ coeffRing k v ↔
     specialize hx (ValuativeRel.ofValuation w) hw
     rwa [(w.compatible_iff_isEquiv.mp hcomp).le_one_iff_le_one]
   · have : IsTrivialOn k vr.valuation.normalized := by
-      rwa [← (IsEquiv.normalized _).isTrivialOn_iff]
+      rwa [← (Valuation.normalized_isEquiv _).isTrivialOn_iff]
     have hvr : ¬ vr.valuation.normalized.IsEquiv v := by
       rw [compatible_iff_isEquiv] at hvvr
       intro h
-      apply hvvr (h.symm.trans (IsEquiv.normalized (ValuativeRel.valuation F)).symm)
+      apply hvvr (h.symm.trans (ValuativeRel.valuation F).normalized_isEquiv.symm)
     specialize hx vr.valuation.normalized hvr
-    rwa [(IsEquiv.normalized _).le_one_iff_le_one]
+    rwa [(Valuation.normalized_isEquiv _).le_one_iff_le_one]
 
 open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
 
@@ -78,15 +78,15 @@ lemma mem_coeffRing_iff_valuationSubring : x ∈ coeffRing k v ↔
   rw [mem_coeffRing_iff_valuation]
   refine ⟨fun hw A ht hdvr hne ↦ ?_, fun hA w ht hr hne ↦ ?_⟩
   · have : IsTrivialOn k A.valuation.normalized := by
-      rwa [← (IsEquiv.normalized A.valuation).isTrivialOn_iff]
+      rwa [← A.valuation.normalized_isEquiv.isTrivialOn_iff]
     have hAv : ¬A.valuation.normalized.IsEquiv v := by
       have : A.valuation.normalized.valuationSubring = A := by
-        rw [(isEquiv_iff_valuationSubring _ _).mp (IsEquiv.normalized A.valuation).symm,
+        rw [(isEquiv_iff_valuationSubring _ _).mp A.valuation.normalized_isEquiv.symm,
           ValuationSubring.valuationSubring_valuation]
       rwa [Valuation.isEquiv_iff_valuationSubring, this]
     specialize hw A.valuation.normalized hAv
     have hA : A.valuation x ≤ 1 := by
-      rwa [(IsEquiv.normalized A.valuation).le_one_iff_le_one]
+      rwa [A.valuation.normalized_isEquiv.le_one_iff_le_one]
     simpa using hA
   · have : IsTrivialOn k w.valuationSubring.valuation := by
       rwa [(isEquiv_valuation_valuationSubring w).symm.isTrivialOn_iff]
