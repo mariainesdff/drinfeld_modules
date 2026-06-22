@@ -41,6 +41,8 @@ open ValuationSubring
 
 attribute [instance] Place.isDiscrete
 
+attribute [nolint docBlame] Place.toSubalgebra
+
 instance : CoeOut (Place k F) (ValuationSubring F) where
   coe p := p.toValuationSubring
 
@@ -53,13 +55,11 @@ def ofValuationSubring (S : ValuationSubring F)
     (Valuation.IsTrivialOn.valuation_algebraMap_le_one _ a)
   isDiscrete := inferInstance
 
-@[simp]
 lemma ofValuationSubring_valuationSubring (S : ValuationSubring F) [IsDiscreteValuationRing S]
     [S.valuation.IsTrivialOn k] : (ofValuationSubring k S).toValuationSubring = S := rfl
 
 variable {k} (w v : Place k F)
 
-@[simp]
 lemma mem_toSubalgebra_iff_mem_valuationSubring (x : F) :
     x ∈ w.toSubalgebra ↔ x ∈ w.toValuationSubring :=
   .rfl

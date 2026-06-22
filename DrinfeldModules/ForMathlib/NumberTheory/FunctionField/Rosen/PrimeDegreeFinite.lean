@@ -78,10 +78,11 @@ theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A 
   simpa [← MulEquiv.irreducible_iff (algEquivOfTranscendental (R := A) y ht)]
     using irreducible_X (R := A)
 
+/-- Evaluation `A[y] →ₐ[A] A` sending the transcendental generator `y` to `c`, defined by
+transporting `Polynomial.aeval c` along the isomorphism `A[X] ≃ₐ[A] A[y]`. -/
 def Algebra.adjoin.evalOfTranscendental (ht : Transcendental A y) (c : A) : A[y] →ₐ[A] A :=
   (aeval c).comp (algEquivOfTranscendental A y ht).symm
 
-@[simp]
 theorem Algebra.adjoin.evalOfTranscendental_aeval (ht : Transcendental A y) (c : A) :
     (evalOfTranscendental ht c) (p.aeval y : A[y]) = p.aeval c := by
   simp_all [evalOfTranscendental, algEquivOfTranscendental_symm_aeval A y ht p]
@@ -286,6 +287,8 @@ lemma FunctionField.residueField_finite :
   letI := finiteDimensional_of_adjoin_transcendental (F := k) (K := F) (y := y) hyt
   exact FunctionField.residueField_finite_aux w.toValuationSubring y h0 hy
 
+/-- The degree of a place `w` of `F` over the base field `k`: the `k`-dimension of its residue
+field. (Finite when `F` is a function field over `k`, see `FunctionField.residueField_finite`.) -/
 def Place.degree : ℕ := Module.finrank k (ResidueField w)
 
 end Place
