@@ -6,14 +6,25 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import Mathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.RingTheory.Valuation.Integers
 
+/-!
+# The algebra structure of a valuation subring over a base field, via `IsTrivialOn`
+
+We use `IsTrivialOn` as a primitive when we can because it is a Prop.
+
+This means we infer `Algebra k A` and `IsScalarTower k A F` from `A.valuation.IsTrivialOn k`.
+-/
+
 namespace ValuationSubring
 
 variable {k F : Type*} [Field k] [Field F] [Algebra k F] (A : ValuationSubring F)
-  [Algebra k A] [IsScalarTower k A F]
 
-instance valuation_isTrivialOn : A.valuation.IsTrivialOn k :=
-  .of_le_one _ fun a ↦ (A.valuation_le_one_iff _).mpr <| by
-    rw [IsScalarTower.algebraMap_apply k A F, ValuationSubring.algebraMap_apply]
-    exact SetLike.coe_mem _
+/-- If `A.valuation` is trivial on `k`, then the image of `k` lies in `A`, so `k` maps into `A`. -/
+instance algebraOfIsTrivialOn [A.valuation.IsTrivialOn k] : Algebra k A :=
+  ((algebraMap k F).codRestrict A fun a ↦
+    (A.valuation_le_one_iff _).mp
+      (Valuation.IsTrivialOn.valuation_algebraMap_le_one A.valuation a)).toAlgebra
+
+instance isScalarTowerOfIsTrivialOn [A.valuation.IsTrivialOn k] : IsScalarTower k A F :=
+  IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
 end ValuationSubring

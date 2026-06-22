@@ -5,13 +5,23 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
 import Mathlib.RingTheory.Valuation.ValuationSubring
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
 
 /-
-TODO / Questions:
+Design note:
 
-- Do we want to have the `SetLike` API for `Place`?
-  It is convenient since it saves us from projecting to either the `ValuationSubring`
-  or the `Subalgebra`.
+1. rather than giving `Place` its own `SetLike` instance, we route through a
+  `CoeOut` to `ValuationSubring` and project to `w.valuationSubring`. This keeps the
+  `ValuationSubring`/`Subalgebra` API available via the structure's parents without
+  re-exporting instances.
+
+  I tried to give `Place` its own `SetLike` instance but it did not make life easier.
+  I also think it's more intuitive to use `w.valuationSubring`.
+2. When we don't need all the hypotheses of `Place` we use an unbundled
+  `ValuationSubring` with the appropriate typeclass assumptions.
+  See `PrimeDegreeFinite.lean` for example.
+
+
 
 -/
 
@@ -31,23 +41,8 @@ open ValuationSubring
 
 attribute [instance] Place.isDiscrete
 
-instance : SetLike (Place k F) F where
-  coe w := w.toSubalgebra
-  coe_injective' _ _ h := Place.ext h
-
-instance : SubringClass (Place k F) F where
-  mul_mem {w} := w.toSubalgebra.mul_mem
-  one_mem w := w.toSubalgebra.one_mem
-  add_mem {w} := w.toSubalgebra.add_mem
-  zero_mem w := w.toSubalgebra.zero_mem
-  neg_mem {w} := w.toSubalgebra.neg_mem
-
--- X: I think this is nicer but we could just use `w.toValuationSubring`.
-variable {k} in
-/-- The underlying valuation subring of a place. This is the preferred spelling: the
-instances below are keyed on `↥w.valuationSubring`, matching the `ValuationSubring` API
-(`Valuation.degree`, `comapMaximalIdeal`, ...) used downstream. -/
-abbrev valuationSubring (w : Place k F) : ValuationSubring F := w.toValuationSubring
+instance : CoeOut (Place k F) (ValuationSubring F) where
+  coe p := p.toValuationSubring
 
 /-- Package a valuation subring with the structural conditions into a `Place`. -/
 @[reducible]
@@ -60,53 +55,40 @@ def ofValuationSubring (S : ValuationSubring F)
 
 @[simp]
 lemma ofValuationSubring_valuationSubring (S : ValuationSubring F) [IsDiscreteValuationRing S]
-    [S.valuation.IsTrivialOn k] : (ofValuationSubring k S).valuationSubring = S := rfl
+    [S.valuation.IsTrivialOn k] : (ofValuationSubring k S).toValuationSubring = S := rfl
 
 variable {k} (w v : Place k F)
 
--- TODO: Check if needed
 @[simp]
-lemma mem_toSubalgebra (x : F) : x ∈ w.toSubalgebra ↔ x ∈ w := .rfl
-
--- TODO: Check if needed
-@[simp]
-lemma mem_valuationSubring {x : F} : x ∈ w.valuationSubring ↔ x ∈ w := .rfl
+lemma mem_toSubalgebra_iff_mem_valuationSubring (x : F) :
+    x ∈ w.toSubalgebra ↔ x ∈ w.toValuationSubring :=
+  .rfl
 
 lemma valuationSubring_injective :
-    Function.Injective (valuationSubring : Place k F → ValuationSubring F) :=
-  fun _ _ h ↦ SetLike.coe_injective (congrArg (SetLike.coe : ValuationSubring F → Set F) h)
+    Function.Injective (toValuationSubring : Place k F → ValuationSubring F) := by
+  rintro ⟨w⟩ ⟨v⟩ h
+  congr
 
 @[simp]
 lemma valuationSubring_inj :
-    v.valuationSubring = w.valuationSubring ↔ v = w :=
+    v.toValuationSubring = w.toValuationSubring ↔ v = w :=
   valuationSubring_injective.eq_iff
 
-noncomputable abbrev valuation := w.valuationSubring.valuation
+/-
+Note:
 
-lemma algebraMap_mem (c : k) : algebraMap k F c ∈ w := w.algebraMap_mem' c
+A place contains `k` (the `Subalgebra` field `algebraMap_mem'`), so its valuation is trivial
+on `k`.
 
-lemma valuation_le_one_iff (x : F) : w.valuation x ≤ 1 ↔ x ∈ w :=
-  w.valuationSubring.valuation_le_one_iff x
+This is the single primitive: `Algebra k w.toValuationSubring` and
+`IsScalarTower k w.toValuationSubring F` are then provided generically by
+`ValuationSubring.algebraOfIsTrivialOn` / `ValuationSubring.isScalarTowerOfIsTrivialOn`.
 
-lemma one_lt_valuation_iff (x : F) : 1 < w.valuation x ↔ x ∉ w := by
-  rw [← not_le, w.valuation_le_one_iff]
 
-instance : CoeOut (Place k F) (ValuationSubring F) where
-  coe p := p.valuationSubring
-
-instance : CoeOut (Place k F) (Subring F) where
-  coe p := p.valuationSubring.toSubring
-
-instance : Coe (Place k F) (Subalgebra k F) where
-  coe p := p.toSubalgebra
-
-instance : w.valuation.IsTrivialOn k :=
-  .of_le_one _ fun a ↦ (w.valuation_le_one_iff _).mpr (w.algebraMap_mem a)
-
-/- The `Subalgebra` instances are keyed on `w.toSubalgebra`, which is defeq to
-`w.valuationSubring` but not syntactically equal, so we transport them. -/
-instance : Algebra k w := w.toSubalgebra.algebra
-
-instance : IsScalarTower k w F := inferInstanceAs (IsScalarTower k w.toSubalgebra F)
+We could also get the `Algebra` and `IsScalarTower` instances directly from the `Subalgebra` part
+but then we lose defeq in some applications. Note that we could still work in these cases
+by closing the algebra equalities goal with `Algebra.ext`. -/
+instance instIsTrivialOn : w.valuation.IsTrivialOn k :=
+  .of_le_one _ fun a ↦ (w.valuation_le_one_iff _).mpr (w.algebraMap_mem' a)
 
 end Place
