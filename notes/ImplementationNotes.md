@@ -102,3 +102,6 @@ every (nonzero) algebraic element is a unit.
 To do this, use the relation for `w` that says that `∃p, p(w) = 0` and thus
 we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(aᵢwⁱ)` and so
 `v(w)` has to be `1`.
+
+## Advantages of using `Prop` typed typeclass parameters.
+See this [mwe](https://live.lean-lang.org/#codez=K4OwlgbgpgTgzlABMAUCgJlAZogCogLjxgHsAHQgXkThJhgE80BjAGwEM45EBbBgYQ5dcpCgAoASoUQAVBmSTAAlIgDuAC1hQUiXgxHlpuNOXYBHYEj4ARbAfFSichchUBtPoM5x7iCQF1pADl2ABcqHRo6RjRMHGtpZyQCalp6JhQ2bz0vLmsw9kRJRPlFFQ0tSJsC6WsTMnNLPVssfNDC4qdS10QPASE4NsKA4LCI3TSYlAh2GDB2ACNWJElAQII%2FQCCCEpdlNCgAD3YeMmWi9QlViS2iC8RqK%2FdPAd8LwL7cn1FNwKIbOy%2FbtQ%2FlgXtdqAsmLpmCQQABzGB7Q7HU5ic6Xa5%2Bdb3DaPfreIaYt5PfE1K4%2FZrYAmAimtUlgxAQyLQuEIibRBhAA).
