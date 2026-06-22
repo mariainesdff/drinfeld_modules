@@ -237,7 +237,7 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
           coe_aeval_mk_apply, map_mul, Ideal.Quotient.mk_out, g]
         congr
         apply coincide_explicit_quot A _ hy
-    · obtain ⟨i, hwmem, hw⟩ := hwlog
+    · obtain ⟨i, _, _⟩ := hwlog
       simp_all only [ne_eq, comp_apply, Finsupp.ext_iff, Finsupp.coe_zero, Pi.ofNat_apply,
         not_forall, Finsupp.mem_support_iff, Finsupp.mapRange_apply,
         adjoin.evalOfTranscendental_eq_zero_iff, map_zero, sub_zero, g]
@@ -267,26 +267,22 @@ theorem FunctionField.residueField_finite_aux (y : A) (h0 : y ≠ 0)
 
 end ValuationSubring
 
-/- The final results additionally use discreteness (`residueField_finite`) and the algebra
-structure over `k` (`Place.degree`), so they are stated over a `Place`. -/
 section Place
 
 variable (w : Place k F) [Algebra (RatFunc k) F] [IsScalarTower k (RatFunc k) F]
   [FunctionField k F]
 
-local notation "P" => (ResidueField w)
-
 lemma FunctionField.residueField_finite :
-    FiniteDimensional k P := by
+    FiniteDimensional k (ResidueField w) := by
   obtain ⟨y, hy⟩ := IsDiscreteValuationRing.toIsPrincipalIdealRing.principal
       (IsLocalRing.maximalIdeal w)
   have h0 : y ≠ 0 := by
     simp [← Ideal.span_singleton_eq_bot, ← Ideal.submodule_span_eq, ← hy,
       IsDiscreteValuationRing.not_a_field]
-  have hyt := ValuationSubring.transcendental_of_mem_maximalIdeal k w.toValuationSubring y h0
+  have hyt := w.toValuationSubring.transcendental_of_mem_maximalIdeal k y h0
     (hy ▸ Ideal.mem_span_singleton_self _)
-  replace hyt := (by simpa [← transcendental_algebraMap_iff
-                        (algebraMap_injective_of_field_isFractionRing w F F F)] using hyt)
+  replace hyt := by simpa [← transcendental_algebraMap_iff
+                        (algebraMap_injective_of_field_isFractionRing w F F F)] using hyt
   letI := finiteDimensional_of_adjoin_transcendental (F := k) (K := F) (y := y) hyt
   exact FunctionField.residueField_finite_aux w.toValuationSubring y h0 hy
 
