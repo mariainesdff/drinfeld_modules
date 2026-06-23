@@ -24,16 +24,7 @@ universe u
 
 open Valuation
 
--- TODO: move to `ForMathlib`.
-instance IsLocalRing.instUniqueHeightOneSpectrum {R : Type*} [CommRing R]
-    [IsDomain R] [IsDiscreteValuationRing R] :
-    Unique (IsDedekindDomain.HeightOneSpectrum R) where
-  default := IsDedekindDomain.HeightOneSpectrum.ofPrime
-    ((IsLocalRing.maximalIdeal R).prime_of_isPrime (IsDiscreteValuationRing.not_a_field R)
-      (Ideal.IsMaximal.isPrime' _))
-  uniq p := IsDedekindDomain.HeightOneSpectrum.ext (IsLocalRing.eq_maximalIdeal p.isMaximal)
-
--- TODO: move to `ForMathlib`.
+-- TODO: move to `ForMathlib`. (And PR)
 namespace ValuationSubring
 
 variable {F : Type*} [Field F] (A : ValuationSubring F)
@@ -41,18 +32,13 @@ variable {F : Type*} [Field F] (A : ValuationSubring F)
 /-- The valuation of a DVR valuation subring is rank-one discrete. -/
 instance valuation_isRankOneDiscrete [IsDiscreteValuationRing A] :
     A.valuation.IsRankOneDiscrete := by
-  have heq : A.valuation.IsEquiv (IsDedekindDomain.HeightOneSpectrum.valuation F
-      (IsDiscreteValuationRing.maximalIdeal ↥A)) := by
-    rw [isEquiv_iff_val_le_one]
-    intro x
-    simp only [ValuationSubring.valuation_le_one_iff]
-    refine ⟨fun hx ↦ (IsDiscreteValuationRing.maximalIdeal ↥A).valuation_le_one ⟨x, hx⟩,
-      fun hx ↦ ?_⟩
-    · rw [show (x ∈ A ↔ x ∈ (algebraMap A F).range) by simp]
-      apply IsDedekindDomain.HeightOneSpectrum.mem_integers_of_valuation_le_one F
-      intro v
-      rwa [Subsingleton.elim v]
-  exact heq.isRankOneDiscrete_iff.mpr (IsDiscreteValuationRing.isRankOneDiscrete A F)
+  apply Valuation.isRankOneDiscrete_of_isEquiv (hv := IsDiscreteValuationRing.isRankOneDiscrete A F)
+  -- This part needs to be PRed
+  rw [Valuation.isEquiv_iff_valuationSubring ((IsDiscreteValuationRing.maximalIdeal A).valuation F)
+      A.valuation]
+  apply ValuationSubring.toSubring_injective
+  ext
+  simp [← IsDiscreteValuationRing.map_algebraMap_eq_valuationSubring]
 
 end ValuationSubring
 
