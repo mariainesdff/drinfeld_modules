@@ -21,17 +21,13 @@ Design note:
   `ValuationSubring` with the appropriate typeclass assumptions.
   See `PrimeDegreeFinite.lean` for example.
 
-
-
 -/
 
 variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F]
 
-
 variable (F) in
 /--
-A place over a base field `k` is a discrete valuation subring which contains `k`.
--/
+A place over a base field `k` is a discrete valuation subring which contains `k`. -/
 @[ext] structure Place extends ValuationSubring F, Subalgebra k F where
   isDiscrete : IsDiscreteValuationRing toValuationSubring
 
@@ -41,12 +37,10 @@ open ValuationSubring
 
 attribute [instance] Place.isDiscrete
 
-attribute [nolint docBlame] Place.toSubalgebra
-
 instance : CoeOut (Place k F) (ValuationSubring F) where
   coe p := p.toValuationSubring
 
-/-- Package a valuation subring with the structural conditions into a `Place`. -/
+/-- Package a discrete valuation subring of `F` with valuation trivial on `k` into a `Place`. -/
 @[reducible]
 def ofValuationSubring (S : ValuationSubring F)
     [IsDiscreteValuationRing S] [S.valuation.IsTrivialOn k] : Place k F where
