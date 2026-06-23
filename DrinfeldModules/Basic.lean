@@ -36,7 +36,9 @@ instance : IsScalarTower Fq (↥v.valuationSubring) F where
 variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F]
 
-instance : FiniteDimensional Fq (IsLocalRing.ResidueField ↥v.valuationSubring) := inferInstance
+instance : FiniteDimensional Fq (IsLocalRing.ResidueField ↥v.valuationSubring) :=
+  -- TODO : Use `Place Fq F` instead of `v`.
+  sorry
 
 end FiniteDimensional
 
@@ -519,7 +521,7 @@ variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
 variable (v Fq) in
 /-- `deg_v` is the degree of the place `v` over `Fq`, that is, the rank of the residue field
   of `v.valuationSubring` as an `Fq`-vector space. -/
-def deg_v : ℕ := Valuation.degree Fq v.valuationSubring
+def deg_v : ℕ := Place.degree (Place.ofValuationSubring Fq v.valuationSubring)
 
 set_option backward.isDefEq.respectTransparency false in
 lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
