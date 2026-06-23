@@ -4,63 +4,34 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.CoeffRing.DefsP
-import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
+import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import DrinfeldModules.ForMathlib.RingTheory.RingHom
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
-import Mathlib.NumberTheory.RatFunc.Ostrowski
-import Mathlib.RingTheory.Valuation.Discrete.RankOne
-import Mathlib.RingTheory.Valuation.RankOne
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
-import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
-
+import Mathlib.RingTheory.SimpleRing.Principal
 universe u
 
 open Valuation
-
--- TODO: move to `ForMathlib`. (And PR)
-namespace ValuationSubring
-
-variable {F : Type*} [Field F] (A : ValuationSubring F)
-
-/-- The valuation of a DVR valuation subring is rank-one discrete. -/
-instance valuation_isRankOneDiscrete [IsDiscreteValuationRing A] :
-    A.valuation.IsRankOneDiscrete := by
-  apply Valuation.isRankOneDiscrete_of_isEquiv (hv := IsDiscreteValuationRing.isRankOneDiscrete A F)
-  -- This part needs to be PRed
-  rw [Valuation.isEquiv_iff_valuationSubring ((IsDiscreteValuationRing.maximalIdeal A).valuation F)
-      A.valuation]
-  apply ValuationSubring.toSubring_injective
-  ext
-  simp [← IsDiscreteValuationRing.map_algebraMap_eq_valuationSubring]
-
-end ValuationSubring
 
 section Polynomial
 
 open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero RatFunc
 
-variable (Fq : Type*) [Field Fq] (F : Type u) [Field F] [Finite Fq] [DecidableEq (RatFunc Fq)]
+variable (Fq : Type*) [Field Fq] (F : Type u) [Field F] [DecidableEq (RatFunc Fq)]
 
 /-- The place at infinity of `RatFunc Fq`. -/
 noncomputable def inftyPlace : Place Fq (RatFunc Fq) :=
   Place.ofValuationSubring Fq (inftyValuation Fq).valuationSubring
 
-omit [Finite Fq] in
 @[simp]
 lemma inftyPlace_valuationSubring :
     (inftyPlace Fq).toValuationSubring = (inftyValuation Fq).valuationSubring := rfl
 
-lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B (RatFunc Fq)]
-    (hB : ∀ (x : B), algebraMap _ _ x ∈ coeffRing Fq (inftyPlace Fq)) :
+lemma RatFunc.denom_eq_one_of_mem_coeffRing [Finite Fq] (B : Type*) [CommRing B]
+    [Algebra B (RatFunc Fq)] (hB : ∀ (x : B), algebraMap _ _ x ∈ coeffRing Fq (inftyPlace Fq)) :
     ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
-  have : Fintype Fq := Fintype.ofFinite Fq
   simp only [mem_coeffRing_iff] at hB
   revert hB
   contrapose!
@@ -92,10 +63,8 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
       span_singleton_dvd_span_singleton_iff_dvd]
     exact hp_dvd
 
-theorem polynomial_isCoeffRing :
-    IsCoeffRing Fq (inftyPlace Fq) Fq[X] where
+theorem polynomial_isCoeffRing [Finite Fq] : IsCoeffRing Fq (inftyPlace Fq) Fq[X] where
   reg p S hne := by
-    have : Fintype Fq := Fintype.ofFinite Fq
     have hne' : ¬ S.valuation.IsEquiv (inftyValuation Fq) := by
       rw [isEquiv_iff_valuationSubring]
       simp only [ValuationSubring.valuationSubring_valuation, ← inftyPlace_valuationSubring Fq,
