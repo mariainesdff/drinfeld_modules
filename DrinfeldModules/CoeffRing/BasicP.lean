@@ -282,9 +282,9 @@ include hSR in
 /-- The height-one prime of `integralClosure Fq[π] F` corresponding to a place `S ≠ R`:
 the pullback of the maximal ideal of `S`. -/
 def 𝔭 : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) :=
-  letI : Algebra (integralClosure Fq[π] F) S.toValuationSubring :=
+  let : Algebra (integralClosure Fq[π] F) S.toValuationSubring :=
     (Subring.inclusion (integralClosure_adjoin_pole_le_valuationSubring Fq R S hSR)).toAlgebra
-  letI : IsScalarTower (integralClosure Fq[π] F) S.toValuationSubring F :=
+  let : IsScalarTower (integralClosure Fq[π] F) S.toValuationSubring F :=
     IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
   comapMaximalIdeal (integralClosure Fq[π] F) S.toValuationSubring
     (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
@@ -292,9 +292,9 @@ def 𝔭 : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) :=
 include hSR in
 theorem localization_at_𝔭_eq_valuationSubring :
     valuationSubringAtPrime F (𝔭 Fq R S hSR) = S.toValuationSubring := by
-  letI : Algebra (integralClosure Fq[π] F) S.toValuationSubring :=
+  let : Algebra (integralClosure Fq[π] F) S.toValuationSubring :=
     (Subring.inclusion (integralClosure_adjoin_pole_le_valuationSubring Fq R S hSR)).toAlgebra
-  letI : IsScalarTower (integralClosure Fq[π] F) S.toValuationSubring F :=
+  let : IsScalarTower (integralClosure Fq[π] F) S.toValuationSubring F :=
     IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
   exact valuationSubringAtPrime_comapMaximalIdeal_eq S.toValuationSubring
     (IsDiscreteValuationRing.not_a_field S.toValuationSubring)
@@ -316,9 +316,9 @@ def place_equiv_primes :
     rw [← valuationSubringAtPrime_eq_valuationSubring]
     exact localization_at_𝔭_eq_valuationSubring Fq R S hSR
   right_inv p := by
-    haveI : IsDedekindDomain ↥(integralClosure Fq[π] F).toSubring :=
+    have : IsDedekindDomain ↥(integralClosure Fq[π] F).toSubring :=
       inferInstanceAs (IsDedekindDomain (integralClosure Fq[π] F))
-    haveI : IsFractionRing ↥(integralClosure Fq[π] F).toSubring F :=
+    have : IsFractionRing ↥(integralClosure Fq[π] F).toSubring F :=
       inferInstanceAs (IsFractionRing (integralClosure Fq[π] F) F)
     simp only [𝔭]
     exact comapMaximalIdeal_valuationSubring_valuation

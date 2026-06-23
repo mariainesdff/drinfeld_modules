@@ -214,18 +214,18 @@ def primesOverFinsetEquivPlaceLtOne :
     let S := ((𝔭 k x y).valuation F).valuationSubring
     have hlt : S.valuation x < 1 :=
       (IsEquiv.lt_one_iff_lt_one (isEquiv_valuation_valuationSubring _)).mp (𝔭_isZero k x y)
-    haveI ht : S.valuation.IsTrivialOn k := by
+    have ht : S.valuation.IsTrivialOn k := by
       rw [← IsEquiv.isTrivialOn_iff (isEquiv_valuation_valuationSubring _)]
       infer_instance
     ⟨Place.ofValuationSubring k S, hlt⟩
   invFun := fun ⟨P, hP⟩ ↦
-    haveI : Fact (P.valuation x < 1) := ⟨hP⟩
+    have : Fact (P.valuation x < 1) := ⟨hP⟩
     ⟨(𝔮 k x P).asIdeal, 𝔮_isFactor k x P⟩
   left_inv y := by
     simp [𝔭, 𝔮]
   right_inv y := by
     obtain ⟨P, hP⟩ := y
-    haveI : Fact (P.valuation x < 1) := ⟨hP⟩
+    have : Fact (P.valuation x < 1) := ⟨hP⟩
     ext : 2
     simp
 
@@ -238,7 +238,7 @@ lemma primesOverFinsetEquivPlaceLtOne_apply_coe
 @[simp]
 lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place k F)
     (hP : P.valuation x < 1) :
-    haveI : Fact (P.valuation x < 1) := ⟨hP⟩
+    have : Fact (P.valuation x < 1) := ⟨hP⟩
     (((primesOverFinsetEquivPlaceLtOne k x).symm ⟨P, hP⟩)) =
       ⟨(𝔮 k x P).asIdeal, 𝔮_isFactor k x P⟩ := rfl
 
@@ -439,11 +439,11 @@ private lemma Place.zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ Place.ze
         ((𝔭 k x ((Place.zerosEquivFactors k x) ⟨w, hw⟩)).valuation F).valuationSubring) := by
   let P := ((Place.zerosEquivFactors k x) ⟨w, hw⟩)
   let q : IsDedekindDomain.HeightOneSpectrum (R k x) := 𝔭 k x P
-  haveI : Fact (w.valuation x < 1) :=
+  have : Fact (w.valuation x < 1) :=
     ⟨(Place.mem_zeros_iff (k := k) (x := x) (w := w)).mp hw⟩
   -- The Place's normalized valuation agrees with `q.valuation F` at `x`.
   have hval : w.valuation.normalized x = q.valuation F x := by
-    haveI : w.valuation.normalized.IsRankOneDiscrete :=
+    have : w.valuation.normalized.IsRankOneDiscrete :=
       Valuation.isRankOneDiscrete_of_isEquiv w.valuation.normalized_isEquiv inferInstance
     have h_equiv : w.valuation.normalized.IsEquiv (q.valuation F) := by
       simp [isEquiv_iff_valuationSubring, zerosEquivFactors_apply_coe, 𝔭_𝔮_valuationSubring, q, P]
