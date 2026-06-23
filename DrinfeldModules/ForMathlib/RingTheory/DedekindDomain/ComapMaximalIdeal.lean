@@ -131,15 +131,12 @@ theorem valuationSubring_valuation_comapMaximalIdeal_eq (hbot : maximalIdeal S �
   rw [← valuationSubringAtPrime_eq_valuationSubring,
     valuationSubringAtPrime_comapMaximalIdeal_eq _ hbot]
 
-variable (R : Subring F) [IsDedekindDomain R] [IsFractionRing R F]
-
-local instance (p : HeightOneSpectrum R) : Algebra R (valuation F p).valuationSubring := by
-  refine (Subring.inclusion (fun x hx ↦ ?_)).toAlgebra
-  simp only [mem_toSubring, mem_valuationSubring_iff]
-  apply IsDedekindDomain.HeightOneSpectrum.valuation_le_one p (⟨x, hx⟩ : R)
+local instance (p : HeightOneSpectrum R) : Algebra R (valuation F p).valuationSubring :=
+  ((algebraMap R F).codRestrict (valuation F p).valuationSubring.toSubring
+    (fun r ↦ by simpa only [mem_valuationSubring_iff] using valuation_le_one p r)).toAlgebra
 
 local instance (p : HeightOneSpectrum R) : IsScalarTower R (valuation F p).valuationSubring F :=
-  IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
+  IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
 -- TODO: PR
 open WithZero Function in
@@ -154,7 +151,7 @@ open IsDiscreteValuationRing in
 @[simp]
 theorem comapMaximalIdeal_valuationSubring_valuation (p : HeightOneSpectrum R) :
     comapMaximalIdeal R (valuation F p).valuationSubring (by grind) = p := by
-  apply valuationSubring_valuation_injective
+  apply valuationSubring_valuation_injective (F := F)
   simp [not_a_field (valuation F p).valuationSubring]
 
 end IsDedekindDomain.HeightOneSpectrum

@@ -316,13 +316,8 @@ def place_equiv_primes :
     rw [← valuationSubringAtPrime_eq_valuationSubring]
     exact localization_at_𝔭_eq_valuationSubring Fq R S hSR
   right_inv p := by
-    have : IsDedekindDomain ↥(integralClosure Fq[π] F).toSubring :=
-      inferInstanceAs (IsDedekindDomain (integralClosure Fq[π] F))
-    have : IsFractionRing ↥(integralClosure Fq[π] F).toSubring F :=
-      inferInstanceAs (IsFractionRing (integralClosure Fq[π] F) F)
     simp only [𝔭]
-    exact comapMaximalIdeal_valuationSubring_valuation
-      (R := (integralClosure Fq[π] F).toSubring) p
+    exact comapMaximalIdeal_valuationSubring_valuation p
 
 set_option backward.isDefEq.respectTransparency false in
 open Localization in
