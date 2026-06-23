@@ -536,7 +536,7 @@ lemma Place.prod_poles_eq :
 
 /-- **The product formula** for a function field `F` over `k`: for any non-zero `x : F`, the
 product of `(|x|_w)^(deg w)` over all places of `F` (trivial on `k`) equals `1`. -/
-theorem Place.prod_normalized_eq_one :
+theorem FunctionField.prod_normalized_valuation_eq_one :
     (∏ᶠ w : Place k F, (w.valuation.normalized x) ^ (w.degree)) = 1 := by
   classical
   simp [finprod_eq_prod_of_mulSupport_subset _ (Place.mulSupport_valuation_pow_degree_subset k x),
