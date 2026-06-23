@@ -31,13 +31,12 @@ noncomputable section
 /-
 TODO :
 - Clean-up proofs
-- Use a different notation instead of `Fq` (We will need to change it when we PR.)
 
 Notes:
-- Given that [ht : Fact (Transcendental Fq x)] we can show `IsDedekindDomain Fq[x]` and
-  then `IsDedekindDomain (R Fq x)`.
+- Given that [ht : Fact (Transcendental k x)] we can show `IsDedekindDomain k[x]` and
+  then `IsDedekindDomain (R k x)`.
 
-  When #38723 is merged I will update #37723 to also include `EuclideanDomain Fq[x]` which
+  When #38723 is merged I will update #37723 to also include `EuclideanDomain k[x]` which
   will give us what we need.
   Question: Should Transcendental be a class?
 
@@ -50,18 +49,18 @@ Notes:
 section IsTrivialOn
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
-variable {F Fq : Type*} [Field F] [CommRing Fq] [Algebra Fq F]
-variable (v : Valuation F Γ) [v.IsTrivialOn Fq]
+variable {F k : Type*} [Field F] [CommRing k] [Algebra k F]
+variable (v : Valuation F Γ) [v.IsTrivialOn k]
 
-instance : Algebra Fq v.valuationSubring := by
-  apply ((algebraMap Fq F).codRestrict v.valuationSubring ?_).toAlgebra
+instance : Algebra k v.valuationSubring := by
+  apply ((algebraMap k F).codRestrict v.valuationSubring ?_).toAlgebra
   simp
 
 end IsTrivialOn
 
 section ProductFormula
 
-variable (Fq : Type*) [Field Fq] {F : Type*} [Field F] [Algebra Fq F]
+variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F]
 variable (x : F)
 
 open IntermediateField Algebra ValuationSubring Valuation
@@ -70,43 +69,43 @@ open Ideal algebraAdjoinAdjoin UniqueFactorizationMonoid
 section integralClosure
 
 -- This might not be necessary.
-private abbrev R : Subring F := (integralClosure Fq[x] F).toSubring
+private abbrev R : Subring F := (integralClosure k[x] F).toSubring
 
-instance : Algebra Fq (R Fq x) := (integralClosure Fq[x] F).algebra'
+instance : Algebra k (R k x) := (integralClosure k[x] F).algebra'
 
-theorem mem_integralClosure_adjoin : x ∈ integralClosure Fq[x] F := by
+theorem mem_integralClosure_adjoin : x ∈ integralClosure k[x] F := by
   simp only [mem_integralClosure_iff]
-  change IsIntegral Fq[x] (algebraMap Fq[x] F x)
+  change IsIntegral k[x] (algebraMap k[x] F x)
   convert isIntegral_algebraMap
 
-instance : CoeDep F x (R Fq x) where coe := ⟨x, mem_integralClosure_adjoin Fq x⟩
+instance : CoeDep F x (R k x) where coe := ⟨x, mem_integralClosure_adjoin k x⟩
 
-instance : Algebra Fq[x] (R Fq x) := Subalgebra.algebra' _
+instance : Algebra k[x] (R k x) := Subalgebra.algebra' _
 
-instance : IsScalarTower Fq (R Fq x) F := .of_algebraMap_eq (congrFun rfl)
+instance : IsScalarTower k (R k x) F := .of_algebraMap_eq (congrFun rfl)
 
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-variable [ht : Fact (Transcendental Fq x)]
+variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
+variable [ht : Fact (Transcendental k x)]
 
-instance : FiniteDimensional Fq⟮x⟯ F :=
+instance : FiniteDimensional k⟮x⟯ F :=
   FunctionField.finiteDimensional_of_adjoin_transcendental ht.out
 
-instance : Algebra.IsAlgebraic Fq[x] F :=
-  have := IsLocalization.isAlgebraic Fq⟮x⟯ (nonZeroDivisors Fq[x])
-  Algebra.IsAlgebraic.trans Fq[x] Fq⟮x⟯ F
+instance : Algebra.IsAlgebraic k[x] F :=
+  have := IsLocalization.isAlgebraic k⟮x⟯ (nonZeroDivisors k[x])
+  Algebra.IsAlgebraic.trans k[x] k⟮x⟯ F
 
-instance : IsFractionRing (R Fq x) F := integralClosure.isFractionRing_of_algebraic (by simp)
+instance : IsFractionRing (R k x) F := integralClosure.isFractionRing_of_algebraic (by simp)
 
 -- This needs to be explicit because of `R`. The instance is in
 -- `DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental`
-instance [Algebra.IsSeparable Fq⟮x⟯ F] : IsDedekindDomain (R Fq x) :=
-  integralClosure.isDedekindDomain Fq[x] Fq⟮x⟯ F
+instance [Algebra.IsSeparable k⟮x⟯ F] : IsDedekindDomain (R k x) :=
+  integralClosure.isDedekindDomain k[x] k⟮x⟯ F
 
-instance [Algebra.IsSeparable Fq⟮x⟯ F] (w : IsDedekindDomain.HeightOneSpectrum (R Fq x)) :
-    (w.valuation F).IsTrivialOn Fq := by
+instance [Algebra.IsSeparable k⟮x⟯ F] (w : IsDedekindDomain.HeightOneSpectrum (R k x)) :
+    (w.valuation F).IsTrivialOn k := by
   apply IsTrivialOn.of_le_one
   intro a
-  rw [IsScalarTower.algebraMap_apply Fq (R Fq x) F]
+  rw [IsScalarTower.algebraMap_apply k (R k x) F]
   apply IsDedekindDomain.HeightOneSpectrum.valuation_le_one
 
 end integralClosure
@@ -118,21 +117,21 @@ Given `𝔭` a prime factor of the ideal `(x)` in `R` the place associated with 
 
 section IsZero
 
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-variable [Algebra.IsSeparable Fq⟮x⟯ F] [ht : Fact (Transcendental Fq x)]
+variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
+variable [Algebra.IsSeparable k⟮x⟯ F] [ht : Fact (Transcendental k x)]
 
-/-- Prime ideals in the integral closure over `span {(x : Fq[x])}` are non zero primes. -/
-private def 𝔭 (p : primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
-    IsDedekindDomain.HeightOneSpectrum (R Fq x) :=
+/-- Prime ideals in the integral closure over `span {(x : k[x])}` are non zero primes. -/
+private def 𝔭 (p : primesOverFinset (span {(x : k[x])}) (R k x)) :
+    IsDedekindDomain.HeightOneSpectrum (R k x) :=
   .ofPrime (prime_of_factor p.1 (Multiset.mem_toFinset.mp p.2))
 
 open IsDedekindDomain.HeightOneSpectrum
 
-variable (p : primesOverFinset (span {(x : Fq[x])}) (R Fq x))
+variable (p : primesOverFinset (span {(x : k[x])}) (R k x))
 
-/-- Prime ideals in the integral closure over `span {(x : Fq[x])}` are zeros of `x`. -/
-theorem 𝔭_isZero : ((𝔭 Fq x p).valuation F) x < 1 := by
-  apply (valuation_lt_one_iff_dvd (𝔭 Fq x p) (x : R Fq x)).mpr
+/-- Prime ideals in the integral closure over `span {(x : k[x])}` are zeros of `x`. -/
+theorem 𝔭_isZero : ((𝔭 k x p).valuation F) x < 1 := by
+  apply (valuation_lt_one_iff_dvd (𝔭 k x p) (x : R k x)).mpr
   simpa [Ideal.map_span] using dvd_of_mem_factors (Multiset.mem_toFinset.mp p.2)
 
 end IsZero
@@ -145,83 +144,83 @@ the ideal`(x)` in R.
 
 section IsFactor
 
-variable (P : Place Fq F) [hlt : Fact (P.valuation x < 1)]
+variable (P : Place k F) [hlt : Fact (P.valuation x < 1)]
 
-theorem adjoin_le_valuationSubring : Fq[x].toSubring ≤ P.toValuationSubring.toSubring := by
+theorem adjoin_le_valuationSubring : k[x].toSubring ≤ P.toValuationSubring.toSubring := by
   apply adjoin_singleton_le (S := P.toSubalgebra)
   change x ∈ P.toValuationSubring
   simp only [← valuation_le_one_iff, hlt.out.le]
 
-theorem R_le_valuationSubring : R Fq x ≤ P.toValuationSubring.toSubring := by
+theorem R_le_valuationSubring : R k x ≤ P.toValuationSubring.toSubring := by
   have : IsIntegrallyClosedIn P.toValuationSubring.toSubring F :=
     IsIntegralClosure.of_isIntegrallyClosed P P F
   rw [Subring.integralClosure_le_iff]
   intro y
   simp only [Subalgebra.algebraMap_apply, mem_toSubring]
-  apply adjoin_le_valuationSubring Fq x P
+  apply adjoin_le_valuationSubring k x P
   aesop
 
 open IsDedekindDomain HeightOneSpectrum
 
-instance : Algebra (R Fq x) P.toValuationSubring :=
-  (Subring.inclusion (R_le_valuationSubring Fq x P)).toAlgebra
+instance : Algebra (R k x) P.toValuationSubring :=
+  (Subring.inclusion (R_le_valuationSubring k x P)).toAlgebra
 
-instance : IsScalarTower (R Fq x) P.toValuationSubring F :=
+instance : IsScalarTower (R k x) P.toValuationSubring F :=
   IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
 
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-variable [ht : Fact (Transcendental Fq x)]
+variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
+variable [ht : Fact (Transcendental k x)]
 
-private def 𝔮 : IsDedekindDomain.HeightOneSpectrum (R Fq x) :=
-  comapMaximalIdeal (R Fq x) P.toValuationSubring (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
+private def 𝔮 : IsDedekindDomain.HeightOneSpectrum (R k x) :=
+  comapMaximalIdeal (R k x) P.toValuationSubring (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
 
-theorem x_mem_𝔮 : (x : R Fq x) ∈ (𝔮 Fq x P).asIdeal := by
+theorem x_mem_𝔮 : (x : R k x) ∈ (𝔮 k x P).asIdeal := by
   simp only [𝔮]
   obtain ⟨hlt⟩ := hlt
   change ⟨x, _⟩ ∈ IsLocalRing.maximalIdeal P.toValuationSubring
   rw [valuation_lt_one_iff P.toValuationSubring ⟨x, by grind only [mem_of_valuation_le_one]⟩]
   apply hlt
 
-variable [Algebra.IsSeparable Fq⟮x⟯ F]
+variable [Algebra.IsSeparable k⟮x⟯ F]
 
 theorem 𝔮_isFactor :
-    (𝔮 Fq x P).asIdeal ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x) := by
+    (𝔮 k x P).asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x) := by
   have ⟨ht⟩ := ht
   obtain ⟨q, hmem, hq⟩ :=
-    exists_mem_factors_of_dvd (a := (span {(x : R Fq x)})) (p := (𝔮 Fq x P).asIdeal)
+    exists_mem_factors_of_dvd (a := (span {(x : R k x)})) (p := (𝔮 k x P).asIdeal)
     (by aesop (add norm [Subtype.ext_iff], safe forward isAlgebraic_zero))
-    (irreducible (𝔮 Fq x P)) (by simp_all [x_mem_𝔮])
+    (irreducible (𝔮 k x P)) (by simp_all [x_mem_𝔮])
   simp_all only [factors_eq_normalizedFactors, associated_iff_eq, Multiset.mem_toFinset]
   simpa [associated_iff_eq, map_span] using hmem
 
 end IsFactor
 
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-variable [ht : Fact (Transcendental Fq x)] [Algebra.IsSeparable Fq⟮x⟯ F]
+variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
+variable [ht : Fact (Transcendental k x)] [Algebra.IsSeparable k⟮x⟯ F]
 
 /-- Round-trip: applying `𝔭` to `(𝔮 P).asIdeal` produces a `HeightOneSpectrum` whose valuation
 has `P.toValuationSubring` as its valuation subring. -/
 @[simp]
-private lemma 𝔭_𝔮_valuationSubring (P : Place Fq F)
+private lemma 𝔭_𝔮_valuationSubring (P : Place k F)
     [Fact (P.valuation x < 1)] :
-    ((𝔭 Fq x ⟨(𝔮 Fq x P).asIdeal, (𝔮_isFactor Fq x P)⟩).valuation F).valuationSubring =
+    ((𝔭 k x ⟨(𝔮 k x P).asIdeal, (𝔮_isFactor k x P)⟩).valuation F).valuationSubring =
       P.toValuationSubring := by
   simp [𝔭, 𝔮, IsDiscreteValuationRing.not_a_field P.toValuationSubring]
 
 def primesOverFinsetEquivPlaceLtOne :
-    primesOverFinset (span {(x : Fq[x])}) (R Fq x) ≃
-    {P : Place Fq F | P.valuation x < 1 } where
+    primesOverFinset (span {(x : k[x])}) (R k x) ≃
+    {P : Place k F | P.valuation x < 1 } where
   toFun := fun y ↦
-    let S := ((𝔭 Fq x y).valuation F).valuationSubring
+    let S := ((𝔭 k x y).valuation F).valuationSubring
     have hlt : S.valuation x < 1 :=
-      (IsEquiv.lt_one_iff_lt_one (isEquiv_valuation_valuationSubring _)).mp (𝔭_isZero Fq x y)
-    haveI ht : S.valuation.IsTrivialOn Fq := by
+      (IsEquiv.lt_one_iff_lt_one (isEquiv_valuation_valuationSubring _)).mp (𝔭_isZero k x y)
+    haveI ht : S.valuation.IsTrivialOn k := by
       rw [← IsEquiv.isTrivialOn_iff (isEquiv_valuation_valuationSubring _)]
       infer_instance
-    ⟨Place.ofValuationSubring Fq S, hlt⟩
+    ⟨Place.ofValuationSubring k S, hlt⟩
   invFun := fun ⟨P, hP⟩ ↦
     haveI : Fact (P.valuation x < 1) := ⟨hP⟩
-    ⟨(𝔮 Fq x P).asIdeal, 𝔮_isFactor Fq x P⟩
+    ⟨(𝔮 k x P).asIdeal, 𝔮_isFactor k x P⟩
   left_inv y := by
     simp [𝔭, 𝔮]
   right_inv y := by
@@ -232,70 +231,70 @@ def primesOverFinsetEquivPlaceLtOne :
 
 @[simp]
 lemma primesOverFinsetEquivPlaceLtOne_apply_coe
-    (y : primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
-    ((primesOverFinsetEquivPlaceLtOne Fq x y) : Place Fq F).toValuationSubring =
-      ((𝔭 Fq x y).valuation F).valuationSubring := rfl
+    (y : primesOverFinset (span {(x : k[x])}) (R k x)) :
+    ((primesOverFinsetEquivPlaceLtOne k x y) : Place k F).toValuationSubring =
+      ((𝔭 k x y).valuation F).valuationSubring := rfl
 
 @[simp]
-lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place Fq F)
+lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place k F)
     (hP : P.valuation x < 1) :
     haveI : Fact (P.valuation x < 1) := ⟨hP⟩
-    (((primesOverFinsetEquivPlaceLtOne Fq x).symm ⟨P, hP⟩)) =
-      ⟨(𝔮 Fq x P).asIdeal, 𝔮_isFactor Fq x P⟩ := rfl
+    (((primesOverFinsetEquivPlaceLtOne k x).symm ⟨P, hP⟩)) =
+      ⟨(𝔮 k x P).asIdeal, 𝔮_isFactor k x P⟩ := rfl
 
-theorem finite_zeros : {P : Place Fq F | P.valuation x < 1}.Finite :=
-  Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne Fq x)
+theorem finite_zeros : {P : Place k F | P.valuation x < 1}.Finite :=
+  Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne k x)
 
-instance [Fact (Transcendental Fq x)] : Fact (Transcendental Fq x⁻¹) := by
+instance [Fact (Transcendental k x)] : Fact (Transcendental k x⁻¹) := by
   aesop (add norm [Transcendental, IsAlgebraic.inv_iff])
 
 -- TODO: move?
-instance [Algebra.IsSeparable Fq⟮x⟯ F] : Algebra.IsSeparable Fq⟮x⁻¹⟯ F := by
+instance [Algebra.IsSeparable k⟮x⟯ F] : Algebra.IsSeparable k⟮x⁻¹⟯ F := by
   rw [adjoin_eq_adjoin_inv, inv_inv]
   infer_instance
 
 open IntermediateField Set
 
-theorem finite_poles : {P : Place Fq F | 1 < P.valuation x}.Finite := by
-  have := Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne Fq x⁻¹)
+theorem finite_poles : {P : Place k F | 1 < P.valuation x}.Finite := by
+  have := Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne k x⁻¹)
   simp_rw [← Valuation.one_lt_val_iff (x := x) _ (ht.out.ne_zero)] at this
   exact this
 
 /-- Zeros: places where `x` has valuation `< 1`. -/
-def Place.zeros : Finset (Place Fq F) := (finite_zeros Fq x).toFinset
+def Place.zeros : Finset (Place k F) := (finite_zeros k x).toFinset
 
 /-- Poles: places where `x` has valuation `> 1`. -/
-def Place.poles : Finset (Place Fq F) := (finite_poles Fq x).toFinset
+def Place.poles : Finset (Place k F) := (finite_poles k x).toFinset
 
 open Classical in
 /-- Support: places where `x` has non-unit valuation. -/
-def Place.support : Finset (Place Fq F) := Place.zeros Fq x ∪ Place.poles Fq x
+def Place.support : Finset (Place k F) := Place.zeros k x ∪ Place.poles k x
 
 @[simp, grind =]
-theorem Place.mem_zeros_iff {w : Place Fq F} :
-    w ∈ Place.zeros Fq x ↔ w.valuation x < 1 := by
+theorem Place.mem_zeros_iff {w : Place k F} :
+    w ∈ Place.zeros k x ↔ w.valuation x < 1 := by
   simp [Place.zeros]
 
 @[simp, grind =]
-theorem Place.mem_poles_iff {w : Place Fq F} :
-    w ∈ Place.poles Fq x ↔ 1 < w.valuation x := by
+theorem Place.mem_poles_iff {w : Place k F} :
+    w ∈ Place.poles k x ↔ 1 < w.valuation x := by
   simp [Place.poles]
 
 @[simp]
-theorem Place.mem_support_iff {w : Place Fq F} :
-    w ∈ Place.support Fq x ↔ w.valuation x ≠ 1 := by
+theorem Place.mem_support_iff {w : Place k F} :
+    w ∈ Place.support k x ↔ w.valuation x ≠ 1 := by
   classical
   simp only [Place.support, Finset.mem_union, Place.mem_zeros_iff, Place.mem_poles_iff]
   exact lt_or_lt_iff_ne
 
 open Classical in
 theorem Place.zeros_union_poles_eq_support :
-    Place.zeros Fq x ∪ Place.poles Fq x = Place.support Fq x := rfl
+    Place.zeros k x ∪ Place.poles k x = Place.support k x := rfl
 
-theorem Place.zeros_disjoint_poles : Disjoint (Place.zeros Fq x) (Place.poles Fq x) := by
+theorem Place.zeros_disjoint_poles : Disjoint (Place.zeros k x) (Place.poles k x) := by
   grind [Finset.disjoint_left]
 
-theorem Place.poles_eq_zeros_inv : Place.poles Fq x = Place.zeros Fq x⁻¹ := by
+theorem Place.poles_eq_zeros_inv : Place.poles k x = Place.zeros k x⁻¹ := by
     ext w
     simp [Valuation.one_lt_val_iff _ ht.out.ne_zero]
 
@@ -303,60 +302,60 @@ section HeightOneSpectrum
 
 open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
 
-instance : IsScalarTower Fq[x] (R Fq x) F :=
+instance : IsScalarTower k[x] (R k x) F :=
   IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
-instance : IsIntegralClosure (R Fq x) Fq[x] F := by
+instance : IsIntegralClosure (R k x) k[x] F := by
   unfold R
-  change IsIntegralClosure (integralClosure Fq[x] F) Fq[x] F
-  exact integralClosure.isIntegralClosure Fq[x] F
+  change IsIntegralClosure (integralClosure k[x] F) k[x] F
+  exact integralClosure.isIntegralClosure k[x] F
 
-instance : Algebra.IsIntegral Fq[x] (R Fq x) :=
-  IsIntegralClosure.isIntegral_algebra Fq[x] F
+instance : Algebra.IsIntegral k[x] (R k x) :=
+  IsIntegralClosure.isIntegral_algebra k[x] F
 
-variable (w : HeightOneSpectrum (R Fq x))
+variable (w : HeightOneSpectrum (R k x))
 
 lemma under_w_eq_span_x
-    (hw : w.asIdeal ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
-    (under Fq[x] w).asIdeal = span {(x : Fq[x])} := by
-  replace hw : w.asIdeal ∣ span {(x : R Fq x)} := by
+    (hw : w.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x)) :
+    (under k[x] w).asIdeal = span {(x : k[x])} := by
+  replace hw : w.asIdeal ∣ span {(x : R k x)} := by
     simpa [Ideal.map_span] using dvd_of_mem_factors (Multiset.mem_toFinset.mp hw)
   rw [Ideal.dvd_span_singleton] at hw
-  have h_max : (span {(x : Fq[x])}).IsMaximal := by
+  have h_max : (span {(x : k[x])}).IsMaximal := by
     apply Ideal.IsPrime.isMaximal
     · apply adjoin_transcendental_self_isPrime
     · simp [Subtype.ext_iff, ht.out.ne_zero]
-  have h_proper : (under Fq[x] w).asIdeal ≠ ⊤ := Ideal.IsPrime.ne_top'
+  have h_proper : (under k[x] w).asIdeal ≠ ⊤ := Ideal.IsPrime.ne_top'
   exact (Ideal.IsMaximal.eq_of_le h_max h_proper (by aesop)).symm
 
 open WithZero in
 lemma under_w_intValuation_x
-    (hw : w.asIdeal ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
-    ((under Fq[x] w).valuation Fq⟮x⟯) (algebraMap Fq[x] Fq⟮x⟯ x) = exp (-1 : ℤ) := by
+    (hw : w.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x)) :
+    ((under k[x] w).valuation k⟮x⟯) (algebraMap k[x] k⟮x⟯ x) = exp (-1 : ℤ) := by
   rw [HeightOneSpectrum.valuation_of_algebraMap]
-  have h_span_eq : span {(x : Fq[x])} = (under Fq[x] w).asIdeal :=
-    (under_w_eq_span_x Fq x w hw).symm
-  have h_span_ne_bot : (x : Fq[x]) ≠ 0 := by simpa [Subtype.ext_iff] using ht.out.ne_zero
+  have h_span_eq : span {(x : k[x])} = (under k[x] w).asIdeal :=
+    (under_w_eq_span_x k x w hw).symm
+  have h_span_ne_bot : (x : k[x]) ≠ 0 := by simpa [Subtype.ext_iff] using ht.out.ne_zero
   unfold intValuation intValuationDef
   simp only [under_asIdeal, exp_neg, coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk,
     Int.reduceNeg, h_span_eq, if_neg h_span_ne_bot, under_asIdeal, inv_inj, exp_inj,
     Nat.cast_eq_one]
   apply Associates.count_self
   simp only [Associates.irreducible_mk]
-  exact irreducible (under Fq[x] w)
+  exact irreducible (under k[x] w)
 
 open WithZero in
-lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R Fq x))
-  (hw : w.asIdeal ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
-    w.valuation F x = exp (- Ideal.ramificationIdx (under Fq[x] w).asIdeal w.asIdeal : ℤ) := by
-  change (w.valuation F) (algebraMap Fq⟮x⟯ F (algebraMap Fq[x] _ x : Fq⟮x⟯))
-    = exp (- (under Fq[x] w).asIdeal.ramificationIdx w.asIdeal : ℤ)
-  rw [← valuation_comap Fq[x] Fq⟮x⟯, under_w_intValuation_x _ _ _ hw]
+lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
+  (hw : w.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x)) :
+    w.valuation F x = exp (- Ideal.ramificationIdx (under k[x] w).asIdeal w.asIdeal : ℤ) := by
+  change (w.valuation F) (algebraMap k⟮x⟯ F (algebraMap k[x] _ x : k⟮x⟯))
+    = exp (- (under k[x] w).asIdeal.ramificationIdx w.asIdeal : ℤ)
+  rw [← valuation_comap k[x] k⟮x⟯, under_w_intValuation_x _ _ _ hw]
   simp
 
-instance : Algebra (R Fq x) (w.valuation F).valuationSubring := by
+instance : Algebra (R k x) (w.valuation F).valuationSubring := by
   refine (Subring.inclusion (fun y hy ↦ ?_)).toAlgebra
   simp only [mem_toSubring, mem_valuationSubring_iff]
-  apply IsDedekindDomain.HeightOneSpectrum.valuation_le_one w (⟨y, hy⟩ : R Fq x)
+  apply IsDedekindDomain.HeightOneSpectrum.valuation_le_one w (⟨y, hy⟩ : R k x)
 
 -- TODO: PR this
 instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := by
@@ -371,27 +370,27 @@ instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := 
   apply (IsLocalization.isLocalization_iff_of_ringEquiv _ hEquiv).mp h
 
 open Module in
-lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R Fq x))
-  (hw : w.asIdeal ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x)) :
-    Module.finrank Fq (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
-      Ideal.inertiaDeg (under Fq[x] w).asIdeal w.asIdeal := by
-  have h_lhs : Module.finrank Fq (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
-      finrank Fq (R Fq x ⧸ w.asIdeal) :=
+lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
+  (hw : w.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x)) :
+    Module.finrank k (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
+      Ideal.inertiaDeg (under k[x] w).asIdeal w.asIdeal := by
+  have h_lhs : Module.finrank k (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
+      finrank k (R k x ⧸ w.asIdeal) :=
     LinearEquiv.finrank_eq <|
     -- Bundled version in PR #39287
     (AlgEquiv.ofRingEquiv (f := IsLocalization.AtPrime.equivQuotMaximalIdeal _ _)
       (fun a ↦ rfl)).toLinearEquiv.symm
-  have : w.asIdeal.LiesOver (under Fq[x] w).asIdeal :=
-    (Ideal.liesOver_iff w.asIdeal (under Fq[x] w).asIdeal).mpr rfl
-  have : IsScalarTower Fq Fq[x] (R Fq x) := .of_algebraMap_eq (congrFun rfl)
+  have : w.asIdeal.LiesOver (under k[x] w).asIdeal :=
+    (Ideal.liesOver_iff w.asIdeal (under k[x] w).asIdeal).mpr rfl
+  have : IsScalarTower k k[x] (R k x) := .of_algebraMap_eq (congrFun rfl)
   rw [h_lhs, Ideal.inertiaDeg_algebraMap]
-  have e : (Fq[x] ⧸ (under Fq[x] w).asIdeal) ≃ₐ[Fq] Fq :=
-    (Ideal.quotientEquivAlgOfEq Fq (under_w_eq_span_x Fq x w hw)).trans
+  have e : (k[x] ⧸ (under k[x] w).asIdeal) ≃ₐ[k] k :=
+    (Ideal.quotientEquivAlgOfEq k (under_w_eq_span_x k x w hw)).trans
       (Algebra.algEquiv_adjoin_quotient_self ht.out)
   refine Algebra.finrank_eq_of_equiv_equiv e.symm (.refl _) ?_
   ext r
-  change algebraMap _ _ (e.symm ((algebraMap Fq Fq) r)) = algebraMap Fq _ r
-  rw [e.symm.commutes r, (IsScalarTower.algebraMap_apply Fq _ _ r).symm]
+  change algebraMap _ _ (e.symm ((algebraMap k k) r)) = algebraMap k _ r
+  rw [e.symm.commutes r, (IsScalarTower.algebraMap_apply k _ _ r).symm]
 
 end HeightOneSpectrum
 
@@ -408,21 +407,21 @@ instance (S : ValuationSubring F) [IsDiscreteValuationRing S] :
 
 open WithZero
 
-/-- The zeros of `x` (as `Place`s) are in bijection with the primes of `R Fq x` lying over
-`span {(x : Fq[x])}`. -/
+/-- The zeros of `x` (as `Place`s) are in bijection with the primes of `R k x` lying over
+`span {(x : k[x])}`. -/
 def Place.zerosEquivFactors :
-    Place.zeros Fq x ≃ primesOverFinset (span {(x : Fq[x])}) (R Fq x) :=
-  (Equiv.subtypeEquivRight (fun w => Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w))).trans
-    (primesOverFinsetEquivPlaceLtOne Fq x).symm
+    Place.zeros k x ≃ primesOverFinset (span {(x : k[x])}) (R k x) :=
+  (Equiv.subtypeEquivRight (fun w => Place.mem_zeros_iff (k := k) (x := x) (w := w))).trans
+    (primesOverFinsetEquivPlaceLtOne k x).symm
 
 @[simp]
-lemma Place.zerosEquivFactors_apply_coe (w : Place Fq F) (hw : w ∈ Place.zeros Fq x) :
-    have : Fact (w.valuation x < 1) := ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
-    Place.zerosEquivFactors Fq x ⟨w, hw⟩ = ⟨(𝔮 Fq x w).asIdeal, 𝔮_isFactor Fq x w⟩ := rfl
+lemma Place.zerosEquivFactors_apply_coe (w : Place k F) (hw : w ∈ Place.zeros k x) :
+    have : Fact (w.valuation x < 1) := ⟨(Place.mem_zeros_iff (k := k) (x := x) (w := w)).mp hw⟩
+    Place.zerosEquivFactors k x ⟨w, hw⟩ = ⟨(𝔮 k x w).asIdeal, 𝔮_isFactor k x w⟩ := rfl
 
 theorem Place.mulSupport_valuation_pow_degree_subset :
-    (Function.mulSupport fun w : Place Fq F ↦ w.valuation.normalized x
-      ^ w.degree) ⊆ Place.support Fq x := by
+    (Function.mulSupport fun w : Place k F ↦ w.valuation.normalized x
+      ^ w.degree) ⊆ Place.support k x := by
   intro w hw
   simp only [Function.mem_mulSupport] at hw
   rw [Finset.mem_coe, Place.mem_support_iff]
@@ -433,15 +432,15 @@ theorem Place.mulSupport_valuation_pow_degree_subset :
 
 /-- Bridge: the per-term value `(normalized x)^deg` computed on the `Place` side equals the
 analogous expression computed on the corresponding `HeightOneSpectrum` side. -/
-private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.zeros Fq x) :
+private lemma Place.zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ Place.zeros k x) :
     (w.valuation.normalized x) ^ (w.degree) =
-    ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F x) ^ Module.finrank Fq
+    ((𝔭 k x ((Place.zerosEquivFactors k x) ⟨w, hw⟩)).valuation F x) ^ Module.finrank k
       (IsLocalRing.ResidueField
-        ((𝔭 Fq x ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)).valuation F).valuationSubring) := by
-  let P := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)
-  let q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P
+        ((𝔭 k x ((Place.zerosEquivFactors k x) ⟨w, hw⟩)).valuation F).valuationSubring) := by
+  let P := ((Place.zerosEquivFactors k x) ⟨w, hw⟩)
+  let q : IsDedekindDomain.HeightOneSpectrum (R k x) := 𝔭 k x P
   haveI : Fact (w.valuation x < 1) :=
-    ⟨(Place.mem_zeros_iff (Fq := Fq) (x := x) (w := w)).mp hw⟩
+    ⟨(Place.mem_zeros_iff (k := k) (x := x) (w := w)).mp hw⟩
   -- The Place's normalized valuation agrees with `q.valuation F` at `x`.
   have hval : w.valuation.normalized x = q.valuation F x := by
     haveI : w.valuation.normalized.IsRankOneDiscrete :=
@@ -459,9 +458,9 @@ private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.z
   congr 1
   -- Note here we already know that `w.toValuationSubring = (q.valuation F).valuationSubring`.
   -- However, a rewrite will not work.
-  change Module.finrank Fq (IsLocalRing.ResidueField w.toValuationSubring) =
-    Module.finrank Fq (IsLocalRing.ResidueField (q.valuation F).valuationSubring)
-  refine LinearEquiv.finrank_eq (R := Fq) ?_
+  change Module.finrank k (IsLocalRing.ResidueField w.toValuationSubring) =
+    Module.finrank k (IsLocalRing.ResidueField (q.valuation F).valuationSubring)
+  refine LinearEquiv.finrank_eq (R := k) ?_
   -- Step 1: `RingEquiv` between carriers via `subringCongr`
   let e_ring : w.toValuationSubring ≃+* (q.valuation F).valuationSubring :=
     RingEquiv.subringCongr (congrArg ValuationSubring.toSubring (by simp [q, P]))
@@ -469,22 +468,22 @@ private lemma Place.zeros_term_eq_heightOne (w : Place Fq F) (hw : w ∈ Place.z
   let e_resid : IsLocalRing.ResidueField w.toValuationSubring ≃+*
       IsLocalRing.ResidueField (q.valuation F).valuationSubring :=
     IsLocalRing.ResidueField.mapEquiv e_ring
-  -- Step 3: promote `e_resid` to an `AlgEquiv` over `Fq`, then convert to `LinearEquiv`.
-  exact (AlgEquiv.ofRingEquiv (R := Fq) (f := e_resid) (fun r => rfl)).toLinearEquiv
+  -- Step 3: promote `e_resid` to an `AlgEquiv` over `k`, then convert to `LinearEquiv`.
+  exact (AlgEquiv.ofRingEquiv (R := k) (f := e_resid) (fun r => rfl)).toLinearEquiv
 
-/-- Per-term identity for the zero side: for `w ∈ Place.zeros Fq x` corresponding to a prime
-`P ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x)` via `Place.zerosEquivFactors`, the contribution
+/-- Per-term identity for the zero side: for `w ∈ Place.zeros k x` corresponding to a prime
+`P ∈ primesOverFinset (span {(x : k[x])}) (R k x)` via `Place.zerosEquivFactors`, the contribution
 `(normalized x)^deg` equals `exp(-(e_P · f_P))`. -/
-private lemma Place.zeros_term_eq_exp (w : Place Fq F) (hw : w ∈ Place.zeros Fq x) :
+private lemma Place.zeros_term_eq_exp (w : Place k F) (hw : w ∈ Place.zeros k x) :
     (w.valuation.normalized x) ^ (w.degree) =
-    exp (-(ramificationIdx (span {(x : Fq[x])}) ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).val *
-      inertiaDeg (span {(x : Fq[x])}) ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩).val : ℤ)) := by
-  rw [Place.zeros_term_eq_heightOne Fq x w hw]
-  let P := ((Place.zerosEquivFactors Fq x) ⟨w, hw⟩)
-  let q : IsDedekindDomain.HeightOneSpectrum (R Fq x) := 𝔭 Fq x P
-  have hq_mem : q.asIdeal ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x) := P.2
-  rw [val_eq_ramificationIdx Fq x q hq_mem, deg_place_eq_inertiaDeg Fq x q hq_mem,
-      under_w_eq_span_x Fq x q hq_mem, show q.asIdeal = P from rfl, ← exp_nsmul]
+    exp (-(ramificationIdx (span {(x : k[x])}) ((Place.zerosEquivFactors k x) ⟨w, hw⟩).val *
+      inertiaDeg (span {(x : k[x])}) ((Place.zerosEquivFactors k x) ⟨w, hw⟩).val : ℤ)) := by
+  rw [Place.zeros_term_eq_heightOne k x w hw]
+  let P := ((Place.zerosEquivFactors k x) ⟨w, hw⟩)
+  let q : IsDedekindDomain.HeightOneSpectrum (R k x) := 𝔭 k x P
+  have hq_mem : q.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x) := P.2
+  rw [val_eq_ramificationIdx k x q hq_mem, deg_place_eq_inertiaDeg k x q hq_mem,
+      under_w_eq_span_x k x q hq_mem, show q.asIdeal = P from rfl, ← exp_nsmul]
   congr 1
   ring
 
@@ -493,60 +492,60 @@ lemma WithZero.prod_exp {α : Type*} (s : Finset α) (f : α → ℤ) :
     ∏ i ∈ s, exp (f i) = exp (∑ i ∈ s, f i) := by
   simp_rw [exp_eq_coe_ofAdd, ofAdd_sum, ← coeMonoidHom_apply, map_prod]
 
-/-- The product of `(normalized x)^deg` over zeros of `x` equals `exp(-[Fq⟮x⟯ : F])`. -/
+/-- The product of `(normalized x)^deg` over zeros of `x` equals `exp(-[k⟮x⟯ : F])`. -/
 lemma Place.prod_zeros_eq :
-    ∏ w ∈ Place.zeros Fq x, (w.valuation.normalized x) ^ (w.degree) =
-    exp (- (Module.finrank Fq⟮x⟯ F : ℤ)) :=
-  calc ∏ w ∈ Place.zeros Fq x, (w.valuation.normalized x) ^ (w.degree)
+    ∏ w ∈ Place.zeros k x, (w.valuation.normalized x) ^ (w.degree) =
+    exp (- (Module.finrank k⟮x⟯ F : ℤ)) :=
+  calc ∏ w ∈ Place.zeros k x, (w.valuation.normalized x) ^ (w.degree)
       -- Transport along `Place.zerosEquivFactors`; per-term identity from `zeros_term_eq_exp`.
-      = ∏ P ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x),
-          exp (-(ramificationIdx (span {(x : Fq[x])}) P *
-            inertiaDeg (span {(x : Fq[x])}) P : ℤ)) := by
-        rw [← Finset.prod_attach (Place.zeros Fq x), ← Finset.prod_attach
-          (primesOverFinset (span {(x : Fq[x])}) (R Fq x))]
-        exact Fintype.prod_equiv (Place.zerosEquivFactors Fq x) _ _ fun ⟨w, hw⟩ ↦
-          Place.zeros_term_eq_exp Fq x w hw
+      = ∏ P ∈ primesOverFinset (span {(x : k[x])}) (R k x),
+          exp (-(ramificationIdx (span {(x : k[x])}) P *
+            inertiaDeg (span {(x : k[x])}) P : ℤ)) := by
+        rw [← Finset.prod_attach (Place.zeros k x), ← Finset.prod_attach
+          (primesOverFinset (span {(x : k[x])}) (R k x))]
+        exact Fintype.prod_equiv (Place.zerosEquivFactors k x) _ _ fun ⟨w, hw⟩ ↦
+          Place.zeros_term_eq_exp k x w hw
     -- Collapse `∏ exp (f P) = exp (∑ f P)`.
-    _ = exp (∑ P ∈ primesOverFinset (span {(x : Fq[x])}) (R Fq x),
-          -(ramificationIdx (span {(x : Fq[x])}) P *
-            inertiaDeg (span {(x : Fq[x])}) P : ℤ)) := WithZero.prod_exp _ _
-    -- `∑ e · f = [Fq⟮x⟯ : F]` by `Ideal.sum_ramification_inertia`.
-    _ = exp (- (Module.finrank Fq⟮x⟯ F : ℤ)) := by
-        have hp_ne_bot : span {(x : Fq[x])} ≠ ⊥ := by simpa [Subtype.ext_iff] using ht.out.ne_zero
-        have hMax : (span {(x : Fq[x])}).IsMaximal :=
+    _ = exp (∑ P ∈ primesOverFinset (span {(x : k[x])}) (R k x),
+          -(ramificationIdx (span {(x : k[x])}) P *
+            inertiaDeg (span {(x : k[x])}) P : ℤ)) := WithZero.prod_exp _ _
+    -- `∑ e · f = [k⟮x⟯ : F]` by `Ideal.sum_ramification_inertia`.
+    _ = exp (- (Module.finrank k⟮x⟯ F : ℤ)) := by
+        have hp_ne_bot : span {(x : k[x])} ≠ ⊥ := by simpa [Subtype.ext_iff] using ht.out.ne_zero
+        have hMax : (span {(x : k[x])}).IsMaximal :=
           IsPrime.isMaximal (adjoin_transcendental_self_isPrime x) hp_ne_bot
-        have hFin : Module.Finite Fq[x] (R Fq x) := IsIntegralClosure.finite Fq[x] Fq⟮x⟯ F _
+        have hFin : Module.Finite k[x] (R k x) := IsIntegralClosure.finite k[x] k⟮x⟯ F _
         congr 1
         simp only [Finset.sum_neg_distrib, neg_inj]
-        exact_mod_cast Ideal.sum_ramification_inertia (R Fq x) Fq⟮x⟯ F hp_ne_bot
+        exact_mod_cast Ideal.sum_ramification_inertia (R k x) k⟮x⟯ F hp_ne_bot
 
-/-- The product of `(normalized x)^deg` over poles of `x` equals `exp([Fq⟮x⁻¹⟯ : F])`.
+/-- The product of `(normalized x)^deg` over poles of `x` equals `exp([k⟮x⁻¹⟯ : F])`.
 Mirror of `prod_zeros_eq`: poles of `x` are zeros of `x⁻¹` (in the integral closure of
-`Fq[x⁻¹]`), and at each such place `normalized x = (normalized x⁻¹)⁻¹`, so the per-term
+`k[x⁻¹]`), and at each such place `normalized x = (normalized x⁻¹)⁻¹`, so the per-term
 exponent flips sign. -/
 lemma Place.prod_poles_eq :
-    ∏ w ∈ Place.poles Fq x,
+    ∏ w ∈ Place.poles k x,
       (w.valuation.normalized x) ^ (w.degree) =
-    exp ((Module.finrank Fq⟮x⟯ F : ℤ)) := by
-  have hterm (w : Place Fq F) : (w.valuation.normalized x) ^ (w.degree) =
+    exp ((Module.finrank k⟮x⟯ F : ℤ)) := by
+  have hterm (w : Place k F) : (w.valuation.normalized x) ^ (w.degree) =
       ((w.valuation.normalized x⁻¹) ^ (w.degree))⁻¹ := by
     simp
-  simp_rw [Place.poles_eq_zeros_inv, hterm, Finset.prod_inv_distrib, Place.prod_zeros_eq Fq x⁻¹,
+  simp_rw [Place.poles_eq_zeros_inv, hterm, Finset.prod_inv_distrib, Place.prod_zeros_eq k x⁻¹,
     ← exp_neg, neg_neg]
   rw [← adjoin_eq_adjoin_inv]
 
-/-- **The product formula** for a function field `F` over `Fq`: for any non-zero `x : F`, the
-product of `(|x|_w)^(deg w)` over all places of `F` (trivial on `Fq`) equals `1`. -/
+/-- **The product formula** for a function field `F` over `k`: for any non-zero `x : F`, the
+product of `(|x|_w)^(deg w)` over all places of `F` (trivial on `k`) equals `1`. -/
 theorem Place.prod_normalized_eq_one :
-    (∏ᶠ w : Place Fq F, (w.valuation.normalized x) ^ (w.degree)) = 1 := by
+    (∏ᶠ w : Place k F, (w.valuation.normalized x) ^ (w.degree)) = 1 := by
   classical
-  simp [finprod_eq_prod_of_mulSupport_subset _ (Place.mulSupport_valuation_pow_degree_subset Fq x),
-    ← Place.zeros_union_poles_eq_support, Finset.prod_union (Place.zeros_disjoint_poles Fq x),
-    Place.prod_zeros_eq Fq x, Place.prod_poles_eq Fq x]
+  simp [finprod_eq_prod_of_mulSupport_subset _ (Place.mulSupport_valuation_pow_degree_subset k x),
+    ← Place.zeros_union_poles_eq_support, Finset.prod_union (Place.zeros_disjoint_poles k x),
+    Place.prod_zeros_eq k x, Place.prod_poles_eq k x]
 
 -- TODO:
 -- Note : We are missing the case where `x` is a unit.
--- For the theorem, I believe we need some hypothesis like `IsIntegrallyClosedIn Fq F`.
+-- For the theorem, I believe we need some hypothesis like `IsIntegrallyClosedIn k F`.
 
 end ProductFormula
 
