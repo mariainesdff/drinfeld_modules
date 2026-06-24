@@ -15,7 +15,6 @@ open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
 -- NOTE: `Type u` is required for universe reasons (see `IsCoeffRing`).
 variable (k : Type*) [Field k] {F : Type u} [Field F]
 
-
 open Function Multiplicative Set Valuation
 
 /-- Triviality on `k` transfers from a valuation to the valuation of its valuation subring.
@@ -34,12 +33,12 @@ variable [Algebra k F] (R : Place k F)
 `F` of elements regular away from `R`, that is, consisting of elements `x : F` such that `x ∈ S`
 for every place `S` of `F` over `k` with `S ≠ R`. -/
 def coeffRing : Subalgebra k F where
-  carrier   := {x : F | ∀ (S : Place k F) (_ : S ≠ R), x ∈ S.toValuationSubring}
-  mul_mem'  := fun hx hy S h ↦ mul_mem (hx S h) (hy S h)
-  one_mem'  := fun S _ ↦ one_mem S.toValuationSubring
-  add_mem'  := fun ha hb S h ↦ add_mem (ha S h) (hb S h)
-  zero_mem' := fun S _ ↦ zero_mem S.toValuationSubring
-  algebraMap_mem' := fun c S _ ↦ S.algebraMap_mem' c
+  carrier               := {x : F | ∀ (S : Place k F) (_ : S ≠ R), x ∈ S.toValuationSubring}
+  mul_mem' hx hy S h    := mul_mem (hx S h) (hy S h)
+  one_mem' S _          := one_mem S.toValuationSubring
+  add_mem' ha hb S h    := add_mem (ha S h) (hb S h)
+  zero_mem' S _         := zero_mem S.toValuationSubring
+  algebraMap_mem' c S _ := S.algebraMap_mem' c
 
 variable {k R} in
 theorem mem_coeffRing_iff {x : F} :
@@ -47,8 +46,8 @@ theorem mem_coeffRing_iff {x : F} :
   Iff.rfl
 
 theorem coeffRing_toSubring_eq_iInf :
-    (coeffRing k R).toSubring = ⨅ (S : {S : Place k F // S ≠ R}), S.val.toValuationSubring.toSubring
-      := by
+    (coeffRing k R).toSubring =
+      ⨅ (S : {S : Place k F // S ≠ R}), S.val.toValuationSubring.toSubring := by
   aesop (add norm [Subring.mem_iInf])
 
 /-- `IsCoeffRing k R A` states that the `k`-algebra `A` is a coefficient ring for the place `R`:

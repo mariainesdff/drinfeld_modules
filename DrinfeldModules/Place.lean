@@ -26,8 +26,8 @@ Design note:
 variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F]
 
 variable (F) in
-/--
-A place over a base field `k` is a discrete valuation subring which contains `k`. -/
+/-- A place of a field `F` over a base field `k` is a discrete valuation subring which
+  contains `k`. -/
 @[ext] structure Place extends ValuationSubring F, Subalgebra k F where
   isDiscrete : IsDiscreteValuationRing toValuationSubring
 
@@ -54,6 +54,7 @@ lemma ofValuationSubring_valuationSubring (S : ValuationSubring F) [IsDiscreteVa
 
 variable {k} (w v : Place k F)
 
+@[simp]
 lemma mem_toSubalgebra_iff_mem_valuationSubring (x : F) :
     x ∈ w.toSubalgebra ↔ x ∈ w.toValuationSubring :=
   .rfl

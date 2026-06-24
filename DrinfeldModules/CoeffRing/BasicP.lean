@@ -11,6 +11,7 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
 import Mathlib.RingTheory.SimpleRing.Principal
+
 universe u
 
 open Valuation
@@ -104,14 +105,13 @@ variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] [Algebra Fq F] (R : Plac
 
 open Function Multiplicative Set Valuation IntermediateField
 
-section Polynomial
+namespace Polynomial
 
 variable [p : R.ExistsPole (coeffRing Fq R)]
 
 open coeffRing
 
-lemma Polynomial.aeval_pole_injective :
-    Injective (aeval (R := Fq) (pole Fq R)) := by
+lemma aeval_pole_injective : Injective (aeval (R := Fq) (pole Fq R)) := by
   set x := (pole Fq R) with hx_def
   rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
   intro p hp
@@ -143,16 +143,16 @@ lemma Polynomial.aeval_pole_injective :
     rw [Eq.comm] at hp_val'
     simp_all [pow_eq_zero_iff hd]
 
-lemma Polynomial.aeval_algebraMap_pole_injective :
+lemma aeval_algebraMap_pole_injective :
     Injective (aeval (R := Fq) (algebraMap _ F (pole Fq R))).toRingHom := by
   intro a₁ a₂ h
   apply aeval_pole_injective Fq R (FaithfulSMul.algebraMap_injective _ F _)
   simpa [aeval_algebraMap_apply] using h
 
-lemma Polynomial.transcendental_pole : Transcendental Fq (pole Fq R) :=
+lemma transcendental_pole : Transcendental Fq (pole Fq R) :=
     transcendental_iff_injective.mpr (aeval_pole_injective ..)
 
-lemma Polynomial.transcendental_algebraMap_pole :
+lemma transcendental_algebraMap_pole :
     Transcendental Fq (algebraMap _ F (pole Fq R)) :=
   transcendental_iff_injective.mpr (aeval_algebraMap_pole_injective _ _)
 
@@ -165,7 +165,7 @@ abbrev fieldAdjoinPole : IntermediateField Fq F :=
 
 /-- The polynomial ring `Fq[X]` is `Fq`-algebra isomorphic to `Fq[π]`, since the pole `π` is
 transcendental over `Fq`. -/
-def Polynomial.algEquiv_adjoinPole : Fq[X] ≃ₐ[Fq] Fq[π] :=
+def algEquiv_adjoinPole : Fq[X] ≃ₐ[Fq] Fq[π] :=
   algEquivOfTranscendental Fq _ (transcendental_pole _ _)
 
 instance : Algebra Fq[π] (RatFunc Fq) :=
@@ -191,7 +191,7 @@ instance : IsScalarTower Fq[π] Fq⟮algebraMap _ F π⟯ F := inferInstance
 
 /-- `RatFunc Fq` is ring isomorphic to `Fq⟮algebraMap (coeffRing Fq R) F π⟯`,
 induced (on fraction fields) by the isomorphism `Fq[X] ≃ Fq[π]`. -/
-def RatFunc.ringEquiv_fieldAdjoinPole : RatFunc Fq ≃+* Fq⟮algebraMap (coeffRing Fq R) F π⟯ :=
+def _root_.RatFunc.ringEquiv_fieldAdjoinPole : RatFunc Fq ≃+* Fq⟮algebraMap (coeffRing Fq R) F π⟯ :=
   IsFractionRing.ringEquivOfRingEquiv (algEquiv_adjoinPole Fq R).toRingEquiv
 
 end Polynomial
@@ -220,7 +220,7 @@ theorem integralClosure_adjoin_pole_le_valuationSubring :
   apply adjoin_pole_le_valuationSubring Fq R S hSR
   exact (algebraMap Fq[π] Fq[algebraMap _ F π] y).property
 
-attribute [-instance] IsIntegralClosure.of_isIntegrallyClosed
+--attribute [-instance] IsIntegralClosure.of_isIntegrallyClosed
 
 theorem pole_mem_R : (pole Fq R).val ∈ (integralClosure Fq[π] F) := by
   simp only [mem_integralClosure_iff]
@@ -305,16 +305,15 @@ integral closure `integralClosure Fq[π] F`. This is the bundled `Place` replace
 def place_equiv_primes :
     {S : Place Fq F // S ≠ R} ≃
       IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) where
-  toFun := fun ⟨S, hSR⟩ =>
-    𝔭 Fq R S hSR
+  toFun S  := 𝔭 Fq R S.1 S.2
   invFun p := ⟨Place.ofValuationSubring Fq (p.valuation F).valuationSubring,
     prime_place_ne_R Fq R p⟩
-  left_inv := fun ⟨S, hSR⟩ => by
+  left_inv S := by
     apply Subtype.ext
     apply Place.valuationSubring_injective
-    change ((𝔭 Fq R S hSR).valuation F).valuationSubring = S.toValuationSubring
+    change ((𝔭 Fq R S.1 S.2).valuation F).valuationSubring = S.1.toValuationSubring
     rw [← valuationSubringAtPrime_eq_valuationSubring]
-    exact localization_at_𝔭_eq_valuationSubring Fq R S hSR
+    exact localization_at_𝔭_eq_valuationSubring Fq R S.1 S.2
   right_inv p := by
     simp only [𝔭]
     exact comapMaximalIdeal_valuationSubring_valuation p
@@ -461,8 +460,7 @@ omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq
   [Algebra.IsSeparable Fq⟮algebraMap _ F π⟯ F] in
 lemma prime_pole : Prime (⟨coeffRing.pole Fq R,
     Algebra.self_mem_adjoin_singleton Fq (pole Fq R)⟩ : Fq[π]) := by
-  let x := algEquivOfTranscendental (R := Fq) (pole Fq R) (transcendental_pole Fq R)
-    X
+  let x := algEquivOfTranscendental (R := Fq) (pole Fq R) (transcendental_pole Fq R) X
   have hx : Prime x := (MulEquiv.prime_iff (algEquivOfTranscendental Fq (pole Fq R)
     (transcendental_pole Fq R))).mpr prime_X
   convert hx
@@ -473,8 +471,7 @@ omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq
 lemma prime_pole_sub_C (c : Fq) : Prime (⟨coeffRing.pole Fq R - (algebraMap Fq _ c), by
     have := aeval_mem_adjoin_singleton Fq (p := X - (algebraMap Fq _ c)) (pole Fq R)
     simpa using this⟩ : Fq[π]) := by
-  let x := algEquivOfTranscendental (R := Fq) (pole Fq R) (transcendental_pole Fq R)
-    (X - (C c))
+  let x := algEquivOfTranscendental (R := Fq) (pole Fq R) (transcendental_pole Fq R) (X - (C c))
   have hx : Prime x := (MulEquiv.prime_iff (algEquivOfTranscendental Fq (pole Fq R)
     (transcendental_pole Fq R))).mpr (prime_X_sub_C c)
   convert hx
