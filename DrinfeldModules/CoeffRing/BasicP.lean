@@ -310,7 +310,7 @@ def place_equiv_heightOneSpectrum :
     prime_place_ne_P Fq P p⟩
   left_inv Q := by
     apply Subtype.ext
-    apply Place.valuationSubring_injective
+    apply Place.toValuationSubring_injective
     change ((𝔭 Fq P Q.1 Q.2).valuation F).valuationSubring = Q.1.toValuationSubring
     rw [← valuationSubringAtPrime_eq_valuationSubring]
     exact localization_at_𝔭_eq_valuationSubring Fq P Q.1 Q.2
@@ -479,18 +479,18 @@ lemma prime_pole_sub_C (c : Fq) : Prime (⟨coeffRing.pole Fq P - (algebraMap Fq
 
 instance : Nontrivial (HeightOneSpectrum Fq[π]) where
   exists_pair_ne := by
-    let P := HeightOneSpectrum.ofPrime (Ideal.prime_span_singleton_iff.mpr (prime_pole Fq P))
-    use P, (HeightOneSpectrum.ofPrime
+    let hP := HeightOneSpectrum.ofPrime (Ideal.prime_span_singleton_iff.mpr (prime_pole Fq P))
+    use hP, (HeightOneSpectrum.ofPrime
       (Ideal.prime_span_singleton_iff.mpr (prime_pole_sub_C Fq P 1)))
-    simp only [HeightOneSpectrum.ofPrime, map_one, ne_eq, HeightOneSpectrum.mk.injEq, P]
+    simp only [HeightOneSpectrum.ofPrime, map_one, ne_eq, HeightOneSpectrum.mk.injEq, hP]
     intro h
-    apply Ideal.IsPrime.one_notMem P.isPrime
+    apply Ideal.IsPrime.one_notMem hP.isPrime
     let p : Fq[π] := ⟨pole Fq P, Algebra.self_mem_adjoin_singleton Fq (pole Fq P)⟩
     let p1 : Fq[π] := ⟨pole Fq P - 1, by
       have := aeval_mem_adjoin_singleton Fq (p := X - 1) (pole Fq P)
       simpa using this⟩
     have hsub : p - p1 = 1 := by simp [Subtype.ext_iff, p, p1]
-    simp only [← hsub, HeightOneSpectrum.ofPrime_asIdeal, P]
+    simp only [← hsub, HeightOneSpectrum.ofPrime_asIdeal, hP]
     exact Ideal.sub_mem _ (Ideal.mem_span_singleton_self p) (h ▸ Ideal.mem_span_singleton_self p1)
 
 instance : Nontrivial (HeightOneSpectrum (coeffRing Fq P)) :=
