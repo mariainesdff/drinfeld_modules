@@ -54,20 +54,19 @@ lemma ofValuationSubring_valuationSubring (S : ValuationSubring F) [IsDiscreteVa
 
 variable {k} (w v : Place k F)
 
-@[simp]
 lemma mem_toSubalgebra_iff_mem_valuationSubring (x : F) :
     x ∈ w.toSubalgebra ↔ x ∈ w.toValuationSubring :=
   .rfl
 
-lemma valuationSubring_injective :
+lemma toValuationSubring_injective :
     Function.Injective (toValuationSubring : Place k F → ValuationSubring F) := by
   rintro ⟨w⟩ ⟨v⟩ h
   congr
 
 @[simp]
-lemma valuationSubring_inj :
+lemma toValuationSubring_inj :
     v.toValuationSubring = w.toValuationSubring ↔ v = w :=
-  valuationSubring_injective.eq_iff
+  toValuationSubring_injective.eq_iff
 
 /-
 Note:
