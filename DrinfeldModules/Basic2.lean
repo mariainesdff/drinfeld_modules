@@ -1,8 +1,9 @@
 import DrinfeldModules.AdditivePolynomial
-import DrinfeldModules.CoeffRing.Basic
+import DrinfeldModules.CoeffRing.BasicP
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.RingTheory.Valuation.Extension
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 
 universe u
 
@@ -10,37 +11,39 @@ noncomputable section
 
 open Function Multiplicative Set Valuation WithZero
 
-section FiniteDimensional
+-- section FiniteDimensional
 
-variable {Fq F : Type u} [Field Fq] [Fintype Fq] [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
+-- variable {Fq F : Type u} [Field Fq] [Fintype Fq] [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
 
-instance : SMul Fq ↥v.valuationSubring where
-  smul r x := ⟨r • ↑x,
-    by simp [Algebra.smul_def, mul_le_one' (FiniteField.valuation_algebraMap_le_one v r) x.2]⟩
+-- instance : SMul Fq ↥v.valuationSubring where
+--   smul r x := ⟨r • ↑x,
+--     by simp [Algebra.smul_def, mul_le_one' (FiniteField.valuation_algebraMap_le_one v r) x.2]⟩
 
-@[simp]
-lemma coe_smul (r : Fq) (x : ↥v.valuationSubring) :
-  ((r • x : ↥v.valuationSubring) : F) = r • (x : F) := rfl
+-- @[simp]
+-- lemma coe_smul (r : Fq) (x : ↥v.valuationSubring) :
+--   ((r • x : ↥v.valuationSubring) : F) = r • (x : F) := rfl
 
-instance : Algebra Fq ↥v.valuationSubring where
-  smul r x   := r • x
-  algebraMap := RingHom.codRestrict (algebraMap Fq F) _ (FiniteField.valuation_algebraMap_le_one v)
-  commutes' r x := by rw [mul_comm]
-  smul_def' r x := by ext; simp [Algebra.smul_def]
+-- instance : Algebra Fq ↥v.valuationSubring where
+--   smul r x   := r • x
+--   algebraMap := RingHom.codRestrict (algebraMap Fq F) _
+--     (FiniteField.valuation_algebraMap_le_one v)
+--   commutes' r x := by rw [mul_comm]
+--   smul_def' r x := by ext; simp [Algebra.smul_def]
 
-instance : IsScalarTower Fq (↥v.valuationSubring) F where
-  smul_assoc r a x := by
-    simp only [Algebra.smul_def, ValuationSubring.algebraMap_apply, MulMemClass.coe_mul, mul_assoc]
-    rfl
+-- instance : IsScalarTower Fq (↥v.valuationSubring) F where
+--   smul_assoc r a x := by
+--     simp only [Algebra.smul_def, ValuationSubring.algebraMap_apply,
+--       MulMemClass.coe_mul, mul_assoc]
+--     rfl
 
-variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-    [IsScalarTower Fq (RatFunc Fq) F]
+-- variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+--     [IsScalarTower Fq (RatFunc Fq) F]
 
-instance : FiniteDimensional Fq (IsLocalRing.ResidueField ↥v.valuationSubring) :=
-  -- TODO : Use `Place Fq F` instead of `v`.
-  sorry
+-- instance : FiniteDimensional Fq (IsLocalRing.ResidueField ↥v.valuationSubring) :=
+--   -- TODO : Use `Place Fq F` instead of `v`.
+--   sorry
 
-end FiniteDimensional
+-- end FiniteDimensional
 
 section DrinfeldModule
 
@@ -49,22 +52,25 @@ open SkewPolynomial
 variable (A R : Type u) (p k : ℕ) [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type u) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
-  {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰) [Algebra Fq A] [Algebra A F]
-  [FaithfulSMul A F]
+  {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰) [v.IsRankOneDiscrete]
+  [Algebra Fq A] [Algebra A F] [FaithfulSMul A F]
+
+/-- The place on `F` over `Fq` cut out by the rank-one discrete valuation `v`. -/
+local notation "vₚ" => (Place.ofValuation Fq v)
 
 /-- Let `R` be a commutative ring of characteristic `p`, and let `A` be a coefficient ring for
   a valuation `v` on an `Fq`-algebra `F`, and let `γ : A →+* R` be a ring homomorphism.
   A Drinfeld `A`-module over `R` is an `Fq`-algebra morphism from `A` to `SkewPolynomial R` such
   that for all `a : A` `(ϕ a).coeff 0 = γ a`, and which is different from the map `C.comp γ`. -/
 @[ext]
-structure DrinfeldModule [IsCoeffRing Fq v A] extends
+structure DrinfeldModule [IsCoeffRing Fq vₚ A] extends
     A →ₐ[Fq] (SkewPolynomial R) where
   coeff_zero' : (coeff · 0).comp toFun = algebraMap A R
   nontrivial : toFun ≠ C.comp (algebraMap A R)
 
 namespace DrinfeldModule
 
-variable {A R} [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R p k Fq v)
+variable {A R} [IsCoeffRing Fq (Place.ofValuation Fq v) A] (ϕ : DrinfeldModule A R p k Fq v)
 
 variable {Fq p k v}
 
@@ -97,20 +103,19 @@ instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) whe
   map_add  := by simp [← toFun_apply]
   commutes := by simp [← toFun_apply]
 
---variable [v.ExistsPole ↥(coeffRing Fq v)]
+--variable [Place.ExistsPole vₚ ↥(coeffRing Fq vₚ)]
 
 -- TODO : optimize
-set_option backward.isDefEq.respectTransparency false in
 open RingHom in
-lemma injective [v.ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
+lemma injective [Place.ExistsPole vₚ ↥(coeffRing Fq vₚ)] [NoZeroDivisors R]
     [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
-    [Algebra.IsSeparable (fieldAdjoinPole Fq v) F] [Algebra (RatFunc Fq) F]
+    [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq vₚ) F] [Algebra (RatFunc Fq) F]
     [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
     Injective ϕ := by
   by_contra!
   have h : IsField (A ⧸ (ker ϕ.toRingHom)) := by
     rw [← Ideal.Quotient.maximal_ideal_iff_isField_quotient]
-    letI instD := IsCoeffRing.isDedekindDomain Fq v A
+    letI instD := IsCoeffRing.isDedekindDomain Fq vₚ A
     apply Ideal.IsPrime.isMaximal
     · exact RingHom.ker_isPrime ..
     · simpa [← RingHom.injective_iff_ker_eq_bot ..] using this
@@ -192,11 +197,9 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
       rw [SkewPolynomial.eq_C_of_natDegree_eq_zero hle, coeff_zero, comp_apply]
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
-set_option backward.isDefEq.respectTransparency false
-
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [v.ExistsPole ↥(coeffRing Fq v)]
-  [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F]
+  [Place.ExistsPole (Place.ofValuation Fq v) ↥(coeffRing Fq (Place.ofValuation Fq v))]
+  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq (Place.ofValuation Fq v))) F]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.deg_tau_valuation'.supp.primeCompl := by
@@ -214,7 +217,7 @@ lemma nonZeroDivisors_le_supp_primeCompl :
 /-- The `deg_tau_valuation` of `x = r/s ∈ K` is the `deg_tau_valuation'` of r divided by the
   `deg_tau_valuation'` of `s`. -/
 def deg_tau_valuation : Valuation F ℤᵐ⁰ :=
-  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v
+  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq vₚ A
   (deg_tau_valuation' ϕ).extendToLocalization (nonZeroDivisors_le_supp_primeCompl ϕ) F
 
 @[simp]
@@ -244,47 +247,23 @@ instance deg_tau_valuation_isRankOneDiscrete :
     deg_tau_valuation_valueGroup_nontrivial _
   Valuation.IsRankOneDiscrete.mk' (deg_tau_valuation ϕ)
 
-lemma deg_tau_valuation_compatible_v :
-    @v.Compatible _ _ _ _ (ValuativeRel.ofValuation (deg_tau_valuation ϕ)) := by
-  by_contra! h
-  obtain ⟨a, ha⟩ := deg_tau_valuation_exists_pole ϕ
-  -- TODO: rename IsCoeffRing.reg
-  let wr := (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
-  have : ϕ.deg_tau_valuation.Compatible := Compatible.ofValuation ϕ.deg_tau_valuation
-  have : wr.IsNontrivial := by
-    rw [ValuativeRel.isNontrivial_iff_isNontrivial (deg_tau_valuation ϕ)]
-    infer_instance
-  obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a
-    (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
-  specialize hreg h
-  have : ϕ.deg_tau_valuation ((algebraMap A F) a) ≤ 1 := by
-    have : ϕ.deg_tau_valuation.IsEquiv wr.valuation :=
-      ValuativeRel.isEquiv_ofValuation ϕ.deg_tau_valuation
-    rwa [isEquiv_iff_val_le_one.mp this]
+/-- Goss, Lemma 4.5.1 / Rosen, Proposition 13.7: the place `vₚ` of `v` and the degree-of-τ
+  valuation of `ϕ` cut out the same valuation subring of `F`. -/
+theorem deg_tau_valuation_valuationSubring_eq :
+    (vₚ).toValuationSubring = (deg_tau_valuation ϕ).valuationSubring := by
+  suffices hSv : Place.ofValuationSubring Fq (deg_tau_valuation ϕ).valuationSubring = vₚ by
+    grind only
+  by_contra hne
+  obtain ⟨a, ha⟩ := deg_tau_valuation'_exists_pole ϕ
+  have hmem := IsCoeffRing.reg (P := vₚ) a _ hne
+  simp at hmem
   grind
 
-/- lemma deg_tau_valuation_equiv_vA : -- TODO: replace by `Compatible` statement (DONE above)
-    (deg_tau_valuation ϕ).IsEquiv v := by
-  by_contra! hnEquiv
-  obtain ⟨a, ha⟩ := deg_tau_valuation_exists_pole ϕ
-  -- TODO: rename IsCoeffRing.reg
-  let wr := (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
-  have : wr.IsNontrivial := sorry
-  obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a
-    (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
-  have hneq :  ¬v.Compatible := sorry
-  specialize hreg hneq
-  sorry
-  /- specialize hreg hnEquiv
-  grind only -/
-  -- DO NOT DELETE: Keep comment for when we switch to importing `Basic3`.
-  /- obtain hreg := IsCoeffRing.reg Fq (v := v) (A := A) a
-    (ValuativeRel.ofValuation (deg_tau_valuation ϕ))
-  have hneq :  ¬Valuation.IsEquiv
-    (ValuativeRel.ofValuation (deg_tau_valuation ϕ)).valuation v := sorry
-  specialize hreg hneq
-  sorry --doable
-  --grind only -/ -/
+/-- The valuation `v` and the degree-of-τ valuation of `ϕ` are equivalent. -/
+lemma valuation_isEquiv_deg_tau_valuation :
+    v.IsEquiv (deg_tau_valuation ϕ) := by
+  rw [Valuation.isEquiv_iff_valuationSubring]
+  exact deg_tau_valuation_valuationSubring_eq ϕ
 
 
 end Valuation
@@ -427,9 +406,9 @@ set_option backward.isDefEq.respectTransparency false
 
 variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p k]
 
-variable [IsDomain R] [v.ExistsPole ↥(coeffRing Fq v)]
-  [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F] [Algebra (RatFunc Fq) F]
-  [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+variable [Place.ExistsPole (Place.ofValuation Fq v) (coeffRing Fq (Place.ofValuation Fq v))]
+  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq (Place.ofValuation Fq v))) F]
+  [IsDomain R] [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 -- TODO: use k ≠ 0
 theorem torsion_principal_eq_rootSet_toPolynomial [NeZero k] (b : A) (h0 : b ≠ 0) :
@@ -515,33 +494,34 @@ end Roots
 
 section Rank
 
-variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-    [IsScalarTower Fq (RatFunc Fq) F]
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 variable (v Fq) in
 /-- `deg_v` is the degree of the place `v` over `Fq`, that is, the rank of the residue field
   of `v.valuationSubring` as an `Fq`-vector space. -/
 def deg_v : ℕ := Place.degree (Place.ofValuationSubring Fq v.valuationSubring)
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [local instance] FunctionField.residueField_finite
+
+-- TODO : Fix Finite/Fintype issue.
+set_option linter.unusedFintypeInType false
+local instance : Module.Finite Fq (IsLocalRing.ResidueField
+    (Place.ofValuationSubring Fq v.valuationSubring).toValuationSubring) :=
+  FunctionField.residueField_finite ..
+
 lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
 
-set_option backward.isDefEq.respectTransparency false
-
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
-  [v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F]
+  [Place.ExistsPole (Place.ofValuation Fq v) ↥(coeffRing Fq (Place.ofValuation Fq v))]
+  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq (Place.ofValuation Fq v))) F]
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
       ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (deg_v Fq v)) := by
   have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
-  have hv_comp : v.IsEquiv ϕ.deg_tau_valuation := by
-    have := (deg_tau_valuation_compatible_v ϕ)
-    rw [Valuation.compatible_iff_isEquiv] at this
-    exact this.trans (ValuativeRel.isEquiv_ofValuation ϕ.deg_tau_valuation).symm
   obtain ⟨n, d, hn, hd, h⟩ :=
-    (Valuation.isEquiv_iff_of_withZeroMulInt).mp hv_comp.symm
+    Valuation.isEquiv_iff_of_withZeroMulInt.mp (valuation_isEquiv_deg_tau_valuation ϕ).symm
   exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
 
 end Rank
