@@ -52,6 +52,14 @@ def ofValuationSubring (S : ValuationSubring F)
 lemma ofValuationSubring_valuationSubring (S : ValuationSubring F) [IsDiscreteValuationRing S]
     [S.valuation.IsTrivialOn k] : (ofValuationSubring k S).toValuationSubring = S := rfl
 
+open WithZero in
+/-- Package a rank-one discrete valuation `v` on `F`, trivial on `k`, into a `Place`. -/
+@[reducible]
+def ofValuation (v : Valuation F ℤᵐ⁰) [v.IsRankOneDiscrete] [hv : v.IsTrivialOn k] : Place k F :=
+  have : v.valuationSubring.valuation.IsTrivialOn k :=
+    (Valuation.isEquiv_valuation_valuationSubring v).isTrivialOn hv
+  ofValuationSubring k v.valuationSubring
+
 variable {k} (w v : Place k F)
 
 lemma mem_toSubalgebra_iff_mem_valuationSubring (x : F) :
