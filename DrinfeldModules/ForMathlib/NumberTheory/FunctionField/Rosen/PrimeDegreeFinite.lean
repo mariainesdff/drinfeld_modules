@@ -223,18 +223,17 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
     use Finsupp.mapRange g (by simp) f
     constructor
     · rw [Finsupp.sum_mapRange_index (by simp)]
-      sorry
-      -- convert congrArg (Ideal.Quotient.mk (maximalIdeal A)) hf using 1
-      -- simp only [Finsupp.sum, map_sum]
-      -- apply (Finset.sum_congr (by simp) (fun a ha1 ↦ ?_))
-      -- induction f a using adjoin_singleton_induction with
-      -- | f q =>
-      --   simp only [Algebra.adjoin.evalOfTranscendental, AlgHom.coe_comp,
-      --     coe_aeval_eq_eval, AlgHom.coe_coe, comp_apply, Polynomial.aeval_adjoin_gen_eq,
-      --     algEquivOfTranscendental_symm_aeval k y ht q, smul_def, Subalgebra.algebraMap_apply,
-      --     coe_aeval_mk_apply, map_mul, Ideal.Quotient.mk_out, g]
-      --   congr
-      --   apply coincide_explicit_quot A _ hy
+      have heq : (f.sum fun a c ↦ g c • b a)
+          = algebraMap A (ResidueField A) (f.sum fun i a ↦ a • (Quotient.out ∘ b) i) := by
+        simp only [Finsupp.sum, map_sum]
+        apply (Finset.sum_congr (by simp) (fun a ha1 ↦ ?_))
+        induction f a using adjoin_singleton_induction with
+        | f q =>
+          simp only [smul_def, Subalgebra.algebraMap_apply, map_mul, g]
+          refine congr_arg₂ (· * ·) ?_ (Quotient.out_eq (b a)).symm
+          rw [Algebra.adjoin.evalOfTranscendental_aeval]
+          exact coincide A q hy
+      rw [heq, hf, map_zero]
     · obtain ⟨i, _, _⟩ := hwlog
       simp_all only [ne_eq, comp_apply, Finsupp.ext_iff, Finsupp.coe_zero, Pi.ofNat_apply,
         not_forall, Finsupp.mem_support_iff, Finsupp.mapRange_apply,
