@@ -34,7 +34,7 @@ theorem Valuation.isRankOneDiscrete_of_isEquiv {v : Valuation F Γ} {w : Valuati
   exact Valuation.IsRankOneDiscrete.mk' w
 
 instance {K Γ₀ : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀)
-    [IsRankOneDiscrete v] : IsRankOneDiscrete (v.valuationSubring.valuation) :=
+    [IsRankOneDiscrete v] : IsRankOneDiscrete v.valuationSubring.valuation :=
   Valuation.isRankOneDiscrete_of_isEquiv v.isEquiv_valuation_valuationSubring ‹_›
 
 theorem Valuation.IsEquiv.isRankOneDiscrete_iff {R Γ₀ Γ'₀ : Type*} [Ring R]

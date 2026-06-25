@@ -25,11 +25,14 @@ section Algebra
 
 variable {k : Type*} [Field k] [Algebra k F]
 
+theorem algebraMap_mem_of_isTrivialOn [A.valuation.IsTrivialOn k] (a : k) :
+    algebraMap k F a ∈ A :=
+  (A.valuation_le_one_iff _).mp
+    (Valuation.IsTrivialOn.valuation_algebraMap_le_one A.valuation a)
+
 /-- If `A.valuation` is trivial on `k`, then the image of `k` lies in `A`, so `k` maps into `A`. -/
 instance algebraOfIsTrivialOn [A.valuation.IsTrivialOn k] : Algebra k A :=
-  ((algebraMap k F).codRestrict A fun a ↦
-    (A.valuation_le_one_iff _).mp
-      (Valuation.IsTrivialOn.valuation_algebraMap_le_one A.valuation a)).toAlgebra
+  ((algebraMap k F).codRestrict A (A.algebraMap_mem_of_isTrivialOn)).toAlgebra
 
 instance isScalarTowerOfIsTrivialOn [A.valuation.IsTrivialOn k] : IsScalarTower k A F :=
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
@@ -37,3 +40,14 @@ instance isScalarTowerOfIsTrivialOn [A.valuation.IsTrivialOn k] : IsScalarTower 
 end Algebra
 
 end ValuationSubring
+
+section Valuation
+
+-- TODO : Check if needed.
+/-- Triviality on `k` transfers from a valuation to the valuation of its valuation subring. -/
+instance Valuation.isTrivialOn_valuationSubring_valuation {Γ₀ B : Type*}
+    [LinearOrderedCommGroupWithZero Γ₀] (A : Type*) [CommSemiring A] [Field B] [Algebra A B]
+    (v : Valuation B Γ₀) [IsTrivialOn A v] : IsTrivialOn A v.valuationSubring.valuation :=
+  (Valuation.isEquiv_valuation_valuationSubring v).isTrivialOn inferInstance
+
+end Valuation

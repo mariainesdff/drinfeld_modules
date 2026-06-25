@@ -52,25 +52,25 @@ open SkewPolynomial
 variable (A R : Type u) (p k : ℕ) [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type u) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
-  {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰) [v.IsRankOneDiscrete]
+  {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
   [Algebra Fq A] [Algebra A F] [FaithfulSMul A F]
 
 /-- The place on `F` over `Fq` cut out by the rank-one discrete valuation `v`. -/
-local notation "vₚ" => (Place.ofValuation Fq v)
+local notation "Sᵥ" => v.valuationSubring
 
 /-- Let `R` be a commutative ring of characteristic `p`, and let `A` be a coefficient ring for
   a valuation `v` on an `Fq`-algebra `F`, and let `γ : A →+* R` be a ring homomorphism.
   A Drinfeld `A`-module over `R` is an `Fq`-algebra morphism from `A` to `SkewPolynomial R` such
   that for all `a : A` `(ϕ a).coeff 0 = γ a`, and which is different from the map `C.comp γ`. -/
 @[ext]
-structure DrinfeldModule [IsCoeffRing Fq vₚ A] extends
+structure DrinfeldModule [IsCoeffRing Fq Sᵥ A] extends
     A →ₐ[Fq] (SkewPolynomial R) where
   coeff_zero' : (coeff · 0).comp toFun = algebraMap A R
   nontrivial : toFun ≠ C.comp (algebraMap A R)
 
 namespace DrinfeldModule
 
-variable {A R} [IsCoeffRing Fq (Place.ofValuation Fq v) A] (ϕ : DrinfeldModule A R p k Fq v)
+variable {A R} [IsCoeffRing Fq v.valuationSubring A] (ϕ : DrinfeldModule A R p k Fq v)
 
 variable {Fq p k v}
 
@@ -103,19 +103,19 @@ instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) whe
   map_add  := by simp [← toFun_apply]
   commutes := by simp [← toFun_apply]
 
---variable [Place.ExistsPole vₚ ↥(coeffRing Fq vₚ)]
+--variable [Place.ExistsPole Sᵥ ↥(coeffRing Fq Sᵥ)]
 
 -- TODO : optimize
 open RingHom in
-lemma injective [Place.ExistsPole vₚ ↥(coeffRing Fq vₚ)] [NoZeroDivisors R]
+lemma injective [(Sᵥ).ExistsPole ↥(coeffRing Fq Sᵥ)] [NoZeroDivisors R]
     [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
-    [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq vₚ) F] [Algebra (RatFunc Fq) F]
+    [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq Sᵥ) F] [Algebra (RatFunc Fq) F]
     [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
     Injective ϕ := by
   by_contra!
   have h : IsField (A ⧸ (ker ϕ.toRingHom)) := by
     rw [← Ideal.Quotient.maximal_ideal_iff_isField_quotient]
-    letI instD := IsCoeffRing.isDedekindDomain Fq vₚ A
+    letI instD := IsCoeffRing.isDedekindDomain Fq Sᵥ A
     apply Ideal.IsPrime.isMaximal
     · exact RingHom.ker_isPrime ..
     · simpa [← RingHom.injective_iff_ker_eq_bot ..] using this
@@ -198,8 +198,8 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Place.ExistsPole (Place.ofValuation Fq v) ↥(coeffRing Fq (Place.ofValuation Fq v))]
-  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq (Place.ofValuation Fq v))) F]
+  [v.valuationSubring.ExistsPole ↥(coeffRing Fq v.valuationSubring)]
+  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq v.valuationSubring)) F]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.deg_tau_valuation'.supp.primeCompl := by
@@ -217,7 +217,7 @@ lemma nonZeroDivisors_le_supp_primeCompl :
 /-- The `deg_tau_valuation` of `x = r/s ∈ K` is the `deg_tau_valuation'` of r divided by the
   `deg_tau_valuation'` of `s`. -/
 def deg_tau_valuation : Valuation F ℤᵐ⁰ :=
-  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq vₚ A
+  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq Sᵥ A
   (deg_tau_valuation' ϕ).extendToLocalization (nonZeroDivisors_le_supp_primeCompl ϕ) F
 
 @[simp]
@@ -247,15 +247,15 @@ instance deg_tau_valuation_isRankOneDiscrete :
     deg_tau_valuation_valueGroup_nontrivial _
   Valuation.IsRankOneDiscrete.mk' (deg_tau_valuation ϕ)
 
-/-- Goss, Lemma 4.5.1 / Rosen, Proposition 13.7: the place `vₚ` of `v` and the degree-of-τ
+/-- Goss, Lemma 4.5.1 / Rosen, Proposition 13.7: the place `Sᵥ` of `v` and the degree-of-τ
   valuation of `ϕ` cut out the same valuation subring of `F`. -/
 theorem deg_tau_valuation_valuationSubring_eq :
-    (vₚ).toValuationSubring = (deg_tau_valuation ϕ).valuationSubring := by
-  suffices hSv : Place.ofValuationSubring Fq (deg_tau_valuation ϕ).valuationSubring = vₚ by
+    Sᵥ = (deg_tau_valuation ϕ).valuationSubring := by
+  suffices hSv : Place.ofValuationSubring Fq (deg_tau_valuation ϕ).valuationSubring = Sᵥ by
     grind only
   by_contra hne
   obtain ⟨a, ha⟩ := deg_tau_valuation'_exists_pole ϕ
-  have hmem := IsCoeffRing.reg (P := vₚ) a _ hne
+  have hmem := IsCoeffRing.reg (S := Sᵥ) a _ hne
   simp at hmem
   grind
 
@@ -406,8 +406,8 @@ set_option backward.isDefEq.respectTransparency false
 
 variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p k]
 
-variable [Place.ExistsPole (Place.ofValuation Fq v) (coeffRing Fq (Place.ofValuation Fq v))]
-  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq (Place.ofValuation Fq v))) F]
+variable [v.valuationSubring.ExistsPole (coeffRing Fq v.valuationSubring)]
+  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq v.valuationSubring)) F]
   [IsDomain R] [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 -- TODO: use k ≠ 0
@@ -495,6 +495,7 @@ end Roots
 section Rank
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+  [IsDiscreteValuationRing ↥v.valuationSubring]
 
 variable (v Fq) in
 /-- `deg_v` is the degree of the place `v` over `Fq`, that is, the rank of the residue field
@@ -512,14 +513,16 @@ local instance : Module.Finite Fq (IsLocalRing.ResidueField
 lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
-  [Place.ExistsPole (Place.ofValuation Fq v) ↥(coeffRing Fq (Place.ofValuation Fq v))]
-  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq (Place.ofValuation Fq v))) F]
+  [v.valuationSubring.ExistsPole ↥(coeffRing Fq v.valuationSubring)]
+  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq v.valuationSubring)) F]
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
       ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (deg_v Fq v)) := by
   have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
+  have : v.IsRankOneDiscrete :=
+    Valuation.isRankOneDiscrete_of_isEquiv v.isEquiv_valuation_valuationSubring.symm inferInstance
   obtain ⟨n, d, hn, hd, h⟩ :=
     Valuation.isEquiv_iff_of_withZeroMulInt.mp (valuation_isEquiv_deg_tau_valuation ϕ).symm
   exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
