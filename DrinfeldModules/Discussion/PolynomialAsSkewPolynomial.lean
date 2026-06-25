@@ -1,4 +1,4 @@
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
+import Mathlib.Algebra.SkewPolynomial.Basic
 
 universe u
 

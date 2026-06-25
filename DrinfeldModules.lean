@@ -12,7 +12,6 @@ import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic -- In #37437 and #37438.
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
@@ -23,7 +22,6 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
@@ -32,9 +30,7 @@ import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
-import DrinfeldModules.ForMathlib.RingTheory.ClassGroup -- In #35535
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas -- In #35532 and #35533
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- TODO: delete; partly in #35479
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Uses sorry; partly in #35503

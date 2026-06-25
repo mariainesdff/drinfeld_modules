@@ -11,9 +11,11 @@ open MonoidWithZeroHom Valuation
 
 variable {v : Valuation F Γ} {v' : Valuation F Γ'}
 
+-- X : Are we supposed to use `(ofClass w)` or `w.toMonoidWithZeroHom`?
+
 -- Wait for #26872 API
 def Valuation.IsEquiv.valueGroup_monoidHom {v : Valuation F Γ} {w : Valuation F Γ'}
-    (h : v.IsEquiv w) : valueGroup v →* valueGroup w where
+    (h : v.IsEquiv w) : valueGroup v.toMonoidWithZeroHom →* valueGroup w.toMonoidWithZeroHom where
   toFun x := by
     sorry
   map_one' := sorry
@@ -21,16 +23,18 @@ def Valuation.IsEquiv.valueGroup_monoidHom {v : Valuation F Γ} {w : Valuation F
 
 /-- The order preserving isomorphism between the `valueGroup`s of two equivalent valuations. -/
 def Valuation.IsEquiv.valueGroup_mulEquiv {v : Valuation F Γ} {w : Valuation F Γ'}
-    (h : v.IsEquiv w) : valueGroup v ≃* valueGroup w := by
+    (h : v.IsEquiv w) : valueGroup v.toMonoidWithZeroHom ≃* valueGroup w.toMonoidWithZeroHom := by
   refine MulEquiv.ofBijective h.valueGroup_monoidHom ?_
   sorry
 
 theorem Valuation.isRankOneDiscrete_of_isEquiv {v : Valuation F Γ} {w : Valuation F Γ'}
     (h : v.IsEquiv w) (hv : IsRankOneDiscrete v) : IsRankOneDiscrete w := by
   have : w.IsNontrivial := (IsEquiv.isNontrivial_iff h).mp (by infer_instance)
-  have : IsCyclic (valueGroup w) := by
-    rw [← MulEquiv.isCyclic h.valueGroup_mulEquiv]
-    exact IsRankOneDiscrete.instIsCyclicSubtypeUnitsMemSubgroupValueGroup v
+  have : IsCyclic (valueGroup (ofClass w)) := by
+    sorry
+    -- rw [← MulEquiv.isCyclic h.valueGroup_mulEquiv]
+    -- exact IsRankOneDiscrete.instIsCyclicSubtypeUnitsMemSubgroupValueGroup v
+
   exact Valuation.IsRankOneDiscrete.mk' w
 
 instance {K Γ₀ : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀)

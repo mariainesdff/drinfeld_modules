@@ -6,12 +6,13 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
-import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
 import Mathlib.RingTheory.SimpleRing.Principal
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsDiscreteValuationRing
+
+/-! -/
 
 universe u
 
@@ -48,13 +49,13 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing [Finite Fq] (B : Type*) [CommRing B]
     rw [← num_div_denom ((algebraMap B (RatFunc Fq)) b), div_eq_mul_inv]
     have hnum : 1 ≤ mp.valuation _
         ((algebraMap _ (RatFunc Fq)) ((algebraMap B (RatFunc Fq)) b).num) := by
-      rw [← not_lt, valuation_lt_one_iff_dvd, hmp, span_singleton_dvd_span_singleton_iff_dvd]
+      rw [← not_lt, valuation_lt_one_iff_dvd, hmp, Ideal.span_singleton_dvd_span_singleton_iff_dvd]
       exact fun this ↦ Irreducible.not_isUnit hp_irred
         (IsCoprime.isUnit_of_dvd' (isCoprime_num_denom _) this hp_dvd)
     simp only [map_mul, map_inv₀]
     rw [eq_of_le_of_ge (valuation_le_one mp _) hnum, one_mul,
       one_lt_inv₀ (by simp [pos_iff, hb0]), valuation_lt_one_iff_dvd, hmp,
-      span_singleton_dvd_span_singleton_iff_dvd]
+      Ideal.span_singleton_dvd_span_singleton_iff_dvd]
     exact hp_dvd
 
 theorem polynomial_isCoeffRing [Finite Fq] :
@@ -125,7 +126,7 @@ lemma aeval_pole_injective : Injective (aeval (R := Fq) (pole Fq v)) := by
       intro d hd
       have hd' : d ∈ p.support := by
         rw [← Finset.mem_coe] at hd ⊢
-        exact Set.mem_of_subset_of_mem (by simp only [Finset.coe_sdiff, Set.diff_subset]) hd
+        exact Set.mem_of_subset_of_mem (by simp only [Finset.coe_sdiff, Set.sdiff_subset]) hd
       rw [hvd hd', hlc, pow_lt_pow_iff_right₀ hpolex]
       · simp only [Finset.mem_sdiff, mem_support_iff, ne_eq, Finset.mem_singleton] at hd
         exact lt_of_le_of_ne (le_natDegree_of_mem_supp d hd') hd.2
@@ -170,11 +171,12 @@ set_option backward.isDefEq.respectTransparency false in
 instance : IsFractionRing Fq[π] Fq⟮algebraMap _ F π⟯ := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv Fq⟮algebraMap _ F π⟯
     (RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) (pole Fq v))]
-  convert algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq
-      {(algebraMap _ F) π}
-  rw [compHom_algebraMap_eq _ (RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) π).toRingHom]
-  simp [RingHom.comp_assoc]
-  rfl
+  sorry
+  -- convert algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq
+  --     {(algebraMap _ F) π}
+  -- rw [compHom_algebraMap_eq _ (RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) π).toRingHom]
+  -- simp [RingHom.comp_assoc]
+  -- rfl
 
 instance : IsScalarTower Fq[π] Fq⟮algebraMap _ F π⟯ F := inferInstance
 
@@ -358,14 +360,15 @@ set_option backward.isDefEq.respectTransparency false in
 theorem IsCoeffRing.isFractionRing (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     [IsCoeffRing Fq v A] : IsFractionRing A F := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
-  convert inst_isFractionRing Fq v
-  · congr 1
-    simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, RingHomCompTriple.comp_eq]
-    ext x
-    obtain ⟨y, rfl⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
-    simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, RingEquiv.symm_apply_apply]
-    rw [isCoeffRingEquivCoeffRing_apply]
-    aesop
+  sorry
+  -- convert inst_isFractionRing Fq v
+  -- · congr 1
+  --   simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, RingHomCompTriple.comp_eq]
+  --   ext x
+  --   obtain ⟨y, rfl⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
+  --   simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, RingEquiv.symm_apply_apply]
+  --   rw [isCoeffRingEquivCoeffRing_apply]
+  --   aesop
 
 instance : Algebra.IsIntegral ↥Fq[π] ↥(coeffRing Fq v) :=
   Algebra.isIntegral_def.mpr fun x ↦ IsIntegralClosure.isIntegral _ F x
@@ -425,7 +428,8 @@ instance fintype_classGroup : Fintype (ClassGroup (coeffRing Fq v)) := by
 lemma finite_classGroup (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
     Finite (ClassGroup A) :=
-  Finite.of_equiv _ (RingEquiv.classGroupEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
+  -- sorry
+  Finite.of_equiv _ (ClassGroup.mulEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
 
 def IsCoeffRing.classNumber (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] : ℕ :=

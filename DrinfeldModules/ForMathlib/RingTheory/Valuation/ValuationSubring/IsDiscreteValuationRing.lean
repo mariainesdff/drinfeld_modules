@@ -8,6 +8,7 @@ import Mathlib.RingTheory.Valuation.Integers
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 
 namespace ValuationSubring
 

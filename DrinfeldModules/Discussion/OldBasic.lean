@@ -9,7 +9,6 @@ import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import Mathlib.NumberTheory.RatFunc.Ostrowski
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree

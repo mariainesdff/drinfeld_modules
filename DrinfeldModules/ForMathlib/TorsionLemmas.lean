@@ -3,6 +3,8 @@ import Mathlib.GroupTheory.Divisible
 import Mathlib.LinearAlgebra.AffineSpace.Combination
 import Mathlib.RingTheory.DedekindDomain.Factorization
 import Mathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.RingTheory.DedekindDomain.AdicValuation
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 /-
 TODO:
@@ -57,7 +59,8 @@ theorem torsionBySet.mul_mem_span_singleton (e : ℕ) {π : A}
   rw [mem_torsionBySet_iff] at hx
   rw [smul_smul a π x]
   refine hx ⟨a * π, ?_⟩
-  simpa [← Ideal.span_singleton_pow] using Ideal.mul_mem_mul ha (Ideal.mem_span_singleton_self π)
+  simpa [← Ideal.span_singleton_pow, ← pow_succ] using
+    Ideal.mul_mem_mul ha (Ideal.mem_span_singleton_self π)
 
 theorem torsionBySet_le_torsionBySet_pow (i j : ℕ) (h : i ≤ j) (I : Ideal A) :
     torsionBySet A M ↑(I ^ i) ≤ torsionBySet A M ↑(I ^ j) :=
@@ -174,7 +177,8 @@ theorem Valuation.IsRankOneDiscrete.generator_Zm0 {A : Type u_2} [Ring A]
     (v : Valuation A ℤᵐ⁰) [v.IsRankOneDiscrete] (hπ : exp (-1) ∈ Set.range v) :
     generator v = exp (-1 : ℤ) := by
   rw [← Valuation.IsRankOneDiscrete.valueGroup_genLTOne_eq_generator]
-  suffices Units.mk0 (exp (-1)) (by simp) = (Subgroup.genLTOne (valueGroup v)) by simp [← this]
+  suffices Units.mk0 (exp (-1)) (by simp) =
+    (Subgroup.genLTOne (valueGroup (ofClass v))) by simp [← this]
   apply LinearOrderedCommGroup.Subgroup.genLTOne_unique
   · exact compareOfLessAndEq_eq_lt.mp rfl
   · ext n
@@ -268,7 +272,7 @@ theorem iSup_primary_eq_top (h : IsTorsion A M) :
 -- #37466
 variable (A M) in
 theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primaryComponent M P := by
-  rw [iSupIndep_iff_finset_sum_eq_zero_imp_eq_zero]
+  rw [iSupIndep_iff_finsetSum_eq_zero_imp_eq_zero]
   intro s p h d
   by_cases hNempt : s.Nonempty
   · simp only [primaryComponent_mem] at h
@@ -276,7 +280,7 @@ theorem primary_iSupIndep : iSupIndep fun P : HeightOneSpectrum A => primaryComp
     · choose! f h using h
       let m := (s.sup fun i => f i)
       have m_prop : ∀ i ∈ s, f i ≤ m := fun i ↦ Finset.le_sup
-      apply (iSupIndep_iff_finset_sum_eq_zero_imp_eq_zero
+      apply (iSupIndep_iff_finsetSum_eq_zero_imp_eq_zero
         (fun i ↦ torsionBySet A M ↑(i.asIdeal ^ m : Ideal A)) (R := A)).mp _ s p _ d
       · rw [iSupIndep_iff_supIndep]
         exact fun _ ↦ Submodule.supIndep_torsionBySet_ideal
@@ -312,14 +316,14 @@ theorem Module.primaryComponent.map_surjective (M₂ M₃ : Type*)
   simp only [map, LinearMap.codRestrict_apply, LinearMap.domRestrict_apply, ← hf, DFinsupp.sum,
     DFinsupp.lsum_apply_apply, DFinsupp.sumAddHom_apply, LinearMap.toAddMonoidHom_coe,
     subtype_apply, map_sum]
-  rw [Finset.sum_eq_add_sum_diff_singleton P _ (by aesop), left_eq_add]
+  rw [Finset.sum_eq_add_sum_sdiff_singleton P _ (by aesop), left_eq_add]
   obtain ⟨h1, h2⟩ := by simpa [isInternal_submodule_iff_iSupIndep_and_iSup_eq_top]
     using primary_isInternal hM₃
   specialize h1 P
   simp only [ne_eq, disjoint_iff, Submodule.eq_bot_iff, Submodule.mem_inf] at h1
   apply h1
   constructor
-  · have := (Finset.sum_eq_add_sum_diff_singleton (s := f.support) P (fun P ↦ φ (f P))
+  · have := (Finset.sum_eq_add_sum_sdiff_singleton (s := f.support) P (fun P ↦ φ (f P))
       (by clear h1; aesop))
     rw [← sub_eq_of_eq_add' this]
     replace hf := by simpa [DFinsupp.sumAddHom_apply, DFinsupp.sum] using congr(φ $hf)
@@ -361,7 +365,7 @@ open Classical in
 /--
 Let `P` be a maximal ideal of `A` and `π ∈ P - P²`, a uniformizer of `P`, then
 `torsionBySet A M ↑(P ^ e) = P.primaryComponent (torsionBySet A M ↑(Ideal.span π ^ e))` -/
-theorem torsionBySet_prime_eq_primary_torsionBySet_uniformizer [IsDedekindDomain A] :
+theorem torsionBySet_prime_eq_primary_torsionBySet_uniformizer :
     torsionBySet A M ↑(P.asIdeal ^ e) = (primaryComponent (torsionBySet A M
       ↑(Ideal.span {(π.val : A) ^ e})) P ).map
       (torsionBySet A M ↑(Ideal.span {(π.val : A) ^ e})).subtype := by
@@ -385,13 +389,13 @@ def torsionBySet_mul_uniformizer_pow_succ :
     torsionBySet A M ↑(Ideal.span {(π.val : A) ^ (e)}) where
   toFun x := ⟨(π.val : A) • x, torsionBySet.mul_mem_span_singleton e x⟩
   map_add' x y := by simp
-  map_smul' a x := by simpa using smul_comm π.val a (x : M)
+  map_smul' a x := by simpa using smul_comm (π.val : A) a (x : M)
 
 theorem torsionBySet_mul_uniformizer_pow_succ_surj [DivisibleBy M A] :
     Surjective (torsionBySet_mul_uniformizer_pow_succ M P π e) := by
   unfold torsionBySet_mul_uniformizer_pow_succ
   intro ⟨y, hy⟩
-  obtain ⟨a, ha⟩ := smul_right_surj_of_divisibleBy M A (π.ne_zero) y
+  obtain ⟨a, ha⟩ := DivisibleBy.surjective_smul M A (π.ne_zero) y
   refine ⟨⟨a, ?_⟩, by simp_all⟩
   simp only [mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall] at ⊢ ha hy
   intro b hb

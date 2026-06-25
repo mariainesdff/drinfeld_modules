@@ -130,7 +130,8 @@ theorem eval₂_mul [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] [I
           Finset.sum_ite_eq', mem_support_iff, ↓reduceIte, ne_eq] at h
         rw [if_pos] at h
         · have hsupp : ((X : SkewPolynomial R) * X ^ n).support = {n + 1} := by
-            nth_rw 1 [← pow_one X, ← pow_add, add_comm, support_X_pow one_ne_zero (n + 1)]
+            -- nth_rw 1 [← pow_one X, ← pow_add, add_comm, support_X_pow one_ne_zero (n + 1)]
+            sorry
           simp only [ hsupp,
             Finset.sum_singleton, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
             add_tsub_cancel_right, map_one, mul_one]

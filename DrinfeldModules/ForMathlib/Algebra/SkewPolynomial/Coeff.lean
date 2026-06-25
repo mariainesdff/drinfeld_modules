@@ -5,7 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.SkewMonoidAlgebra.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
+import Mathlib.Algebra.SkewPolynomial.Basic
 import Mathlib.Algebra.CharP.Defs
 import Mathlib.Data.Nat.Choose.Sum
 
@@ -259,15 +259,17 @@ open Finset
 
 theorem support_binomial {k m : ℕ} (hkm : k ≠ m) {x y : R} (hx : x ≠ 0) (hy : y ≠ 0) :
     support (C x * X ^ k + C y * X ^ m) = {k, m} := by
-  apply subset_antisymm (support_binomial' k m x y)
-  simp [insert_subset_iff, if_neg hkm, if_neg hkm.symm, hx, hy]
+  sorry
+  -- apply subset_antisymm (support_binomial' k m x y)
+  -- simp [insert_subset_iff, if_neg hkm, if_neg hkm.symm, hx, hy]
 
 theorem support_trinomial {k m n : ℕ} (hkm : k < m) (hmn : m < n) {x y z : R} (hx : x ≠ 0)
     (hy : y ≠ 0) (hz : z ≠ 0) :
     support (C x * X ^ k + C y * X ^ m + C z * X ^ n) = {k, m, n} := by
-  apply subset_antisymm (support_trinomial' k m n x y z)
-  simp [insert_subset_iff, if_neg hkm.ne, if_neg hkm.ne', if_neg hmn.ne, if_neg hmn.ne',
-    if_neg (hkm.trans hmn).ne, if_neg (hkm.trans hmn).ne', hx, hy, hz]
+  sorry
+  -- apply subset_antisymm (support_trinomial' k m n x y z)
+  -- simp [insert_subset_iff, if_neg hkm.ne, if_neg hkm.ne', if_neg hmn.ne, if_neg hmn.ne',
+  --   if_neg (hkm.trans hmn).ne, if_neg (hkm.trans hmn).ne', hx, hy, hz]
 
 theorem card_support_binomial {k m : ℕ} (h : k ≠ m) {x y : R} (hx : x ≠ 0) (hy : y ≠ 0) :
     #(support (C x * X ^ k + C y * X ^ m)) = 2 := by

@@ -19,5 +19,6 @@ theorem RingHom.Injective.right_cancellable {α β γ : Type*} [Ring α] [Ring �
     {f : β →+* γ} (hf : Injective f) {g₁ g₂ : α →+* β} :
     f.comp g₁ = f.comp g₂ ↔ g₁ = g₂ := by
   simp only [comp, mk.injEq, MonoidHom.mk.injEq, OneHom.mk.injEq]
+  change f ∘ g₁ = f ∘ g₂ ↔ g₁ = g₂
   rw [Function.Injective.right_cancellable hf]
   simp only [DFunLike.coe_fn_eq]

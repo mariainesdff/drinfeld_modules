@@ -7,6 +7,7 @@ import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.FieldTheory.Finite.Valuation
 import DrinfeldModules.Place
+import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 
 universe u
 

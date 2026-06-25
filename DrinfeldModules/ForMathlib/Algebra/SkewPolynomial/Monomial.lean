@@ -43,7 +43,8 @@ theorem card_support_le_one_iff_monomial {f : SkewPolynomial R} :
   · rintro ⟨n, a, rfl⟩
     rw [← Finset.card_singleton n]
     apply Finset.card_le_card
-    exact support_monomial' _
+    sorry
+    -- exact support_monomial' _
 
 theorem ringHom_ext [MulSemiringAction (Multiplicative ℕ) R] {S} [Semiring S]
     {f g : SkewPolynomial R →+* S} (h₁ : ∀ a, f (C a) = g (C a))

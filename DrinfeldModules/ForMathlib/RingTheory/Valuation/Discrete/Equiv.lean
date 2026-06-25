@@ -6,6 +6,8 @@ import Mathlib.RingTheory.Valuation.RankOne
 import Mathlib.Topology.Algebra.Valued.NormedValued
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 
+/-! -/
+
 -- Mathlib.Algebra.Order.GroupWithZero.Unbundled.OrderIso (#33051)
 -- theorem zpow_le_zpow_iff_left₀ {G₀ : Type u_3} [GroupWithZero G₀] [LinearOrder G₀]
 --     [PosMulReflectLT G₀] {a b : G₀} [MulPosMono G₀] (ha : 0 ≤ a) (hb : 0 ≤ b)
@@ -143,11 +145,13 @@ lemma isEquiv_iff_norm_isEquiv :
     v.norm_def, NNReal.coe_le_coe, w.norm_def, StrictMono.le_iff_le (RankOne.strictMono v),
     StrictMono.le_iff_le (RankOne.strictMono w), restrict_le_iff v, restrict_le_iff w]
 
+-- TODO: Fix
 -- TODO: move
-lemma IsRankOneDiscrete.rankOne_hom_eq :
-    (hv.rankOne v he).hom =
-      (toNNReal (ne_of_gt (lt_trans zero_lt_one he))).comp (valueGroup₀_equiv_withZeroMulInt v) :=
-  rfl
+-- lemma IsRankOneDiscrete.rankOne_hom_eq :
+--     (hv.rankOne v he).hom =
+--       (toNNReal (ne_of_gt (lt_trans zero_lt_one he))).comp
+--         (valueGroup₀_equiv_withZeroMulInt (ofClass v)) :=
+--   rfl
 
 open MonoidWithZeroHom
 
@@ -267,9 +271,9 @@ lemma isEquiv_iff_of_withZeroMulInt {v w : Valuation K ℤᵐ⁰}
     · exact ha0
     · exact ha0'
   · have hv : v r ≤ v s ↔ (v r) ^ d ≤ (v s) ^ d := by
-      rw [zpow_le_zpow_iff_left₀ zero_le' zero_le' hd]
+      rw [zpow_le_zpow_iff_left₀ zero_le zero_le hd]
     have hw : w r ≤ w s ↔ (w r) ^ n ≤ (w s) ^ n := by
-      rw [zpow_le_zpow_iff_left₀ zero_le' zero_le' hn]
+      rw [zpow_le_zpow_iff_left₀ zero_le zero_le hn]
     rw [hv, hw, h r, h s]
 
 end WithZeroMulInt

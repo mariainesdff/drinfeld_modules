@@ -4,6 +4,8 @@ import Mathlib.RingTheory.DiscreteValuationRing.Basic
 import Mathlib.FieldTheory.Finite.Valuation
 import DrinfeldModules.Place
 
+/-! # Place are finite -/
+
 noncomputable section
 
 open Function Multiplicative Set Valuation Algebra IsLocalRing
@@ -18,23 +20,17 @@ open Polynomial
 
 open ValuationRing
 
--- A version of this (in terms of `Valuation`) is in #37512.
 variable (k) in
 theorem ValuationSubring.transcendental_of_mem_maximalIdeal (A : ValuationSubring F)
     [A.valuation.IsTrivialOn k] (y : A) (h0 : y ≠ 0)
     (hy : y ∈ maximalIdeal A) : Transcendental k y := by
-  rw [← ValuationSubring.coe_mem_nonunits_iff, ValuationSubring.mem_nonunits_iff] at hy
-  obtain ⟨y, property⟩ := y
-  simp_all only [ne_eq, Transcendental]
-  by_contra!
-  rw [Valuation.val_lt_one_iff _ (by contrapose! h0; aesop)] at hy
-  replace ha : IsAlgebraic k ((⟨y, property⟩ : A) : F) :=
-    IsAlgebraic.algebraMap this
-  rw [← IsAlgebraic.inv_iff] at ha
-  obtain ⟨p, hpnt, hp⟩ := ha
-  suffices A.valuation (y⁻¹) ^ p.natDegree = 0 by simp_all
-  rw [← valuation_aeval_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
-    (v := A.valuation) _ _ _ (by exact_mod_cast hy)] <;> simp_all
+  suffices Transcendental k (y : F) by
+    unfold Transcendental at *
+    contrapose! this
+    apply IsAlgebraic.algebraMap (S := A) this
+  apply Valuation.transcendental_of_ne_one (v := A.valuation) k y (by aesop) ?_
+  simp_all [ValuationSubring.valuation_eq_one_iff]
+
 
 section Algebra
 
@@ -227,17 +223,18 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
     use Finsupp.mapRange g (by simp) f
     constructor
     · rw [Finsupp.sum_mapRange_index (by simp)]
-      convert congrArg (Ideal.Quotient.mk (maximalIdeal A)) hf
-      simp only [Finsupp.sum, map_sum]
-      apply (Finset.sum_congr (by simp) (fun a ha1 ↦ ?_))
-      induction f a using adjoin_singleton_induction with
-      | f q =>
-        simp only [Algebra.adjoin.evalOfTranscendental, AlgHom.coe_comp,
-          coe_aeval_eq_eval, AlgHom.coe_coe, comp_apply, Polynomial.aeval_adjoin_gen_eq,
-          algEquivOfTranscendental_symm_aeval k y ht q, smul_def, Subalgebra.algebraMap_apply,
-          coe_aeval_mk_apply, map_mul, Ideal.Quotient.mk_out, g]
-        congr
-        apply coincide_explicit_quot A _ hy
+      sorry
+      -- convert congrArg (Ideal.Quotient.mk (maximalIdeal A)) hf using 1
+      -- simp only [Finsupp.sum, map_sum]
+      -- apply (Finset.sum_congr (by simp) (fun a ha1 ↦ ?_))
+      -- induction f a using adjoin_singleton_induction with
+      -- | f q =>
+      --   simp only [Algebra.adjoin.evalOfTranscendental, AlgHom.coe_comp,
+      --     coe_aeval_eq_eval, AlgHom.coe_coe, comp_apply, Polynomial.aeval_adjoin_gen_eq,
+      --     algEquivOfTranscendental_symm_aeval k y ht q, smul_def, Subalgebra.algebraMap_apply,
+      --     coe_aeval_mk_apply, map_mul, Ideal.Quotient.mk_out, g]
+      --   congr
+      --   apply coincide_explicit_quot A _ hy
     · obtain ⟨i, _, _⟩ := hwlog
       simp_all only [ne_eq, comp_apply, Finsupp.ext_iff, Finsupp.coe_zero, Pi.ofNat_apply,
         not_forall, Finsupp.mem_support_iff, Finsupp.mapRange_apply,

@@ -1,4 +1,3 @@
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.RingTheory.DedekindDomain.Dvr
 import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
@@ -34,29 +33,5 @@ theorem IsDedekindDomain.of_ringEquiv {R S : Type*} [CommRing S] [hS : IsDedekin
     Ring.DimensionLEOne.of_ringEquiv e, ?_⟩
   rw [isDedekindDomain_iff S (FractionRing S)] at hS
   exact RingEquiv.mem_range_algebraMap_of_isIntegral hS.2.2.2 e
-
--- Mathlib.RingTheory.PrincipalIdealDomain
--- In #38723
--- Note : PRed to `EuclideanDomain.Basic` as `RingEquiv.euclideanDomain`.
-
-/-- If `S` is a nontrivial commutative ring isomorphic to a Euclidean domain
- `R` then it is also a Euclidean domain. -/
-protected abbrev RingEquiv.euclideanDomain {R S : Type*} [EuclideanDomain R] [CommRing S]
-    (e : S ≃+* R) : EuclideanDomain S where
-  toNontrivial := e.nontrivial
-  quotient a b := e.symm (e a / e b)
-  remainder a b := e.symm (e a % e b)
-  r a b := EuclideanDomain.r (e a) (e b)
-  r_wellFounded := InvImage.wf e EuclideanDomain.r_wellFounded
-  quotient_zero a := by simp
-  quotient_mul_add_remainder_eq a b := by
-    apply e.injective
-    simpa using EuclideanDomain.quotient_mul_add_remainder_eq (e a) (e b)
-  remainder_lt a b hb := by
-    have hb' : e b ≠ 0 := by simpa using hb
-    simpa using EuclideanDomain.remainder_lt (e a) hb'
-  mul_left_not_lt a b hb := by
-    have hb' : e b ≠ 0 := by simpa using hb
-    simpa using EuclideanDomain.mul_left_not_lt (e a) hb'
 
 end Ring

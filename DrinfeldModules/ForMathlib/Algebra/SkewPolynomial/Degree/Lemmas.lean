@@ -164,7 +164,8 @@ theorem natDegree_sum_eq_of_disjoint (f : S → SkewPolynomial R) (s : Finset S)
       · rw [Finset.sup'_le_iff]
         intro b hb
         by_cases hb' : f b = 0
-        · simpa [hb'] using hs
+        · simp [hb']
+          aesop
         rw [degree_eq_natDegree hb', Nat.cast_withBot]
         exact Finset.le_sup' (fun i : S => (natDegree (f i) : WithBot ℕ)) hb
       · rw [Finset.sup'_le_iff]
