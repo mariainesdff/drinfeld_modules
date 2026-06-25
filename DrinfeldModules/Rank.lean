@@ -23,13 +23,16 @@ variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [Rin
   {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} [Algebra Fq A] [Algebra A F]
   [FaithfulSMul A F]
 
+local notation "Sᵥ" => v.valuationSubring
+
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R] [IsDomain R]
-  [v.ExistsPole ↥(coeffRing Fq v)] [Algebra.IsSeparable (↥(fieldAdjoinPole Fq v)) F]
+  [v.valuationSubring.ExistsPole (coeffRing Fq v.valuationSubring)]
+  [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v.valuationSubring) F]
 
 variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F]
 
-variable [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R p k Fq v)
+variable [IsCoeffRing Fq v.valuationSubring A] (ϕ : DrinfeldModule A R p k Fq v)
 
 -- TODO: figure out why it is so slow
 example (P : Ideal A) : Module (A ⧸ P) (torsion ϕ R P) :=
@@ -101,10 +104,10 @@ lemma cor2 [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P
 lemma exists_nat_rank' :
     ∃ (r : ℕ), 0 < r ∧
       ∀ (a : F), deg_tau_valuation ϕ a = v a ^ (r * deg_v Fq v) := by
-  have : IsDomain A := IsCoeffRing.isDomain Fq v A
-  have : IsDedekindDomain A := IsCoeffRing.isDedekindDomain Fq v A
-  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v --TODO: unify arguments and order
-  have : Finite (ClassGroup A) := finite_classGroup Fq v A
+  have : IsDomain A := IsCoeffRing.isDomain Fq Sᵥ A
+  have : IsDedekindDomain A := IsCoeffRing.isDedekindDomain Fq Sᵥ A
+  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq Sᵥ A --TODO: unify arguments and order
+  have : Finite (ClassGroup A) := finite_classGroup Fq Sᵥ A
   let M := AlgebraicClosure (FractionRing R)
   have : FaithfulSMul R M := FaithfulSMul.trans _ (FractionRing R) _
   have : CharP M p := charP_of_injective_algebraMap' (FractionRing R) p
@@ -113,11 +116,11 @@ lemma exists_nat_rank' :
   have hdn : d ∣ n := by -- Goss, Proposition 4.5.3.
     set q := p ^ k with hqdef
     have hq : 1 < q := by simp [q, ← h_card.out, Fintype.one_lt_card]
-    set h := IsCoeffRing.classNumber Fq v A with h_def
+    set h := IsCoeffRing.classNumber Fq Sᵥ A with h_def
     let charR := RingHom.ker (algebraMap A R)
     have charR_prime : charR.IsPrime  := by refine RingHom.ker_isPrime (algebraMap A R)
     obtain ⟨P, hP⟩ : ∃ (P : HeightOneSpectrum A), P.asIdeal ≠ charR := by
-      obtain ⟨x, y, hxy⟩ := IsCoeffRing.nontrivial_heightOneSpectrum  Fq v A
+      obtain ⟨x, y, hxy⟩ := IsCoeffRing.nontrivial_heightOneSpectrum  Fq Sᵥ A
       by_cases h : x.asIdeal = charR
       · use y; aesop (add norm IsDedekindDomain.HeightOneSpectrum.ext_iff)
       · use x
@@ -168,7 +171,7 @@ lemma exists_nat_rank' :
       Module.IsTorsionBySet.module (isTorsionBySet ϕ P.asIdeal)
     have hfin : Module.Finite (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal) := by
       have hamem : a ∈ P.asIdeal := by
-        apply Ideal.pow_le_self (IsCoeffRing.classNumber_ne_zero Fq v A)
+        apply Ideal.pow_le_self (IsCoeffRing.classNumber_ne_zero Fq Sᵥ A)
         rw [ha]
         exact Ideal.mem_span_singleton_self a
       have hle : (torsion ϕ M P.asIdeal) ≤ (torsion ϕ M (Ideal.span {a})) :=
