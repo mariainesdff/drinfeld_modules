@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import Mathlib.Algebra.Group.Int.TypeTags
 import Mathlib.Analysis.AbsoluteValue.Equivalence
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
@@ -6,29 +11,9 @@ import Mathlib.RingTheory.Valuation.RankOne
 import Mathlib.Topology.Algebra.Valued.NormedValued
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 
-/-! -/
-
--- Mathlib.Algebra.Order.GroupWithZero.Unbundled.OrderIso (#33051)
--- theorem zpow_le_zpow_iff_left₀ {G₀ : Type u_3} [GroupWithZero G₀] [LinearOrder G₀]
---     [PosMulReflectLT G₀] {a b : G₀} [MulPosMono G₀] (ha : 0 ≤ a) (hb : 0 ≤ b)
---     {n : ℤ} (hn : 0 < n) : a ^ n ≤ b ^ n ↔ a ≤ b :=
---   (zpow_left_strictMonoOn₀ (G₀ := G₀) hn).le_iff_le ha hb
-
--- TODO: generalize away from ℤᵐ⁰ after #26872
+/-! # Equivalent discrete valuations. -/
 
 namespace Valuation
-
-/- section norm
-
--- In #26872
-
-variable {L : Type*} [Field L] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation L Γ₀)
-
-def norm [hv : RankOne v] : L → ℝ := fun x : L => hv.hom (v x)
-
-lemma norm_def [hv : RankOne v] (x : L) : v.norm x = hv.hom (v x) := rfl
-
-end norm -/
 
 section IsEquiv
 
@@ -145,15 +130,14 @@ lemma isEquiv_iff_norm_isEquiv :
     v.norm_def, NNReal.coe_le_coe, w.norm_def, StrictMono.le_iff_le (RankOne.strictMono v),
     StrictMono.le_iff_le (RankOne.strictMono w), restrict_le_iff v, restrict_le_iff w]
 
--- TODO: Fix
--- TODO: move
--- lemma IsRankOneDiscrete.rankOne_hom_eq :
---     (hv.rankOne v he).hom =
---       (toNNReal (ne_of_gt (lt_trans zero_lt_one he))).comp
---         (valueGroup₀_equiv_withZeroMulInt (ofClass v)) :=
---   rfl
+open MonoidWithZeroHom Valuation.IsRankOneDiscrete
 
-open MonoidWithZeroHom
+-- TODO: move
+lemma IsRankOneDiscrete.rankOne_hom_eq :
+    (hv.rankOne v he).hom =
+      (toNNReal (ne_of_gt (lt_trans zero_lt_one he))).comp
+        (valueGroup₀_equiv_withZeroMulInt v).toMonoidWithZeroHom :=
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 lemma valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq (v : Valuation K ℤᵐ⁰)
@@ -163,10 +147,10 @@ lemma valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq (v : Valuation K ℤ�
   · simp only [hx, map_zero, logEquiv_apply, zpow_neg, inv_eq_zero]
     rw [zero_zpow]
     simp [ne_eq, ← exp_inj (y := (0 : ℤ)), (IsRankOneDiscrete.generator_lt_one v).ne]
-  obtain ⟨c, hc⟩ : ∃ c : ℤ, (hv.generator' : ValueGroup₀ v)⁻¹ ^ c = v.restrict x := by
+  obtain ⟨c, hc⟩ : ∃ c : ℤ, (hv.generator' : ValueGroup₀ (ofClass v))⁻¹ ^ c = v.restrict x := by
     rw [restrict_def, ValueGroup₀.restrict₀_of_ne_zero (by simp [hx])]
     simp [← coe_inv, ← coe_zpow, coe_inj,-inv_zpow', ← Subgroup.mem_zpowers_iff,
-      hv.generator'_zpowers_eq_top, Subgroup.mem_top]
+       hv.generator'_zpowers_eq_top, Subgroup.mem_top]
   have hc' : hv.generator ^ (- c) = v x := by
     rw [← v.embedding_restrict, ← hc]
     simp only [zpow_neg, inv_zpow', map_inv₀, map_zpow₀, inv_inj]
@@ -198,7 +182,7 @@ lemma isEquiv_iff_of_withZeroMulInt {v w : Valuation K ℤᵐ⁰}
     simp [v.restrict_eq_zero_iff, ha0'']
   refine ⟨fun h ↦ ?_, fun ⟨n, d, hn, hd, h⟩ r s ↦ ?_⟩
   · have ha1' :  ((hv.valueGroup₀_equiv_withZeroMulInt v) (v.restrict a)) ≠ 1 := by
-      rw [← map_one (IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt v),
+      erw [← map_one (IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt v),
         (hv.valueGroup₀_equiv_withZeroMulInt v).injective.ne_iff, ne_eq, restrict_eq_one_iff]
       simpa [Valuation.IsEquiv.eq_one_iff_eq_one h]
     have ha1'' : ¬unzero ha0' = 1 := by
@@ -213,8 +197,7 @@ lemma isEquiv_iff_of_withZeroMulInt {v w : Valuation K ℤᵐ⁰}
       such that `0 < c` and `|x|_v ^ c = |x|_w` for all `x : K`. -/
     obtain ⟨c, hc_pos, h_eq⟩ := h
     simp only [IsRankOneDiscrete.absoluteValue_apply, v.norm_def, IsRankOneDiscrete.rankOne_hom_eq,
-      MonoidWithZeroHom.coe_comp, MonoidWithZeroHom.coe_coe, Function.comp_apply,
-      funext_iff, w.norm_def] at h_eq
+      MonoidWithZeroHom.coe_comp, Function.comp_apply, funext_iff, w.norm_def] at h_eq
     /- In particular, `|a|_v ^ c = |a|_w`. Since `|a|_v` is equal to 2 raised to the negative
       of the additive valuation `a_v(a)` associated to `v` (and analogously for `w`), we can take
       log_2 on both sides and simplify to deduce that `c` is the coercion of a rational number. -/
@@ -262,7 +245,7 @@ lemma isEquiv_iff_of_withZeroMulInt {v w : Valuation K ℤᵐ⁰}
           have (a b c d : ℝ) : a * ((b * c) * d) = (c * d) * (b * a) := by ring
           rw [this, Real.rpow_mul NNReal.zero_le_coe]
           congr
-          rw [← h_eq]
+          erw [← h_eq]
           rw [hc]
           congr 1
           rw [← abs_inv, ← abs_mul, ← hc, abs_eq_self]
