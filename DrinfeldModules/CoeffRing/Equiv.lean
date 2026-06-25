@@ -3,39 +3,40 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.CoeffRing.DefsP
+import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsDiscreteValuationRing
 
 open Place Valuation WithZero
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
-  (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F] (P : Place k F) (x : F)
+  (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F] (S : ValuationSubring F) (x : F)
 
-lemma mem_coeffRing_iff_valuation : x ∈ coeffRing k P ↔
+lemma mem_coeffRing_iff_valuation : x ∈ coeffRing k S ↔
     ∀ (w : Valuation F ℤᵐ⁰) [IsTrivialOn k w] [w.IsRankOneDiscrete]
-      (_ : ¬ w.IsEquiv P.valuation), w x ≤ 1 := by
+      (_ : ¬ w.IsEquiv S.valuation), w x ≤ 1 := by
   rw [mem_coeffRing_iff]
   refine ⟨fun hP v ht hr hne ↦ ?_, fun hv Q hQ ↦ ?_⟩
   · rw [isEquiv_iff_valuationSubring, ValuationSubring.valuationSubring_valuation,
-      ← ofValuationSubring_valuationSubring k v.valuationSubring, toValuationSubring_inj] at hne
+      ← ofValuationSubring_valuationSubring k v.valuationSubring] at hne
     simpa using hP (Place.ofValuationSubring k v.valuationSubring) hne
   · have : IsTrivialOn k Q.valuation.normalized := by
       rw [← Q.valuation.normalized_isEquiv.isTrivialOn_iff]
       infer_instance
-    have hPQ : ¬Q.valuation.normalized.IsEquiv P.valuation := by
+    have hPQ : ¬Q.valuation.normalized.IsEquiv S.valuation := by
       simpa [Valuation.isEquiv_iff_valuationSubring,
         (isEquiv_iff_valuationSubring _ _).mp Q.valuation.normalized_isEquiv.symm] using hQ
     specialize hv Q.valuation.normalized hPQ
     simpa [← Q.valuation.normalized_isEquiv.le_one_iff_le_one] using hv
 
-lemma mem_coeffRing_iff_valuativeRel : x ∈ coeffRing k P ↔
+lemma mem_coeffRing_iff_valuativeRel : x ∈ coeffRing k S ↔
     ∀ (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne]
-    [w.IsDiscrete] [w.IsNontrivial] (_ : ¬ P.valuation.Compatible), w.valuation F x ≤ 1 := by
+    [w.IsDiscrete] [w.IsNontrivial] (_ : ¬ S.valuation.Compatible), w.valuation F x ≤ 1 := by
   rw [mem_coeffRing_iff_valuation]
   refine ⟨fun hx vr ht hr hd hnt hvvr ↦ ?_, fun hx w ht hr hvw ↦ ?_⟩
   · have : IsTrivialOn k vr.valuation.normalized := by
       rwa [← (Valuation.normalized_isEquiv _).isTrivialOn_iff]
-    have hvr : ¬ vr.valuation.normalized.IsEquiv P.valuation := by
+    have hvr : ¬ vr.valuation.normalized.IsEquiv S.valuation := by
       rw [compatible_iff_isEquiv] at hvvr
       intro h
       apply hvvr (h.symm.trans (ValuativeRel.valuation F).normalized_isEquiv.symm)
@@ -46,7 +47,7 @@ lemma mem_coeffRing_iff_valuativeRel : x ∈ coeffRing k P ↔
     have : (ValuativeRel.ofValuation w).IsNontrivial := by
       rw [ValuativeRel.isNontrivial_iff_isNontrivial w]
       infer_instance
-    have hw : ¬ @P.valuation.Compatible _ _ _ _ (ValuativeRel.ofValuation w) := by
+    have hw : ¬ @S.valuation.Compatible _ _ _ _ (ValuativeRel.ofValuation w) := by
       rw [compatible_iff_isEquiv]
       intro h
       exact hvw ((ValuativeRel.isEquiv_ofValuation w).trans h.symm)

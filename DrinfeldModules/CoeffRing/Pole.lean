@@ -16,7 +16,8 @@ open RatFunc Polynomial WithZero
 noncomputable def inftyValuation_pole : Valuation.ExistsPole (inftyValuation k) k[X] where
   pole := X
   one_lt_valuation_pole := by
-    simp only [← exp_zero, RatFunc.algebraMap_X, inftyValuation.X, exp_lt_exp, zero_lt_one]
+    simp only [algebraMap_X, inftyValuation.X]
+    decide
 
 end Polynomial
 
