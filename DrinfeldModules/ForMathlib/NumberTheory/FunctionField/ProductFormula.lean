@@ -163,7 +163,8 @@ theorem R_le_valuationSubring : R k x ≤ P.toValuationSubring.toSubring := by
 open IsDedekindDomain HeightOneSpectrum
 
 instance : Algebra (R k x) P.toValuationSubring :=
-  (Subring.inclusion (R_le_valuationSubring k x P)).toAlgebra
+  ((algebraMap (R k x) F).codRestrict P.toValuationSubring.toSubring
+    (fun r ↦ by apply R_le_valuationSubring k x P; aesop)).toAlgebra
 
 instance : IsScalarTower (R k x) P.toValuationSubring F :=
   IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
@@ -352,10 +353,9 @@ lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
   rw [← valuation_comap k[x] k⟮x⟯, under_w_intValuation_x _ _ _ hw]
   simp
 
-instance : Algebra (R k x) (w.valuation F).valuationSubring := by
-  refine (Subring.inclusion (fun y hy ↦ ?_)).toAlgebra
-  simp only [mem_toSubring, mem_valuationSubring_iff]
-  apply IsDedekindDomain.HeightOneSpectrum.valuation_le_one w (⟨y, hy⟩ : R k x)
+instance : Algebra (R k x) (w.valuation F).valuationSubring :=
+  ((algebraMap (R k x) F).codRestrict (w.valuation F).valuationSubring.toSubring
+    (fun r ↦ by simpa only [mem_valuationSubring_iff] using valuation_le_one w r)).toAlgebra
 
 -- TODO: PR this
 instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := by
