@@ -12,10 +12,11 @@ variable {k Γ : Type*} [Field k] [DecidableEq (RatFunc k)]
 
 open RatFunc Polynomial WithZero
 
-noncomputable example : Valuation.ExistsPole (inftyValuation k) k[X] where
+noncomputable example : (inftyValuation k).valuationSubring.ExistsPole k[X] where
   pole := X
-  one_lt_valuation_pole := by
-    simp only [← exp_zero, RatFunc.algebraMap_X, inftyValuation.X, exp_lt_exp, zero_lt_one]
+  algebraMap_pole_notMem := by
+    simp only [algebraMap_X, Valuation.mem_valuationSubring_iff, inftyValuation.X, not_le]
+    decide
 
 end Polynomial
 

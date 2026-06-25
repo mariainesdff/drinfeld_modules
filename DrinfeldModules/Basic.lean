@@ -1,5 +1,5 @@
 import DrinfeldModules.AdditivePolynomial
-import DrinfeldModules.CoeffRing.BasicP
+import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.RingTheory.Valuation.Extension
