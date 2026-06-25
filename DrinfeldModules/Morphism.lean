@@ -13,7 +13,7 @@ section Morphism
 variable {R : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   {Fq : Type u} [Field Fq] [Fintype Fq] [Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} {A : Type u} [CommRing A]
-  [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v.valuationSubring A] [Algebra Fq A]
+  [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] [Algebra Fq A]
   [Algebra A R] (ϕ₁ ϕ₂ : DrinfeldModule A R p k Fq v)
 
 /-- A morphism between two Drinfeld modules `ϕ₁` and `ϕ₂` is a skew polynomial `P` such that
@@ -46,8 +46,8 @@ set_option backward.isDefEq.respectTransparency false
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [DecidableEq (SkewPolynomial R)] [Nontrivial R] [v.IsRankOneDiscrete]
-  [hpole : v.valuationSubring.ExistsPole (coeffRing Fq v.valuationSubring)]
-  [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v.valuationSubring) F]
+  [hpole : v.ExistsPole (coeffRing Fq v)]
+  [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v) F]
 
 open SkewPolynomial
 
@@ -68,9 +68,7 @@ lemma rank_eq_of_nonzero_morphism [IsDomain R] {P : Morphism ϕ₁ ϕ₂} (hP : 
     · rw [h2, degree_zero, degree_eq_bot] at h
       exact absurd h h1
     · rw [natDegree_eq_of_degree_eq h]
-  obtain ⟨a, ha⟩ := IsCoeffRing.existsPole Fq v.valuationSubring A
-  -- aesop proves ha0, but it is slow
-  simp only [mem_valuationSubring_iff, not_le] at ha
+  obtain ⟨a, ha⟩ := IsCoeffRing.existsPole Fq v A
   have ha0 : 0 < v (algebraMap A F a) := gt_trans ha zero_lt_one
   specialize h₂ a
   have h0 : deg_v Fq v ≠ 0 := ne_of_gt deg_v_pos

@@ -13,7 +13,7 @@ variable {k Γ : Type*} [Field k] [DecidableEq (RatFunc k)]
 open RatFunc Polynomial WithZero
 
 @[implicit_reducible]
-noncomputable def inftyValuation_pole : Valuation.ExistsPole (inftyValuation k) k[X] where
+noncomputable def inftyValuation_pole : (inftyValuation k).ExistsPole k[X] where
   pole := X
   one_lt_valuation_pole := by
     simp only [algebraMap_X, inftyValuation.X]
