@@ -36,20 +36,4 @@ instance isScalarTowerOfIsTrivialOn [A.valuation.IsTrivialOn k] : IsScalarTower 
 
 end Algebra
 
-section IsRankOneDiscrete
-
-/-- The valuation of a DVR valuation subring is rank-one discrete. -/
-instance valuation_isRankOneDiscrete [IsDiscreteValuationRing A] :
-    A.valuation.IsRankOneDiscrete := by
-  apply Valuation.isRankOneDiscrete_of_isEquiv (hv := IsDiscreteValuationRing.isRankOneDiscrete A F)
-  -- This part needs to be PRed :
-  -- ⊢ ((IsDiscreteValuationRing.maximalIdeal A).valuation F).IsEquiv A.valuation
-  rw [Valuation.isEquiv_iff_valuationSubring ((IsDiscreteValuationRing.maximalIdeal A).valuation F)
-      A.valuation]
-  apply ValuationSubring.toSubring_injective
-  ext
-  simp [← IsDiscreteValuationRing.map_algebraMap_eq_valuationSubring]
-
-end IsRankOneDiscrete
-
 end ValuationSubring
