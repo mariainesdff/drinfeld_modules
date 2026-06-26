@@ -141,9 +141,7 @@ lemma 𝔭_asIdeal : (𝔭 k x p).asIdeal = p := rfl
 /-- Prime ideals in the integral closure over `span {(x : k[x])}` are zeros of `x`. -/
 theorem 𝔭_isZero : ((𝔭 k x p).valuation F) x < 1 := by
   apply (valuation_lt_one_iff_dvd (𝔭 k x p) (x : R k x)).mpr
-  convert dvd_of_mem_factors (Multiset.mem_toFinset.mp p.2)
-  · simp only [𝔭_asIdeal]
-  · simp only [map_span, Set.image_singleton]; rfl --TODO: missing simp lemma?
+  simpa [Ideal.map_span] using! dvd_of_mem_factors (Multiset.mem_toFinset.mp p.2)
 
 end IsZero
 
@@ -203,12 +201,12 @@ theorem 𝔮_isFactor :
       forall_eq]
     simp [Subtype.ext_iff, ht.ne_zero]
   obtain ⟨q, hmem, hq⟩ :=
-    exists_mem_factors_of_dvd (a := (span {(x : R k x)})) (p := (𝔮 k x P).asIdeal) hx0
-      (irreducible (𝔮 k x P)) (by simp_all [x_mem_𝔮])
+    exists_mem_factors_of_dvd (a := (span {(x : R k x)})) (p := (𝔮 k x P).asIdeal)
+    (by aesop (add norm [Subtype.ext_iff],
+      safe forward [isAlgebraic_zero, mem_integralClosure_adjoin]))
+    (irreducible (𝔮 k x P)) (by simp_all [x_mem_𝔮])
   simp_all only [factors_eq_normalizedFactors, associated_iff_eq, Multiset.mem_toFinset]
-  simp only [map_span, Set.image_singleton]
-  convert hmem
-  rfl -- TODO: add missing lemma
+  simpa [associated_iff_eq, map_span] using! hmem
 
 end IsFactor
 
@@ -334,19 +332,18 @@ lemma under_w_eq_span_x
     (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     (under k[x] w).asIdeal = span {(x : k[x])} := by
   replace hw : w.asIdeal ∣ span {(x : R k x)} := by
-    convert dvd_of_mem_factors (Multiset.mem_toFinset.mp hw)
-    · simp only [map_span, Set.image_singleton]; rfl --TODO
+    simpa [Ideal.map_span] using! dvd_of_mem_factors (Multiset.mem_toFinset.mp hw)
   rw [Ideal.dvd_span_singleton] at hw
   have h_max : (span {(x : k[x])}).IsMaximal := by
     apply Ideal.IsPrime.isMaximal
     · apply adjoin_transcendental_self_isPrime
-    · simp only [ne_eq, Submodule.span_eq_bot, mem_singleton_iff, forall_eq]
-      simp [Subtype.ext_iff, ZeroMemClass.coe_zero, ht.out.ne_zero]
+    · rw [Ne, Ideal.span_singleton_eq_bot]; simpa [Subtype.ext_iff] using ht.out.ne_zero
   have h_proper : (under k[x] w).asIdeal ≠ ⊤ := Ideal.IsPrime.ne_top'
   exact (Ideal.IsMaximal.eq_of_le h_max h_proper (by aesop)).symm
 
 open WithZero in
 lemma under_w_intValuation_x
+    (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     ((under k[x] w).valuation k⟮x⟯) (algebraMap k[x] k⟮x⟯ x) = exp (-1 : ℤ) := by
   rw [HeightOneSpectrum.valuation_of_algebraMap]
@@ -363,6 +360,7 @@ lemma under_w_intValuation_x
 
 open WithZero in
 lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
+  (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
   (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     w.valuation F x = exp (- Ideal.ramificationIdx (under k[x] w).asIdeal w.asIdeal : ℤ) := by
   change (w.valuation F) (algebraMap k⟮x⟯ F (algebraMap k[x] _ x : k⟮x⟯))
@@ -388,6 +386,7 @@ instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := 
 
 open Module in
 lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
+  (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
   (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     Module.finrank k (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
       Ideal.inertiaDeg (under k[x] w).asIdeal w.asIdeal := by
@@ -530,8 +529,7 @@ lemma Place.prod_zeros_eq :
     -- `∑ e · f = [k⟮x⟯ : F]` by `Ideal.sum_ramification_inertia`.
     _ = exp (- (Module.finrank k⟮x⟯ F : ℤ)) := by
         have hp_ne_bot : span {(x : k[x])} ≠ ⊥ := by
-          simp only [ne_eq, Submodule.span_eq_bot, mem_singleton_iff, forall_eq]
-          simp [Subtype.ext_iff, ZeroMemClass.coe_zero, ht.out.ne_zero]
+          rw [Ne, Ideal.span_singleton_eq_bot]; simpa [Subtype.ext_iff] using ht.out.ne_zero
         have hMax : (span {(x : k[x])}).IsMaximal :=
           IsPrime.isMaximal (adjoin_transcendental_self_isPrime x) hp_ne_bot
         have hFin : Module.Finite k[x] (R k x) := IsIntegralClosure.finite k[x] k⟮x⟯ F _

@@ -171,12 +171,12 @@ set_option backward.isDefEq.respectTransparency false in
 instance : IsFractionRing Fq[π] Fq⟮algebraMap _ F π⟯ := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv Fq⟮algebraMap _ F π⟯
     (RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) (pole Fq v))]
-  sorry
-  -- convert algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq
-  --     {(algebraMap _ F) π}
-  -- rw [compHom_algebraMap_eq _ (RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) π).toRingHom]
-  -- simp [RingHom.comp_assoc]
-  -- rfl
+  -- sorry
+  convert! algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq
+      {(algebraMap _ F) π}
+  rw [compHom_algebraMap_eq _ (RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) π).toRingHom]
+  simp [RingHom.comp_assoc]
+  rfl
 
 instance : IsScalarTower Fq[π] Fq⟮algebraMap _ F π⟯ F := inferInstance
 
@@ -360,15 +360,14 @@ set_option backward.isDefEq.respectTransparency false in
 theorem IsCoeffRing.isFractionRing (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     [IsCoeffRing Fq v A] : IsFractionRing A F := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
-  sorry
-  -- convert inst_isFractionRing Fq v
-  -- · congr 1
-  --   simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, RingHomCompTriple.comp_eq]
-  --   ext x
-  --   obtain ⟨y, rfl⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
-  --   simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, RingEquiv.symm_apply_apply]
-  --   rw [isCoeffRingEquivCoeffRing_apply]
-  --   aesop
+  convert! inst_isFractionRing Fq v
+  congr 1
+  simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, RingHomCompTriple.comp_eq]
+  ext x
+  obtain ⟨y, rfl⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
+  simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, RingEquiv.symm_apply_apply]
+  rw [isCoeffRingEquivCoeffRing_apply]
+  aesop
 
 instance : Algebra.IsIntegral ↥Fq[π] ↥(coeffRing Fq v) :=
   Algebra.isIntegral_def.mpr fun x ↦ IsIntegralClosure.isIntegral _ F x
