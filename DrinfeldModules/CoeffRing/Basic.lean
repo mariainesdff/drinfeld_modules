@@ -10,7 +10,7 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
 import Mathlib.RingTheory.SimpleRing.Principal
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsDiscreteValuationRing
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 
 /-! -/
 

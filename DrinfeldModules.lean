@@ -36,6 +36,7 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum --
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- TODO: delete; partly in #35479
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Uses sorry; partly in #35503
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring

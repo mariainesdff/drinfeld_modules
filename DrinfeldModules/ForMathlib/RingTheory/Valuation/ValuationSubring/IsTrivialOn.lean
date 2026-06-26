@@ -4,10 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.Valuation.Integers
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.Valuation.Discrete.Basic
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 
 /-!
 # The algebra structure of a valuation subring over a base field, via `IsTrivialOn`
@@ -27,8 +23,7 @@ variable {k : Type*} [Field k] [Algebra k F]
 
 theorem algebraMap_mem_of_isTrivialOn [A.valuation.IsTrivialOn k] (a : k) :
     algebraMap k F a ∈ A :=
-  (A.valuation_le_one_iff _).mp
-    (Valuation.IsTrivialOn.valuation_algebraMap_le_one A.valuation a)
+  (A.valuation_le_one_iff _).mp (Valuation.IsTrivialOn.valuation_algebraMap_le_one A.valuation a)
 
 /-- If `A.valuation` is trivial on `k`, then the image of `k` lies in `A`, so `k` maps into `A`. -/
 instance algebraOfIsTrivialOn [A.valuation.IsTrivialOn k] : Algebra k A :=
