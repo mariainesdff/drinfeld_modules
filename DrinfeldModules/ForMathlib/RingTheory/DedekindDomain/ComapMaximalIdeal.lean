@@ -131,12 +131,23 @@ theorem valuationSubring_valuation_comapMaximalIdeal_eq (hbot : maximalIdeal S �
   rw [← valuationSubringAtPrime_eq_valuationSubring,
     valuationSubringAtPrime_comapMaximalIdeal_eq _ hbot]
 
-local instance (p : HeightOneSpectrum R) : Algebra R (valuation F p).valuationSubring :=
-  ((algebraMap R F).codRestrict (valuation F p).valuationSubring.toSubring
-    (fun r ↦ by sorry /-simpa only [← mem_valuationSubring_iff] using valuation_le_one p r-/)).toAlgebra
+-- TODO : Should these be global? (Probably not?)
 
-local instance (p : HeightOneSpectrum R) : IsScalarTower R (valuation F p).valuationSubring F :=
+local instance instAlgebraValuationSubring (p : HeightOneSpectrum R) :
+    Algebra R (valuation F p).valuationSubring :=
+  ((algebraMap R F).codRestrict (valuation F p).valuationSubring.toSubring
+    (fun r ↦ by simpa only [← mem_valuationSubring_iff] using! valuation_le_one p r)).toAlgebra
+
+local instance instIsScalarTowerValuationSubring (p : HeightOneSpectrum R) :
+    IsScalarTower R (valuation F p).valuationSubring F :=
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+
+theorem isLocalization_valuationSubring (p : HeightOneSpectrum R) :
+    IsLocalization.AtPrime (p.valuation F).valuationSubring p.asIdeal := by
+  have h : IsLocalization.AtPrime (valuationSubringAtPrime F p) p.asIdeal :=
+    Localization.subalgebra.isLocalization_ofField _ _ _
+  exact (IsLocalization.isLocalization_iff_of_ringEquiv _
+    (.subringCongr (by rw [valuationSubringAtPrime_eq_valuationSubring]))).mp h
 
 -- TODO: PR
 open WithZero Function in
