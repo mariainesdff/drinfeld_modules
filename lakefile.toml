@@ -4,11 +4,12 @@ keywords = ["math"]
 defaultTargets = ["DrinfeldModules"]
 
 [leanOptions]
-pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+pp.unicode.fun = true                 # pretty-prints `fun a ↦ b`
 autoImplicit = false
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
+linter.style.header = false           # TODO : Do we want this?
 
 [[require]]
 name = "mathlib"

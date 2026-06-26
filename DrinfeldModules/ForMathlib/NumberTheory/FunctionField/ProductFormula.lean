@@ -344,7 +344,6 @@ lemma under_w_eq_span_x
 open WithZero in
 lemma under_w_intValuation_x
     (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
-    (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     ((under k[x] w).valuation k⟮x⟯) (algebraMap k[x] k⟮x⟯ x) = exp (-1 : ℤ) := by
   rw [HeightOneSpectrum.valuation_of_algebraMap]
   have h_span_eq : span {(x : k[x])} = (under k[x] w).asIdeal :=
@@ -360,7 +359,6 @@ lemma under_w_intValuation_x
 
 open WithZero in
 lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
-  (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
   (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     w.valuation F x = exp (- Ideal.ramificationIdx (under k[x] w).asIdeal w.asIdeal : ℤ) := by
   change (w.valuation F) (algebraMap k⟮x⟯ F (algebraMap k[x] _ x : k⟮x⟯))
@@ -386,7 +384,6 @@ instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := 
 
 open Module in
 lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
-  (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
   (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     Module.finrank k (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
       Ideal.inertiaDeg (under k[x] w).asIdeal w.asIdeal := by

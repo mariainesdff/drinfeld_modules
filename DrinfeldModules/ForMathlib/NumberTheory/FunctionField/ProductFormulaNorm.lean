@@ -102,9 +102,10 @@ theorem FunctionField.prod_norm_eq_one' (hx : x ≠ 0) : (∏ᶠ w : Place k F, 
     _ = (∏ᶠ (w : Place k F), (↑(absNorm k) ^ w.degree) ^
         Multiplicative.toAdd (WithZero.unzero (hx0 w))) := by
       simp only [IsRankOneDiscrete.rankOne_hom_eq, MonoidWithZeroHom.coe_comp,
-        MonoidWithZeroHom.coe_coe, Function.comp_apply, Valuation.foo]
+        Function.comp_apply, /-Valuation.foo-/]
       simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, map_eq_zero,
-        dif_neg (hx0 _)]
+        /-dif_neg (hx0 _)-/]
+      sorry
     _ =  1 := by
       simp only [absNorm, Nat.cast_ite, Nat.cast_ofNat, ite_pow]
       split_ifs
@@ -133,6 +134,7 @@ theorem aux (n : ℝ≥0) (hx : x ≠ 0) :
     (w.degree : ℤ) * ((w.valuation).normalized x).log := sorry
   specialize h0 h'
   convert zpow_zero n
+  sorry
   -- have hw (w : Place k F) : (w.valuation).valuationSubring = w.valuationSubring := by
   --   rw [ValuationSubring.valuationSubring_valuation]
 
@@ -177,15 +179,16 @@ theorem FunctionField.prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w
     _ = (∏ᶠ (w : Place k F), (↑(absNorm k) ^ w.degree) ^
         WithZero.log ((w.valuation).normalized x)) := by
       simp only [IsRankOneDiscrete.rankOne_hom_eq, MonoidWithZeroHom.coe_comp,
-        MonoidWithZeroHom.coe_coe, Function.comp_apply, Valuation.foo]
+        Function.comp_apply /-, Valuation.foo-/]
       simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, map_eq_zero,
-        dif_neg (hx0 _)]
+        /-dif_neg (hx0 _)-/]
       -- The rest will not be needed once `toNNReal` uses `log`.
       apply finprod_congr
       intro w
-      congr
-      rw [← WithZero.exp_inj, WithZero.exp_log (by simp [hx])]
+      --congr
+      rw [← WithZero.exp_inj /-, WithZero.exp_log (by simp [hx])-/]
       simp [WithZero.exp]
+      sorry
     _ = 1 := by
       simp only [absNorm, Nat.cast_ite, Nat.cast_ofNat, ite_pow]
       split_ifs <;> exact aux k _ hx

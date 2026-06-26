@@ -6,6 +6,7 @@ import DrinfeldModules.CoeffRing.Equiv
 --import DrinfeldModules.CoeffRing.Defs2
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
+import DrinfeldModules.Examples
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal -- In #37432
 --import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic -- Not needed
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
@@ -28,6 +29,7 @@ import DrinfeldModules.ForMathlib.Data.InjectiveSMul
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormulaNorm
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
