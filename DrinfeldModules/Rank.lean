@@ -23,11 +23,11 @@ variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [Rin
   {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} [Algebra Fq A] [Algebra A F]
   [FaithfulSMul A F]
 
-variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R] [IsDomain R]
+variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [IsDomain R]
   [v.ExistsPole (coeffRing Fq v)]
   [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v) F]
 
-variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F]
 
 variable [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R p k Fq v)
@@ -56,36 +56,30 @@ lemma _root_.ClassGroup.pow_card_isPrincipal {R : Type*} [CommRing R] [IsDedekin
         congr
       rw [this, pow_card_eq_one']
 
-lemma cor1 [IsDomain A] (a : A) :
+lemma cor1 [v.IsRankOneDiscrete] [IsDomain A] (a : A) :
     (v ((algebraMap A F) a)).log.toNat * deg_v Fq v = Module.finrank Fq (A ⧸ (Ideal.span {a})) :=
   sorry
 
 -- TODO: use Submodule.cardQuot to define degree?
-lemma foo [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsPrime] (hP : P ≠ ⊥) (n : ℕ) :
+lemma foo [IsDedekindDomain A] {P : Ideal A} [P.IsPrime] (hP : P ≠ ⊥) (n : ℕ) :
     Nat.card (A ⧸ P ^ n) = (Nat.card (A ⧸ P))^ n := by
   simp only [← Submodule.cardQuot_apply, cardQuot_pow_of_prime hP]
 
-lemma fin [IsDomain A] [IsDedekindDomain A] (P : HeightOneSpectrum A) :
-    Finite (Localization.AtPrime P.asIdeal ⧸
-       IsLocalRing.maximalIdeal (Localization.AtPrime P.asIdeal)) := by
-
-  sorry
-
-lemma cor2 [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P ≠ ⊥) (n : ℕ) :
+open IsDedekindDomain.HeightOneSpectrum in
+attribute [local instance] instAlgebraValuationSubring instIsScalarTowerValuationSubring
+  isLocalization_valuationSubring in
+open FunctionField in
+include F v in
+lemma cor2 [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P ≠ ⊥) (n : ℕ) :
     Module.finrank Fq (A ⧸ P ^ n) = n * (Module.finrank Fq (A ⧸ P)) := by
   have := foo hP n
   have hfin0 : Finite (A ⧸ P) := by
-    have := IsLocalization.AtPrime.equivQuotMaximalIdeal P (Localization.AtPrime P)
-    have : Finite (Localization.AtPrime P ⧸ IsLocalRing.maximalIdeal (Localization.AtPrime P)) := by
-      set P' : HeightOneSpectrum A := by
-        apply HeightOneSpectrum.ofPrime (p := P)
-        rw [propext (Ideal.prime_iff_isPrime hP)]
-        infer_instance
-      --TODO: unify variables with fin
-      exact fin P'
-    exact Finite.of_equiv
-      (Localization.AtPrime P ⧸ IsLocalRing.maximalIdeal (Localization.AtPrime P))
-      (IsLocalization.AtPrime.equivQuotMaximalIdeal P (Localization.AtPrime P)).toEquiv.symm
+    let P' : HeightOneSpectrum A := .ofPrime ((Ideal.prime_iff_isPrime hP).mpr inferInstance)
+    have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
+    let w : Place Fq F := Place.ofValuationSubring Fq (P'.valuation F).valuationSubring
+    have : Finite (w ⧸ IsLocalRing.maximalIdeal w) :=
+      (Module.finite_iff_finite (R := Fq)).mp (residueField_finite w)
+    exact .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal P'.asIdeal w).toEquiv.symm
   have hfin : Module.Finite Fq (A ⧸ P) := by
     rw [Module.finite_iff_finite] --(P.finiteQuotientOfFreeOfNeBot hP)
     exact hfin0
@@ -96,6 +90,7 @@ lemma cor2 [IsDomain A] [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P
     Module.natCard_eq_pow_finrank (K := Fq) (V := A⧸P), ← pow_mul, mul_comm _ n] at this
   rwa [Nat.pow_right_inj Finite.one_lt_card] at this
 
+variable [v.IsRankOneDiscrete]
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
 -- See also proof of Theorem 13.1 in Rosen
