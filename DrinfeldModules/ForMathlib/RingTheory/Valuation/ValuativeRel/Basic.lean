@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import Mathlib.RingTheory.Valuation.DiscreteValuativeRel
+
+/-! # Discrete `ValuativeRel`s. -/
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 
@@ -63,13 +70,13 @@ open WithZero MonoidWithZeroHom ValueGroup₀
 
 lemma _root_.Valuation.nonempty_valueGroup₀_orderIso_withZeroMulInt_iff {Γ R : Type*}
     [LinearOrderedCommGroupWithZero Γ] [Ring R] (v : Valuation R Γ) :
-    Nonempty (ValueGroup₀ v ≃*o ℤᵐ⁰) ↔ IsRankOneDiscrete v := by
-  refine ⟨fun ⟨f⟩ ↦ ?_, fun hv ↦ ⟨hv.valueGroup₀_equiv_withZeroMulInt v,
+    Nonempty (ValueGroup₀ (ofClass v) ≃*o ℤᵐ⁰) ↔ IsRankOneDiscrete v := by
+  refine ⟨fun ⟨f⟩ ↦ ?_, fun hv ↦ ⟨(hv.valueGroup₀_equiv_withZeroMulInt v).toMulEquiv,
       (hv.valueGroup₀_equiv_withZeroMulInt_strictMono v).le_iff_le⟩⟩
   have hf : IsUnit (f.symm (WithZero.exp (-1))) := by simp
   constructor
-  use Units.map ValueGroup₀.embedding.toMonoidHom hf.unit
-  refine ⟨?_, ?_⟩
+  -- use Units.map ValueGroup₀.embedding.toMonoidHom hf.unit
+  refine ⟨Units.map ValueGroup₀.embedding.toMonoidHom hf.unit, ?_, ?_⟩
   · ext γ
     refine ⟨fun ⟨k, hk⟩ ↦ ?_, fun h ↦ ?_⟩
     · wlog hk0 : 0 ≤ k
@@ -77,9 +84,10 @@ lemma _root_.Valuation.nonempty_valueGroup₀_orderIso_withZeroMulInt_iff {Γ R 
         exact this _ ⟨f⟩ f hf γ⁻¹ ⟨-k, (by simp [← hk])⟩ (-k) (by simp [← hk]) (by linarith)
       have h0 : f.symm (WithZero.exp (-1)) ≠ 0 := by simp
       obtain ⟨r, s, hr0, hs0, hrs⟩ :=
-        Or.resolve_left (ValueGroup₀.zero_or_exists_mk v (f.symm (WithZero.exp (-1)))) h0
+        Or.resolve_left (ValueGroup₀.zero_or_exists_mk (ofClass v) (f.symm (WithZero.exp (-1)))) h0
       rw [mem_valueGroup_iff_of_comm]
-      refine ⟨r ^ k.natAbs, by simp [hr0], s ^ k.natAbs, ?_⟩
+      refine ⟨r ^ k.natAbs, by simp [hr0, map_pow, -Valuation.coe_ofClass,
+        -MonoidWithZeroHom.coe_ofClass], s ^ k.natAbs, ?_⟩
       simp only [← hk, Units.val_zpow_eq_zpow_val, Units.coe_map, IsUnit.unit_spec,
         ← Int.reduceNeg, hrs, map_pow, ← zpow_natCast, Nat.cast_natAbs,
         abs_eq_self.mpr hk0, Int.cast_eq, MonoidHom.coe_mk, ZeroHom.toFun_eq_coe, toZeroHom_coe,
@@ -87,10 +95,12 @@ lemma _root_.Valuation.nonempty_valueGroup₀_orderIso_withZeroMulInt_iff {Γ R 
       rw [← ValueGroup₀.embedding_restrict₀ r, ← ValueGroup₀.embedding_restrict₀ s,
         valueGroup.mk, ← map_mul]
       simp [restrict₀, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, hr0, ↓reduceDIte, hs0,
-         ← WithZero.coe_mul]
-    · obtain ⟨a, ha, b, hb, hab⟩ := (mem_valueGroup_iff_of_comm' v).mp h
-      set g := f ((restrict₀ v b)⁻¹ * (restrict₀ v a))
-      use Multiplicative.toAdd (g.unzero (by simp [g, ha, hb])) --use log
+         ← WithZero.coe_mul, -Valuation.coe_ofClass,
+        -MonoidWithZeroHom.coe_ofClass]
+    · obtain ⟨a, ha, b, hb, hab⟩ := (mem_valueGroup_iff_of_comm' (ofClass v)).mp h
+      set g := f ((restrict₀ (ofClass v) b)⁻¹ * (restrict₀ (ofClass v) a))
+      use Multiplicative.toAdd (g.unzero (by
+        simp [g, ha, hb, -Valuation.coe_ofClass, -MonoidWithZeroHom.coe_ofClass])) --use log
       ext
       simp only [Units.val_zpow_eq_zpow_val, Units.coe_map,
         IsUnit.unit_spec, MonoidHom.coe_mk, ZeroHom.toFun_eq_coe, toZeroHom_coe, OneHom.coe_mk]
@@ -99,10 +109,12 @@ lemma _root_.Valuation.nonempty_valueGroup₀_orderIso_withZeroMulInt_iff {Γ R 
       conv_rhs => rw [← embedding_restrict₀ b]
       simp only [← map_zpow₀, ← map_mul ValueGroup₀.embedding]
       rw [← WithZero.exp_zsmul, WithZero.exp]
-      simp [← mul_assoc, g, mul_inv_cancel₀ (a := restrict₀ v a) (by simp [ha])]
+      simp [← mul_assoc, g, mul_inv_cancel₀ (a := restrict₀ (ofClass v) a)
+        (by simp [ha,-Valuation.coe_ofClass, -MonoidWithZeroHom.coe_ofClass])]
   · simp only [ ← Units.val_lt_val, Units.coe_map,IsUnit.unit_spec, MonoidHom.coe_mk,
       ZeroHom.toFun_eq_coe, toZeroHom_coe, OneHom.coe_mk, Units.val_one]
-    rw [← map_one (ValueGroup₀.embedding (f := v)), ValueGroup₀.embedding_strictMono.lt_iff_lt]
+    rw [← map_one (ValueGroup₀.embedding (f := ofClass v)),
+      ValueGroup₀.embedding_strictMono.lt_iff_lt]
     refine (OrderMonoidIso.symm_apply_lt f).mpr ?_
     rw [map_one, ← WithZero.exp_zero]
     exact compareOfLessAndEq_eq_lt.mp rfl

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Equiv
@@ -5,6 +10,8 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.RingTheory.Valuation.Extension
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
+
+/-! # Drinfeld modules -/
 
 universe u
 
@@ -48,7 +55,7 @@ open Function Multiplicative Set Valuation WithZero
 
 section DrinfeldModule
 
-open SkewPolynomial
+open MonoidWithZeroHom SkewPolynomial
 
 variable (A R : Type u) (p k : ℕ) [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)]
@@ -74,7 +81,7 @@ variable {Fq p k v}
 
 instance : FunLike (DrinfeldModule A R p k Fq v) A (SkewPolynomial R) where
   coe ϕ := ϕ.toFun
-  coe_injective' ϕ₁ ϕ₂ h := by ext; simp at h; simp [h];
+  coe_injective ϕ₁ ϕ₂ h := by ext; simp at h; simp [h];
 
 @[simp]
 theorem coeff_zero (a : A) : (ϕ a).coeff 0 = algebraMap A R a := funext_iff.mp ϕ.coeff_zero' a
@@ -116,7 +123,8 @@ lemma injective [(v).ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
     letI instD := IsCoeffRing.isDedekindDomain Fq v A
     apply Ideal.IsPrime.isMaximal
     · exact RingHom.ker_isPrime ..
-    · simpa [← RingHom.injective_iff_ker_eq_bot ..] using this
+    · simp only [RingHom.injective_iff_ker_eq_bot] at this
+      exact this
   replace h : IsField (ϕ.range) :=
     MulEquiv.isField h (RingHom.quotientKerEquivRange ϕ.toRingHom).toMulEquiv.symm
   replace h (a : A) (h0 : (⟨ϕ a, ϕ.mem_range_self _⟩  : ϕ.range) ≠ 0) :
@@ -175,14 +183,15 @@ def deg_tau_valuation' : Valuation A ℤᵐ⁰ where
   map_add_le_max' a b := by
     --aesop (add norm [natDegree_add_le_or]) --takes about 2 seconds longer
     split_ifs with hab _ _ _ ha hb hb
-    all_goals try exact WithZero.zero_le _
+    all_goals try exact zero_le
     · simp [map_add, ha, hb] at hab
     · simp [ha]
     · simp [hb]
     · simp [natDegree_add_le_or]
 
 theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := by
-  simp only [deg_tau_valuation', coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
+  simp only [deg_tau_valuation', Valuation.coe_mk, MonoidWithZeroHom.coe_mk,
+    ZeroHom.coe_mk]
   by_contra! hle
   have heq (a : A) : ϕ a = (C ∘ (algebraMap A R)) a := by
     ext n
@@ -202,7 +211,7 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
 lemma nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.deg_tau_valuation'.supp.primeCompl := by
   intro x hx
-  simp only [deg_tau_valuation', Ideal.mem_primeCompl_iff, mem_supp_iff, coe_mk,
+  simp only [deg_tau_valuation', Ideal.mem_primeCompl_iff, mem_supp_iff, Valuation.coe_mk,
     MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ite_eq_left_iff, exp_ne_zero, imp_false,
     Decidable.not_not]
   suffices ¬ϕ x = ϕ 0 by simp_all
@@ -229,19 +238,19 @@ theorem deg_tau_valuation_exists_pole :
   exact ⟨a, by simp [ha]⟩
 
 lemma deg_tau_valuation_valueGroup_nontrivial :
-    Nontrivial ↥(MonoidWithZeroHom.valueGroup (deg_tau_valuation ϕ)) := by
+    Nontrivial ↥(MonoidWithZeroHom.valueGroup (ofClass (deg_tau_valuation ϕ))) := by
   obtain ⟨x, hx⟩ := deg_tau_valuation_exists_pole ϕ
   use 1
   use (⟨( Units.mk0 ((deg_tau_valuation ϕ) (algebraMap A F x))
     (by intro h; simp [h] at hx) : ℤᵐ⁰ˣ), by
       apply MonoidWithZeroHom.mem_valueGroup
       simp [- deg_tau_valuation_apply_algebraMap]⟩ :
-      (MonoidWithZeroHom.valueGroup (deg_tau_valuation ϕ)))
+      (MonoidWithZeroHom.valueGroup (ofClass (deg_tau_valuation ϕ))))
   simpa [Subtype.ext_iff, ← Units.val_inj] using hx.ne
 
 instance deg_tau_valuation_isRankOneDiscrete :
     (deg_tau_valuation ϕ).IsRankOneDiscrete :=
-  have : Nontrivial ↥(MonoidWithZeroHom.valueGroup (deg_tau_valuation ϕ)) :=
+  have : Nontrivial ↥(MonoidWithZeroHom.valueGroup (ofClass (deg_tau_valuation ϕ))) :=
     deg_tau_valuation_valueGroup_nontrivial _
   Valuation.IsRankOneDiscrete.mk' (deg_tau_valuation ϕ)
 
@@ -328,15 +337,19 @@ def mod' [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
 set_option backward.isDefEq.respectTransparency false in
 instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
     SMul A (torsion ϕ S I) where
-  smul a s := ⟨(smul S ϕ).smul a s, by
+  smul a s := by
+    refine ⟨(smul S ϕ).smul a s, ?_⟩
     letI : Module A S := mod' S ϕ
     have hs := s.2
     simp only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
       AddSubsemigroup.mem_mk, mem_setOf_eq] at hs ⊢
     intro b hb
     simp_rw [← smul_smul] at hs ⊢
-    rw [SMul.smul_eq_hSMul, ← smul_assoc, smul_eq_mul, mul_comm, ← smul_eq_mul, smul_assoc, hs b hb]
-    convert smul_zero ϕ a⟩
+    rw [SMul.smul_eq_hSMul, ← smul_assoc, smul_eq_mul, mul_comm, ← smul_eq_mul, smul_assoc,
+      hs b hb]
+    -- exact smul_zero ϕ a -- Now fails
+    conv_rhs => rw [← smul_zero ϕ a]
+    rfl
 
 lemma smul_coe [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A)
     (a : A) (s : torsion ϕ S I) :
@@ -351,8 +364,9 @@ instance torsionModule [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [Fai
   add_smul a b s := by ext; simp [smul_coe, add_smul ϕ a b s.1]
   zero_smul s    := by ext; simp [smul_coe, zero_smul ϕ s.1]
 
+-- Module.IsTorsionBySet is not a class
 -- TODO: golf
-instance isTorsionBySet [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
+lemma isTorsionBySet [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
     (I : Ideal A) : Module.IsTorsionBySet A (torsion ϕ S I) I := by
   intro ⟨x, hx⟩ a
   ext
@@ -373,14 +387,14 @@ theorem Ideal.span_smul_eq (a : A) (x : S) [Nontrivial R] [IsReduced R] [IsLeftC
     rw [mul_smul, ha, smul_zero]
 
 theorem Ideal.span_eval₂_eq (a : A) (x : S) [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
-    [FaithfulSMul R S] : (∀ b ∈ Ideal.span {a}, eval₂ (algebraMap R S) x (ϕ b) = 0)
-      ↔ eval₂ (algebraMap R S) x (ϕ a) = 0 := by simpa using Ideal.span_smul_eq ϕ a x
+    [FaithfulSMul R S] :
+    (∀ b ∈ Ideal.span {a}, eval₂ (algebraMap R S) x (ϕ b) = 0) ↔
+      eval₂ (algebraMap R S) x (ϕ a) = 0 := by simpa [smul_def] using Ideal.span_smul_eq ϕ a x
 
 theorem Ideal.span_eval_set_eq (a : A) [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero R] :
-    {x : R | ∀ b ∈ Ideal.span {a}, SkewPolynomial.eval x (ϕ b) = 0}
-      = {x | eval x (ϕ a) = 0} := by
+    {x : R | ∀ b ∈ Ideal.span {a}, SkewPolynomial.eval x (ϕ b) = 0} = {x | eval x (ϕ a) = 0} := by
   ext x
-  simpa using Ideal.span_smul_eq ϕ a x
+  simpa [smul_def] using Ideal.span_smul_eq ϕ a x
 
 theorem torsion_le_torsion_principal [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
     [FaithfulSMul R S] (P : Ideal A) (b : A) (hmem : b ∈ P) :
@@ -422,13 +436,14 @@ theorem torsion_principal_eq_rootSet_toPolynomial [NeZero k] (b : A) (h0 : b ≠
 variable [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M]
 variable [IsAlgClosed M]
 
+-- TODO: reorganize variables
 omit [Fact (Nat.Prime p)] in
+include p k Fq in
 variable (p k Fq) in
-theorem k_neZero [h_card : Fact (Fintype.card Fq = p ^ k)] : NeZero k := by
+theorem k_neZero : NeZero k := by
   have : 2 ≤ p ^ k := by
     rw [← h_card.out]
-    refine IsPrimePow.two_le ?_
-    exact FiniteField.isPrimePow_card Fq
+    exact IsPrimePow.two_le (FiniteField.isPrimePow_card Fq)
   refine { out := ?_ }
   by_cases k = 0 <;> aesop
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
@@ -5,6 +10,7 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.FromFLT.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.RamificationInertia.Basic
+import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 
 /-!
 # The Product Formula for function fields
@@ -121,18 +127,23 @@ variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k
 variable [Algebra.IsSeparable k⟮x⟯ F] [ht : Fact (Transcendental k x)]
 
 /-- Prime ideals in the integral closure over `span {(x : k[x])}` are non zero primes. -/
-private def 𝔭 (p : primesOverFinset (span {(x : k[x])}) (R k x)) :
+private def 𝔭 (p : IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     IsDedekindDomain.HeightOneSpectrum (R k x) :=
   .ofPrime (prime_of_factor p.1 (Multiset.mem_toFinset.mp p.2))
 
 open IsDedekindDomain.HeightOneSpectrum
 
-variable (p : primesOverFinset (span {(x : k[x])}) (R k x))
+variable (p : IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x))
+
+@[simp]
+lemma 𝔭_asIdeal : (𝔭 k x p).asIdeal = p := rfl
 
 /-- Prime ideals in the integral closure over `span {(x : k[x])}` are zeros of `x`. -/
 theorem 𝔭_isZero : ((𝔭 k x p).valuation F) x < 1 := by
   apply (valuation_lt_one_iff_dvd (𝔭 k x p) (x : R k x)).mpr
-  simpa [Ideal.map_span] using dvd_of_mem_factors (Multiset.mem_toFinset.mp p.2)
+  convert dvd_of_mem_factors (Multiset.mem_toFinset.mp p.2)
+  · simp only [𝔭_asIdeal]
+  · simp only [map_span, Set.image_singleton]; rfl --TODO: missing simp lemma?
 
 end IsZero
 
@@ -185,14 +196,19 @@ theorem x_mem_𝔮 : (x : R k x) ∈ (𝔮 k x P).asIdeal := by
 variable [Algebra.IsSeparable k⟮x⟯ F]
 
 theorem 𝔮_isFactor :
-    (𝔮 k x P).asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x) := by
+    (𝔮 k x P).asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) := by
   have ⟨ht⟩ := ht
+  have hx0 : span {(x : R k x)} ≠ 0 := by
+    simp only [Submodule.zero_eq_bot, ne_eq, Submodule.span_eq_bot, Set.mem_singleton_iff,
+      forall_eq]
+    simp [Subtype.ext_iff, ht.ne_zero]
   obtain ⟨q, hmem, hq⟩ :=
-    exists_mem_factors_of_dvd (a := (span {(x : R k x)})) (p := (𝔮 k x P).asIdeal)
-    (by aesop (add norm [Subtype.ext_iff], safe forward isAlgebraic_zero))
-    (irreducible (𝔮 k x P)) (by simp_all [x_mem_𝔮])
+    exists_mem_factors_of_dvd (a := (span {(x : R k x)})) (p := (𝔮 k x P).asIdeal) hx0
+      (irreducible (𝔮 k x P)) (by simp_all [x_mem_𝔮])
   simp_all only [factors_eq_normalizedFactors, associated_iff_eq, Multiset.mem_toFinset]
-  simpa [associated_iff_eq, map_span] using hmem
+  simp only [map_span, Set.image_singleton]
+  convert hmem
+  rfl -- TODO: add missing lemma
 
 end IsFactor
 
@@ -209,8 +225,8 @@ private lemma 𝔭_𝔮_valuationSubring (P : Place k F)
   simp [𝔭, 𝔮, IsDiscreteValuationRing.not_a_field P.toValuationSubring]
 
 def primesOverFinsetEquivPlaceLtOne :
-    primesOverFinset (span {(x : k[x])}) (R k x) ≃
-    {P : Place k F | P.valuation x < 1 } where
+    IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) ≃
+      {P : Place k F | P.valuation x < 1 } where
   toFun := fun y ↦
     let S := ((𝔭 k x y).valuation F).valuationSubring
     have hlt : S.valuation x < 1 :=
@@ -227,12 +243,11 @@ def primesOverFinsetEquivPlaceLtOne :
   right_inv y := by
     obtain ⟨P, hP⟩ := y
     have : Fact (P.valuation x < 1) := ⟨hP⟩
-    ext : 2
     simp
 
 @[simp]
 lemma primesOverFinsetEquivPlaceLtOne_apply_coe
-    (y : primesOverFinset (span {(x : k[x])}) (R k x)) :
+    (y : IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     ((primesOverFinsetEquivPlaceLtOne k x y) : Place k F).toValuationSubring =
       ((𝔭 k x y).valuation F).valuationSubring := rfl
 
@@ -246,11 +261,11 @@ lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place k F)
 theorem finite_zeros : {P : Place k F | P.valuation x < 1}.Finite :=
   Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne k x)
 
-instance [Fact (Transcendental k x)] : Fact (Transcendental k x⁻¹) := by
+instance : Fact (Transcendental k x⁻¹) := by
   aesop (add norm [Transcendental, IsAlgebraic.inv_iff])
 
 -- TODO: move?
-instance [Algebra.IsSeparable k⟮x⟯ F] : Algebra.IsSeparable k⟮x⁻¹⟯ F := by
+instance : Algebra.IsSeparable k⟮x⁻¹⟯ F := by
   rw [adjoin_eq_adjoin_inv, inv_inv]
   infer_instance
 
@@ -316,21 +331,23 @@ instance : Algebra.IsIntegral k[x] (R k x) :=
 variable (w : HeightOneSpectrum (R k x))
 
 lemma under_w_eq_span_x
-    (hw : w.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x)) :
+    (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     (under k[x] w).asIdeal = span {(x : k[x])} := by
   replace hw : w.asIdeal ∣ span {(x : R k x)} := by
-    simpa [Ideal.map_span] using dvd_of_mem_factors (Multiset.mem_toFinset.mp hw)
+    convert dvd_of_mem_factors (Multiset.mem_toFinset.mp hw)
+    · simp only [map_span, Set.image_singleton]; rfl --TODO
   rw [Ideal.dvd_span_singleton] at hw
   have h_max : (span {(x : k[x])}).IsMaximal := by
     apply Ideal.IsPrime.isMaximal
     · apply adjoin_transcendental_self_isPrime
-    · simp [Subtype.ext_iff, ht.out.ne_zero]
+    · simp only [ne_eq, Submodule.span_eq_bot, mem_singleton_iff, forall_eq]
+      simp [Subtype.ext_iff, ZeroMemClass.coe_zero, ht.out.ne_zero]
   have h_proper : (under k[x] w).asIdeal ≠ ⊤ := Ideal.IsPrime.ne_top'
   exact (Ideal.IsMaximal.eq_of_le h_max h_proper (by aesop)).symm
 
 open WithZero in
 lemma under_w_intValuation_x
-    (hw : w.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x)) :
+    (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     ((under k[x] w).valuation k⟮x⟯) (algebraMap k[x] k⟮x⟯ x) = exp (-1 : ℤ) := by
   rw [HeightOneSpectrum.valuation_of_algebraMap]
   have h_span_eq : span {(x : k[x])} = (under k[x] w).asIdeal :=
@@ -346,7 +363,7 @@ lemma under_w_intValuation_x
 
 open WithZero in
 lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
-  (hw : w.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x)) :
+  (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     w.valuation F x = exp (- Ideal.ramificationIdx (under k[x] w).asIdeal w.asIdeal : ℤ) := by
   change (w.valuation F) (algebraMap k⟮x⟯ F (algebraMap k[x] _ x : k⟮x⟯))
     = exp (- (under k[x] w).asIdeal.ramificationIdx w.asIdeal : ℤ)
@@ -355,7 +372,7 @@ lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
 
 instance : Algebra (R k x) (w.valuation F).valuationSubring :=
   ((algebraMap (R k x) F).codRestrict (w.valuation F).valuationSubring.toSubring
-    (fun r ↦ by simpa only [mem_valuationSubring_iff] using valuation_le_one w r)).toAlgebra
+    (fun r ↦ by simpa [mem_valuationSubring_iff] using valuation_le_one w r)).toAlgebra
 
 -- TODO: PR this
 instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := by
@@ -371,7 +388,7 @@ instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := 
 
 open Module in
 lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
-  (hw : w.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x)) :
+  (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     Module.finrank k (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
       Ideal.inertiaDeg (under k[x] w).asIdeal w.asIdeal := by
   have h_lhs : Module.finrank k (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
@@ -397,7 +414,8 @@ end HeightOneSpectrum
 -- TODO : PR
 instance (S : ValuationSubring F) [IsDiscreteValuationRing S] :
     IsRankOneDiscrete S.valuation := by
-  apply Valuation.isRankOneDiscrete_of_isEquiv (hv := IsDiscreteValuationRing.isRankOneDiscrete S F)
+  apply Valuation.isRankOneDiscrete_of_isEquiv
+    (hv := IsDiscreteValuationRing.isRankOneDiscrete S F)
   -- This part needs to be PRed
   rw [isEquiv_iff_valuationSubring ((IsDiscreteValuationRing.maximalIdeal S).valuation F)
       S.valuation]
@@ -410,7 +428,7 @@ open WithZero
 /-- The zeros of `x` (as `Place`s) are in bijection with the primes of `R k x` lying over
 `span {(x : k[x])}`. -/
 def Place.zerosEquivFactors :
-    Place.zeros k x ≃ primesOverFinset (span {(x : k[x])}) (R k x) :=
+    Place.zeros k x ≃ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) :=
   (Equiv.subtypeEquivRight (fun w => Place.mem_zeros_iff (k := k) (x := x) (w := w))).trans
     (primesOverFinsetEquivPlaceLtOne k x).symm
 
@@ -446,7 +464,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ Place.ze
     have : w.valuation.normalized.IsRankOneDiscrete :=
       Valuation.isRankOneDiscrete_of_isEquiv w.valuation.normalized_isEquiv inferInstance
     have h_equiv : w.valuation.normalized.IsEquiv (q.valuation F) := by
-      simp [isEquiv_iff_valuationSubring, zerosEquivFactors_apply_coe, 𝔭_𝔮_valuationSubring, q, P]
+      simp [isEquiv_iff_valuationSubring, zerosEquivFactors_apply_coe, q, P]
     have h_range1 : exp (-1 : ℤ) ∈ Set.range w.valuation.normalized :=
       w.valuation.normalized_exp_neg_one_mem_range
     have h_range2 : exp (-1 : ℤ) ∈ Set.range (q.valuation F) :=
@@ -481,7 +499,7 @@ private lemma Place.zeros_term_eq_exp (w : Place k F) (hw : w ∈ Place.zeros k 
   rw [Place.zeros_term_eq_heightOne k x w hw]
   let P := ((Place.zerosEquivFactors k x) ⟨w, hw⟩)
   let q : IsDedekindDomain.HeightOneSpectrum (R k x) := 𝔭 k x P
-  have hq_mem : q.asIdeal ∈ primesOverFinset (span {(x : k[x])}) (R k x) := P.2
+  have hq_mem : q.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) := P.2
   rw [val_eq_ramificationIdx k x q hq_mem, deg_place_eq_inertiaDeg k x q hq_mem,
       under_w_eq_span_x k x q hq_mem, show q.asIdeal = P from rfl, ← exp_nsmul]
   congr 1
@@ -498,20 +516,22 @@ lemma Place.prod_zeros_eq :
     exp (- (Module.finrank k⟮x⟯ F : ℤ)) :=
   calc ∏ w ∈ Place.zeros k x, (w.valuation.normalized x) ^ (w.degree)
       -- Transport along `Place.zerosEquivFactors`; per-term identity from `zeros_term_eq_exp`.
-      = ∏ P ∈ primesOverFinset (span {(x : k[x])}) (R k x),
+      = ∏ P ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x),
           exp (-(ramificationIdx (span {(x : k[x])}) P *
             inertiaDeg (span {(x : k[x])}) P : ℤ)) := by
         rw [← Finset.prod_attach (Place.zeros k x), ← Finset.prod_attach
-          (primesOverFinset (span {(x : k[x])}) (R k x))]
+          (IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x))]
         exact Fintype.prod_equiv (Place.zerosEquivFactors k x) _ _ fun ⟨w, hw⟩ ↦
           Place.zeros_term_eq_exp k x w hw
     -- Collapse `∏ exp (f P) = exp (∑ f P)`.
-    _ = exp (∑ P ∈ primesOverFinset (span {(x : k[x])}) (R k x),
+    _ = exp (∑ P ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x),
           -(ramificationIdx (span {(x : k[x])}) P *
             inertiaDeg (span {(x : k[x])}) P : ℤ)) := WithZero.prod_exp _ _
     -- `∑ e · f = [k⟮x⟯ : F]` by `Ideal.sum_ramification_inertia`.
     _ = exp (- (Module.finrank k⟮x⟯ F : ℤ)) := by
-        have hp_ne_bot : span {(x : k[x])} ≠ ⊥ := by simpa [Subtype.ext_iff] using ht.out.ne_zero
+        have hp_ne_bot : span {(x : k[x])} ≠ ⊥ := by
+          simp only [ne_eq, Submodule.span_eq_bot, mem_singleton_iff, forall_eq]
+          simp [Subtype.ext_iff, ZeroMemClass.coe_zero, ht.out.ne_zero]
         have hMax : (span {(x : k[x])}).IsMaximal :=
           IsPrime.isMaximal (adjoin_transcendental_self_isPrime x) hp_ne_bot
         have hFin : Module.Finite k[x] (R k x) := IsIntegralClosure.finite k[x] k⟮x⟯ F _
