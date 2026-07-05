@@ -287,4 +287,8 @@ lemma FunctionField.residueField_finite :
 field. (Finite when `F` is a function field over `k`, see `FunctionField.residueField_finite`.) -/
 def Place.degree : ℕ := Module.finrank k (ResidueField w)
 
+lemma Place.degree_pos : 0 < w.degree :=
+  have := FunctionField.residueField_finite w
+  Module.finrank_pos
+
 end Place
