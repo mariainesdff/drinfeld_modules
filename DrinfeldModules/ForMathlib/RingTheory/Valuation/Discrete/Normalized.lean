@@ -148,6 +148,21 @@ lemma normalized_exp_neg_one_mem_range :
     WithZero.exp (-1 : ℤ) ∈ Set.range v.normalized :=
   v.normalized_surjective _
 
+/-- A rank-one discrete valuation into `ℤᵐ⁰` attaining `exp (-1)` is its own normalization. -/
+theorem normalized_eq_self {v : Valuation K ℤᵐ⁰} [v.IsRankOneDiscrete]
+    (h : WithZero.exp (-1 : ℤ) ∈ Set.range v) : v.normalized = v :=
+  IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range _ _ v.normalized_isEquiv.symm
+    v.normalized_exp_neg_one_mem_range h
+
+/-- The normalization of a rank-one discrete valuation is an invariant of its equivalence
+class. -/
+theorem IsEquiv.normalized_eq {Γ'₀ : Type*} [LinearOrderedCommGroupWithZero Γ'₀]
+    {v : Valuation K Γ₀} {w : Valuation K Γ'₀} [v.IsRankOneDiscrete] [w.IsRankOneDiscrete]
+    (h : v.IsEquiv w) : v.normalized = w.normalized :=
+  IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range _ _
+    (v.normalized_isEquiv.symm.trans (h.trans w.normalized_isEquiv))
+    v.normalized_exp_neg_one_mem_range w.normalized_exp_neg_one_mem_range
+
 open MonoidWithZeroHom.ValueGroup₀
 
 --TODO: move to Algebra.GroupWithZero.Range
