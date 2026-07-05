@@ -36,18 +36,6 @@ Notes:
 
 universe u
 
-section ofPrime
-
-open IsDedekindDomain
-
-variable (R : Type*) [CommRing R] (p : HeightOneSpectrum R) [IsDedekindDomain R]
-
--- In 38757
-@[simp]
-theorem HeightOneSpectrum.ofPrime_prime : HeightOneSpectrum.ofPrime p.prime = p := rfl
-
-end ofPrime
-
 section comap
 
 open IsDedekindDomain HeightOneSpectrum ValuationSubring Valuation
