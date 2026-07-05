@@ -120,7 +120,7 @@ lemma injective [(v).ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
   by_contra!
   have h : IsField (A ⧸ (ker ϕ.toRingHom)) := by
     rw [← Ideal.Quotient.maximal_ideal_iff_isField_quotient]
-    letI instD := IsCoeffRing.isDedekindDomain Fq v A
+    have instD := IsCoeffRing.isDedekindDomain Fq v A
     apply Ideal.IsPrime.isMaximal
     · exact RingHom.ker_isPrime ..
     · simp only [RingHom.injective_iff_ker_eq_bot] at this
@@ -339,7 +339,7 @@ instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
     SMul A (torsion ϕ S I) where
   smul a s := by
     refine ⟨(smul S ϕ).smul a s, ?_⟩
-    letI : Module A S := mod' S ϕ
+    let : Module A S := mod' S ϕ
     have hs := s.2
     simp only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
       AddSubsemigroup.mem_mk, mem_setOf_eq] at hs ⊢
