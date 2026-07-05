@@ -334,6 +334,28 @@ def mod' [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
   add_smul  := add_smul ϕ
   zero_smul := zero_smul ϕ
 
+-- WIP : Will something like this work?
+variable (S) in
+/-- If `ϕ : DrinfeldModule A R p k Fq v`, then `ϕ.asModule S` is a type synonym for `S`, which we
+equip with the canonical instance `Module A (ϕ.asModule S)` given by the Drinfeld action `mod' S ϕ`
+(i.e. `a • s = ϕ_a s`, evaluated via `eval₂`).
+
+This mirrors `Representation.asModule`, the type synonym carrying the `MonoidAlgebra k G`-module
+structure of a `k`-linear representation of `G`. -/
+@[nolint unusedArguments]
+def asModule (_ : DrinfeldModule A R p k Fq v) := S
+
+instance : AddCommGroup (asModule S ϕ) := inferInstanceAs (AddCommGroup S)
+
+instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] :
+    Module A (asModule S ϕ) := mod' S ϕ
+
+variable (S) in
+/-- The additive equivalence from `ϕ.asModule S` to the underlying `S`. This is just the identity,
+but it is helpful for typechecking and keeping track of instances. Mirrors
+`Representation.asModuleEquiv`. -/
+def asModuleEquiv (ϕ : DrinfeldModule A R p k Fq v) : asModule S ϕ ≃+ S := AddEquiv.refl _
+
 set_option backward.isDefEq.respectTransparency false in
 instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
     SMul A (torsion ϕ S I) where
