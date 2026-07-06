@@ -2,7 +2,7 @@ import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Valuation.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
 import Mathlib.FieldTheory.Finite.Valuation
-import DrinfeldModules.Place
+import DrinfeldModules.Place.Basic
 
 /-! # Place are finite -/
 

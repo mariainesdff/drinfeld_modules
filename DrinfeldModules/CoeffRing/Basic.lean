@@ -271,24 +271,16 @@ theorem prime_place_ne_P (p : IsDedekindDomain.HeightOneSpectrum (integralClosur
 
 include hQP in
 /-- The height-one prime of `integralClosure Fq[π] F` corresponding to a place `Q` whose
-valuation is not equivalent to `v`: the pullback of the maximal ideal of `Q`. -/
+valuation is not equivalent to `v`: the centre of `Q` in `integralClosure Fq[π] F`. -/
 def 𝔭 : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) :=
-  let : Algebra (integralClosure Fq[π] F) Q.toValuationSubring :=
-    (Subring.inclusion (integralClosure_adjoin_pole_le_valuationSubring Fq v Q hQP)).toAlgebra
-  let : IsScalarTower (integralClosure Fq[π] F) Q.toValuationSubring F :=
-    IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
-  comapMaximalIdeal (integralClosure Fq[π] F) Q.toValuationSubring
-    (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
+  comapMaximalIdealOfLE Q.toValuationSubring
+    (fun r ↦ integralClosure_adjoin_pole_le_valuationSubring Fq v Q hQP r.2)
 
 include hQP in
 theorem localization_at_𝔭_eq_valuationSubring :
     valuationSubringAtPrime F (𝔭 Fq v Q hQP) = Q.toValuationSubring := by
-  let : Algebra (integralClosure Fq[π] F) Q.toValuationSubring :=
-    (Subring.inclusion (integralClosure_adjoin_pole_le_valuationSubring Fq v Q hQP)).toAlgebra
-  let : IsScalarTower (integralClosure Fq[π] F) Q.toValuationSubring F :=
-    IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
-  exact valuationSubringAtPrime_comapMaximalIdeal_eq Q.toValuationSubring
-    (IsDiscreteValuationRing.not_a_field Q.toValuationSubring)
+  rw [valuationSubringAtPrime_eq_valuationSubring]
+  exact valuationSubring_valuation_comapMaximalIdealOfLE _ _
 
 /-- Places of `F` over `Fq` that differ from `R` correspond to the height-one primes of the
 integral closure `integralClosure Fq[π] F`. This is the bundled `Place` replacement for the
@@ -307,7 +299,7 @@ def place_equiv_heightOneSpectrum :
     exact localization_at_𝔭_eq_valuationSubring Fq v Q.1 Q.2
   right_inv p := by
     simp only [𝔭]
-    exact comapMaximalIdeal_valuationSubring_valuation p
+    exact comapMaximalIdealOfLE_valuationSubring_valuation p _
 
 set_option backward.isDefEq.respectTransparency false in
 open Localization in

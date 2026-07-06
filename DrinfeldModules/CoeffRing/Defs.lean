@@ -6,7 +6,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.FieldTheory.Finite.Valuation
-import DrinfeldModules.Place
+import DrinfeldModules.Place.Basic
 import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 
 universe u

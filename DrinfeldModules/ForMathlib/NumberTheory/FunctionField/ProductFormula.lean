@@ -3,10 +3,12 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
+import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
 import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
+import DrinfeldModules.Place.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.FromFLT.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.RamificationInertia.Basic
@@ -171,27 +173,14 @@ theorem R_le_valuationSubring : R k x ≤ P.toValuationSubring.toSubring := by
 
 open IsDedekindDomain HeightOneSpectrum
 
-instance : Algebra (R k x) P.toValuationSubring :=
-  ((algebraMap (R k x) F).codRestrict P.toValuationSubring.toSubring
-    (fun r ↦ by apply R_le_valuationSubring k x P; aesop)).toAlgebra
-
-instance : IsScalarTower (R k x) P.toValuationSubring F :=
-  IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
-
 variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
-variable [ht : Fact (Transcendental k x)]
+variable [ht : Fact (Transcendental k x)] [Algebra.IsSeparable k⟮x⟯ F]
 
 private def 𝔮 : IsDedekindDomain.HeightOneSpectrum (R k x) :=
-  comapMaximalIdeal (R k x) P.toValuationSubring (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
+  P.comapMaximalIdeal (fun r ↦ by apply R_le_valuationSubring k x P; aesop)
 
-theorem x_mem_𝔮 : (x : R k x) ∈ (𝔮 k x P).asIdeal := by
-  simp only [𝔮]
-  obtain ⟨hlt⟩ := hlt
-  change ⟨x, _⟩ ∈ IsLocalRing.maximalIdeal P.toValuationSubring
-  rw [valuation_lt_one_iff P.toValuationSubring ⟨x, by grind only [mem_of_valuation_le_one]⟩]
-  apply hlt
-
-variable [Algebra.IsSeparable k⟮x⟯ F]
+theorem x_mem_𝔮 : (x : R k x) ∈ (𝔮 k x P).asIdeal :=
+  (P.mem_comapMaximalIdeal_iff _ _).mpr hlt.out
 
 theorem 𝔮_isFactor :
     (𝔮 k x P).asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) := by
@@ -220,7 +209,7 @@ private lemma 𝔭_𝔮_valuationSubring (P : Place k F)
     [Fact (P.valuation x < 1)] :
     ((𝔭 k x ⟨(𝔮 k x P).asIdeal, (𝔮_isFactor k x P)⟩).valuation F).valuationSubring =
       P.toValuationSubring := by
-  simp [𝔭, 𝔮, IsDiscreteValuationRing.not_a_field P.toValuationSubring]
+  simp [𝔭, 𝔮]
 
 def primesOverFinsetEquivPlaceLtOne :
     IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) ≃
@@ -237,7 +226,7 @@ def primesOverFinsetEquivPlaceLtOne :
     have : Fact (P.valuation x < 1) := ⟨hP⟩
     ⟨(𝔮 k x P).asIdeal, 𝔮_isFactor k x P⟩
   left_inv y := by
-    simp [𝔭, 𝔮]
+    simp [𝔭, 𝔮, Place.comapMaximalIdeal]
   right_inv y := by
     obtain ⟨P, hP⟩ := y
     have : Fact (P.valuation x < 1) := ⟨hP⟩

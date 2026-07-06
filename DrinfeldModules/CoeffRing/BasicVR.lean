@@ -297,8 +297,8 @@ instance : IsDiscreteValuationRing ↥(ValuativeRel.valuation F).valuationSubrin
 def 𝔭 (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
     [w.IsRankLeOne] [w.IsDiscrete] [w.IsNontrivial] [hwv : Fact ¬v.Compatible] :
     IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) :=
-  comapMaximalIdeal (integralClosure Fq[π] F) w.valuation.valuationSubring
-  (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
+  comapMaximalIdealOfLE w.valuation.valuationSubring
+    (fun r ↦ integralClosure_adjoin_pole_le_valuationSubring Fq v w r.2)
 
 -- This enables the instances coming from the iso with `R[X]`.
 instance : Fact (Transcendental Fq π) := ⟨transcendental_pole Fq v⟩
@@ -315,8 +315,8 @@ local notation "R_𝔭" => valuationSubringAtPrime F (𝔭 Fq v w)
 
 theorem ValuationSubring.localization_at_𝔭_eq_valuationSubring :
     R_𝔭 = w.valuation.valuationSubring := by
-  apply valuationSubringAtPrime_comapMaximalIdeal_eq
-  exact IsDiscreteValuationRing.not_a_field ↥(ValuativeRel.valuation F).valuationSubring
+  rw [valuationSubringAtPrime_eq_valuationSubring]
+  exact valuationSubring_valuation_comapMaximalIdealOfLE _ _
 
 theorem IsEquiv_val_R_p_w : IsEquiv (R_𝔭).valuation w.valuation :=
   (isEquiv_iff_valuationSubring _ _).mpr (by simpa using
