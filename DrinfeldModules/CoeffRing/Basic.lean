@@ -211,8 +211,6 @@ theorem integralClosure_adjoin_pole_le_valuationSubring :
   apply adjoin_pole_le_valuationSubring Fq v Q hQP
   exact (algebraMap Fq[π] Fq[algebraMap _ F π] y).property
 
---attribute [-instance] IsIntegralClosure.of_isIntegrallyClosed
-
 theorem pole_mem_P : (pole Fq v).val ∈ (integralClosure Fq[π] F) := by
   simp only [mem_integralClosure_iff]
   change IsIntegral (Algebra.adjoin Fq {(pole Fq v)})
@@ -220,6 +218,16 @@ theorem pole_mem_P : (pole Fq v).val ∈ (integralClosure Fq[π] F) := by
     Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩
     : (Algebra.adjoin Fq {(pole Fq v)}))))
   exact isIntegral_algebraMap
+
+theorem not_isEquiv_iff_forall_mem_valuationSubring :
+    ¬ Q.valuation.IsEquiv v ↔
+      ∀ r : integralClosure Fq[π] F, algebraMap _ F r ∈ Q.toValuationSubring := by
+  refine ⟨fun hQP r ↦ integralClosure_adjoin_pole_le_valuationSubring Fq v Q hQP r.2, ?_⟩
+  intro hmem hequiv
+  have hpole := hmem ⟨pole Fq v, pole_mem_P Fq v⟩
+  rw [← Q.toValuationSubring.valuation_le_one_iff] at hpole
+  exact absurd (hequiv.le_one_iff_le_one.mp hpole)
+    (not_le_of_gt (coeffRing.one_lt_valuation_pole Fq v))
 
 instance algebra_Fq_integralClosure : Algebra Fq (integralClosure Fq[π] F) :=
   (integralClosure Fq[π] F).algebra'
@@ -260,15 +268,6 @@ instance instIsTrivialOn_prime_valuation
   rw [IsScalarTower.algebraMap_apply Fq (integralClosure Fq[π] F) F]
   apply valuation_le_one
 
-theorem prime_place_ne_P (p : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F)) :
-    ¬ (Place.ofValuation Fq (p.valuation F)).valuation.IsEquiv v := by
-  intro h
-  replace h := ((valuation F p).isEquiv_valuation_valuationSubring).trans h
-  have hle : v ↑(pole Fq v) ≤ 1 :=
-    (h.le_one_iff_le_one).mp (valuation_le_one p ⟨(pole Fq v), pole_mem_P Fq v⟩)
-  have hgt : 1 < v ↑(pole Fq v):= coeffRing.one_lt_valuation_pole Fq v
-  exact absurd hle (not_le_of_gt hgt)
-
 include hQP in
 /-- The height-one prime of `integralClosure Fq[π] F` corresponding to a place `Q` whose
 valuation is not equivalent to `v`: the centre of `Q` in `integralClosure Fq[π] F`. -/
@@ -283,23 +282,12 @@ theorem localization_at_𝔭_eq_valuationSubring :
   exact valuationSubring_valuation_comapMaximalIdealOfLE _ _
 
 /-- Places of `F` over `Fq` that differ from `R` correspond to the height-one primes of the
-integral closure `integralClosure Fq[π] F`. This is the bundled `Place` replacement for the
-`ValuationSubring`-based equivalence in `BasicVS`. -/
+integral closure `integralClosure Fq[π] F`. -/
 def place_equiv_heightOneSpectrum :
     {Q : Place Fq F // ¬ Q.valuation.IsEquiv v} ≃
-      IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) where
-  toFun Q  := 𝔭 Fq v Q.1 Q.2
-  invFun p := ⟨Place.ofValuation Fq (p.valuation F),
-    prime_place_ne_P Fq v p⟩
-  left_inv Q := by
-    apply Subtype.ext
-    apply Place.toValuationSubring_injective
-    change ((𝔭 Fq v Q.1 Q.2).valuation F).valuationSubring = Q.1.toValuationSubring
-    rw [← valuationSubringAtPrime_eq_valuationSubring]
-    exact localization_at_𝔭_eq_valuationSubring Fq v Q.1 Q.2
-  right_inv p := by
-    simp only [𝔭]
-    exact comapMaximalIdealOfLE_valuationSubring_valuation p _
+      IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) :=
+  (Equiv.subtypeEquivRight fun Q ↦ not_isEquiv_iff_forall_mem_valuationSubring Fq v Q).trans
+    (Place.equivHeightOneSpectrum Fq)
 
 set_option backward.isDefEq.respectTransparency false in
 open Localization in
