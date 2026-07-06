@@ -220,9 +220,7 @@ variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F]
 variable {R : Type*} [CommRing R] [IsDedekindDomain R] [Algebra R F] [IsFractionRing R F]
 variable [Algebra k R] [IsScalarTower k R F]
 
-/-- **The places of `F` containing `R` correspond to the height-one primes of `R`.** Forward:
-the centre (`Place.comapMaximalIdeal`); inverse: the place of the adic valuation
-(`Place.ofHeightOneSpectrum`). -/
+/-- Version of `equivValuationSubringLE` for Place. -/
 noncomputable def equivHeightOneSpectrum :
     {P : Place k F // ∀ r : R, algebraMap R F r ∈ P.toValuationSubring} ≃
       HeightOneSpectrum R where

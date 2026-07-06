@@ -8,7 +8,6 @@ import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
-import DrinfeldModules.Place.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.FromFLT.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.RamificationInertia.Basic
@@ -177,10 +176,10 @@ variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k
 variable [ht : Fact (Transcendental k x)] [Algebra.IsSeparable k⟮x⟯ F]
 
 private def 𝔮 : IsDedekindDomain.HeightOneSpectrum (R k x) :=
-  P.comapMaximalIdeal (fun r ↦ by apply R_le_valuationSubring k x P; aesop)
+  comapMaximalIdealOfLE (P.toValuationSubring) (fun r ↦ by apply R_le_valuationSubring k x P; aesop)
 
 theorem x_mem_𝔮 : (x : R k x) ∈ (𝔮 k x P).asIdeal :=
-  (P.mem_comapMaximalIdeal_iff _ _).mpr hlt.out
+  (mem_comapMaximalIdealOfLE_iff _ _ _).mpr hlt.out
 
 theorem 𝔮_isFactor :
     (𝔮 k x P).asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) := by
@@ -226,7 +225,7 @@ def primesOverFinsetEquivPlaceLtOne :
     have : Fact (P.valuation x < 1) := ⟨hP⟩
     ⟨(𝔮 k x P).asIdeal, 𝔮_isFactor k x P⟩
   left_inv y := by
-    simp [𝔭, 𝔮, Place.comapMaximalIdeal]
+    simp [𝔭, 𝔮]
   right_inv y := by
     obtain ⟨P, hP⟩ := y
     have : Fact (P.valuation x < 1) := ⟨hP⟩
