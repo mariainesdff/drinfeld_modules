@@ -241,4 +241,27 @@ theorem equivHeightOneSpectrum_apply
 theorem equivHeightOneSpectrum_symm_apply (p : HeightOneSpectrum R) :
     ((equivHeightOneSpectrum (k := k) (F := F)).symm p).1 = ofValuation k (p.valuation F) := rfl
 
+/-- For a given element `r`, `equivHeightOneSpectrum` maps the zeros of `r`
+to the primes of `R` containing `r`. -/
+noncomputable def equivHeightOneSpectrumLtOne (r : R) :
+    {P : Place k F // (∀ s : R, algebraMap R F s ∈ P.toValuationSubring) ∧
+        P.valuation (algebraMap R F r) < 1} ≃ -- `r` is a zero of `P`
+      {p : HeightOneSpectrum R // r ∈ p.asIdeal} := -- `r` is contained in the prime `p`
+  (Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
+    (Equiv.subtypeEquiv (equivHeightOneSpectrum k) fun P ↦
+      (mem_comapMaximalIdealOfLE_iff P.1.toValuationSubring P.2 r).symm)
+
+@[simp]
+theorem equivHeightOneSpectrumLtOne_apply_coe (r : R)
+    (P : {P : Place k F // (∀ s : R, algebraMap R F s ∈ P.toValuationSubring) ∧
+        P.valuation (algebraMap R F r) < 1}) :
+    (equivHeightOneSpectrumLtOne k r P : HeightOneSpectrum R) =
+      comapMaximalIdealOfLE P.1.toValuationSubring P.2.1 := rfl
+
+@[simp]
+theorem equivHeightOneSpectrumLtOne_symm_apply_coe (r : R)
+    (p : {p : HeightOneSpectrum R // r ∈ p.asIdeal}) :
+    ((equivHeightOneSpectrumLtOne (k := k) (F := F) r).symm p : Place k F) =
+      ofValuation k (p.1.valuation F) := rfl
+
 end Place

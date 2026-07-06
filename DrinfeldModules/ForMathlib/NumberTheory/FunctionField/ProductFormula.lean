@@ -117,12 +117,9 @@ instance [Algebra.IsSeparable k⟮x⟯ F] (w : IsDedekindDomain.HeightOneSpectru
 
 end integralClosure
 
-/-! ### Prime factors of the ideal `(x)` are in correspondance with the zeros of `x`
+/-! ### Prime factors of the ideal `(x)` are the primes containing x -/
 
-Given `𝔭` a prime factor of the ideal `(x)` in `R` the place associated with `𝔭` is a zero of `x`.
--/
-
-section IsZero
+section Containing
 
 variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
 variable [Algebra.IsSeparable k⟮x⟯ F] [ht : Fact (Transcendental k x)]
@@ -132,27 +129,29 @@ private def 𝔭 (p : IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k
     IsDedekindDomain.HeightOneSpectrum (R k x) :=
   .ofPrime (prime_of_factor p.1 (Multiset.mem_toFinset.mp p.2))
 
-open IsDedekindDomain.HeightOneSpectrum
-
-variable (p : IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x))
+open IsDedekindDomain.HeightOneSpectrum IsDedekindDomain
 
 @[simp]
-lemma 𝔭_asIdeal : (𝔭 k x p).asIdeal = p := rfl
+lemma 𝔭_asIdeal (p : IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
+    (𝔭 k x p).asIdeal = p := rfl
 
-/-- Prime ideals in the integral closure over `span {(x : k[x])}` are zeros of `x`. -/
-theorem 𝔭_isZero : ((𝔭 k x p).valuation F) x < 1 := by
-  apply (valuation_lt_one_iff_dvd (𝔭 k x p) (x : R k x)).mpr
-  simpa [Ideal.map_span] using! dvd_of_mem_factors (Multiset.mem_toFinset.mp p.2)
+theorem mem_primesOverFinset_span_iff (p : HeightOneSpectrum (R k x)) :
+    p.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) ↔
+      (x : R k x) ∈ p.asIdeal := by
+  constructor
+  · intro hp
+    simpa [map_span] using! dvd_of_mem_factors (Multiset.mem_toFinset.mp hp)
+  · intro hdvd
+    have hx0 : span {(x : R k x)} ≠ ⊥ := by
+      rw [Ne, Ideal.span_singleton_eq_bot]; simpa [Subtype.ext_iff] using ht.out.ne_zero
+    simp only [Multiset.mem_toFinset, factors_eq_normalizedFactors, map_span, Set.image_singleton]
+    rw [Ideal.mem_normalizedFactors_iff]
+    · exact ⟨p.isPrime, by simpa⟩
+    · exact hx0
 
-end IsZero
+end Containing
 
-/-! ### Zeros of `x` are in correspondance with the prime factors of the ideal `(x)` in R
-
-Given a place `S` which is a zero of `x`, the associated prime `𝔮` is a factor of
-the ideal`(x)` in R.
--/
-
-section IsFactor
+section LE
 
 variable (P : Place k F) [hlt : Fact (P.valuation x < 1)]
 
@@ -170,66 +169,32 @@ theorem R_le_valuationSubring : R k x ≤ P.toValuationSubring.toSubring := by
   apply adjoin_le_valuationSubring k x P
   aesop
 
-open IsDedekindDomain HeightOneSpectrum
+end LE
 
 variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
 variable [ht : Fact (Transcendental k x)] [Algebra.IsSeparable k⟮x⟯ F]
 
-private def 𝔮 : IsDedekindDomain.HeightOneSpectrum (R k x) :=
-  comapMaximalIdealOfLE (P.toValuationSubring) (fun r ↦ by apply R_le_valuationSubring k x P; aesop)
+open IsDedekindDomain in
+def primesOverFinsetEquivContaining :
+    (IsDedekindDomain.primesOverFinset (span {(x : k[x])}) ↥(R k x))
+    ≃ {p : HeightOneSpectrum (R k x) // (x : (R k x)) ∈ p.asIdeal} where
+  toFun p := ⟨𝔭 k x p, (mem_primesOverFinset_span_iff k x (𝔭 k x p)).mp p.2⟩
+  invFun p := ⟨p.1.asIdeal, (mem_primesOverFinset_span_iff k x p.1).mpr p.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
 
-theorem x_mem_𝔮 : (x : R k x) ∈ (𝔮 k x P).asIdeal :=
-  (mem_comapMaximalIdealOfLE_iff _ _ _).mpr hlt.out
-
-theorem 𝔮_isFactor :
-    (𝔮 k x P).asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) := by
-  have ⟨ht⟩ := ht
-  have hx0 : span {(x : R k x)} ≠ 0 := by
-    simp only [Submodule.zero_eq_bot, ne_eq, Submodule.span_eq_bot, Set.mem_singleton_iff,
-      forall_eq]
-    simp [Subtype.ext_iff, ht.ne_zero]
-  obtain ⟨q, hmem, hq⟩ :=
-    exists_mem_factors_of_dvd (a := (span {(x : R k x)})) (p := (𝔮 k x P).asIdeal)
-    (by aesop (add norm [Subtype.ext_iff],
-      safe forward [isAlgebraic_zero, mem_integralClosure_adjoin]))
-    (irreducible (𝔮 k x P)) (by simp_all [x_mem_𝔮])
-  simp_all only [factors_eq_normalizedFactors, associated_iff_eq, Multiset.mem_toFinset]
-  simpa [associated_iff_eq, map_span] using! hmem
-
-end IsFactor
-
-variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
-variable [ht : Fact (Transcendental k x)] [Algebra.IsSeparable k⟮x⟯ F]
-
-/-- Round-trip: applying `𝔭` to `(𝔮 P).asIdeal` produces a `HeightOneSpectrum` whose valuation
-has `P.toValuationSubring` as its valuation subring. -/
-@[simp]
-private lemma 𝔭_𝔮_valuationSubring (P : Place k F)
-    [Fact (P.valuation x < 1)] :
-    ((𝔭 k x ⟨(𝔮 k x P).asIdeal, (𝔮_isFactor k x P)⟩).valuation F).valuationSubring =
-      P.toValuationSubring := by
-  simp [𝔭, 𝔮]
-
+open IsDedekindDomain HeightOneSpectrum in
 def primesOverFinsetEquivPlaceLtOne :
     IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) ≃
-      {P : Place k F | P.valuation x < 1 } where
-  toFun := fun y ↦
-    let S := ((𝔭 k x y).valuation F).valuationSubring
-    have hlt : S.valuation x < 1 :=
-      (IsEquiv.lt_one_iff_lt_one (isEquiv_valuation_valuationSubring _)).mp (𝔭_isZero k x y)
-    have ht : S.valuation.IsTrivialOn k := by
-      rw [← IsEquiv.isTrivialOn_iff (isEquiv_valuation_valuationSubring _)]
-      infer_instance
-    ⟨Place.ofValuationSubring k S, hlt⟩
-  invFun := fun ⟨P, hP⟩ ↦
-    have : Fact (P.valuation x < 1) := ⟨hP⟩
-    ⟨(𝔮 k x P).asIdeal, 𝔮_isFactor k x P⟩
-  left_inv y := by
-    simp [𝔭, 𝔮]
-  right_inv y := by
-    obtain ⟨P, hP⟩ := y
-    have : Fact (P.valuation x < 1) := ⟨hP⟩
-    simp
+      {P : Place k F | P.valuation x < 1} :=
+  (primesOverFinsetEquivContaining k x).trans <|
+  (Place.equivHeightOneSpectrumLtOne k (x : R k x)).symm.trans <|
+  .subtypeEquivRight fun P ↦
+    ⟨fun h ↦ h.2, fun h ↦
+      have : Fact (P.valuation x < 1) := ⟨h⟩
+      ⟨fun s ↦ R_le_valuationSubring k x P s.2, h⟩⟩
+
+open IsDedekindDomain HeightOneSpectrum
 
 @[simp]
 lemma primesOverFinsetEquivPlaceLtOne_apply_coe
@@ -241,8 +206,10 @@ lemma primesOverFinsetEquivPlaceLtOne_apply_coe
 lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place k F)
     (hP : P.valuation x < 1) :
     have : Fact (P.valuation x < 1) := ⟨hP⟩
-    (((primesOverFinsetEquivPlaceLtOne k x).symm ⟨P, hP⟩)) =
-      ⟨(𝔮 k x P).asIdeal, 𝔮_isFactor k x P⟩ := rfl
+    (((primesOverFinsetEquivPlaceLtOne k x).symm ⟨P, hP⟩ :
+        IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) : Ideal (R k x)) =
+      (comapMaximalIdealOfLE P.toValuationSubring
+        (fun s ↦ R_le_valuationSubring k x P s.2)).asIdeal := rfl
 
 theorem finite_zeros : {P : Place k F | P.valuation x < 1}.Finite :=
   Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne k x)
@@ -417,9 +384,10 @@ def Place.zerosEquivFactors :
     (primesOverFinsetEquivPlaceLtOne k x).symm
 
 @[simp]
-lemma Place.zerosEquivFactors_apply_coe (w : Place k F) (hw : w ∈ Place.zeros k x) :
-    have : Fact (w.valuation x < 1) := ⟨(Place.mem_zeros_iff (k := k) (x := x) (w := w)).mp hw⟩
-    Place.zerosEquivFactors k x ⟨w, hw⟩ = ⟨(𝔮 k x w).asIdeal, 𝔮_isFactor k x w⟩ := rfl
+lemma Place.𝔭_zerosEquivFactors_valuationSubring (w : Place k F) (hw : w ∈ Place.zeros k x) :
+    ((𝔭 k x (Place.zerosEquivFactors k x ⟨w, hw⟩)).valuation F).valuationSubring =
+      w.toValuationSubring :=
+  valuationSubring_valuation_comapMaximalIdealOfLE _ _
 
 theorem Place.mulSupport_valuation_pow_degree_subset :
     (Function.mulSupport fun w : Place k F ↦ w.valuation.normalized x
@@ -447,7 +415,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ Place.ze
     have : w.valuation.normalized.IsRankOneDiscrete :=
       Valuation.isRankOneDiscrete_of_isEquiv w.valuation.normalized_isEquiv inferInstance
     have h_equiv : w.valuation.normalized.IsEquiv (q.valuation F) := by
-      simp [isEquiv_iff_valuationSubring, zerosEquivFactors_apply_coe, q, P]
+      simp [isEquiv_iff_valuationSubring, Place.𝔭_zerosEquivFactors_valuationSubring, q, P]
     have h_range1 : exp (-1 : ℤ) ∈ Set.range w.valuation.normalized :=
       w.valuation.normalized_exp_neg_one_mem_range
     have h_range2 : exp (-1 : ℤ) ∈ Set.range (q.valuation F) :=
