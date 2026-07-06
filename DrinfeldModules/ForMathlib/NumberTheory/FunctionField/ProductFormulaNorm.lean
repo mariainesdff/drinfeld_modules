@@ -70,12 +70,6 @@ variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F] [Algebra (Rat
   [FunctionField k F] [IsScalarTower k (RatFunc k) F] {x : F} [ht : Fact (Transcendental k x)]
   [Algebra.IsSeparable k⟮x⟯ F]
 
-open WithZero in
-theorem FunctionField.sum_normalized_additive_valuation_eq_zero (hx : x ≠ 0) :
-    (∑ᶠ w : Place k F,  w.degree • WithZero.log (w.valuation.normalized x)) = 0 := by
-  rw [← exp_eq_one, ← FunctionField.prod_normalized_valuation_eq_one k x, exp_finsum]
-  exact finprod_congr (fun w ↦  by rw [exp_nsmul, exp_log (by simp [hx])])
-
 section norm
 
 open IntermediateField NNReal Valuation
@@ -123,7 +117,7 @@ theorem aux (n : ℝ≥0) (hx : x ≠ 0) :
     ((w.valuation).normalized x).log) =
     n ^ ∑ᶠ (w : Place k F), ((w.degree : ℤ) *
     ((w.valuation).normalized x).log) := sorry
-  have h0 := FunctionField.sum_normalized_additive_valuation_eq_zero k hx
+  have h0 := FunctionField.sum_normalized_additive_valuation_eq_zero k x hx
   simp_rw [← zpow_natCast]
   simp_rw [← zpow_mul]
   rw [this]

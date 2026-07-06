@@ -429,8 +429,7 @@ theorem Place.mulSupport_valuation_pow_degree_subset :
   rw [Finset.mem_coe, Place.mem_support_iff]
   intro hv
   apply hw
-  have : w.valuation.normalized x = 1 := w.valuation.normalized_isEquiv.eq_one_iff_eq_one.mp hv
-  simp [this]
+  simp [w.valuation.normalized_isEquiv.eq_one_iff_eq_one.mp hv]
 
 /-- Bridge: the per-term value `(normalized x)^deg` computed on the `Place` side equals the
 analogous expression computed on the corresponding `HeightOneSpectrum` side. -/
@@ -549,6 +548,30 @@ theorem FunctionField.prod_normalized_valuation_eq_one :
 -- TODO:
 -- Note : We are missing the case where `x` is a unit.
 -- For the theorem, I believe we need some hypothesis like `IsIntegrallyClosedIn k F`.
+
+open WithZero in
+/-- The **additive product formula**: the degree-weighted sum of the additive normalized
+valuations of a non-zero `x : F` over all places is zero. -/
+theorem FunctionField.sum_normalized_additive_valuation_eq_zero (hx : x ≠ 0) :
+    (∑ᶠ w : Place k F, w.degree • WithZero.log (w.valuation.normalized x)) = 0 := by
+  rw [← exp_eq_one, ← FunctionField.prod_normalized_valuation_eq_one k x, exp_finsum]
+  exact finprod_congr (fun w ↦ by rw [exp_nsmul, exp_log (by simp [hx])])
+
+open WithZero in
+/-- The additive product formula, split along `Place.support = Place.zeros ∪ Place.poles`:
+away from the support the normalized valuation is `1` and the summand vanishes. -/
+theorem FunctionField.sum_zeros_add_sum_poles_eq_zero (hx : x ≠ 0) :
+    ∑ w ∈ Place.zeros k x, w.degree • log (w.valuation.normalized x) +
+      ∑ w ∈ Place.poles k x, w.degree • log (w.valuation.normalized x) = 0 := by
+  classical
+  have hsub : Function.support (fun w : Place k F ↦
+      w.degree • log (w.valuation.normalized x)) ⊆ ↑(Place.support k x) := by
+    intro w hw
+    contrapose! hw
+    simp_all [(w.valuation).normalized_eq_one_iff.mpr]
+  rw [← Finset.sum_union (Place.zeros_disjoint_poles k _), Place.zeros_union_poles_eq_support,
+    ← finsum_eq_finsetSum_of_support_subset _ hsub]
+  exact FunctionField.sum_normalized_additive_valuation_eq_zero k x hx
 
 end ProductFormula
 
