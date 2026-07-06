@@ -51,12 +51,8 @@ lemma normalized_inj {x y : R} : v.normalized x = v.normalized y ↔ v x = v y :
   rw [(map'_injective (EquivLike.injective _)).eq_iff, v.restrict_inj]
 
 @[simp]
-lemma normalized_eq_one_iff {x : R} : v.normalized x = 1 ↔ v x = 1 := by
-  dsimp only [normalized, map_apply, MulEquiv.toMonoidWithZeroHom_apply,
-    valueGroup₀_equiv_withZeroMulInt_apply]
-  have : map' (intEquivOfZPowersEqTop _ (Subgroup.zpowers_inv (g := hv.generator') ▸
-    hv.generator'_zpowers_eq_top)).symm.toMonoidHom 1 = 1 := sorry
-  erw [← this, (map'_injective (EquivLike.injective _)).eq_iff, restrict_eq_one_iff]
+lemma normalized_eq_one_iff {x : R} : v.normalized x = 1 ↔ v x = 1 :=
+  Valuation.IsEquiv.eq_one_iff_eq_one v.normalized_isEquiv.symm
 
 lemma normalized_normalized : v.normalized.normalized = v.normalized := by
   ext r
