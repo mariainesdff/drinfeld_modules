@@ -112,6 +112,23 @@ lemma algebraMap_isCoeffRingEquivCoeffRing_symm (c : coeffRing k v) :
   nth_rw 2 [hc]
   rw [algebraMap_isCoeffRingEquivCoeffRing k v A]
 
+-- TODO: Check if needed
+/-- A coefficient ring `A` is canonically a `k`-algebra: it contains `k` for the same reason
+`coeffRing k v` is a `k`-subalgebra of `F`. -/
+@[reducible]
+noncomputable def IsCoeffRing.algebra : Algebra k A :=
+  ((isCoeffRingEquivCoeffRing k v A).symm.toRingHom.comp
+    (algebraMap k (coeffRing k v))).toAlgebra
+
+theorem IsCoeffRing.isScalarTower :
+    let := IsCoeffRing.algebra k v A
+    IsScalarTower k A F :=
+  let := IsCoeffRing.algebra k v A
+  IsScalarTower.of_algebraMap_eq fun x ↦ by
+    have hx : algebraMap k A x =
+        (isCoeffRingEquivCoeffRing k v A).symm (algebraMap k (coeffRing k v) x) := rfl
+    rw [hx, algebraMap_isCoeffRingEquivCoeffRing_symm, ← IsScalarTower.algebraMap_apply]
+
 end IsCoeffRing
 
 section pole
@@ -173,6 +190,14 @@ isomorphism `isCoeffRingEquivCoeffRing`. -/
   one_lt_valuation_pole := by
     rw [algebraMap_isCoeffRingEquivCoeffRing_symm]
     exact p.one_lt_valuation_pole
+
+theorem IsCoeffRing.forall_mem_valuationSubring_iff [FaithfulSMul A F] [IsCoeffRing k v A]
+    (Q : Place k F) :
+    (∀ a : A, algebraMap A F a ∈ Q.toValuationSubring) ↔ ¬ Q.valuation.IsEquiv v := by
+  refine ⟨fun h hQ ↦ ?_, fun hQ a ↦ IsCoeffRing.reg a Q hQ⟩
+  let hpole : v.ExistsPole A := IsCoeffRing.existsPole k v A
+  exact absurd (hQ.le_one_iff_le_one.mp ((Q.valuation_le_one_iff _).mpr (h hpole.pole)))
+    (not_le.mpr hpole.one_lt_valuation_pole)
 
 end coeffRing
 
