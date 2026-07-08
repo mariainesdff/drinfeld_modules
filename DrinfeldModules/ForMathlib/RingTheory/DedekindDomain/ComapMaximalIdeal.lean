@@ -218,6 +218,20 @@ open IsDedekindDomain HeightOneSpectrum
 
 variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F]
 variable {R : Type*} [CommRing R] [IsDedekindDomain R] [Algebra R F] [IsFractionRing R F]
+
+/-- The place of `F` over `k` attached to a height-one prime `p` of `R`: the place of the
+adic valuation `p.valuation F`. Use the synonym `p.toPlace k` for dot notation. -/
+@[reducible]
+noncomputable def ofHeightOneSpectrum (p : HeightOneSpectrum R)
+    [(p.valuation F).IsTrivialOn k] : Place k F :=
+  ofValuation k (p.valuation F)
+
+/-- `p.toPlace k` is the place of `F` over `k` attached to the height-one prime `p`.
+Reducible synonym for `Place.ofHeightOneSpectrum`, which is the simp normal form. -/
+noncomputable abbrev _root_.IsDedekindDomain.HeightOneSpectrum.toPlace
+    (p : HeightOneSpectrum R) [(p.valuation F).IsTrivialOn k] : Place k F :=
+  ofHeightOneSpectrum k p
+
 variable [Algebra k R] [IsScalarTower k R F]
 
 /-- Version of `equivValuationSubringLE` for Place. -/
@@ -225,7 +239,7 @@ noncomputable def equivHeightOneSpectrum :
     {P : Place k F // ∀ r : R, algebraMap R F r ∈ P.toValuationSubring} ≃
       HeightOneSpectrum R where
   toFun P := comapMaximalIdealOfLE (P.1.toValuationSubring) P.2
-  invFun p := ⟨ofValuation k (p.valuation F), by simp [valuation_le_one]⟩
+  invFun p := ⟨p.toPlace k, by simp [valuation_le_one]⟩
   left_inv P := Subtype.ext (toValuationSubring_injective
     (valuationSubring_valuation_comapMaximalIdealOfLE (P.1.toValuationSubring) P.2))
   right_inv p := by
@@ -239,7 +253,7 @@ theorem equivHeightOneSpectrum_apply
 
 @[simp]
 theorem equivHeightOneSpectrum_symm_apply (p : HeightOneSpectrum R) :
-    ((equivHeightOneSpectrum (k := k) (F := F)).symm p).1 = ofValuation k (p.valuation F) := rfl
+    ((equivHeightOneSpectrum (k := k) (F := F)).symm p).1 = ofHeightOneSpectrum k p := rfl
 
 /-- For a given element `r`, `equivHeightOneSpectrum` maps the zeros of `r`
 to the primes of `R` containing `r`. -/
@@ -262,6 +276,6 @@ theorem equivHeightOneSpectrumLtOne_apply_coe (r : R)
 theorem equivHeightOneSpectrumLtOne_symm_apply_coe (r : R)
     (p : {p : HeightOneSpectrum R // r ∈ p.asIdeal}) :
     ((equivHeightOneSpectrumLtOne (k := k) (F := F) r).symm p : Place k F) =
-      ofValuation k (p.1.valuation F) := rfl
+      ofHeightOneSpectrum k p.1 := rfl
 
 end Place

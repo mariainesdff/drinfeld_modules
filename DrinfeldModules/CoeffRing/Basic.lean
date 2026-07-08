@@ -41,7 +41,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing [Finite Fq] (B : Type*) [CommRing B]
   set mp : IsDedekindDomain.HeightOneSpectrum Fq[X] :=
     ofPrime (Ideal.prime_span_singleton_iff.mpr hp_irred.prime)
   have hmp : mp.asIdeal = Ideal.span {p} := rfl
-  use b, Place.ofValuation Fq (mp.valuation (RatFunc Fq))
+  use b, mp.toPlace Fq
   refine ⟨?_, ?_⟩
   · exact fun h ↦ adicValuation_not_isEquiv_infty_valuation mp
       ((Valuation.isEquiv_valuation_valuationSubring _).trans h)
