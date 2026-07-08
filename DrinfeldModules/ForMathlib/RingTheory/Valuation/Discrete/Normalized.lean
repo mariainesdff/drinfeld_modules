@@ -50,9 +50,29 @@ lemma normalized_inj {x y : R} : v.normalized x = v.normalized y ↔ v x = v y :
     valueGroup₀_equiv_withZeroMulInt_apply]
   rw [(map'_injective (EquivLike.injective _)).eq_iff, v.restrict_inj]
 
-@[simp]
+@[simp, grind =]
+lemma normalized_eq_zero_iff {x : R} : v.normalized x = 0 ↔ v x = 0 :=
+  Valuation.IsEquiv.eq_zero v.normalized_isEquiv.symm
+
+@[simp, grind =]
 lemma normalized_eq_one_iff {x : R} : v.normalized x = 1 ↔ v x = 1 :=
   Valuation.IsEquiv.eq_one_iff_eq_one v.normalized_isEquiv.symm
+
+@[simp, grind =]
+lemma normalized_le_one_iff {x : R} : v.normalized x ≤ 1 ↔ v x ≤ 1 :=
+  Valuation.IsEquiv.le_one_iff_le_one v.normalized_isEquiv.symm
+
+@[simp, grind =]
+lemma normalized_lt_one_iff {x : R} : v.normalized x < 1 ↔ v x < 1 :=
+  Valuation.IsEquiv.lt_one_iff_lt_one v.normalized_isEquiv.symm
+
+@[simp, grind =]
+lemma normalized_one_le_iff {x : R} : 1 ≤ v.normalized x ↔ 1 ≤ v x :=
+  Valuation.IsEquiv.one_le_iff_one_le v.normalized_isEquiv.symm
+
+@[simp, grind =]
+lemma normalized_one_lt_iff {x : R} : 1 < v.normalized x ↔ 1 < v x :=
+  Valuation.IsEquiv.one_lt_iff_one_lt v.normalized_isEquiv.symm
 
 lemma normalized_normalized : v.normalized.normalized = v.normalized := by
   ext r
