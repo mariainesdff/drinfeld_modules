@@ -5,6 +5,8 @@ import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import Mathlib.RingTheory.Radical.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.Place.Basic
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
 
