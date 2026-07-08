@@ -103,6 +103,7 @@ instance : Algebra.IsAlgebraic k[x] F :=
 
 instance : IsFractionRing (R k x) F := integralClosure.isFractionRing_of_algebraic (by simp)
 
+-- Discuss: Assume `[IsDedekindDomain (R k x)]`?
 -- This needs to be explicit because of `R`. The instance is in
 -- `DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental`
 instance [Algebra.IsSeparable k⟮x⟯ F] : IsDedekindDomain (R k x) :=
