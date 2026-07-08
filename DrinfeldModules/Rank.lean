@@ -4,6 +4,283 @@ import Mathlib.RingTheory.Ideal.Quotient.Index
 --import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.RingTheory.Trace.Quotient --TODO: replace by the above.
 import Mathlib.RingTheory.Noetherian.Defs
+import DrinfeldModules.ForMathlib.RingTheory.Algebraic.Basic
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormulaNorm
+import DrinfeldModules.ForMathlib.TorsionLemmas
+open IsDedekindDomain Multiplicative Valuation WithZero HeightOneSpectrum
+
+section FinrankQuotient
+
+variable {A Fq : Type u} [CommRing A] [Field Fq] [Algebra Fq A] [IsDedekindDomain A]
+
+-- TODO: use Submodule.cardQuot to define degree?
+/-- `Nat.card` version of `cardQuot_pow_of_prime`. -/
+lemma natCard_quotient_pow_of_prime {P : Ideal A} [P.IsPrime] (hP : P ≠ ⊥) (n : ℕ) :
+    Nat.card (A ⧸ P ^ n) = (Nat.card (A ⧸ P)) ^ n := by
+  simp only [← Submodule.cardQuot_apply, cardQuot_pow_of_prime hP]
+
+lemma finrank_quotient_pow [Finite Fq] {P : Ideal A} [P.IsMaximal] (hP : P ≠ ⊥) [Finite (A ⧸ P)]
+    (n : ℕ) :
+    Module.finrank Fq (A ⧸ P ^ n) = n * (Module.finrank Fq (A ⧸ P)) := by
+  have := natCard_quotient_pow_of_prime hP n
+  have hfin' : Module.Finite Fq (A ⧸ P ^ n) :=
+    Module.finite_iff_finite.mpr <|
+      Ideal.finite_quotient_pow P.fg_of_isNoetherianRing _
+  rwa [← Nat.pow_right_inj (Finite.one_lt_card (α := Fq)), ← Module.natCard_eq_pow_finrank,
+    pow_mul', ← Module.natCard_eq_pow_finrank]
+
+-- TODO : Generalize to `[Module.Finite Fq (A ⧸ P.asIdeal)]`? (I think it's a fair amount of work)
+-- This would simplify all juggling between `Module.Finite` and `Finite` in the file.
+lemma finrank_quotient_eq_sum_factors [Finite Fq]
+    (hfin : ∀ P : HeightOneSpectrum A, Finite (A ⧸ P.asIdeal)) {I : Ideal A} (hI : I ≠ 0) :
+    Module.finrank Fq (A ⧸ I) =
+      ∑ P ∈ (Ideal.finite_factors hI).toFinset,
+        (Associates.mk P.asIdeal).count (Associates.mk I).factors
+          * Module.finrank Fq (A ⧸ P.asIdeal) := by
+  classical
+  set S := (Ideal.finite_factors hI).toFinset with hS
+  have e : (A ⧸ I) ≃ₗ[Fq] (∀ P : S, A ⧸ (P : HeightOneSpectrum A).maxPowDividing I) :=
+    (AlgEquiv.ofRingEquiv (R := Fq) (f := quotientEquivPiMaxPowDividing hI)
+      (fun _ ↦ rfl)).toLinearEquiv
+  have hfinP (P : S) : Module.Finite Fq (A ⧸ (P : HeightOneSpectrum A).maxPowDividing I) :=
+    Module.finite_iff_finite.mpr <|
+      Ideal.finite_quotient_pow P.1.asIdeal.fg_of_isNoetherianRing _
+  rw [e.finrank_eq, Module.finrank_pi_fintype Fq, ← Finset.sum_coe_sort S]
+  refine Finset.sum_congr rfl fun ⟨P, _⟩ _ => finrank_quotient_pow P.ne_bot _
+
+end FinrankQuotient
+
+section FinrankQuotientDegV
+
+open DrinfeldModule
+
+open IsDedekindDomain.HeightOneSpectrum FunctionField
+
+variable {A Fq F : Type u} [CommRing A] [IsDedekindDomain A] [Field Fq] [Field F]
+  [Algebra Fq F] [Algebra A F] [IsFractionRing A F]
+
+attribute [local instance] instAlgebraValuationSubring instIsScalarTowerValuationSubring
+  isLocalization_valuationSubring
+
+lemma finrank_quotient_eq_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Fintype Fq]
+    (P : HeightOneSpectrum A) :
+    Module.finrank Fq (A ⧸ P.asIdeal) = deg_v Fq (P.valuation F) := by
+  let w : Place Fq F := P.toPlace Fq
+  have : IsScalarTower Fq A w.toValuationSubring :=
+    IsScalarTower.of_algebraMap_eq fun y => by
+      apply FaithfulSMul.algebraMap_injective w.toValuationSubring F
+      simp only [← IsScalarTower.algebraMap_apply]
+  -- TODO : Golf when #39287 is available.
+  let := IsLocalization.AtPrime.equivQuotMaximalIdealPow P.asIdeal w 1
+  rw [pow_one, pow_one] at this
+  exact (this.restrictScalars Fq).toLinearEquiv.finrank_eq
+
+-- The residue-field finiteness below comes from `F` being a function field over `Fq`.
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
+
+include Fq F in
+lemma finite_quotient_heightOne [Finite Fq] (P : HeightOneSpectrum A) :
+    Finite (A ⧸ P.asIdeal) := by
+  let w : Place Fq F := P.toPlace Fq
+  have : Finite (w ⧸ IsLocalRing.maximalIdeal w) := by
+    have h : Finite (IsLocalRing.ResidueField w.toValuationSubring) :=
+      (Module.finite_iff_finite (R := Fq)).mp (residueField_finite w)
+    exact h
+  exact .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal P.asIdeal w).toEquiv.symm
+
+lemma finrank_quotient_eq_sum_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Fintype Fq]
+    {I : Ideal A} (hI : I ≠ 0) :
+    Module.finrank Fq (A ⧸ I) =
+      ∑ P ∈ (Ideal.finite_factors hI).toFinset,
+        (Associates.mk P.asIdeal).count (Associates.mk I).factors * deg_v Fq (P.valuation F) := by
+  rw [finrank_quotient_eq_sum_factors (Fq := Fq)
+    (fun P : HeightOneSpectrum A => finite_quotient_heightOne (Fq := Fq) (F := F) P) hI]
+  exact Finset.sum_congr rfl fun P _ => by rw [finrank_quotient_eq_deg_v (F := F) P]
+
+end FinrankQuotientDegV
+
+section CoeffRing
+
+open DrinfeldModule IntermediateField
+
+variable {A Fq F : Type u} [CommRing A] [Field Fq] [Field F] [Algebra Fq F]
+  {v : Valuation F ℤᵐ⁰} [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A]
+
+-- TODO: Move to `CoeffRing`
+lemma eq_ofValuation_of_one_lt_valuation [v.IsRankOneDiscrete] [Finite Fq] {P : Place Fq F}
+    (a : A) (hP : 1 < P.valuation (algebraMap A F a)) : P = Place.ofValuation Fq v := by
+  apply Place.eq_ofValuation_of_isEquiv (v := v)
+  by_contra hne
+  exact absurd ((P.valuation_le_one_iff _).mpr (IsCoeffRing.reg a P hne)) (not_le.mpr hP)
+
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]
+    [IsScalarTower Fq (RatFunc Fq) F]
+
+section Poles
+
+variable [v.IsRankOneDiscrete] [Finite Fq] (a : A)
+  [hta : Fact (Transcendental Fq (algebraMap A F a))]
+  [Algebra.IsSeparable Fq⟮(algebraMap A F a)⟯ F]
+
+theorem poles_eq_singleton
+    (ha : 1 < v (algebraMap A F a)) :
+    Place.poles Fq (algebraMap A F a) = {Place.ofValuation Fq v} := by
+  ext P
+  rw [Finset.mem_singleton, Place.mem_poles_iff]
+  refine ⟨eq_ofValuation_of_one_lt_valuation a, ?_⟩
+  rintro rfl
+  exact (Place.one_lt_valuation_ofValuation_iff _).mpr ha
+
+-- Technically only ` = 1` is needed but this is easier to work with.
+lemma poles_eq_empty_of_valuation_le_one (h : v (algebraMap A F a) ≤ 1) :
+    Place.poles Fq (algebraMap A F a) = ∅ := by
+  rw [Finset.eq_empty_iff_forall_notMem]
+  intro w hw
+  rw [Place.mem_poles_iff, eq_ofValuation_of_one_lt_valuation (v := v) a hw,
+    Place.one_lt_valuation_ofValuation_iff _] at hw
+  grind
+
+open Place in
+variable (Fq) in
+include Fq in
+lemma one_le_valuation_algebraMap : 1 ≤ v (algebraMap A F a) := by
+  by_contra! hlt
+  have h := FunctionField.sum_zeros_add_sum_poles_eq_zero Fq (algebraMap A F a) hta.out.ne_zero
+  rw [poles_eq_empty_of_valuation_le_one (v := v) a hlt.le, Finset.sum_empty, add_zero] at h
+  have hzero : Place.ofValuation Fq v ∈ Place.zeros Fq (algebraMap A F a) := by
+    simpa [mem_zeros_iff] using (v.isEquiv_valuation_valuationSubring).lt_one_iff_lt_one.mp hlt
+  have hneg : ∀ w ∈ Place.zeros Fq (algebraMap A F a),
+      w.degree • log (w.valuation.normalized (algebraMap A F a)) < 0 := by
+    intro w hw
+    have hlt : w.valuation.normalized (algebraMap A F a) < 1 := by grind
+    have hne : w.valuation.normalized (algebraMap A F a) ≠ 0 :=
+      w.valuation.normalized.ne_zero_iff.mpr hta.out.ne_zero
+    exact mul_neg_of_pos_of_neg (by grind [w.degree_pos])
+      (by simpa using (log_lt_log hne one_ne_zero).mpr hlt)
+  suffices ∑ w ∈ Place.zeros Fq ((algebraMap A F) a),
+    w.degree • (w.valuation.normalized ((algebraMap A F) a)).log < 0 by grind
+  exact Finset.sum_neg hneg (by use (Place.ofValuation Fq v))
+
+lemma not_isEquiv_of_valuation_lt_one
+    {P : Place Fq F} (hP : P.valuation (algebraMap A F a) < 1) :
+    ¬ P.valuation.IsEquiv v := fun h ↦
+  absurd (h.lt_one_iff_lt_one.mp hP)
+    (not_lt.mpr (one_le_valuation_algebraMap Fq (v := v) a))
+
+lemma sum_poles_eq [Fintype Fq] :
+    ∑ w ∈ Place.poles Fq (algebraMap A F a),
+        w.degree • log (w.valuation.normalized (algebraMap A F a)) =
+      ((v.normalized (algebraMap A F a)).log.toNat * deg_v Fq v : ℤ) := by
+  rcases (one_le_valuation_algebraMap Fq (v := v) a).eq_or_lt with heq | hlt
+  · simp [poles_eq_empty_of_valuation_le_one (v := v) a heq.ge,
+      v.normalized_eq_one_iff.mpr heq.symm]
+  · rw [poles_eq_singleton a hlt, Finset.sum_singleton,
+      ← v.isEquiv_valuation_valuationSubring.normalized_eq]
+    have hlog : 0 ≤ (v.normalized (algebraMap A F a)).log :=
+      le_log_of_exp_le (by grind [= exp_zero])
+    simp [Int.toNat_of_nonneg hlog]; ring!
+
+end Poles
+
+variable [v.ExistsPole (coeffRing Fq v)]
+  [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v) F]
+
+/-! ### Specializing the product formula to a coefficient ring: the zeros -/
+
+section Zeros
+
+variable [v.IsRankOneDiscrete] [Finite Fq] [Algebra Fq A] [IsScalarTower Fq A F]
+
+def placeEquivHeightOneSpectrum [IsDedekindDomain A] :
+    {Q : Place Fq F // ¬ Q.valuation.IsEquiv v} ≃ HeightOneSpectrum A :=
+  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
+  (Equiv.subtypeEquivRight fun Q ↦
+    (IsCoeffRing.forall_mem_valuationSubring_iff Fq v A Q).symm).trans
+    (Place.equivHeightOneSpectrum Fq)
+
+def zerosEquivPrimes [IsDedekindDomain A] (a : A)
+    [Fact (Transcendental Fq (algebraMap A F a))]
+    [Algebra.IsSeparable Fq⟮(algebraMap A F a)⟯ F] :
+    {w : Place Fq F // w ∈ Place.zeros Fq (algebraMap A F a)} ≃
+      {P : HeightOneSpectrum A // a ∈ P.asIdeal} :=
+  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
+  (Equiv.subtypeEquivRight fun w ↦
+    ⟨fun hw ↦
+      have hlt := (Place.mem_zeros_iff (k := Fq) (x := algebraMap A F a)).mp hw
+      ⟨(IsCoeffRing.forall_mem_valuationSubring_iff Fq v A w).mpr
+        (not_isEquiv_of_valuation_lt_one a hlt), hlt⟩,
+    fun h ↦ (Place.mem_zeros_iff (k := Fq) (x := algebraMap A F a)).mpr h.2⟩).trans
+    (Place.equivHeightOneSpectrumLtOne Fq a)
+
+@[simp]
+lemma zerosEquivPrimes_symm_apply_coe [IsDedekindDomain A] (a : A)
+    [Fact (Transcendental Fq (algebraMap A F a))]
+    [Algebra.IsSeparable Fq⟮(algebraMap A F a)⟯ F]
+    (P : HeightOneSpectrum A) (hP : a ∈ P.asIdeal) :
+    have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
+    (((zerosEquivPrimes (v := v) a).symm ⟨P, hP⟩ :
+      {w : Place Fq F // w ∈ Place.zeros Fq (algebraMap A F a)}) : Place Fq F) =
+      P.toPlace Fq := rfl
+
+end Zeros
+
+section DegreeIdentity
+
+variable [v.IsRankOneDiscrete] [Fintype Fq] [Algebra Fq A] [IsScalarTower Fq A F] (a : A)
+  [hta : Fact (Transcendental Fq (algebraMap A F a))]
+  [Algebra.IsSeparable Fq⟮(algebraMap A F a)⟯ F]
+
+set_option linter.unusedFintypeInType false in
+include v in
+/-- The zero side of the product formula: the zeros of `algebraMap A F a` contribute exactly
+`-finrank Fq (A ⧸ (a))`, by `zerosEquivPrimes` and `finrank_quotient_eq_sum_deg_v`. -/
+lemma sum_zeros_eq [IsDedekindDomain A] :
+    ∑ w ∈ Place.zeros Fq (algebraMap A F a),
+        w.degree • log (w.valuation.normalized (algebraMap A F a)) =
+      -(Module.finrank Fq (A ⧸ Ideal.span {a}) : ℤ) := by
+  classical
+  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
+  have ha0 : a ≠ 0 := fun h ↦ hta.out.ne_zero (by simp [h])
+  have hI : Ideal.span {a} ≠ (0 : Ideal A) := by
+    simpa [Ne, Ideal.span_singleton_eq_bot] using ha0
+  have hmemiff : ∀ P : HeightOneSpectrum A,
+      P ∈ (Ideal.finite_factors hI).toFinset ↔ a ∈ P.asIdeal := fun P ↦ by
+    rw [Set.Finite.mem_toFinset, Set.mem_setOf_eq, Ideal.dvd_span_singleton]
+  rw [finrank_quotient_eq_sum_deg_v (F := F) hI, Nat.cast_sum,
+    ← Finset.sum_neg_distrib, ← Finset.sum_attach ((Ideal.finite_factors hI).toFinset),
+    ← Finset.sum_attach (Place.zeros Fq (algebraMap A F a))]
+  refine (Fintype.sum_equiv ((Equiv.subtypeEquivRight hmemiff).trans
+    ((zerosEquivPrimes (v := v) a).symm)) _ _ fun ⟨P, hP⟩ ↦ ?_).symm
+  change -(((Associates.mk P.asIdeal).count (Associates.mk (Ideal.span {a})).factors *
+      deg_v Fq (P.valuation F) : ℕ) : ℤ) =
+    (P.toPlace Fq).degree •
+      log ((P.toPlace Fq).valuation.normalized (algebraMap A F a))
+  push_cast
+  simp [valuation_of_algebraMap, intValuation_if_neg _ ha0]
+  ring!
+
+/-
+Proof idea:
+(v.normalized (algebraMap A F a)).log.toNat * deg_v Fq v
+= ∑ zero (Product Formula)
+= ∑ Primes (Correspondence)
+= Module.finrank Fq (A ⧸ Ideal.span {a}) (CRT)
+
+-/
+lemma cor1 [IsDedekindDomain A] :
+    (v.normalized (algebraMap A F a)).log.toNat * deg_v Fq v =
+      Module.finrank Fq (A ⧸ Ideal.span {a}) := by
+  have h := FunctionField.sum_zeros_add_sum_poles_eq_zero Fq (algebraMap A F a) hta.out.ne_zero
+  rw [sum_zeros_eq (v := v) a, sum_poles_eq (v := v) a] at h
+  omega
+
+end DegreeIdentity
+
+end CoeffRing
+/-
+TODO : Show `DivisibleBy (ϕ.asModule M) A` -/
 
 universe u
 
@@ -20,8 +297,9 @@ set_option backward.isDefEq.respectTransparency false
 variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)]
   {Fq : Type u} [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
-  {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} [Algebra Fq A] [Algebra A F]
-  [FaithfulSMul A F]
+  {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} [Algebra A F]
+  -- These should be deduced (from `Finite Fq` and `[IsCoeffRing Fq v A]`) - not assumed.
+  [FaithfulSMul A F] [Algebra Fq A] [IsScalarTower Fq A F]
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [IsDomain R]
   [v.ExistsPole (coeffRing Fq v)]
@@ -32,7 +310,7 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]
 
 variable [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R p k Fq v)
 
--- TODO: figure out why it is so slow
+-- TODO: figure out why it is so slow - X : This is not slow for me
 example (P : Ideal A) : Module (A ⧸ P) (torsion ϕ R P) :=
   Module.IsTorsionBySet.module (isTorsionBySet ϕ P)
 
@@ -56,41 +334,8 @@ lemma _root_.ClassGroup.pow_card_isPrincipal {R : Type*} [CommRing R] [IsDedekin
         congr
       rw [this, pow_card_eq_one']
 
-lemma cor1 [v.IsRankOneDiscrete] [IsDomain A] (a : A) :
-    (v ((algebraMap A F) a)).log.toNat * deg_v Fq v = Module.finrank Fq (A ⧸ (Ideal.span {a})) :=
-  sorry
-
--- TODO: use Submodule.cardQuot to define degree?
-lemma foo [IsDedekindDomain A] {P : Ideal A} [P.IsPrime] (hP : P ≠ ⊥) (n : ℕ) :
-    Nat.card (A ⧸ P ^ n) = (Nat.card (A ⧸ P))^ n := by
-  simp only [← Submodule.cardQuot_apply, cardQuot_pow_of_prime hP]
-
-open IsDedekindDomain.HeightOneSpectrum in
-attribute [local instance] instAlgebraValuationSubring instIsScalarTowerValuationSubring
-  isLocalization_valuationSubring in
-open FunctionField in
-include F v in
-lemma cor2 [IsDedekindDomain A] {P : Ideal A} [P.IsMaximal] (hP : P ≠ ⊥) (n : ℕ) :
-    Module.finrank Fq (A ⧸ P ^ n) = n * (Module.finrank Fq (A ⧸ P)) := by
-  have := foo hP n
-  have hfin0 : Finite (A ⧸ P) := by
-    let P' : HeightOneSpectrum A := .ofPrime ((Ideal.prime_iff_isPrime hP).mpr inferInstance)
-    have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
-    let w : Place Fq F := Place.ofValuationSubring Fq (P'.valuation F).valuationSubring
-    have : Finite (w ⧸ IsLocalRing.maximalIdeal w) :=
-      (Module.finite_iff_finite (R := Fq)).mp (residueField_finite w)
-    exact .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal P'.asIdeal w).toEquiv.symm
-  have hfin : Module.Finite Fq (A ⧸ P) := by
-    rw [Module.finite_iff_finite] --(P.finiteQuotientOfFreeOfNeBot hP)
-    exact hfin0
-  have hfin' : Module.Finite Fq (A ⧸ P ^ n) := by
-    rw [Module.finite_iff_finite]
-    exact Ideal.finite_quotient_pow P.fg_of_isNoetherianRing n
-  rw [Module.natCard_eq_pow_finrank (K := Fq),
-    Module.natCard_eq_pow_finrank (K := Fq) (V := A⧸P), ← pow_mul, mul_comm _ n] at this
-  rwa [Nat.pow_right_inj Finite.one_lt_card] at this
-
 variable [v.IsRankOneDiscrete]
+open IntermediateField
 
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
 -- See also proof of Theorem 13.1 in Rosen
@@ -123,7 +368,7 @@ lemma exists_nat_rank' :
     have hnCharP : a ∉ charR := by
       contrapose! hP
       have : P.asIdeal ^ h ≤ charR := by
-        simp_all [Ideal.span_singleton_le_iff_mem]
+        simp_all
       have : P.asIdeal ≤ charR := by
         intro x hx
         have : x ^ h ∈ charR := this (by simpa using Ideal.pow_mem_pow hx h)
@@ -156,9 +401,11 @@ lemma exists_nat_rank' :
         simp
         grind
       · rw [le_log_iff_exp_le ?_]
-        · simp
-          -- need product formula
-          sorry -- 1 ≤ v ((algebraMap A F) a)
+        · simp only [exp_zero]
+          -- What should we do about this?
+          have : Algebra.IsSeparable Fq⟮(algebraMap A F) a⟯ F := sorry
+          have : Fact (Transcendental Fq ((algebraMap A F) a)) := sorry
+          apply one_le_valuation_algebraMap (Fq := Fq)
         · simp_all
     have : Module (A ⧸ P.asIdeal) ↥(ϕ.torsion M P.asIdeal) :=
       Module.IsTorsionBySet.module (isTorsionBySet ϕ P.asIdeal)
@@ -176,12 +423,15 @@ lemma exists_nat_rank' :
       exact Module.Finite.of_finite
     set e := Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal)
     have hct2 : (Nat.card (torsion ϕ M (Ideal.span {a}))) =
-      q ^ (h*e * (deg_v Fq (P.valuation F))) := sorry -- very hard
+      q ^ (h*e * (deg_v Fq (P.valuation F))) := sorry -- via `ϕ.asModule M`, see above
     have hct2' : (Nat.card (torsion ϕ M (Ideal.span {a}))) ^ d.toNat =
       (q ^ (h*e * (deg_v Fq (P.valuation F)))) ^ d.toNat :=
-        congrFun (congrArg HPow.hPow hct2) d.toNat
+        congrFun (congrArg _ hct2) d.toNat
     have heq : (v ((algebraMap A F) a)).log.toNat * deg_v Fq v =
-        deg_v Fq (HeightOneSpectrum.valuation F P) * h := by
+        deg_v Fq (P.valuation F) * h := by
+      -- (v ((algebraMap A F) a)).log.toNat * deg_v Fq v = Module.finrank Fq (A ⧸ Ideal.span {a})
+      -- deg_v Fq (P.valuation F) = Module.finrank Fq (A ⧸ P.asIdeal)
+      -- then use `ha : P.asIdeal ^ h = Ideal.span {a}`
       --simp? [deg_v, degree]
       sorry -- MI (hopefully not too bad)
     rw [hct2, ← pow_mul q, Nat.pow_right_inj hq] at hct1

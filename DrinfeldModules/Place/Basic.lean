@@ -61,6 +61,7 @@ def ofValuation (v : Valuation F ℤᵐ⁰) [v.IsRankOneDiscrete] [hv : v.IsTriv
     (Valuation.isEquiv_valuation_valuationSubring v).isTrivialOn hv
   ofValuationSubring k v.valuationSubring
 
+section
 variable {k} (w v : Place k F)
 
 lemma mem_toSubalgebra_iff_mem_valuationSubring (x : F) :
@@ -93,5 +94,29 @@ but then we lose defeq in some applications. Note that we could still work in th
 by closing the algebra equalities goal with `Algebra.ext`. -/
 instance instIsTrivialOn : w.valuation.IsTrivialOn k :=
   .of_le_one _ fun a ↦ (w.valuation_le_one_iff _).mpr (w.algebraMap_mem' a)
+
+end
+
+section OfValuation
+
+open WithZero
+
+variable {k} {v : Valuation F ℤᵐ⁰} [v.IsRankOneDiscrete] [v.IsTrivialOn k]
+
+-- TODO: Check if nec.
+lemma eq_ofValuation_of_isEquiv {P : Place k F} (h : P.valuation.IsEquiv v) :
+    P = ofValuation k v := by
+  apply toValuationSubring_injective
+  have h' : P.valuation.valuationSubring = v.valuationSubring :=
+    (Valuation.isEquiv_iff_valuationSubring _ _).mp h
+  simpa using h'
+
+-- TODO: Check if nec.
+@[simp]
+lemma one_lt_valuation_ofValuation_iff (x : F) :
+    1 < (ofValuation k v).valuation x ↔ 1 < v x :=
+  (Valuation.isEquiv_valuation_valuationSubring v).one_lt_iff_one_lt.symm
+
+end OfValuation
 
 end Place
