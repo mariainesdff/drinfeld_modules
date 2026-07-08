@@ -3,6 +3,7 @@ import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.RingTheory.DedekindDomain.AdicValuation
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 
 noncomputable section
 
@@ -75,5 +76,11 @@ instance (p : HeightOneSpectrum R) : (p.valuation F).IsTrivialOn k :=
   .of_le_one _ fun a ↦ by
     rw [IsScalarTower.algebraMap_apply k R F]
     exact valuation_le_one p _
+
+/-- The adic valuation attached to a height-one prime is its own normalization. -/
+@[simp]
+theorem IsDedekindDomain.HeightOneSpectrum.normalized_valuation (p : HeightOneSpectrum R) :
+    (p.valuation F).normalized = p.valuation F :=
+  Valuation.normalized_eq_self (p.valuation_exists_uniformizer F)
 
 end IsDedekindDomain.HeightOneSpectrum

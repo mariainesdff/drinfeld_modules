@@ -179,6 +179,11 @@ theorem IsEquiv.normalized_eq {Γ'₀ : Type*} [LinearOrderedCommGroupWithZero �
     (v.normalized_isEquiv.symm.trans (h.trans w.normalized_isEquiv))
     v.normalized_exp_neg_one_mem_range w.normalized_exp_neg_one_mem_range
 
+@[simp]
+theorem normalized_valuation_valuationSubring_eq_normalized :
+    v.valuationSubring.valuation.normalized = v.normalized :=
+  v.isEquiv_valuation_valuationSubring.symm.normalized_eq
+
 open MonoidWithZeroHom.ValueGroup₀
 
 --TODO: move to Algebra.GroupWithZero.Range
