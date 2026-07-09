@@ -9,6 +9,14 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormulaNorm
 import DrinfeldModules.ForMathlib.TorsionLemmas
+
+/-
+TODO : Show `DivisibleBy (ϕ.asModule M) A` -/
+
+universe u
+
+noncomputable section
+
 open IsDedekindDomain Multiplicative Valuation WithZero HeightOneSpectrum
 
 section FinrankQuotient
@@ -279,14 +287,6 @@ lemma cor1 [IsDedekindDomain A] :
 end DegreeIdentity
 
 end CoeffRing
-/-
-TODO : Show `DivisibleBy (ϕ.asModule M) A` -/
-
-universe u
-
-noncomputable section
-
-open IsDedekindDomain Multiplicative Valuation WithZero
 
 namespace DrinfeldModule
 
@@ -337,11 +337,12 @@ lemma _root_.ClassGroup.pow_card_isPrincipal {R : Type*} [CommRing R] [IsDedekin
 variable [v.IsRankOneDiscrete]
 open IntermediateField
 
+-- TODO: Clean up
 -- Goss, Proposition 4.5.3. This seems hard to formalize.
 -- See also proof of Theorem 13.1 in Rosen
 lemma exists_nat_rank' :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : F), deg_tau_valuation ϕ a = v a ^ (r * deg_v Fq v) := by
+      ∀ (a : F), deg_tau_valuation ϕ a = v.normalized a ^ (r * deg_v Fq v) := by
   have : IsDomain A := IsCoeffRing.isDomain Fq v A
   have : IsDedekindDomain A := IsCoeffRing.isDedekindDomain Fq v A
   have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A --TODO: unify arguments and order
@@ -350,7 +351,7 @@ lemma exists_nat_rank' :
   have : FaithfulSMul R M := FaithfulSMul.trans _ (FractionRing R) _
   have : CharP M p := charP_of_injective_algebraMap' (FractionRing R) p
   let : RingFrobData M p k := {}
-  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank ϕ
+  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank_normalized ϕ
   have hdn : d ∣ n := by -- Goss, Proposition 4.5.3.
     set q := p ^ k with hqdef
     have hq : 1 < q := by simp [q, ← h_card.out, Fintype.one_lt_card]
@@ -362,6 +363,9 @@ lemma exists_nat_rank' :
       by_cases h : x.asIdeal = charR
       · use y; aesop (add norm IsDedekindDomain.HeightOneSpectrum.ext_iff)
       · use x
+    have : P.asIdeal.IsMaximal := P.isMaximal
+    let : Field (A ⧸ P.asIdeal) := Ideal.Quotient.field P.asIdeal
+    have : Finite (A ⧸ P.asIdeal) := finite_quotient_heightOne (Fq := Fq) (F := F) P
     obtain ⟨a, ha⟩ : ∃ (a : A), P.asIdeal ^ h = Ideal.span {a} := by
       simp_rw [← Ideal.submodule_span_eq, ← Submodule.isPrincipal_iff]
       exact ClassGroup.pow_card_isPrincipal P.asIdeal
@@ -381,9 +385,21 @@ lemma exists_nat_rank' :
       have := injective ϕ
       simp_all only [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero, map_zero,
         Ideal.span_singleton_zero, not_true_eq_false]
+    have hamem : a ∈ P.asIdeal := by
+      apply Ideal.pow_le_self (IsCoeffRing.classNumber_ne_zero Fq v A)
+      rw [ha]
+      exact Ideal.mem_span_singleton_self a
+    -- `a` has a zero at `P`, so it is transcendental over the constants.
+    have : Fact (Transcendental Fq ((algebraMap A F) a)) := by
+      refine ⟨Valuation.transcendental_of_ne_one (v := P.valuation F) Fq _ ?_ (ne_of_lt ?_)⟩
+      · simpa using ha0
+      · rw [HeightOneSpectrum.valuation_lt_one_iff_dvd]
+        exact Ideal.dvd_span_singleton.mpr hamem
+    -- What should we do about this? (separating-element gap)
+    have : Algebra.IsSeparable Fq⟮(algebraMap A F) a⟯ F := sorry
     -- It might be easier to just use deg a.
     have hct1 : (Nat.card (torsion ϕ M (Ideal.span {a}))) ^ d.toNat =
-        q ^ (n.toNat * (WithZero.log (v (algebraMap A F a))).toNat * (deg_v Fq v)) := by
+        q ^ (n.toNat * (WithZero.log (v.normalized (algebraMap A F a))).toNat * (deg_v Fq v)) := by
       rw [DrinfeldModule.card_torsion_principal _ _ hnCharP]
       rw [← hqdef]
       ring_nf
@@ -401,19 +417,12 @@ lemma exists_nat_rank' :
         simp
         grind
       · rw [le_log_iff_exp_le ?_]
-        · simp only [exp_zero]
-          -- What should we do about this?
-          have : Algebra.IsSeparable Fq⟮(algebraMap A F) a⟯ F := sorry
-          have : Fact (Transcendental Fq ((algebraMap A F) a)) := sorry
+        · simp only [exp_zero, Valuation.normalized_one_le_iff]
           apply one_le_valuation_algebraMap (Fq := Fq)
         · simp_all
     have : Module (A ⧸ P.asIdeal) ↥(ϕ.torsion M P.asIdeal) :=
       Module.IsTorsionBySet.module (isTorsionBySet ϕ P.asIdeal)
     have hfin : Module.Finite (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal) := by
-      have hamem : a ∈ P.asIdeal := by
-        apply Ideal.pow_le_self (IsCoeffRing.classNumber_ne_zero Fq v A)
-        rw [ha]
-        exact Ideal.mem_span_singleton_self a
       have hle : (torsion ϕ M P.asIdeal) ≤ (torsion ϕ M (Ideal.span {a})) :=
         torsion_le_torsion_principal ϕ P.asIdeal a hamem
       have : Finite (torsion ϕ M (Ideal.span {a})) :=
@@ -423,28 +432,36 @@ lemma exists_nat_rank' :
       exact Module.Finite.of_finite
     set e := Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal)
     have hct2 : (Nat.card (torsion ϕ M (Ideal.span {a}))) =
-      q ^ (h*e * (deg_v Fq (P.valuation F))) := sorry -- via `ϕ.asModule M`, see above
+        q ^ (h*e * (deg_v Fq (P.valuation F))) := by
+      -- bridge to `ϕ.asModule M`, split `P ^ h`-torsion via `DivisibleBy`, bridge back
+      rw [card_torsion_eq_card_torsionBySet, ← ha,
+        Submodule.card_torsionBySet_prime_pow_eq P h,
+        ← card_torsion_eq_card_torsionBySet]
+      -- count the `P`-torsion as an `e`-dimensional space over the residue field `A ⧸ P`
+      have hcard : Nat.card (torsion ϕ M P.asIdeal) = Nat.card (A ⧸ P.asIdeal) ^ e :=
+        Module.natCard_eq_pow_finrank
+      have hcardAP : Nat.card (A ⧸ P.asIdeal) = q ^ deg_v Fq (P.valuation F) := by
+        rw [Module.natCard_eq_pow_finrank (K := Fq), finrank_quotient_eq_deg_v (F := F),
+          Nat.card_eq_fintype_card, h_card.out]
+      rw [hcard, hcardAP, ← pow_mul, ← pow_mul]
+      ring
     have hct2' : (Nat.card (torsion ϕ M (Ideal.span {a}))) ^ d.toNat =
       (q ^ (h*e * (deg_v Fq (P.valuation F)))) ^ d.toNat :=
         congrFun (congrArg _ hct2) d.toNat
-    have heq : (v ((algebraMap A F) a)).log.toNat * deg_v Fq v =
-        deg_v Fq (P.valuation F) * h := by
-      -- (v ((algebraMap A F) a)).log.toNat * deg_v Fq v = Module.finrank Fq (A ⧸ Ideal.span {a})
-      -- deg_v Fq (P.valuation F) = Module.finrank Fq (A ⧸ P.asIdeal)
-      -- then use `ha : P.asIdeal ^ h = Ideal.span {a}`
-      --simp? [deg_v, degree]
-      sorry -- MI (hopefully not too bad)
+    have heq : (v.normalized ((algebraMap A F) a)).log.toNat * deg_v Fq v =
+        h * deg_v Fq (P.valuation F) := by
+      rw [cor1 (v := v) a, ← ha, finrank_quotient_pow P.ne_bot,
+        finrank_quotient_eq_deg_v (F := F)]
     rw [hct2, ← pow_mul q, Nat.pow_right_inj hq] at hct1
     simp only [mul_assoc, heq] at hct1
-    rw [mul_comm h, mul_comm _ d.toNat, mul_assoc, mul_assoc d.toNat, ← mul_assoc,
-      mul_eq_mul_right_iff] at hct1
-    have h0 : deg_v Fq (HeightOneSpectrum.valuation F P) * h ≠ 0 :=
-      Nat.mul_ne_zero_iff.mpr ⟨ne_of_gt deg_v_pos, ne_of_gt Nat.card_pos⟩
-    obtain hnd : e * d.toNat = n.toNat := by tauto
-    rw [mul_comm, eq_comm] at hnd
+    replace hct1 : h * deg_v Fq (valuation F P) * (e * d.toNat)
+        = h * deg_v Fq (valuation F P) * n.toNat := by
+      linear_combination hct1
+    have h0 : h * deg_v Fq (HeightOneSpectrum.valuation F P) ≠ 0 :=
+      Nat.mul_ne_zero_iff.mpr ⟨ne_of_gt Nat.card_pos, ne_of_gt deg_v_pos⟩
+    obtain hnd : e * d.toNat = n.toNat := by rwa [mul_right_inj' h0] at hct1
     use e
-    rwa [← Int.natCast_inj, Nat.cast_mul, ← Int.eq_natCast_toNat.mpr hn0.le,
-      ← Int.eq_natCast_toNat.mpr hd0.le] at hnd
+    grind
   obtain ⟨r, rfl⟩ := hdn
   have hr : 0 < r := Int.pos_of_mul_pos_right hn0 hd0
   use r.toNat, by simp [hr]
@@ -457,7 +474,7 @@ lemma exists_nat_rank' :
 -- TODO: think whether we should just use the version above everywhere.
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : A), deg_tau_valuation' ϕ a = v (algebraMap A F a) ^ (r * deg_v Fq v) := by
+      ∀ (a : A), deg_tau_valuation' ϕ a = v.normalized (algebraMap A F a) ^ (r * deg_v Fq v) := by
   obtain ⟨r, hr, h⟩ := exists_nat_rank' ϕ
   exact ⟨r, hr, fun _ ↦ by rw [← h, deg_tau_valuation_apply_algebraMap]⟩
 
@@ -469,7 +486,7 @@ def rank : ℕ := (exists_nat_rank ϕ).choose
 lemma rank_pos : 0 < rank ϕ := (exists_nat_rank ϕ).choose_spec.1
 
 lemma deg_tau_valuation_eq_valuation_pow_rank :
-    ∀ (a : A), deg_tau_valuation' ϕ a = v (algebraMap A F a) ^ (rank ϕ * deg_v Fq v) :=
+    ∀ (a : A), deg_tau_valuation' ϕ a = v.normalized (algebraMap A F a) ^ (rank ϕ * deg_v Fq v) :=
   (exists_nat_rank ϕ).choose_spec.2
 
 end Rank

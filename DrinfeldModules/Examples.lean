@@ -127,6 +127,10 @@ lemma rank_carlitz_eq_one [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [I
     (carlitz R Fq p k).rank = 1 := by
   classical
   have h := (carlitz R Fq p k).deg_tau_valuation_eq_valuation_pow_rank
+  -- `inftyValuation` is surjective, so it is its own normalization.
+  have hnorm : (inftyValuation Fq).normalized = inftyValuation Fq :=
+    Valuation.normalized_eq_self ⟨(algebraMap Fq[X] (RatFunc Fq) X)⁻¹, by simp⟩
+  simp only [hnorm] at h
   have hne : deg_v Fq (inftyValuation Fq) ≠ 0 := Nat.ne_zero_of_lt deg_v_pos
   have h' : ∀ (a : Fq[X]),(carlitz R Fq p k).deg_tau_valuation' a =
     (inftyValuation Fq) ((algebraMap Fq[X] (RatFunc Fq)) a) ^

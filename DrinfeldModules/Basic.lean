@@ -8,6 +8,7 @@ import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Equiv
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
+import Mathlib.GroupTheory.Divisible
 import Mathlib.RingTheory.Valuation.Extension
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 
@@ -272,6 +273,8 @@ section Torsion
 
 variable (S : Type*) [CommRing S] [Algebra R S] [CharP S p] [RingFrobData S p k]
 
+-- Question : Do we still need this? The alternative would be to use
+-- `Submodule.torsionBySet A (asModule S ϕ) I` everywhere.
 def torsion (I : Ideal A) : AddSubgroup S where
   carrier := {x | ∀ a : I, eval₂ (algebraMap _ _ ) x (ϕ a) = 0}
   add_mem' {x} {y} hx hy := by
@@ -355,6 +358,29 @@ variable (S) in
 but it is helpful for typechecking and keeping track of instances. Mirrors
 `Representation.asModuleEquiv`. -/
 def asModuleEquiv (ϕ : DrinfeldModule A R p k Fq v) : asModule S ϕ ≃+ S := AddEquiv.refl _
+
+lemma asModuleEquiv_smul [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
+    (a : A) (s : asModule S ϕ) :
+    asModuleEquiv S ϕ (a • s) = eval₂ (algebraMap R S) (asModuleEquiv S ϕ s) (ϕ a) := rfl
+
+lemma mem_torsionBySet_asModule_iff [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
+    [FaithfulSMul R S] (I : Ideal A) (x : asModule S ϕ) :
+    x ∈ Submodule.torsionBySet A (asModule S ϕ) I ↔ asModuleEquiv S ϕ x ∈ torsion ϕ S I := by
+  simp only [Submodule.mem_torsionBySet_iff, torsion, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
+    AddSubsemigroup.mem_mk, mem_setOf_eq, SetLike.mem_coe, Subtype.forall]
+  exact forall₂_congr fun a _ ↦ by
+    rw [← (asModuleEquiv S ϕ).map_eq_zero_iff, asModuleEquiv_smul]
+
+variable (S) in
+def torsionBySetEquivTorsion [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
+    [FaithfulSMul R S] (ϕ : DrinfeldModule A R p k Fq v) (I : Ideal A) :
+    Submodule.torsionBySet A (asModule S ϕ) I ≃ torsion ϕ S I :=
+  (asModuleEquiv S ϕ).toEquiv.subtypeEquiv fun x ↦ mem_torsionBySet_asModule_iff ϕ I x
+
+lemma card_torsion_eq_card_torsionBySet [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
+    [FaithfulSMul R S] (I : Ideal A) :
+    Nat.card (torsion ϕ S I) = Nat.card (Submodule.torsionBySet A (asModule S ϕ) I) :=
+  Nat.card_congr (torsionBySetEquivTorsion S ϕ I).symm
 
 set_option backward.isDefEq.respectTransparency false in
 instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
@@ -518,6 +544,32 @@ theorem torsion_principal_finite (b : A) (hb : b ∉ RingHom.ker (algebraMap A R
   exfalso
   apply Nat.Prime.ne_zero (n := p) (Fact.out) h
 
+omit [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M] in
+theorem asModule_smul_surjective (a : A) (ha : a ≠ 0) :
+    Function.Surjective (a • · : asModule M ϕ → asModule M ϕ) := by
+  have := k_neZero p k Fq
+  have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
+  have hk : k ≠ 0 := NeZero.ne k
+  have hϕa : ϕ a ≠ 0 := by
+    contrapose! ha
+    apply DrinfeldModule.injective ϕ
+    simp [ha]
+  intro y
+  have hdeg : 0 < ((ϕ a).toPolynomial.map (algebraMap R M)).degree := by
+    rw [Polynomial.degree_map_eq_of_injective (FaithfulSMul.algebraMap_injective R M),
+      ← Polynomial.natDegree_pos_iff_degree_pos, SkewPolynomial.toPolynomial_degree hp hk hϕa]
+    grind
+  obtain ⟨x, hx⟩ := IsAlgClosed.exists_root
+    ((ϕ a).toPolynomial.map (algebraMap R M) - Polynomial.C (asModuleEquiv M ϕ y))
+    (by rw [Polynomial.degree_sub_C hdeg]; exact hdeg.ne')
+  refine ⟨(asModuleEquiv M ϕ).symm x, (asModuleEquiv M ϕ).injective ?_⟩
+  rw [asModuleEquiv_smul, AddEquiv.apply_symm_apply, SkewPolynomial.eval₂_eq_toPolynomial,
+    Polynomial.eval₂_eq_eval_map]
+  simpa [Polynomial.IsRoot, sub_eq_zero] using hx
+
+noncomputable instance : DivisibleBy (asModule M ϕ) A :=
+  divisibleByOfSMulRightSurj _ _ fun ha ↦ asModule_smul_surjective ϕ _ ha
+
 end Roots
 
 section Rank
@@ -551,6 +603,14 @@ lemma exists_nonzero_rank :
   have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
   obtain ⟨n, d, hn, hd, h⟩ :=
     Valuation.isEquiv_iff_of_withZeroMulInt.mp (valuation_isEquiv_deg_tau_valuation ϕ).symm
+  exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
+
+lemma exists_nonzero_rank_normalized :
+    ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
+      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v.normalized a ^ (n * (deg_v Fq v)) := by
+  have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
+  obtain ⟨n, d, hn, hd, h⟩ := Valuation.isEquiv_iff_of_withZeroMulInt.mp
+    ((valuation_isEquiv_deg_tau_valuation ϕ).symm.trans v.normalized_isEquiv)
   exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
 
 end Rank
