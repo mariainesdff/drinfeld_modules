@@ -83,13 +83,25 @@ noncomputable def carlitz : DrinfeldModule Fq[X] R p k Fq (inftyValuation Fq) :=
 
 instance : (inftyValuation Fq).ExistsPole ↥(coeffRing Fq (inftyValuation Fq)) := sorry
 
-instance : Algebra.IsSeparable (↥(fieldAdjoinPole Fq (inftyValuation Fq))) (RatFunc Fq) := by
-  let halg : Algebra Fq[X] (fieldAdjoinPole Fq (inftyValuation Fq)) := sorry
-  have htow : IsScalarTower Fq[X] ((fieldAdjoinPole Fq (inftyValuation Fq))) Fq⟮X⟯ := sorry
-  have hsep : Algebra.IsSeparable Fq[X] Fq⟮X⟯ := sorry
-  refine @Algebra.isSeparable_tower_top_of_isSeparable Fq[X]
-    (↥(fieldAdjoinPole Fq (inftyValuation Fq))) _ Fq⟮X⟯ _ _ halg _ _ ?_ hsep
+
+open Algebra
+
+instance (x : Fq⟮X⟯) : Algebra (FractionRing ↥Fq[x]) Fq⟮X⟯ := sorry
+instance (x : Fq⟮X⟯) : IsScalarTower (↥Fq[x]) (FractionRing ↥Fq[x]) Fq⟮X⟯ := sorry
+instance (x : Fq⟮X⟯) : FiniteDimensional (FractionRing ↥Fq[x]) Fq⟮X⟯ := sorry
+
+
+instance (x : Fq⟮X⟯) : Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x]) Fq⟮X⟯) := by
   sorry
+  -- exact IsIntegralClosure.finite (↥Fq[x]) (FractionRing ↥Fq[x]) Fq⟮X⟯ (integralClosure (↥Fq[x]) Fq⟮X⟯)
+
+-- instance : Algebra.IsSeparable (↥(fieldAdjoinPole Fq (inftyValuation Fq))) (RatFunc Fq) := by
+--   let halg : Algebra Fq[X] (fieldAdjoinPole Fq (inftyValuation Fq)) := sorry
+--   have htow : IsScalarTower Fq[X] ((fieldAdjoinPole Fq (inftyValuation Fq))) Fq⟮X⟯ := sorry
+--   have hsep : Algebra.IsSeparable Fq[X] Fq⟮X⟯ := sorry
+--   refine @Algebra.isSeparable_tower_top_of_isSeparable Fq[X]
+--     (↥(fieldAdjoinPole Fq (inftyValuation Fq))) _ Fq⟮X⟯ _ _ halg _ _ ?_ hsep
+--   sorry
 
 lemma carlitz_natDegree [NoZeroDivisors R] (f : Fq[X]) :
     ((carlitz R Fq p k) f).natDegree = f.natDegree := by

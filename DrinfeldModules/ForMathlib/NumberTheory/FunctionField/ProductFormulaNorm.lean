@@ -64,11 +64,11 @@ end Place
 
 section ProductFormula
 
-open IntermediateField
+open IntermediateField Algebra
 
 variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F] [Algebra (RatFunc k) F]
   [FunctionField k F] [IsScalarTower k (RatFunc k) F] {x : F} [ht : Fact (Transcendental k x)]
-  [Algebra.IsSeparable k⟮x⟯ F]
+  [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)]
 
 section norm
 

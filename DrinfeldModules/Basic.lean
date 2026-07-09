@@ -112,11 +112,11 @@ instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) whe
 --variable [Place.ExistsPole v ↥(coeffRing Fq v)]
 
 -- TODO : optimize
-open RingHom in
+open RingHom Algebra in
 lemma injective [(v).ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
     [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
-    [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v) F] [Algebra (RatFunc Fq) F]
-    [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
+    [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
+    [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
     Injective ϕ := by
   by_contra!
   have h : IsField (A ⧸ (ker ϕ.toRingHom)) := by
@@ -205,9 +205,11 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
       rw [SkewPolynomial.eq_C_of_natDegree_eq_zero hle, coeff_zero, comp_apply]
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
+open Algebra
+
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [v.ExistsPole ↥(coeffRing Fq v)]
-  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq v)) F]
+  [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.deg_tau_valuation'.supp.primeCompl := by
@@ -459,8 +461,10 @@ set_option backward.isDefEq.respectTransparency false
 
 variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p k]
 
+open Algebra
+
 variable [v.ExistsPole (coeffRing Fq v)]
-  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq v)) F]
+  [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
   [IsDomain R] [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 -- TODO: use k ≠ 0
@@ -592,9 +596,11 @@ local instance : Module.Finite Fq (IsLocalRing.ResidueField
 
 lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
 
+open Algebra
+
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
   [v.ExistsPole ↥(coeffRing Fq v)]
-  [Algebra.IsSeparable (↥(Polynomial.fieldAdjoinPole Fq v)) F]
+  [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :

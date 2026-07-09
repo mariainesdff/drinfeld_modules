@@ -7,7 +7,6 @@ import Mathlib.RingTheory.Noetherian.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Algebraic.Basic
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormulaNorm
 import DrinfeldModules.ForMathlib.TorsionLemmas
 
 /-
@@ -128,9 +127,11 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]
 
 section Poles
 
+open Algebra
+
 variable [v.IsRankOneDiscrete] [Finite Fq] (a : A)
   [hta : Fact (Transcendental Fq (algebraMap A F a))]
-  [Algebra.IsSeparable Fq⟮(algebraMap A F a)⟯ F]
+  [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 theorem poles_eq_singleton
     (ha : 1 < v (algebraMap A F a)) :
@@ -193,13 +194,15 @@ lemma sum_poles_eq [Fintype Fq] :
 end Poles
 
 variable [v.ExistsPole (coeffRing Fq v)]
-  [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v) F]
 
 /-! ### Specializing the product formula to a coefficient ring: the zeros -/
 
 section Zeros
 
+open Algebra
+
 variable [v.IsRankOneDiscrete] [Finite Fq] [Algebra Fq A] [IsScalarTower Fq A F]
+  [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 def placeEquivHeightOneSpectrum [IsDedekindDomain A] :
     {Q : Place Fq F // ¬ Q.valuation.IsEquiv v} ≃ HeightOneSpectrum A :=
@@ -209,8 +212,7 @@ def placeEquivHeightOneSpectrum [IsDedekindDomain A] :
     (Place.equivHeightOneSpectrum Fq)
 
 def zerosEquivPrimes [IsDedekindDomain A] (a : A)
-    [Fact (Transcendental Fq (algebraMap A F a))]
-    [Algebra.IsSeparable Fq⟮(algebraMap A F a)⟯ F] :
+    [Fact (Transcendental Fq (algebraMap A F a))] :
     {w : Place Fq F // w ∈ Place.zeros Fq (algebraMap A F a)} ≃
       {P : HeightOneSpectrum A // a ∈ P.asIdeal} :=
   have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
@@ -225,7 +227,6 @@ def zerosEquivPrimes [IsDedekindDomain A] (a : A)
 @[simp]
 lemma zerosEquivPrimes_symm_apply_coe [IsDedekindDomain A] (a : A)
     [Fact (Transcendental Fq (algebraMap A F a))]
-    [Algebra.IsSeparable Fq⟮(algebraMap A F a)⟯ F]
     (P : HeightOneSpectrum A) (hP : a ∈ P.asIdeal) :
     have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
     (((zerosEquivPrimes (v := v) a).symm ⟨P, hP⟩ :
@@ -236,9 +237,11 @@ end Zeros
 
 section DegreeIdentity
 
+open Algebra
+
 variable [v.IsRankOneDiscrete] [Fintype Fq] [Algebra Fq A] [IsScalarTower Fq A F] (a : A)
   [hta : Fact (Transcendental Fq (algebraMap A F a))]
-  [Algebra.IsSeparable Fq⟮(algebraMap A F a)⟯ F]
+  [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 set_option linter.unusedFintypeInType false in
 include v in
@@ -301,9 +304,11 @@ variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [Rin
   -- These should be deduced (from `Finite Fq` and `[IsCoeffRing Fq v A]`) - not assumed.
   [FaithfulSMul A F] [Algebra Fq A] [IsScalarTower Fq A F]
 
+open Algebra
+
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [IsDomain R]
   [v.ExistsPole (coeffRing Fq v)]
-  [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v) F]
+  [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F]
@@ -342,7 +347,7 @@ open IntermediateField
 -- See also proof of Theorem 13.1 in Rosen
 lemma exists_nat_rank' :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : F), deg_tau_valuation ϕ a = v.normalized a ^ (r * deg_v Fq v) := by
+      ∀ (f : F), deg_tau_valuation ϕ f = v.normalized f ^ (r * deg_v Fq v) := by
   have : IsDomain A := IsCoeffRing.isDomain Fq v A
   have : IsDedekindDomain A := IsCoeffRing.isDedekindDomain Fq v A
   have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A --TODO: unify arguments and order
@@ -396,7 +401,6 @@ lemma exists_nat_rank' :
       · rw [HeightOneSpectrum.valuation_lt_one_iff_dvd]
         exact Ideal.dvd_span_singleton.mpr hamem
     -- What should we do about this? (separating-element gap)
-    have : Algebra.IsSeparable Fq⟮(algebraMap A F) a⟯ F := sorry
     -- It might be easier to just use deg a.
     have hct1 : (Nat.card (torsion ϕ M (Ideal.span {a}))) ^ d.toNat =
         q ^ (n.toNat * (WithZero.log (v.normalized (algebraMap A F a))).toNat * (deg_v Fq v)) := by
@@ -466,9 +470,9 @@ lemma exists_nat_rank' :
   have hr : 0 < r := Int.pos_of_mul_pos_right hn0 hd0
   use r.toNat, by simp [hr]
   simp_rw [mul_assoc, mul_comm d,  zpow_mul] at hndA
-  intro a
+  intro f
   apply StrictMonoOn.injOn (zpow_left_strictMonoOn₀ hd0) (by simp) (by simp)
-  simp [hndA a, ← zpow_mul, ← zpow_natCast, le_of_lt hr]
+  simp [hndA f, ← zpow_mul, ← zpow_natCast, le_of_lt hr]
 
 -- Goss, Proposition 4.5.3/ Theorem 13.1 in Rosen (textbook formulation)
 -- TODO: think whether we should just use the version above everywhere.

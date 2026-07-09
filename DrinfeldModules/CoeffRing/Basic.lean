@@ -7,6 +7,7 @@ import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
 import Mathlib.RingTheory.SimpleRing.Principal
@@ -252,11 +253,20 @@ instance isFractionRing_integralClosure : IsFractionRing (integralClosure Fq[π]
 instance fact_transcendental_pole : Fact (Transcendental Fq π) :=
   ⟨transcendental_pole Fq v⟩
 
-variable [h : Algebra.IsSeparable Fq⟮algebraMap _ F (pole Fq v)⟯ F]
+open Algebra
+
+instance : Algebra Fq[pole Fq v] (integralClosure Fq[pole Fq v] F) := Subalgebra.algebra _
+instance : Module Fq[pole Fq v] (integralClosure Fq[pole Fq v] F) := Algebra.toModule
+
+instance [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)] :
+    Module.Finite ↥Fq[pole Fq v] ↥(integralClosure (↥Fq[pole Fq v]) F) :=
+  Module.Finite.integralClosure_adjoin (pole Fq v)
+
+variable [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 instance isDedekindDomain_integralClosure :
     IsDedekindDomain (integralClosure Fq[π] F) :=
-  integralClosure.isDedekindDomain Fq[π] Fq⟮algebraMap _ F π⟯ F
+  integralClosure.isDedekindDomain_of_finite Fq[π] Fq⟮algebraMap _ F π⟯ F
 
 /-- The image of `Fq` in `F` lies in the valuation subring of every height-one prime of the
 integral closure (its elements are integral, hence of valuation `≤ 1`). -/
@@ -320,8 +330,13 @@ instance inst_isIntegralClosure : IsIntegralClosure (coeffRing Fq v) Fq[π] F :=
   rw [← coeffRing_eq_P Fq v]
   apply integralClosure.isIntegralClosure
 
+instance coeffringRing_finite : Module.Finite Fq[π] (coeffRing Fq v) :=
+  let e : (integralClosure Fq[π] F) ≃+* (coeffRing Fq v) :=
+    RingEquiv.subringCongr (coeffRing_eq_P Fq v)
+  Module.Finite.equiv (AlgEquiv.ofRingEquiv (R := Fq[π]) (f := e) (fun _ ↦ rfl)).toLinearEquiv
+
 instance coeffRing_isDedekindDomain : IsDedekindDomain (coeffRing Fq v) :=
-  IsIntegralClosure.isDedekindDomain Fq[π] Fq⟮algebraMap _ F π⟯ F (coeffRing Fq v)
+  IsDedekindDomain.of_finite Fq[π] Fq⟮algebraMap _ F π⟯ F (coeffRing Fq v)
 
 lemma IsCoeffRing.isDedekindDomain (A : Type u) [CommRing A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDedekindDomain A :=
@@ -400,9 +415,17 @@ instance : Infinite ↥Fq[π] :=
 
 section ClassGroup
 
+-- Here since we have `Module.Finite Fq[π] (coeffRing Fq v)` we can use
+-- `Module.free_of_finite_type_torsion_free'`
 instance fintype_classGroup : Fintype (ClassGroup (coeffRing Fq v)) := by
   classical
-  exact ClassGroup.fintypeOfAdmissibleOfFinite Fq⟮algebraMap _ F π⟯ F (habv Fq v)
+  have : Module.IsTorsionFree Fq[π] (coeffRing Fq v) :=
+    Module.isTorsionFree_iff_algebraMap_injective.mpr fun a b hab ↦ by
+      replace hab := congr(algebraMap (coeffRing Fq v) F $hab)
+      exact FaithfulSMul.algebraMap_injective Fq[π] F
+        (by simpa [← IsScalarTower.algebraMap_apply] using hab)
+  exact ClassGroup.fintypeOfAdmissibleOfAlgebraic
+    (Module.Free.chooseBasis Fq[π] (coeffRing Fq v)) (habv Fq v)
 
 lemma finite_classGroup (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
@@ -429,7 +452,7 @@ section HeightOneSpectrum
 open IsDedekindDomain
 
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Algebra.IsSeparable Fq⟮algebraMap _ F π⟯ F] in
+  h in
 lemma prime_pole : Prime (⟨coeffRing.pole Fq v,
     Algebra.self_mem_adjoin_singleton Fq (pole Fq v)⟩ : Fq[π]) := by
   let x := algEquivOfTranscendental (R := Fq) (pole Fq v) (transcendental_pole Fq v) X
@@ -439,7 +462,7 @@ lemma prime_pole : Prime (⟨coeffRing.pole Fq v,
   rw [algEquivOfTranscendental_apply_X Fq (pole Fq v) (transcendental_pole Fq v)]
 
 omit [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Algebra.IsSeparable Fq⟮algebraMap _ F π⟯ F] in
+  h in
 lemma prime_pole_sub_C (c : Fq) : Prime (⟨coeffRing.pole Fq v - (algebraMap Fq _ c), by
     have := aeval_mem_adjoin_singleton Fq (p := X - (algebraMap Fq _ c)) (pole Fq v)
     simpa using this⟩ : Fq[π]) := by

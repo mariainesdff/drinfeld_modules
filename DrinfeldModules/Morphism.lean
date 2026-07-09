@@ -44,10 +44,12 @@ lemma ne_zero_iff {P : Morphism ϕ₁ ϕ₂} : P ≠ 0 ↔ P.poly ≠ 0 := by
 
 set_option backward.isDefEq.respectTransparency false
 
+open Algebra
+
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [DecidableEq (SkewPolynomial R)] [Nontrivial R] [v.IsRankOneDiscrete]
   [hpole : v.ExistsPole (coeffRing Fq v)]
-  [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v) F]
+  [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 open SkewPolynomial
 

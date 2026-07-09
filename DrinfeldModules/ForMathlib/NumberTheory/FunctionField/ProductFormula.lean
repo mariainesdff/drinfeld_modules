@@ -8,6 +8,7 @@ import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.FromFLT.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.RamificationInertia.Basic
@@ -53,6 +54,22 @@ Notes:
 
 -/
 
+/- ### A note about assumptions
+In our applications, we are missing some results to attain full generality.
+
+1. The integral closure of a `Fq[x]` is a Dedekind domain (Krull–Akizuki).
+
+2. The theorem `Ideal.sum_ramification_inertia` requires `Module.Finite k[x] (R k x)`
+   (E. Noether's finiteness of integral closures).
+
+If we assume `[Algebra.IsSeparable k⟮x⟯ F]`, we get
+1. `integralClosure.isDedekindDomain`
+2. `IsIntegralClosure.finite`
+
+The other option is to simply assume 2. `[h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)]`
+We can then deduce 1. via `IsDedekindDomain.of_finite`.
+-/
+
 section IsTrivialOn
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
@@ -91,6 +108,17 @@ instance : Algebra k[x] (R k x) := Subalgebra.algebra' _
 
 instance : IsScalarTower k (R k x) F := .of_algebraMap_eq (congrFun rfl)
 
+instance : IsScalarTower k[x] (R k x) F :=
+  IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
+
+instance : IsIntegralClosure (R k x) k[x] F := by
+  unfold R
+  change IsIntegralClosure (integralClosure k[x] F) k[x] F
+  exact integralClosure.isIntegralClosure k[x] F
+
+instance : Algebra.IsIntegral k[x] (R k x) :=
+  IsIntegralClosure.isIntegral_algebra k[x] F
+
 variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
 variable [ht : Fact (Transcendental k x)]
 
@@ -103,13 +131,12 @@ instance : Algebra.IsAlgebraic k[x] F :=
 
 instance : IsFractionRing (R k x) F := integralClosure.isFractionRing_of_algebraic (by simp)
 
--- Discuss: Assume `[IsDedekindDomain (R k x)]`?
--- This needs to be explicit because of `R`. The instance is in
--- `DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental`
-instance [Algebra.IsSeparable k⟮x⟯ F] : IsDedekindDomain (R k x) :=
-  integralClosure.isDedekindDomain k[x] k⟮x⟯ F
+variable [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)]
 
-instance [Algebra.IsSeparable k⟮x⟯ F] (w : IsDedekindDomain.HeightOneSpectrum (R k x)) :
+instance : IsDedekindDomain (R k x) :=
+  IsDedekindDomain.of_finite k[x] k⟮x⟯ F (R k x)
+
+instance (w : IsDedekindDomain.HeightOneSpectrum (R k x)) :
     (w.valuation F).IsTrivialOn k := by
   apply IsTrivialOn.of_le_one
   intro a
@@ -123,7 +150,7 @@ end integralClosure
 section Containing
 
 variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
-variable [Algebra.IsSeparable k⟮x⟯ F] [ht : Fact (Transcendental k x)]
+variable [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)] [ht : Fact (Transcendental k x)]
 
 /-- Prime ideals in the integral closure over `span {(x : k[x])}` are non zero primes. -/
 private def 𝔭 (p : IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
@@ -173,7 +200,7 @@ theorem R_le_valuationSubring : R k x ≤ P.toValuationSubring.toSubring := by
 end LE
 
 variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
-variable [ht : Fact (Transcendental k x)] [Algebra.IsSeparable k⟮x⟯ F]
+variable [ht : Fact (Transcendental k x)] [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)]
 
 open IsDedekindDomain in
 def primesOverFinsetEquivContaining :
@@ -219,9 +246,9 @@ instance : Fact (Transcendental k x⁻¹) := by
   aesop (add norm [Transcendental, IsAlgebraic.inv_iff])
 
 -- TODO: move?
-instance : Algebra.IsSeparable k⟮x⁻¹⟯ F := by
-  rw [adjoin_eq_adjoin_inv, inv_inv]
-  infer_instance
+-- instance : Module.Finite k[x⁻¹] (R k x⁻¹) := by
+--   rw [adjoin_eq_adjoin_inv, inv_inv]
+--   infer_instance
 
 open IntermediateField Set
 
@@ -271,16 +298,6 @@ theorem Place.poles_eq_zeros_inv : Place.poles k x = Place.zeros k x⁻¹ := by
 section HeightOneSpectrum
 
 open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
-
-instance : IsScalarTower k[x] (R k x) F :=
-  IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
-instance : IsIntegralClosure (R k x) k[x] F := by
-  unfold R
-  change IsIntegralClosure (integralClosure k[x] F) k[x] F
-  exact integralClosure.isIntegralClosure k[x] F
-
-instance : Algebra.IsIntegral k[x] (R k x) :=
-  IsIntegralClosure.isIntegral_algebra k[x] F
 
 variable (w : HeightOneSpectrum (R k x))
 
@@ -485,7 +502,7 @@ lemma Place.prod_zeros_eq :
           rw [Ne, Ideal.span_singleton_eq_bot]; simpa [Subtype.ext_iff] using ht.out.ne_zero
         have hMax : (span {(x : k[x])}).IsMaximal :=
           IsPrime.isMaximal (adjoin_transcendental_self_isPrime x) hp_ne_bot
-        have hFin : Module.Finite k[x] (R k x) := IsIntegralClosure.finite k[x] k⟮x⟯ F _
+        have hFin : Module.Finite k[x] (R k x) := inferInstance
         congr 1
         simp only [Finset.sum_neg_distrib, neg_inj]
         exact_mod_cast Ideal.sum_ramification_inertia (R k x) k⟮x⟯ F hp_ne_bot
