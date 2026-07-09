@@ -466,7 +466,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ Place.ze
     have h_range2 : exp (-1 : ℤ) ∈ Set.range (q.valuation F) :=
       q.valuation_exists_uniformizer F
     have h_eq : w.valuation.normalized = q.valuation F :=
-      IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range _ _ h_equiv h_range1 h_range2
+      IsRankOneDiscrete.eq_of_isEquiv_of_mem_range h_equiv h_range1 h_range2
     rw [h_eq]
   rw [hval]
   congr 1

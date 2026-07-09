@@ -15,56 +15,48 @@ namespace Valuation
 
 theorem Compatible.ofIsEquiv {S : Type*} [CommRing S] (v : Valuation S Γ)
     [ValuativeRel S] (h : v.IsEquiv (ValuativeRel.valuation S)) :
-    Compatible v  := by
-  constructor
-  intro x y
-  specialize h x y
-  rw [← h.symm]
-  simp [ValuativeRel.valuation]
+    Compatible v :=
+  ⟨fun x y ↦ by simp [← (h x y).symm, ValuativeRel.valuation]⟩
 
-theorem compatible_iff_isEquiv {S : Type*} [CommRing S] (v : Valuation S Γ)
-    [wr : ValuativeRel S] :
-    Compatible v ↔ v.IsEquiv wr.valuation := by
-  constructor
-  · intro h x y
-    simp_rw [← Valuation.Compatible.vle_iff_le]
-  · intro h
-    exact Valuation.Compatible.ofIsEquiv v h
+theorem compatible_iff_isEquiv {S : Type*} [CommRing S] (v : Valuation S Γ) [ValuativeRel S] :
+    Compatible v ↔ v.IsEquiv (ValuativeRel.valuation S) :=
+  ⟨fun _ _ _ ↦ by simp_rw [← Compatible.vle_iff_le], fun h ↦ Compatible.ofIsEquiv v h⟩
 
 end Valuation
-
 
 namespace ValuativeRel
 
 open Valuation
 
-variable {F Γ : Type*} [CommRing F] [LinearOrderedCommGroupWithZero Γ]
-  (w : Valuation F Γ)
+variable {F Γ : Type*} [CommRing F] [LinearOrderedCommGroupWithZero Γ] (w : Valuation F Γ)
 
 lemma isEquiv_ofValuation :
-    w.IsEquiv (ValuativeRel.ofValuation w).valuation := by
-  let := ValuativeRel.ofValuation w
+    w.IsEquiv (ofValuation w).valuation := by
+  let := ofValuation w
   have : w.Compatible := Compatible.ofValuation w
-  exact ValuativeRel.isEquiv w (ValuativeRel.ofValuation w).valuation
+  exact isEquiv w (ofValuation w).valuation
 
-instance [hw : w.IsRankOneDiscrete] : (ValuativeRel.ofValuation w).valuation.IsRankOneDiscrete :=
-  isRankOneDiscrete_of_isEquiv (ValuativeRel.isEquiv_ofValuation w) hw
+instance instIsRankOneDiscrete [hw : w.IsRankOneDiscrete] :
+    (ofValuation w).valuation.IsRankOneDiscrete :=
+  isRankOneDiscrete_of_isEquiv (isEquiv_ofValuation w) hw
 
-instance instIsRankLeOneOfIsRankOneDiscrete [w.IsRankOneDiscrete] :
-    (ValuativeRel.ofValuation w).IsRankLeOne F := by
-  let h : (ofValuation w).valuation.RankOne:= Valuation.IsRankOneDiscrete.rankOne _ one_lt_two
-  exact @ValuativeRel.isRankLeOne_of_rankOne (h := h)
+instance instIsRankLeOneOfIsRankOneDiscrete [hw : w.IsRankOneDiscrete] :
+    (ofValuation w).IsRankLeOne F := by
+  let := ofValuation w
+  exact isRankLeOne_of_rankOne (h := (instIsRankOneDiscrete w).rankOne _ one_lt_two)
 
 instance instIsDiscreteOfIsRankOneDiscrete [w.IsRankOneDiscrete] :
-    (ValuativeRel.ofValuation w).IsDiscrete F := by
+    (ofValuation w).IsDiscrete F := by
   let wr := ofValuation w
   let hw : wr.valuation.normalized.IsEquiv wr.valuation := (Valuation.normalized_isEquiv _).symm
   rw [← compatible_iff_isEquiv] at hw
-  exact ValuativeRel.IsDiscrete.of_compatible_withZeroMulInt wr.valuation.normalized
+  exact IsDiscrete.of_compatible_withZeroMulInt wr.valuation.normalized
 
 instance (Fq : Type*) [Field Fq] [Algebra Fq F] [IsTrivialOn Fq w] :
-    IsTrivialOn Fq (ValuativeRel.ofValuation w).valuation :=
-  (ValuativeRel.isEquiv_ofValuation w).isTrivialOn inferInstance
+    IsTrivialOn Fq (ofValuation w).valuation :=
+  (isEquiv_ofValuation w).isTrivialOn inferInstance
+
+-- TODO: continue review from here
 
 open WithZero MonoidWithZeroHom ValueGroup₀
 
@@ -122,24 +114,19 @@ lemma _root_.Valuation.nonempty_valueGroup₀_orderIso_withZeroMulInt_iff {Γ R 
 instance valuation_isRankOneDiscrete (wr : ValuativeRel F) [hd : wr.IsDiscrete]
     [ht : wr.IsNontrivial] [hr : wr.IsRankLeOne] :
     IsRankOneDiscrete wr.valuation := by
-  rw [← Valuation.nonempty_valueGroup₀_orderIso_withZeroMulInt_iff]
+  rw [← nonempty_valueGroup₀_orderIso_withZeroMulInt_iff]
   have : Nonempty (ValueGroupWithZero F ≃*o WithZero (Multiplicative ℤ)) := by
-    rw [ValuativeRel.nonempty_orderIso_withZeroMul_int_iff] --TODO: fix name in Mathlib
+    rw [nonempty_orderIso_withZeroMul_int_iff] --TODO: fix name in Mathlib
     exact ⟨hd, ht, inferInstance⟩
   exact ⟨(ValueGroupWithZero.orderMonoidIso (valuation F)).symm.trans this.some⟩
 
 lemma valuation_isRankOneDiscrete_iff (wr : ValuativeRel F) :
     wr.IsDiscrete ∧ wr.IsNontrivial ∧ wr.IsRankLeOne ↔ IsRankOneDiscrete wr.valuation := by
-  refine ⟨fun ⟨hd, ht, hr⟩ ↦ valuation_isRankOneDiscrete wr, fun h ↦ ⟨?_, ?_, ?_⟩⟩
-  · let hw : wr.valuation.normalized.IsEquiv wr.valuation := (Valuation.normalized_isEquiv _).symm
-    rw [← compatible_iff_isEquiv] at hw
-    exact ValuativeRel.IsDiscrete.of_compatible_withZeroMulInt wr.valuation.normalized
-  · rw [ValuativeRel.isNontrivial_iff_isNontrivial wr.valuation]
-    exact IsRankOneDiscrete.instIsNontrivial (valuation F)
-  · /- convert instIsRankLeOneOfIsRankOneDiscrete wr.valuation
-    rw [ofValuation]
-    sorry -/
-    let h : wr.valuation.RankOne:= Valuation.IsRankOneDiscrete.rankOne _ one_lt_two
-    exact @ValuativeRel.isRankLeOne_of_rankOne (h := h)
+  refine ⟨fun ⟨hd, ht, hr⟩ ↦ valuation_isRankOneDiscrete wr, fun h ↦ ⟨?_,
+    (isNontrivial_iff_isNontrivial wr.valuation).mpr (IsRankOneDiscrete.instIsNontrivial _),
+    isRankLeOne_of_rankOne (h := h.rankOne _ one_lt_two)⟩⟩
+  let hw : wr.valuation.normalized.IsEquiv wr.valuation := (Valuation.normalized_isEquiv _).symm
+  rw [← compatible_iff_isEquiv] at hw
+  exact IsDiscrete.of_compatible_withZeroMulInt wr.valuation.normalized
 
 end ValuativeRel
