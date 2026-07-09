@@ -291,20 +291,14 @@ include hSR in
 /-- The height-one prime of `integralClosure Fq[π] F` corresponding to a DVR valuation subring
 `S ≠ R` containing `Fq`: the pullback of the maximal ideal of `S`. -/
 def 𝔭 : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) :=
-  letI : Algebra (integralClosure Fq[π] F) ↥S :=
-    (Subring.inclusion (integralClosure_adjoin_pole_le_valuationSubring Fq R S hSR)).toAlgebra
-  letI : IsScalarTower (integralClosure Fq[π] F) ↥S F :=
-    IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
-  comapMaximalIdeal (integralClosure Fq[π] F) S (comap_maximalIdeal_ne_bot_of_DVR _ _ F)
+  comapMaximalIdealOfLE S
+    (fun r ↦ integralClosure_adjoin_pole_le_valuationSubring Fq R S hSR r.2)
 
 include hSR in
 theorem localization_at_𝔭_eq_valuationSubring :
     valuationSubringAtPrime F (𝔭 Fq R S hSR) = S := by
-  letI : Algebra (integralClosure Fq[π] F) ↥S :=
-    (Subring.inclusion (integralClosure_adjoin_pole_le_valuationSubring Fq R S hSR)).toAlgebra
-  letI : IsScalarTower (integralClosure Fq[π] F) ↥S F :=
-    IsScalarTower.of_algebraMap_smul fun _ ↦ congrFun rfl
-  exact valuationSubringAtPrime_comapMaximalIdeal_eq S (IsDiscreteValuationRing.not_a_field S)
+  rw [valuationSubringAtPrime_eq_valuationSubring]
+  exact valuationSubring_valuation_comapMaximalIdealOfLE _ _
 
 /-- DVR valuation subrings of `F` that contain `Fq` and differ from `R` correspond to the
 height-one primes of the integral closure `integralClosure Fq[π] F`. This is the streamlined
@@ -324,7 +318,7 @@ def valuationSubring_equiv_primes :
     exact localization_at_𝔭_eq_valuationSubring Fq R S hSR
   right_inv p := by
     simp only [𝔭]
-    exact comapMaximalIdeal_valuationSubring_valuation p
+    exact comapMaximalIdealOfLE_valuationSubring_valuation p _
 
 set_option backward.isDefEq.respectTransparency false in
 open Localization in

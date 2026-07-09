@@ -2,7 +2,7 @@ import Mathlib.NumberTheory.FunctionField
 import Mathlib.RingTheory.Valuation.Basic
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
 import Mathlib.FieldTheory.Finite.Valuation
-import DrinfeldModules.Place
+import DrinfeldModules.Place.Basic
 
 /-! # Place are finite -/
 
@@ -286,5 +286,9 @@ lemma FunctionField.residueField_finite :
 /-- The degree of a place `w` of `F` over the base field `k`: the `k`-dimension of its residue
 field. (Finite when `F` is a function field over `k`, see `FunctionField.residueField_finite`.) -/
 def Place.degree : ℕ := Module.finrank k (ResidueField w)
+
+lemma Place.degree_pos : 0 < w.degree :=
+  have := FunctionField.residueField_finite w
+  Module.finrank_pos
 
 end Place

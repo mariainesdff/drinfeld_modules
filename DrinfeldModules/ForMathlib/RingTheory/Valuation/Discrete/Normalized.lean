@@ -50,13 +50,29 @@ lemma normalized_inj {x y : R} : v.normalized x = v.normalized y ↔ v x = v y :
     valueGroup₀_equiv_withZeroMulInt_apply]
   rw [(map'_injective (EquivLike.injective _)).eq_iff, v.restrict_inj]
 
-@[simp]
-lemma normalized_eq_one_iff {x : R} : v.normalized x = 1 ↔ v x = 1 := by
-  dsimp only [normalized, map_apply, MulEquiv.toMonoidWithZeroHom_apply,
-    valueGroup₀_equiv_withZeroMulInt_apply]
-  have : map' (intEquivOfZPowersEqTop _ (Subgroup.zpowers_inv (g := hv.generator') ▸
-    hv.generator'_zpowers_eq_top)).symm.toMonoidHom 1 = 1 := sorry
-  erw [← this, (map'_injective (EquivLike.injective _)).eq_iff, restrict_eq_one_iff]
+@[simp, grind =]
+lemma normalized_eq_zero_iff {x : R} : v.normalized x = 0 ↔ v x = 0 :=
+  Valuation.IsEquiv.eq_zero v.normalized_isEquiv.symm
+
+@[simp, grind =]
+lemma normalized_eq_one_iff {x : R} : v.normalized x = 1 ↔ v x = 1 :=
+  Valuation.IsEquiv.eq_one_iff_eq_one v.normalized_isEquiv.symm
+
+@[simp, grind =]
+lemma normalized_le_one_iff {x : R} : v.normalized x ≤ 1 ↔ v x ≤ 1 :=
+  Valuation.IsEquiv.le_one_iff_le_one v.normalized_isEquiv.symm
+
+@[simp, grind =]
+lemma normalized_lt_one_iff {x : R} : v.normalized x < 1 ↔ v x < 1 :=
+  Valuation.IsEquiv.lt_one_iff_lt_one v.normalized_isEquiv.symm
+
+@[simp, grind =]
+lemma normalized_one_le_iff {x : R} : 1 ≤ v.normalized x ↔ 1 ≤ v x :=
+  Valuation.IsEquiv.one_le_iff_one_le v.normalized_isEquiv.symm
+
+@[simp, grind =]
+lemma normalized_one_lt_iff {x : R} : 1 < v.normalized x ↔ 1 < v x :=
+  Valuation.IsEquiv.one_lt_iff_one_lt v.normalized_isEquiv.symm
 
 lemma normalized_normalized : v.normalized.normalized = v.normalized := by
   ext r
@@ -147,6 +163,26 @@ lemma normalized_surjective :
 lemma normalized_exp_neg_one_mem_range :
     WithZero.exp (-1 : ℤ) ∈ Set.range v.normalized :=
   v.normalized_surjective _
+
+/-- A rank-one discrete valuation into `ℤᵐ⁰` attaining `exp (-1)` is its own normalization. -/
+theorem normalized_eq_self {v : Valuation K ℤᵐ⁰} [v.IsRankOneDiscrete]
+    (h : WithZero.exp (-1 : ℤ) ∈ Set.range v) : v.normalized = v :=
+  IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range _ _ v.normalized_isEquiv.symm
+    v.normalized_exp_neg_one_mem_range h
+
+/-- The normalization of a rank-one discrete valuation is an invariant of its equivalence
+class. -/
+theorem IsEquiv.normalized_eq {Γ'₀ : Type*} [LinearOrderedCommGroupWithZero Γ'₀]
+    {v : Valuation K Γ₀} {w : Valuation K Γ'₀} [v.IsRankOneDiscrete] [w.IsRankOneDiscrete]
+    (h : v.IsEquiv w) : v.normalized = w.normalized :=
+  IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range _ _
+    (v.normalized_isEquiv.symm.trans (h.trans w.normalized_isEquiv))
+    v.normalized_exp_neg_one_mem_range w.normalized_exp_neg_one_mem_range
+
+@[simp]
+theorem normalized_valuation_valuationSubring_eq_normalized :
+    v.valuationSubring.valuation.normalized = v.normalized :=
+  v.isEquiv_valuation_valuationSubring.symm.normalized_eq
 
 open MonoidWithZeroHom.ValueGroup₀
 

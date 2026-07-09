@@ -374,7 +374,6 @@ theorem torsionBySet_prime_eq_primary_torsionBySet_uniformizer :
     simpa [← Ideal.span_singleton_pow] using Ideal.eq_prime_pow_mul_coprime hnbot P.asIdeal
   rw [← Ideal.span_singleton_pow, heq]
   ext x
-  -- sorry -- The rw is broken.
   rw [Ideal.mul_eq_inf_of_coprime (Ideal.pow_sup_eq_top hcoprime),
     ← Submodule.sup_torsionBySet_ideal_eq_torsionBySet_inf (hc := Ideal.pow_sup_eq_top hcoprime),
     primaryComponent_sup _ _ _ (Submodule.disjoint_torsionBySet_ideal

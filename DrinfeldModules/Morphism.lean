@@ -13,7 +13,7 @@ section Morphism
 variable {R : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
   {Fq : Type u} [Field Fq] [Fintype Fq] [Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} {A : Type u} [CommRing A]
-  [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] [Algebra Fq A]
+  [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] [Algebra Fq A] [IsScalarTower Fq A F]
   [Algebra A R] (ϕ₁ ϕ₂ : DrinfeldModule A R p k Fq v)
 
 /-- A morphism between two Drinfeld modules `ϕ₁` and `ϕ₂` is a skew polynomial `P` such that
@@ -44,10 +44,12 @@ lemma ne_zero_iff {P : Morphism ϕ₁ ϕ₂} : P ≠ 0 ↔ P.poly ≠ 0 := by
 
 set_option backward.isDefEq.respectTransparency false
 
+open Algebra
+
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [DecidableEq (SkewPolynomial R)] [Nontrivial R] [v.IsRankOneDiscrete]
   [hpole : v.ExistsPole (coeffRing Fq v)]
-  [Algebra.IsSeparable (Polynomial.fieldAdjoinPole Fq v) F]
+  [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 open SkewPolynomial
 
@@ -69,7 +71,8 @@ lemma rank_eq_of_nonzero_morphism [IsDomain R] {P : Morphism ϕ₁ ϕ₂} (hP : 
       exact absurd h h1
     · rw [natDegree_eq_of_degree_eq h]
   obtain ⟨a, ha⟩ := IsCoeffRing.existsPole Fq v A
-  have ha0 : 0 < v (algebraMap A F a) := gt_trans ha zero_lt_one
+  rw [← Valuation.normalized_one_lt_iff] at ha
+  have ha0 : 0 < v.normalized (algebraMap A F a) := gt_trans ha zero_lt_one
   specialize h₂ a
   have h0 : deg_v Fq v ≠ 0 := ne_of_gt deg_v_pos
   rw [← heq, h₁, ← WithZero.coe_unzero (ne_of_gt ha0), coe_unzero,
