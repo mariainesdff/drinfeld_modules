@@ -33,7 +33,9 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormulaNorm
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
+import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
+import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- TODO: delete; partly in #35479
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Uses sorry; partly in #35503

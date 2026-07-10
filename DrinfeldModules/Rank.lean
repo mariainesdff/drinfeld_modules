@@ -1,11 +1,12 @@
 import DrinfeldModules.Basic
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.RingTheory.Ideal.Quotient.Index
 --import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.RingTheory.Trace.Quotient --TODO: replace by the above.
 import Mathlib.RingTheory.Noetherian.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Algebraic.Basic
+import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
+import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.TorsionLemmas
 
@@ -20,11 +21,6 @@ section FinrankQuotient
 variable {A Fq : Type u} [CommRing A] [Field Fq] [Algebra Fq A] [IsDedekindDomain A]
 
 -- TODO: use Submodule.cardQuot to define degree?
-/-- `Nat.card` version of `cardQuot_pow_of_prime`. -/
-lemma natCard_quotient_pow_of_prime {P : Ideal A} [P.IsPrime] (hP : P ≠ ⊥) (n : ℕ) :
-    Nat.card (A ⧸ P ^ n) = (Nat.card (A ⧸ P)) ^ n := by
-  simp only [← Submodule.cardQuot_apply, cardQuot_pow_of_prime hP]
-
 lemma finrank_quotient_pow [Finite Fq] {P : Ideal A} [P.IsMaximal] (hP : P ≠ ⊥) [Finite (A ⧸ P)]
     (n : ℕ) :
     Module.finrank Fq (A ⧸ P ^ n) = n * (Module.finrank Fq (A ⧸ P)) := by
@@ -308,26 +304,6 @@ variable [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R p k Fq v)
 
 example (P : Ideal A) : Module (A ⧸ P) (torsion ϕ R P) :=
   Module.IsTorsionBySet.module (isTorsionBySet ϕ P)
-
--- TODO: move
-open ClassGroup in
-lemma _root_.ClassGroup.pow_card_isPrincipal {R : Type*} [CommRing R] [IsDedekindDomain R]
-    (I : Ideal R) : (I ^ Nat.card (ClassGroup R)).IsPrincipal  := by
-  by_cases hI : I = 0
-  · rw [hI, zero_pow_eq]
-    split_ifs
-    · simp [Ideal.one_eq_top, top_isPrincipal]
-    · simp [bot_isPrincipal]
-  · by_cases h : Nat.card (ClassGroup R) = 0
-    · simp [h, top_isPrincipal]
-    · have hI_pow : I ^ Nat.card (ClassGroup R) ∈ nonZeroDivisors (Ideal R) :=
-        mem_nonZeroDivisors_iff_ne_zero.mpr ((pow_ne_zero_iff h).mpr hI)
-      rw [← ClassGroup.mk0_eq_one_iff hI_pow]
-      have : mk0 ⟨I ^ Nat.card (ClassGroup R), hI_pow⟩ =
-        (mk0 ⟨I, mem_nonZeroDivisors_iff_ne_zero.mpr hI⟩)^ Nat.card (ClassGroup R) := by
-        rw [← map_pow]
-        congr
-      rw [this, pow_card_eq_one']
 
 variable [v.IsRankOneDiscrete]
 open IntermediateField
