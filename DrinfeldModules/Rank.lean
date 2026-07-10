@@ -71,7 +71,7 @@ variable {A Fq F : Type u} [CommRing A] [IsDedekindDomain A] [Field Fq] [Field F
 attribute [local instance] instAlgebraValuationSubring instIsScalarTowerValuationSubring
   isLocalization_valuationSubring
 
-lemma finrank_quotient_eq_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Fintype Fq]
+lemma finrank_quotient_eq_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
     (P : HeightOneSpectrum A) :
     Module.finrank Fq (A ⧸ P.asIdeal) = deg_v Fq (P.valuation F) := by
   let w : Place Fq F := P.toPlace Fq
@@ -97,7 +97,7 @@ lemma finite_quotient_heightOne [Finite Fq] (P : HeightOneSpectrum A) :
     exact h
   exact .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal P.asIdeal w).toEquiv.symm
 
-lemma finrank_quotient_eq_sum_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Fintype Fq]
+lemma finrank_quotient_eq_sum_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
     {I : Ideal A} (hI : I ≠ 0) :
     Module.finrank Fq (A ⧸ I) =
       ∑ P ∈ (Ideal.finite_factors hI).toFinset,
@@ -178,8 +178,7 @@ lemma not_isEquiv_of_valuation_lt_one
   absurd (h.lt_one_iff_lt_one.mp hP)
     (not_lt.mpr (one_le_valuation_algebraMap Fq (v := v) a))
 
-lemma sum_poles_eq [Fintype Fq] :
-    ∑ w ∈ Place.poles Fq (algebraMap A F a),
+lemma sum_poles_eq : ∑ w ∈ Place.poles Fq (algebraMap A F a),
         w.degree • log (w.valuation.normalized (algebraMap A F a)) =
       ((v.normalized (algebraMap A F a)).log.toNat * deg_v Fq v : ℤ) := by
   rcases (one_le_valuation_algebraMap Fq (v := v) a).eq_or_lt with heq | hlt
@@ -203,13 +202,6 @@ open Algebra
 
 variable [v.IsRankOneDiscrete] [Finite Fq] [Algebra Fq A] [IsScalarTower Fq A F]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
-
-def placeEquivHeightOneSpectrum [IsDedekindDomain A] :
-    {Q : Place Fq F // ¬ Q.valuation.IsEquiv v} ≃ HeightOneSpectrum A :=
-  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
-  (Equiv.subtypeEquivRight fun Q ↦
-    (IsCoeffRing.forall_mem_valuationSubring_iff Fq v A Q).symm).trans
-    (Place.equivHeightOneSpectrum Fq)
 
 def zerosEquivPrimes [IsDedekindDomain A] (a : A)
     [Fact (Transcendental Fq (algebraMap A F a))] :
@@ -239,11 +231,10 @@ section DegreeIdentity
 
 open Algebra
 
-variable [v.IsRankOneDiscrete] [Fintype Fq] [Algebra Fq A] [IsScalarTower Fq A F] (a : A)
+variable [v.IsRankOneDiscrete] [Finite Fq] [Algebra Fq A] [IsScalarTower Fq A F] (a : A)
   [hta : Fact (Transcendental Fq (algebraMap A F a))]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
-set_option linter.unusedFintypeInType false in
 include v in
 /-- The zero side of the product formula: the zeros of `algebraMap A F a` contribute exactly
 `-finrank Fq (A ⧸ (a))`, by `zerosEquivPrimes` and `finrank_quotient_eq_sum_deg_v`. -/
@@ -295,11 +286,9 @@ namespace DrinfeldModule
 
 section Rank
 
-set_option backward.isDefEq.respectTransparency false
-
 variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)]
-  {Fq : Type u} [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
+  {Fq : Type u} [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} [Algebra A F]
   -- These should be deduced (from `Finite Fq` and `[IsCoeffRing Fq v A]`) - not assumed.
   [FaithfulSMul A F] [Algebra Fq A] [IsScalarTower Fq A F]
@@ -315,7 +304,6 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]
 
 variable [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R p k Fq v)
 
--- TODO: figure out why it is so slow - X : This is not slow for me
 example (P : Ideal A) : Module (A ⧸ P) (torsion ϕ R P) :=
   Module.IsTorsionBySet.module (isTorsionBySet ϕ P)
 
@@ -359,7 +347,7 @@ lemma exists_nat_rank' :
   obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank_normalized ϕ
   have hdn : d ∣ n := by -- Goss, Proposition 4.5.3.
     set q := p ^ k with hqdef
-    have hq : 1 < q := by simp [q, ← h_card.out, Fintype.one_lt_card]
+    have hq : 1 < q := by simp [q, ← h_card.out, Finite.one_lt_card]
     set h := IsCoeffRing.classNumber Fq v A with h_def
     let charR := RingHom.ker (algebraMap A R)
     have charR_prime : charR.IsPrime  := by refine RingHom.ker_isPrime (algebraMap A R)
@@ -400,8 +388,6 @@ lemma exists_nat_rank' :
       · simpa using ha0
       · rw [HeightOneSpectrum.valuation_lt_one_iff_dvd]
         exact Ideal.dvd_span_singleton.mpr hamem
-    -- What should we do about this? (separating-element gap)
-    -- It might be easier to just use deg a.
     have hct1 : (Nat.card (torsion ϕ M (Ideal.span {a}))) ^ d.toNat =
         q ^ (n.toNat * (WithZero.log (v.normalized (algebraMap A F a))).toNat * (deg_v Fq v)) := by
       rw [DrinfeldModule.card_torsion_principal _ _ hnCharP]
@@ -446,12 +432,9 @@ lemma exists_nat_rank' :
         Module.natCard_eq_pow_finrank
       have hcardAP : Nat.card (A ⧸ P.asIdeal) = q ^ deg_v Fq (P.valuation F) := by
         rw [Module.natCard_eq_pow_finrank (K := Fq), finrank_quotient_eq_deg_v (F := F),
-          Nat.card_eq_fintype_card, h_card.out]
+          h_card.out]
       rw [hcard, hcardAP, ← pow_mul, ← pow_mul]
       ring
-    have hct2' : (Nat.card (torsion ϕ M (Ideal.span {a}))) ^ d.toNat =
-      (q ^ (h*e * (deg_v Fq (P.valuation F)))) ^ d.toNat :=
-        congrFun (congrArg _ hct2) d.toNat
     have heq : (v.normalized ((algebraMap A F) a)).log.toNat * deg_v Fq v =
         h * deg_v Fq (P.valuation F) := by
       rw [cor1 (v := v) a, ← ha, finrank_quotient_pow P.ne_bot,
@@ -483,7 +466,7 @@ lemma exists_nat_rank :
   exact ⟨r, hr, fun _ ↦ by rw [← h, deg_tau_valuation_apply_algebraMap]⟩
 
 /-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
-  in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a)`, where `addv` denotes the additive
+  in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a) * d_∞`, where `addv` denotes the additive
   valuation associated to `v`. -/
 def rank : ℕ := (exists_nat_rank ϕ).choose
 

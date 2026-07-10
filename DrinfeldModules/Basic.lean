@@ -60,7 +60,7 @@ open MonoidWithZeroHom SkewPolynomial
 
 variable (A R : Type u) (p k : ℕ) [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type u) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
+  (Fq : Type u) [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
   [Algebra Fq A] [Algebra A F] [FaithfulSMul A F]
 
@@ -495,6 +495,8 @@ variable (p k Fq) in
 theorem k_neZero : NeZero k := by
   have : 2 ≤ p ^ k := by
     rw [← h_card.out]
+    have : Fintype Fq := .ofFinite Fq
+    simp only [Nat.card_eq_fintype_card]
     exact IsPrimePow.two_le (FiniteField.isPrimePow_card Fq)
   refine { out := ?_ }
   by_cases k = 0 <;> aesop
