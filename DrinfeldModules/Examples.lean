@@ -48,7 +48,7 @@ instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := polynomial_isCoeffRing Fq
 noncomputable abbrev x := SkewPolynomial.C (algebraMap Fq[X] R Polynomial.X)
 
 @[simps!]
-noncomputable def carlitz : DrinfeldModule Fq[X] R p k Fq (inftyValuation Fq) :=
+noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq[X] R p k Fq (inftyValuation Fq) :=
   { Polynomial.aeval (R := Fq) (A := SkewPolynomial R) (SkewPolynomial.X + (x R Fq)) with
     coeff_zero' := by
       ext p
@@ -102,7 +102,7 @@ instance (x : Fq⟮X⟯) : Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x])
 --     (↥(fieldAdjoinPole Fq (inftyValuation Fq))) _ Fq⟮X⟯ _ _ halg _ _ ?_ hsep
 --   sorry
 
-lemma carlitz_natDegree [NoZeroDivisors R] (f : Fq[X]) :
+lemma carlitz_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
     ((carlitz R Fq p k) f).natDegree = f.natDegree := by
   simp only [carlitz_toFun, eval₂, SkewPolynomial.algebraMap_apply]
   -- conv_rhs => rw [← Polynomial.sum_monomial_eq f]
