@@ -204,3 +204,19 @@ end coeffRing
 end pole
 
 end CoeffRing
+
+section Place
+
+variable [Algebra k F] {v : Valuation F ℤᵐ⁰} {A : Type*} [CommRing A] [Algebra A F]
+  [FaithfulSMul A F]
+
+variable {k} in
+/-- Only place with value 1 < is `v`. -/
+lemma Place.eq_ofValuation_of_one_lt_valuation [IsCoeffRing k v A] (a : A)
+    [v.IsRankOneDiscrete] [v.IsTrivialOn k] {P : Place k F}
+    (hP : 1 < P.valuation (algebraMap A F a)) : P = Place.ofValuation k v := by
+  apply Place.eq_ofValuation_of_isEquiv (v := v)
+  by_contra hne
+  exact absurd ((P.valuation_le_one_iff _).mpr (IsCoeffRing.reg a P hne)) (not_le.mpr hP)
+
+end Place

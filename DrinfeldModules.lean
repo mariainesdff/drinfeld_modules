@@ -5,6 +5,7 @@ import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Equiv
 --import DrinfeldModules.CoeffRing.Defs2
 import DrinfeldModules.CoeffRing.Pole
+import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal -- In #37432
