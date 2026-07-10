@@ -112,14 +112,13 @@ variable {A Fq F : Type u} [CommRing A] [Field Fq] [Field F] [Algebra Fq F]
   {v : Valuation F ℤᵐ⁰} [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A]
 
 -- TODO: Move to `CoeffRing`
-lemma eq_ofValuation_of_one_lt_valuation [v.IsRankOneDiscrete] [Finite Fq] {P : Place Fq F}
-    (a : A) (hP : 1 < P.valuation (algebraMap A F a)) : P = Place.ofValuation Fq v := by
+lemma Place.eq_ofValuation_of_one_lt_valuation (a : A) [v.IsRankOneDiscrete] [v.IsTrivialOn Fq]
+    {P : Place Fq F} (hP : 1 < P.valuation (algebraMap A F a)) : P = Place.ofValuation Fq v := by
   apply Place.eq_ofValuation_of_isEquiv (v := v)
   by_contra hne
   exact absurd ((P.valuation_le_one_iff _).mpr (IsCoeffRing.reg a P hne)) (not_le.mpr hP)
 
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]
-    [IsScalarTower Fq (RatFunc Fq) F]
+variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 section Poles
 
@@ -133,7 +132,7 @@ theorem poles_eq_singleton (ha : 1 < v (algebraMap A F a)) :
     Place.poles Fq (algebraMap A F a) = {Place.ofValuation Fq v} := by
   ext P
   rw [Finset.mem_singleton, Place.mem_poles_iff]
-  refine ⟨eq_ofValuation_of_one_lt_valuation a, ?_⟩
+  refine ⟨Place.eq_ofValuation_of_one_lt_valuation a, ?_⟩
   rintro rfl
   exact (Place.one_lt_valuation_ofValuation_iff _).mpr ha
 
@@ -142,7 +141,7 @@ lemma poles_eq_empty_of_valuation_le_one (h : v (algebraMap A F a) ≤ 1) :
     Place.poles Fq (algebraMap A F a) = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
   intro w hw
-  rw [Place.mem_poles_iff, eq_ofValuation_of_one_lt_valuation (v := v) a hw,
+  rw [Place.mem_poles_iff, Place.eq_ofValuation_of_one_lt_valuation (v := v) a hw,
     Place.one_lt_valuation_ofValuation_iff _] at hw
   grind
 

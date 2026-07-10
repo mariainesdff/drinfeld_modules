@@ -586,7 +586,7 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
 variable (v Fq) in
 /-- `deg_v` is the degree of the place `v` over `Fq`, that is, the rank of the residue field
   of `v.valuationSubring` as an `Fq`-vector space. -/
-def deg_v : ℕ := Place.degree (Place.ofValuation Fq v)
+def deg_v : ℕ := (Place.ofValuation Fq v).degree
 
 attribute [local instance] FunctionField.residueField_finite
 
