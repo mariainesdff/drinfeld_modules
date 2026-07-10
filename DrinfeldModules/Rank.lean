@@ -9,9 +9,6 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.TorsionLemmas
 
-/-
-TODO : Show `DivisibleBy (ϕ.asModule M) A` -/
-
 universe u
 
 noncomputable section
@@ -91,10 +88,9 @@ include Fq F in
 lemma finite_quotient_heightOne [Finite Fq] (P : HeightOneSpectrum A) :
     Finite (A ⧸ P.asIdeal) := by
   let w : Place Fq F := P.toPlace Fq
-  have : Finite (w ⧸ IsLocalRing.maximalIdeal w) := by
-    have h : Finite (IsLocalRing.ResidueField w.toValuationSubring) :=
-      (Module.finite_iff_finite (R := Fq)).mp (residueField_finite w)
-    exact h
+  have : Finite (w ⧸ IsLocalRing.maximalIdeal w) :=
+    ((Module.finite_iff_finite (M := IsLocalRing.ResidueField w)).mp
+      (residueField_finite w))
   exact .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal P.asIdeal w).toEquiv.symm
 
 lemma finrank_quotient_eq_sum_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
@@ -133,8 +129,7 @@ variable [v.IsRankOneDiscrete] [Finite Fq] (a : A)
   [hta : Fact (Transcendental Fq (algebraMap A F a))]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
-theorem poles_eq_singleton
-    (ha : 1 < v (algebraMap A F a)) :
+theorem poles_eq_singleton (ha : 1 < v (algebraMap A F a)) :
     Place.poles Fq (algebraMap A F a) = {Place.ofValuation Fq v} := by
   ext P
   rw [Finset.mem_singleton, Place.mem_poles_iff]
@@ -172,8 +167,7 @@ lemma one_le_valuation_algebraMap : 1 ≤ v (algebraMap A F a) := by
     w.degree • (w.valuation.normalized ((algebraMap A F) a)).log < 0 by grind
   exact Finset.sum_neg hneg (by use (Place.ofValuation Fq v))
 
-lemma not_isEquiv_of_valuation_lt_one
-    {P : Place Fq F} (hP : P.valuation (algebraMap A F a) < 1) :
+lemma not_isEquiv_of_valuation_lt_one {P : Place Fq F} (hP : P.valuation (algebraMap A F a) < 1) :
     ¬ P.valuation.IsEquiv v := fun h ↦
   absurd (h.lt_one_iff_lt_one.mp hP)
     (not_lt.mpr (one_le_valuation_algebraMap Fq (v := v) a))
@@ -225,6 +219,23 @@ lemma zerosEquivPrimes_symm_apply_coe [IsDedekindDomain A] (a : A)
       {w : Place Fq F // w ∈ Place.zeros Fq (algebraMap A F a)}) : Place Fq F) =
       P.toPlace Fq := rfl
 
+/-
+Note:
+
+The preceding `simp` lemma should technically be enough, however it cannot always be used
+when, e.g., it is used inside `ValuationSubring.valuation A K`. Indeed this expression's type
+depends on the value of `A` so it can't always be rewritten away.
+
+The following `simp` lemma is a work around. The normalized valuation drops the type dep.
+-/
+
+@[simp]
+lemma zerosEquivPrimes_symm_apply_valuation_normalized (x : F) [IsDedekindDomain A] (a : A)
+    [Fact (Transcendental Fq (algebraMap A F a))] (P : HeightOneSpectrum A) (hP : a ∈ P.asIdeal) :
+    have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
+    (((zerosEquivPrimes (Fq := Fq) (v := v) a).symm ⟨P, hP⟩ : Place Fq F)).valuation.normalized x =
+      ((P.toPlace Fq).valuation).normalized x := rfl
+
 end Zeros
 
 section DegreeIdentity
@@ -255,22 +266,14 @@ lemma sum_zeros_eq [IsDedekindDomain A] :
     ← Finset.sum_attach (Place.zeros Fq (algebraMap A F a))]
   refine (Fintype.sum_equiv ((Equiv.subtypeEquivRight hmemiff).trans
     ((zerosEquivPrimes (v := v) a).symm)) _ _ fun ⟨P, hP⟩ ↦ ?_).symm
-  change -(((Associates.mk P.asIdeal).count (Associates.mk (Ideal.span {a})).factors *
-      deg_v Fq (P.valuation F) : ℕ) : ℤ) =
-    (P.toPlace Fq).degree •
-      log ((P.toPlace Fq).valuation.normalized (algebraMap A F a))
-  push_cast
-  simp [valuation_of_algebraMap, intValuation_if_neg _ ha0]
+  simp [Equiv.subtypeEquivRight_apply, valuation_of_algebraMap, intValuation_if_neg _ ha0]
   ring!
 
-/-
-Proof idea:
-(v.normalized (algebraMap A F a)).log.toNat * deg_v Fq v
-= ∑ zero (Product Formula)
-= ∑ Primes (Correspondence)
-= Module.finrank Fq (A ⧸ Ideal.span {a}) (CRT)
+/-- First part of Rosen 13.8. `deg a = - v_add a * deg_v` .
 
--/
+Note:
+We use multiplicative notation so `v a = x ^ - v_add a`. Taking logs we get
+`log v a = - v_add a → log v a * deg_v = - v_add a * deg_v`. -/
 lemma cor1 [IsDedekindDomain A] :
     (v.normalized (algebraMap A F a)).log.toNat * deg_v Fq v =
       Module.finrank Fq (A ⧸ Ideal.span {a}) := by
