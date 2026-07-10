@@ -583,21 +583,6 @@ section Rank
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [v.IsRankOneDiscrete]
 
-variable (v Fq) in
-/-- `deg_v` is the degree of the place `v` over `Fq`, that is, the rank of the residue field
-  of `v.valuationSubring` as an `Fq`-vector space. -/
-def deg_v : ℕ := (Place.ofValuation Fq v).degree
-
-attribute [local instance] FunctionField.residueField_finite
-
--- TODO : Fix Finite/Fintype issue.
-set_option linter.unusedFintypeInType false
-local instance : Module.Finite Fq (IsLocalRing.ResidueField
-    (Place.ofValuation Fq v).toValuationSubring) :=
-  FunctionField.residueField_finite ..
-
-lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
-
 open Algebra
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
@@ -607,19 +592,19 @@ variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
-      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (deg_v Fq v)) := by
-  have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
+      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (v.degree Fq)) := by
+  have : (0 : ℤ) < v.degree Fq := Int.natCast_pos.mpr (v.degree_pos Fq)
   obtain ⟨n, d, hn, hd, h⟩ :=
     Valuation.isEquiv_iff_of_withZeroMulInt.mp (valuation_isEquiv_deg_tau_valuation ϕ).symm
-  exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
+  exact ⟨n, d * (v.degree Fq), hn, by positivity, by simp [zpow_mul, h]⟩
 
 lemma exists_nonzero_rank_normalized :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
-      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v.normalized a ^ (n * (deg_v Fq v)) := by
-  have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
+      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v.normalized a ^ (n * (v.degree Fq)) := by
+  have : (0 : ℤ) < v.degree Fq := Int.natCast_pos.mpr (v.degree_pos Fq)
   obtain ⟨n, d, hn, hd, h⟩ := Valuation.isEquiv_iff_of_withZeroMulInt.mp
     ((valuation_isEquiv_deg_tau_valuation ϕ).symm.trans v.normalized_isEquiv)
-  exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
+  exact ⟨n, d * (v.degree Fq), hn, by positivity, by simp [zpow_mul, h]⟩
 
 end Rank
 

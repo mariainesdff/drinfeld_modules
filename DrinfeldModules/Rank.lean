@@ -56,7 +56,7 @@ lemma finrank_quotient_eq_sum_factors [Finite Fq]
 
 end FinrankQuotient
 
-section FinrankQuotientDegV
+section FinrankQuotientDegree
 
 open DrinfeldModule
 
@@ -68,9 +68,9 @@ variable {A Fq F : Type u} [CommRing A] [IsDedekindDomain A] [Field Fq] [Field F
 attribute [local instance] instAlgebraValuationSubring instIsScalarTowerValuationSubring
   isLocalization_valuationSubring
 
-lemma finrank_quotient_eq_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
+lemma finrank_quotient_eq_degree [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
     (P : HeightOneSpectrum A) :
-    Module.finrank Fq (A ⧸ P.asIdeal) = deg_v Fq (P.valuation F) := by
+    Module.finrank Fq (A ⧸ P.asIdeal) = (P.valuation F).degree Fq := by
   let w : Place Fq F := P.toPlace Fq
   have : IsScalarTower Fq A w.toValuationSubring :=
     IsScalarTower.of_algebraMap_eq fun y => by
@@ -84,7 +84,7 @@ lemma finrank_quotient_eq_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq
 -- The residue-field finiteness below comes from `F` being a function field over `Fq`.
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
-include Fq F in
+include F in
 lemma finite_quotient_heightOne [Finite Fq] (P : HeightOneSpectrum A) :
     Finite (A ⧸ P.asIdeal) := by
   let w : Place Fq F := P.toPlace Fq
@@ -93,16 +93,16 @@ lemma finite_quotient_heightOne [Finite Fq] (P : HeightOneSpectrum A) :
       (residueField_finite w))
   exact .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal P.asIdeal w).toEquiv.symm
 
-lemma finrank_quotient_eq_sum_deg_v [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
+lemma finrank_quotient_eq_sum_degree [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
     {I : Ideal A} (hI : I ≠ 0) :
     Module.finrank Fq (A ⧸ I) =
       ∑ P ∈ (Ideal.finite_factors hI).toFinset,
-        (Associates.mk P.asIdeal).count (Associates.mk I).factors * deg_v Fq (P.valuation F) := by
+        (Associates.mk P.asIdeal).count (Associates.mk I).factors * (P.valuation F).degree Fq := by
   rw [finrank_quotient_eq_sum_factors (Fq := Fq)
     (fun P : HeightOneSpectrum A => finite_quotient_heightOne (Fq := Fq) (F := F) P) hI]
-  exact Finset.sum_congr rfl fun P _ => by rw [finrank_quotient_eq_deg_v (F := F) P]
+  exact Finset.sum_congr rfl fun P _ => by rw [finrank_quotient_eq_degree (F := F) P]
 
-end FinrankQuotientDegV
+end FinrankQuotientDegree
 
 section CoeffRing
 
@@ -173,7 +173,7 @@ lemma not_isEquiv_of_valuation_lt_one {P : Place Fq F} (hP : P.valuation (algebr
 
 lemma sum_poles_eq : ∑ w ∈ Place.poles Fq (algebraMap A F a),
         w.degree • log (w.valuation.normalized (algebraMap A F a)) =
-      ((v.normalized (algebraMap A F a)).log.toNat * deg_v Fq v : ℤ) := by
+      ((v.normalized (algebraMap A F a)).log.toNat * v.degree Fq : ℤ) := by
   rcases (one_le_valuation_algebraMap Fq (v := v) a).eq_or_lt with heq | hlt
   · simp [poles_eq_empty_of_valuation_le_one (v := v) a heq.ge,
       v.normalized_eq_one_iff.mpr heq.symm]
@@ -247,7 +247,7 @@ variable [v.IsRankOneDiscrete] [Finite Fq] [Algebra Fq A] [IsScalarTower Fq A F]
 
 include v in
 /-- The zero side of the product formula: the zeros of `algebraMap A F a` contribute exactly
-`-finrank Fq (A ⧸ (a))`, by `zerosEquivPrimes` and `finrank_quotient_eq_sum_deg_v`. -/
+`-finrank Fq (A ⧸ (a))`, by `zerosEquivPrimes` and `finrank_quotient_eq_sum_degree`. -/
 lemma sum_zeros_eq [IsDedekindDomain A] :
     ∑ w ∈ Place.zeros Fq (algebraMap A F a),
         w.degree • log (w.valuation.normalized (algebraMap A F a)) =
@@ -260,7 +260,7 @@ lemma sum_zeros_eq [IsDedekindDomain A] :
   have hmemiff : ∀ P : HeightOneSpectrum A,
       P ∈ (Ideal.finite_factors hI).toFinset ↔ a ∈ P.asIdeal := fun P ↦ by
     rw [Set.Finite.mem_toFinset, Set.mem_setOf_eq, Ideal.dvd_span_singleton]
-  rw [finrank_quotient_eq_sum_deg_v (F := F) hI, Nat.cast_sum,
+  rw [finrank_quotient_eq_sum_degree (F := F) hI, Nat.cast_sum,
     ← Finset.sum_neg_distrib, ← Finset.sum_attach ((Ideal.finite_factors hI).toFinset),
     ← Finset.sum_attach (Place.zeros Fq (algebraMap A F a))]
   refine (Fintype.sum_equiv ((Equiv.subtypeEquivRight hmemiff).trans
@@ -268,13 +268,13 @@ lemma sum_zeros_eq [IsDedekindDomain A] :
   simp [Equiv.subtypeEquivRight_apply, valuation_of_algebraMap, intValuation_if_neg _ ha0]
   ring!
 
-/-- First part of Rosen 13.8. `deg a = - v_add a * deg_v` .
+/-- First part of Rosen 13.8. `deg a = - v_add a * v.degree` .
 
 Note:
 We use multiplicative notation so `v a = x ^ - v_add a`. Taking logs we get
-`log v a = - v_add a → log v a * deg_v = - v_add a * deg_v`. -/
+`log v a = - v_add a → log v a * v.degree = - v_add a * v.degree`. -/
 lemma cor1 [IsDedekindDomain A] :
-    (v.normalized (algebraMap A F a)).log.toNat * deg_v Fq v =
+    (v.normalized (algebraMap A F a)).log.toNat * v.degree Fq =
       Module.finrank Fq (A ⧸ Ideal.span {a}) := by
   have h := FunctionField.sum_zeros_add_sum_poles_eq_zero Fq (algebraMap A F a) hta.out.ne_zero
   rw [sum_zeros_eq (v := v) a, sum_poles_eq (v := v) a] at h
@@ -337,7 +337,7 @@ open IntermediateField
 -- See also proof of Theorem 13.1 in Rosen
 lemma exists_nat_rank' :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (f : F), deg_tau_valuation ϕ f = v.normalized f ^ (r * deg_v Fq v) := by
+      ∀ (f : F), deg_tau_valuation ϕ f = v.normalized f ^ (r * v.degree Fq) := by
   have : IsDomain A := IsCoeffRing.isDomain Fq v A
   have : IsDedekindDomain A := IsCoeffRing.isDedekindDomain Fq v A
   have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A --TODO: unify arguments and order
@@ -391,7 +391,7 @@ lemma exists_nat_rank' :
       · rw [HeightOneSpectrum.valuation_lt_one_iff_dvd]
         exact Ideal.dvd_span_singleton.mpr hamem
     have hct1 : (Nat.card (torsion ϕ M (Ideal.span {a}))) ^ d.toNat =
-        q ^ (n.toNat * (WithZero.log (v.normalized (algebraMap A F a))).toNat * (deg_v Fq v)) := by
+        q ^ (n.toNat * (WithZero.log (v.normalized (algebraMap A F a))).toNat * (v.degree Fq)) := by
       rw [DrinfeldModule.card_torsion_principal _ _ hnCharP]
       rw [← hqdef]
       ring_nf
@@ -424,7 +424,7 @@ lemma exists_nat_rank' :
       exact Module.Finite.of_finite
     set e := Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal)
     have hct2 : (Nat.card (torsion ϕ M (Ideal.span {a}))) =
-        q ^ (h*e * (deg_v Fq (P.valuation F))) := by
+        q ^ (h*e * ((P.valuation F).degree Fq)) := by
       -- bridge to `ϕ.asModule M`, split `P ^ h`-torsion via `DivisibleBy`, bridge back
       rw [card_torsion_eq_card_torsionBySet, ← ha,
         Submodule.card_torsionBySet_prime_pow_eq P h,
@@ -432,22 +432,23 @@ lemma exists_nat_rank' :
       -- count the `P`-torsion as an `e`-dimensional space over the residue field `A ⧸ P`
       have hcard : Nat.card (torsion ϕ M P.asIdeal) = Nat.card (A ⧸ P.asIdeal) ^ e :=
         Module.natCard_eq_pow_finrank
-      have hcardAP : Nat.card (A ⧸ P.asIdeal) = q ^ deg_v Fq (P.valuation F) := by
-        rw [Module.natCard_eq_pow_finrank (K := Fq), finrank_quotient_eq_deg_v (F := F),
+      have hcardAP : Nat.card (A ⧸ P.asIdeal) = q ^ (P.valuation F).degree Fq := by
+        rw [Module.natCard_eq_pow_finrank (K := Fq), finrank_quotient_eq_degree (F := F),
           h_card.out]
       rw [hcard, hcardAP, ← pow_mul, ← pow_mul]
       ring
-    have heq : (v.normalized ((algebraMap A F) a)).log.toNat * deg_v Fq v =
-        h * deg_v Fq (P.valuation F) := by
+    have heq : (v.normalized ((algebraMap A F) a)).log.toNat * v.degree Fq =
+        h * (P.valuation F).degree Fq := by
       rw [cor1 (v := v) a, ← ha, finrank_quotient_pow P.ne_bot,
-        finrank_quotient_eq_deg_v (F := F)]
+        finrank_quotient_eq_degree (F := F)]
     rw [hct2, ← pow_mul q, Nat.pow_right_inj hq] at hct1
     simp only [mul_assoc, heq] at hct1
-    replace hct1 : h * deg_v Fq (valuation F P) * (e * d.toNat)
-        = h * deg_v Fq (valuation F P) * n.toNat := by
+    replace hct1 : h * (valuation F P).degree Fq * (e * d.toNat)
+        = h * (valuation F P).degree Fq * n.toNat := by
       linear_combination hct1
-    have h0 : h * deg_v Fq (HeightOneSpectrum.valuation F P) ≠ 0 :=
-      Nat.mul_ne_zero_iff.mpr ⟨ne_of_gt Nat.card_pos, ne_of_gt deg_v_pos⟩
+    have h0 : h * (HeightOneSpectrum.valuation F P).degree Fq ≠ 0 :=
+      Nat.mul_ne_zero_iff.mpr
+        ⟨ne_of_gt Nat.card_pos, ne_of_gt ((HeightOneSpectrum.valuation F P).degree_pos Fq)⟩
     obtain hnd : e * d.toNat = n.toNat := by rwa [mul_right_inj' h0] at hct1
     use e
     grind
@@ -463,7 +464,7 @@ lemma exists_nat_rank' :
 -- TODO: think whether we should just use the version above everywhere.
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : A), deg_tau_valuation' ϕ a = v.normalized (algebraMap A F a) ^ (r * deg_v Fq v) := by
+      ∀ (a : A), deg_tau_valuation' ϕ a = v.normalized (algebraMap A F a) ^ (r * v.degree Fq) := by
   obtain ⟨r, hr, h⟩ := exists_nat_rank' ϕ
   exact ⟨r, hr, fun _ ↦ by rw [← h, deg_tau_valuation_apply_algebraMap]⟩
 
@@ -475,7 +476,7 @@ def rank : ℕ := (exists_nat_rank ϕ).choose
 lemma rank_pos : 0 < rank ϕ := (exists_nat_rank ϕ).choose_spec.1
 
 lemma deg_tau_valuation_eq_valuation_pow_rank :
-    ∀ (a : A), deg_tau_valuation' ϕ a = v.normalized (algebraMap A F a) ^ (rank ϕ * deg_v Fq v) :=
+    ∀ (a : A), deg_tau_valuation' ϕ a = v.normalized (algebraMap A F a) ^ (rank ϕ * v.degree Fq) :=
   (exists_nat_rank ϕ).choose_spec.2
 
 end Rank

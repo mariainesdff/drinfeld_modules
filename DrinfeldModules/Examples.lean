@@ -18,7 +18,6 @@ lemma RatFunc.inftyValuation.valuationSubring :
 lemma RatFunc.inftyValuation.mem_valuationSubring_iff {f : RatFunc F} :
   f ∈ (inftyValuation F).valuationSubring ↔ ∃ (P : F[X]), algebraMap F[X] (RatFunc F) P = f := sorry
 
--- TODO: we should delete `deg_v` in `DrinfeldModule.Basic`.
 lemma degree_inftyValuation_eq_one :
     (Place.ofValuation F (inftyValuation F)).degree = 1 := by
   simp only [Place.degree]
@@ -35,8 +34,8 @@ lemma degree_inftyValuation_eq_one :
 end RatFunc
 
 
-variable (R Fq : Type u) (p k : ℕ) [CommRing R] [Nontrivial R] [RingFrobData R p k]
-  [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)]
+variable (R Fq : Type u) (p k : ℕ) [CommRing R] [RingFrobData R p k]
+  [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
   [Algebra Fq R] [Algebra Fq[X] R] [IsScalarTower Fq Fq[X] R] [DecidableEq (RatFunc Fq)]
   --[SMulCommClass (Multiplicative ℕ) Fq[X] R]
 
@@ -143,10 +142,11 @@ lemma rank_carlitz_eq_one [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [I
   have hnorm : (inftyValuation Fq).normalized = inftyValuation Fq :=
     Valuation.normalized_eq_self ⟨(algebraMap Fq[X] (RatFunc Fq) X)⁻¹, by simp⟩
   simp only [hnorm] at h
-  have hne : deg_v Fq (inftyValuation Fq) ≠ 0 := Nat.ne_zero_of_lt deg_v_pos
+  have hne : (inftyValuation Fq).degree Fq ≠ 0 :=
+    Nat.ne_zero_of_lt ((inftyValuation Fq).degree_pos Fq)
   have h' : ∀ (a : Fq[X]),(carlitz R Fq p k).deg_tau_valuation' a =
     (inftyValuation Fq) ((algebraMap Fq[X] (RatFunc Fq)) a) ^
-      (1 * deg_v Fq (inftyValuation Fq)) := by
+      (1 * (inftyValuation Fq).degree Fq) := by
     intro f
     simp only [deg_tau_valuation', Valuation.coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk,
       one_mul]
@@ -157,7 +157,7 @@ lemma rank_carlitz_eq_one [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [I
         exact (carlitz R Fq p k).injective h0
       simp [hf, zero_pow hne]
     · have hf : ((algebraMap Fq[X] Fq⟮X⟯) f) ≠ 0 := sorry
-      rw [deg_v, inftyValuation_apply, inftyValuation_of_nonzero Fq hf, degree_inftyValuation_eq_one,
+      rw [← Place.degree_ofValuation, inftyValuation_apply, inftyValuation_of_nonzero Fq hf, degree_inftyValuation_eq_one,
         pow_one]
       congr
       simp only [intDegree_polynomial, Nat.cast_inj]

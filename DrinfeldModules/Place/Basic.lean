@@ -56,7 +56,8 @@ lemma ofValuationSubring_valuationSubring (S : ValuationSubring F) [IsDiscreteVa
 open WithZero in
 /-- Package a rank-one discrete valuation `v` on `F`, trivial on `k`, into a `Place`. -/
 @[reducible]
-def ofValuation (v : Valuation F ℤᵐ⁰) [v.IsRankOneDiscrete] [hv : v.IsTrivialOn k] : Place k F :=
+def ofValuation {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀)
+    [v.IsRankOneDiscrete] [hv : v.IsTrivialOn k] : Place k F :=
   have : v.valuationSubring.valuation.IsTrivialOn k :=
     (Valuation.isEquiv_valuation_valuationSubring v).isTrivialOn hv
   ofValuationSubring k v.valuationSubring

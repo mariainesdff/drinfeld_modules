@@ -292,3 +292,27 @@ lemma Place.degree_pos : 0 < w.degree :=
   Module.finrank_pos
 
 end Place
+
+section Valuation
+
+variable {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
+
+variable (k)
+
+/-- The degree of a valuation `v` on `F` trivial on the base field `k`: the `k`-dimension of
+the residue field of its valuation subring. -/
+def _root_.Valuation.degree (v : Valuation F Γ₀) [v.IsTrivialOn k] : ℕ :=
+  Module.finrank k (ResidueField v.valuationSubring)
+
+open WithZero in
+lemma Place.degree_ofValuation (v : Valuation F Γ₀) [v.IsRankOneDiscrete] [v.IsTrivialOn k] :
+    (Place.ofValuation k v).degree = v.degree k := rfl
+
+variable [Algebra (RatFunc k) F] [IsScalarTower k (RatFunc k) F] [FunctionField k F]
+
+
+lemma _root_.Valuation.degree_pos (v : Valuation F Γ₀) [v.IsRankOneDiscrete]
+    [v.IsTrivialOn k] : 0 < v.degree k :=
+  (Place.ofValuationSubring k v.valuationSubring).degree_pos
+
+end Valuation
