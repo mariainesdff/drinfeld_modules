@@ -19,7 +19,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Lemmas -- Uses sorry
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations -- Uses sorry
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
@@ -36,18 +36,18 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExten
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.DegreeQuotient
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
 import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- TODO: delete; partly in #35479
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Uses sorry; partly in #35503
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Partly in #35503
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Morphism
-import DrinfeldModules.Rank -- Uses sorry
+import DrinfeldModules.Rank
 import DrinfeldModules.RingFrobData
 import DrinfeldModules.AdditivePolynomial
 
