@@ -81,6 +81,20 @@ lemma finite_quotient_heightOne [Finite Fq] (P : HeightOneSpectrum A) :
       (residueField_finite w))
   exact .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal P.asIdeal w).toEquiv.symm
 
+lemma finrank_quotient_pow_eq_mul_degree [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
+    (P : HeightOneSpectrum A) (n : ℕ) :
+    Module.finrank Fq (A ⧸ P.asIdeal ^ n) = n * (P.valuation F).degree Fq := by
+  have : P.asIdeal.IsMaximal := P.isMaximal
+  have : Finite (A ⧸ P.asIdeal) := finite_quotient_heightOne (Fq := Fq) (F := F) P
+  rw [finrank_quotient_pow P.ne_bot, finrank_quotient_eq_degree (F := F)]
+
+lemma natCard_quotient_eq_pow_degree [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
+    (P : HeightOneSpectrum A) :
+    Nat.card (A ⧸ P.asIdeal) = Nat.card Fq ^ (P.valuation F).degree Fq := by
+  have : Finite (A ⧸ P.asIdeal) := finite_quotient_heightOne (Fq := Fq) (F := F) P
+  have : Module.Finite Fq (A ⧸ P.asIdeal) := Module.finite_iff_finite.mpr this
+  rw [Module.natCard_eq_pow_finrank (K := Fq), finrank_quotient_eq_degree (F := F)]
+
 lemma finrank_quotient_eq_sum_degree [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
     {I : Ideal A} (hI : I ≠ 0) :
     Module.finrank Fq (A ⧸ I) =
