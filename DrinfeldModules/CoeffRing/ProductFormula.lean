@@ -127,6 +127,9 @@ The preceding `simp` lemma should technically be enough, however it cannot alway
 when, e.g., it is used inside `ValuationSubring.valuation A K`. Indeed this expression's type
 depends on the value of `A` so it can't always be rewritten away.
 
+Note that this has to do with how `simp` handles rewrites; the preceding lemma can be used
+without problem if the goal is prepared with only `rw`.
+
 The following `simp` lemma is a work around. The normalized valuation drops the type dep.
 -/
 
