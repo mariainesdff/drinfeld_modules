@@ -190,6 +190,11 @@ def deg_tau_valuation' : Valuation A ℤᵐ⁰ where
     · simp [hb]
     · simp [natDegree_add_le_or]
 
+@[simp]
+theorem deg_tau_valuation'_apply_of_ne_zero {a : A} (ha : ϕ a ≠ 0) :
+    deg_tau_valuation' ϕ a = exp ((ϕ a).natDegree : ℤ) := by
+  simp [deg_tau_valuation', ha]
+
 theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := by
   simp only [deg_tau_valuation', Valuation.coe_mk, MonoidWithZeroHom.coe_mk,
     ZeroHom.coe_mk]
@@ -424,6 +429,11 @@ lemma isTorsionBySet [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [Faith
   simpa only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
     AddSubsemigroup.mem_mk, mem_setOf_eq] using hx a
 
+/-- The `I`-torsion of `ϕ` is a module over `A ⧸ I`, since it is killed by `I`. -/
+instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
+    Module (A ⧸ I) (torsion ϕ S I) :=
+  Module.IsTorsionBySet.module (isTorsionBySet ϕ I)
+
 -- Should be using `torsionBySet_span_singleton_eq`.
 -- (or `torsionBySet_ideal_span_singleton_eq` if live)
 theorem Ideal.span_smul_eq (a : A) (x : S) [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
@@ -549,6 +559,14 @@ theorem torsion_principal_finite (b : A) (hb : b ∉ RingHom.ker (algebraMap A R
   intro h
   exfalso
   apply Nat.Prime.ne_zero (n := p) (Fact.out) h
+
+/-- The `I`-torsion is finite as soon as `I` contains an element away from the characteristic:
+it embeds in the finite `(b)`-torsion. -/
+theorem torsion_finite (I : Ideal A) {b : A} (hmem : b ∈ I)
+    (hb : b ∉ RingHom.ker (algebraMap A R)) : Finite (torsion ϕ M I) :=
+  have : Finite (torsion ϕ M (Ideal.span {b})) := torsion_principal_finite ϕ b hb
+  .of_injective (AddSubgroup.inclusion (torsion_le_torsion_principal ϕ I b hmem))
+    (AddSubgroup.inclusion_injective _)
 
 omit [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M] in
 theorem asModule_smul_surjective (a : A) (ha : a ≠ 0) :
