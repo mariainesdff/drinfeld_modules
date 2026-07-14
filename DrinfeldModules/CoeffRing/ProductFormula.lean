@@ -26,7 +26,7 @@ section Poles
 
 open Algebra
 
-variable [v.IsRankOneDiscrete] [Finite Fq] (a : A)
+variable [v.IsRankOneDiscrete] [IsTrivialOn Fq v] (a : A)
   [hta : Fact (Transcendental Fq (algebraMap A F a))]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
@@ -95,7 +95,7 @@ section Zeros
 
 open Algebra
 
-variable [v.IsRankOneDiscrete] [Finite Fq] [Algebra Fq A] [IsScalarTower Fq A F]
+variable [v.IsRankOneDiscrete] [IsTrivialOn Fq v] [Algebra Fq A] [IsScalarTower Fq A F]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 def zerosEquivPrimes [IsDedekindDomain A] (a : A)
