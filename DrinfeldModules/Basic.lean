@@ -26,7 +26,7 @@ open MonoidWithZeroHom SkewPolynomial
 
 variable (A R : Type u) (p k : ℕ) [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type u) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
+  (Fq : Type u) [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
   [Algebra Fq A] [Algebra A F] [FaithfulSMul A F]
 
@@ -155,6 +155,11 @@ def deg_tau_valuation' : Valuation A ℤᵐ⁰ where
     · simp [ha]
     · simp [hb]
     · simp [natDegree_add_le_or]
+
+@[simp]
+theorem deg_tau_valuation'_apply_of_ne_zero {a : A} (ha : ϕ a ≠ 0) :
+    deg_tau_valuation' ϕ a = exp ((ϕ a).natDegree : ℤ) := by
+  simp [deg_tau_valuation', ha]
 
 theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := by
   simp only [deg_tau_valuation', Valuation.coe_mk, MonoidWithZeroHom.coe_mk,
@@ -390,6 +395,11 @@ lemma isTorsionBySet [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [Faith
   simpa only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
     AddSubsemigroup.mem_mk, mem_setOf_eq] using hx a
 
+/-- The `I`-torsion of `ϕ` is a module over `A ⧸ I`, since it is killed by `I`. -/
+instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
+    Module (A ⧸ I) (torsion ϕ S I) :=
+  Module.IsTorsionBySet.module (isTorsionBySet ϕ I)
+
 -- Should be using `torsionBySet_span_singleton_eq`.
 -- (or `torsionBySet_ideal_span_singleton_eq` if live)
 theorem Ideal.span_smul_eq (a : A) (x : S) [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
@@ -461,6 +471,8 @@ variable (p k Fq) in
 theorem k_neZero : NeZero k := by
   have : 2 ≤ p ^ k := by
     rw [← h_card.out]
+    have : Fintype Fq := .ofFinite Fq
+    simp only [Nat.card_eq_fintype_card]
     exact IsPrimePow.two_le (FiniteField.isPrimePow_card Fq)
   refine { out := ?_ }
   by_cases k = 0 <;> aesop
@@ -514,6 +526,14 @@ theorem torsion_principal_finite (b : A) (hb : b ∉ RingHom.ker (algebraMap A R
   exfalso
   apply Nat.Prime.ne_zero (n := p) (Fact.out) h
 
+/-- The `I`-torsion is finite as soon as `I` contains an element away from the characteristic:
+it embeds in the finite `(b)`-torsion. -/
+theorem torsion_finite (I : Ideal A) {b : A} (hmem : b ∈ I)
+    (hb : b ∉ RingHom.ker (algebraMap A R)) : Finite (torsion ϕ M I) :=
+  have : Finite (torsion ϕ M (Ideal.span {b})) := torsion_principal_finite ϕ b hb
+  .of_injective (AddSubgroup.inclusion (torsion_le_torsion_principal ϕ I b hmem))
+    (AddSubgroup.inclusion_injective _)
+
 omit [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M] in
 theorem asModule_smul_surjective (a : A) (ha : a ≠ 0) :
     Function.Surjective (a • · : asModule M ϕ → asModule M ϕ) := by
@@ -547,21 +567,6 @@ section Rank
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [v.IsRankOneDiscrete]
 
-variable (v Fq) in
-/-- `deg_v` is the degree of the place `v` over `Fq`, that is, the rank of the residue field
-  of `v.valuationSubring` as an `Fq`-vector space. -/
-def deg_v : ℕ := Place.degree (Place.ofValuation Fq v)
-
-attribute [local instance] FunctionField.residueField_finite
-
--- TODO : Fix Finite/Fintype issue.
-set_option linter.unusedFintypeInType false
-local instance : Module.Finite Fq (IsLocalRing.ResidueField
-    (Place.ofValuation Fq v).toValuationSubring) :=
-  FunctionField.residueField_finite ..
-
-lemma deg_v_pos : 0 < deg_v Fq v := Module.finrank_pos
-
 open Algebra
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
@@ -571,19 +576,19 @@ variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
-      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (deg_v Fq v)) := by
-  have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
+      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v a ^ (n * (v.degree Fq)) := by
+  have : (0 : ℤ) < v.degree Fq := Int.natCast_pos.mpr (v.degree_pos Fq)
   obtain ⟨n, d, hn, hd, h⟩ :=
     Valuation.isEquiv_iff_of_withZeroMulInt.mp (valuation_isEquiv_deg_tau_valuation ϕ).symm
-  exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
+  exact ⟨n, d * (v.degree Fq), hn, by positivity, by simp [zpow_mul, h]⟩
 
 lemma exists_nonzero_rank_normalized :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
-      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v.normalized a ^ (n * (deg_v Fq v)) := by
-  have : (0 : ℤ) < deg_v Fq v := Int.natCast_pos.mpr deg_v_pos
+      ∀ (a : F), (deg_tau_valuation ϕ a) ^ d = v.normalized a ^ (n * (v.degree Fq)) := by
+  have : (0 : ℤ) < v.degree Fq := Int.natCast_pos.mpr (v.degree_pos Fq)
   obtain ⟨n, d, hn, hd, h⟩ := Valuation.isEquiv_iff_of_withZeroMulInt.mp
     ((valuation_isEquiv_deg_tau_valuation ϕ).symm.trans v.normalized_isEquiv)
-  exact ⟨n, d * (deg_v Fq v), hn, by positivity, by simp [zpow_mul, h]⟩
+  exact ⟨n, d * (v.degree Fq), hn, by positivity, by simp [zpow_mul, h]⟩
 
 end Rank
 

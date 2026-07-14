@@ -5,6 +5,7 @@ import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Equiv
 --import DrinfeldModules.CoeffRing.Defs2
 import DrinfeldModules.CoeffRing.Pole
+import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal -- In #37432
@@ -15,10 +16,11 @@ import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Lemmas -- Uses sorry
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations -- Uses sorry
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
@@ -32,11 +34,14 @@ import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormulaNorm
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.ConstantExtensions
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.DegreeQuotient
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum -- Uses sorry
+import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
+import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- TODO: delete; partly in #35479
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Uses sorry; partly in #35503
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Partly in #35503
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Uses sorry
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
@@ -44,7 +49,7 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Morphism
-import DrinfeldModules.Rank -- Uses sorry
+import DrinfeldModules.Rank
 import DrinfeldModules.RingFrobData
 import DrinfeldModules.AdditivePolynomial
 

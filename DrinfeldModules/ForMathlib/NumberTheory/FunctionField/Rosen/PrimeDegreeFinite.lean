@@ -43,15 +43,6 @@ open Algebra
 
 variable {y : B}
 
--- TODO: Delete after updating mathlib
-instance {A B : Type*} [CommSemiring A] [Semiring B] [Algebra A B] (x : B) :
-    CoeDep B x (Algebra.adjoin A {x}) where
-  coe := ⟨x, (Algebra.self_mem_adjoin_singleton A x)⟩
-
-instance {A B : Type*} [CommSemiring A] [Semiring B] [Algebra A B] (x : B) (p : Polynomial A) :
-    CoeDep B (p.aeval x) (Algebra.adjoin A {x}) where
-  coe := ⟨(p.aeval x), (aeval_mem_adjoin_singleton A x)⟩
-
 variable (p : Polynomial A)
 
 open Ideal
@@ -166,27 +157,15 @@ variable (A : ValuationSubring F) [A.valuation.IsTrivialOn k]
 
 local notation "P" => (ResidueField A)
 
-theorem coincide_explicit_quot (p : k[X]) {y : A}
-    (hy : maximalIdeal A = Ideal.span {y}) :
-    algebraMap k (A ⧸ maximalIdeal A) (p.aeval 0) =
-    algebraMap A (A ⧸ maximalIdeal A) (p.aeval y) := by
-  rw [show algebraMap k (A ⧸ (maximalIdeal A))
-      = (Ideal.Quotient.mk (maximalIdeal A)).comp (algebraMap k A) by rfl]
-  rw [show algebraMap A (A ⧸ (maximalIdeal A)) = (Ideal.Quotient.mk (maximalIdeal A)) by rfl]
-  simp only [RingHom.coe_comp, comp_apply, Ideal.Quotient.eq, hy, Ideal.mem_span_singleton]
+theorem coincide (p : k[X]) {y : A}
+    (hy : y ∈ maximalIdeal A) :
+    algebraMap k P (p.aeval 0) = algebraMap A P (p.aeval y) := by
+  rw [IsScalarTower.algebraMap_apply k A P, ResidueField.algebraMap_eq, ← sub_eq_zero,
+    ← _root_.map_sub, residue_eq_zero_iff]
+  refine Ideal.mem_of_dvd _ ?_ hy
   obtain this := (_root_.map_dvd (aeval y) (X_dvd_sub_C (p := p))).neg_right
   simp only [_root_.map_sub, neg_sub] at this
   convert this <;> simp [coeff_zero_eq_eval_zero]
-
-theorem coincide (p : k[X]) {y : A}
-    (hy : IsLocalRing.maximalIdeal A = Ideal.span {y}) :
-    algebraMap k P (p.aeval 0) = algebraMap A P (p.aeval y) :=
-  coincide_explicit_quot A p hy
-
-theorem coincide' (p : k[X]) {y : A}
-    (hy : IsLocalRing.maximalIdeal A = Ideal.span {y}) :
-    algebraMap k P (p.eval 0) = (Ideal.Quotient.mk (maximalIdeal A)) (aeval y p) :=
-  coincide_explicit_quot A p hy
 
 open Algebra
 
@@ -194,10 +173,9 @@ open Ideal
 
 open scoped Algebra in
 theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
-    (b : ι → P) (hy : IsLocalRing.maximalIdeal A = span {y}) (h : LinearIndependent k b) :
+    (b : ι → P) (hy : y ∈ maximalIdeal A) (h : LinearIndependent k b) :
     LinearIndependent k[y : F] ((algebraMap A F) ∘ Quotient.out ∘ b) := by
-  have ht := ValuationSubring.transcendental_of_mem_maximalIdeal k A y h0
-    (hy ▸ mem_span_singleton_self y)
+  have ht := ValuationSubring.transcendental_of_mem_maximalIdeal k A y h0 hy
   suffices LinearIndependent k[y] (Quotient.out ∘ b) from
     LinearIndependent.map_of_surjective_injective this
       (algebraMap _ k[algebraMap A F y]) (algebraMap A F).toAddMonoidHom
@@ -242,7 +220,7 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
 
 open scoped IntermediateField IntermediateField.algebraAdjoinAdjoin in
 theorem lift_LinearIndependent_family {ι : Type*} (y : A) (h0 : y ≠ 0)
-    (b : ι → P) (hy : IsLocalRing.maximalIdeal A = span {y}) (h : LinearIndependent k b) :
+    (b : ι → P) (hy : y ∈ maximalIdeal A) (h : LinearIndependent k b) :
     ∃ b' : ι → F, LinearIndependent k⟮(y : F)⟯ b' := by
   use (algebraMap A F) ∘ (Quotient.out ∘ b)
   rw [← LinearIndependent.iff_fractionRing k[y : F] k⟮(y : F)⟯]
@@ -251,7 +229,7 @@ theorem lift_LinearIndependent_family {ι : Type*} (y : A) (h0 : y ≠ 0)
 open IntermediateField
 
 theorem FunctionField.residueField_finite_aux (y : A) (h0 : y ≠ 0)
-    (hy : IsLocalRing.maximalIdeal A = Ideal.span {y})
+    (hy : y ∈ maximalIdeal A)
     [FiniteDimensional k⟮(y : F)⟯ F] :
     FiniteDimensional k P := by
   classical
@@ -271,13 +249,9 @@ variable (w : Place k F) [Algebra (RatFunc k) F] [IsScalarTower k (RatFunc k) F]
 
 lemma FunctionField.residueField_finite :
     FiniteDimensional k (ResidueField w) := by
-  obtain ⟨y, hy⟩ := IsDiscreteValuationRing.toIsPrincipalIdealRing.principal
-      (IsLocalRing.maximalIdeal w)
-  have h0 : y ≠ 0 := by
-    simp [← Ideal.span_singleton_eq_bot, ← Ideal.submodule_span_eq, ← hy,
-      IsDiscreteValuationRing.not_a_field]
-  have hyt := w.toValuationSubring.transcendental_of_mem_maximalIdeal k y h0
-    (hy ▸ Ideal.mem_span_singleton_self _)
+  obtain ⟨y, hy, h0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
+    (IsDiscreteValuationRing.not_a_field w)
+  have hyt := w.toValuationSubring.transcendental_of_mem_maximalIdeal k y h0 hy
   replace hyt := by simpa [← transcendental_algebraMap_iff
                         (algebraMap_injective_of_field_isFractionRing w F F F)] using hyt
   letI := finiteDimensional_of_adjoin_transcendental (F := k) (K := F) (y := y) hyt
@@ -292,3 +266,27 @@ lemma Place.degree_pos : 0 < w.degree :=
   Module.finrank_pos
 
 end Place
+
+section Valuation
+
+variable {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
+
+variable (k)
+
+/-- The degree of a valuation `v` on `F` trivial on the base field `k`: the `k`-dimension of
+the residue field of its valuation subring. -/
+def _root_.Valuation.degree (v : Valuation F Γ₀) [v.IsTrivialOn k] : ℕ :=
+  Module.finrank k (ResidueField v.valuationSubring)
+
+open WithZero in
+lemma Place.degree_ofValuation (v : Valuation F Γ₀) [v.IsRankOneDiscrete] [v.IsTrivialOn k] :
+    (Place.ofValuation k v).degree = v.degree k := rfl
+
+variable [Algebra (RatFunc k) F] [IsScalarTower k (RatFunc k) F] [FunctionField k F]
+
+
+lemma _root_.Valuation.degree_pos (v : Valuation F Γ₀) [v.IsRankOneDiscrete]
+    [v.IsTrivialOn k] : 0 < v.degree k :=
+  (Place.ofValuationSubring k v.valuationSubring).degree_pos
+
+end Valuation

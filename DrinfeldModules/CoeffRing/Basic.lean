@@ -25,7 +25,7 @@ open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero RatFunc
 
 variable (Fq : Type*) [Field Fq] (F : Type u) [Field F] [DecidableEq (RatFunc Fq)]
 
-lemma RatFunc.denom_eq_one_of_mem_coeffRing [Finite Fq] (B : Type*) [CommRing B]
+lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B]
     [Algebra B (RatFunc Fq)] (hB : ∀ (x : B),
     algebraMap _ _ x ∈ coeffRing Fq (inftyValuation Fq)) :
     ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
@@ -59,8 +59,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing [Finite Fq] (B : Type*) [CommRing B]
       Ideal.span_singleton_dvd_span_singleton_iff_dvd]
     exact hp_dvd
 
-theorem polynomial_isCoeffRing [Finite Fq] :
-    IsCoeffRing Fq (inftyValuation Fq) Fq[X] where
+theorem polynomial_isCoeffRing : IsCoeffRing Fq (inftyValuation Fq) Fq[X] where
   reg p S hne := by
     obtain ⟨u, hu, _⟩ := valuation_isEquiv_adic_of_not_isEquiv_infty hne
     rw [← S.valuation_le_one_iff, IsEquiv.le_one_iff_le_one hu]

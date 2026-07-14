@@ -143,6 +143,13 @@ class Valuation.ExistsPole where
   /-- The image of the pole in `F` has valuation strictly greater than `1`. -/
   one_lt_valuation_pole : 1 < v (algebraMap A F pole)
 
+@[reducible] noncomputable def IsCoeffRing.existsPole_coeffRing [FaithfulSMul A F]
+    [IsCoeffRing k v A] [p : v.ExistsPole A] : v.ExistsPole (coeffRing k v) where
+  pole := isCoeffRingEquivCoeffRing k v A p.pole
+  one_lt_valuation_pole := by
+    rw [algebraMap_isCoeffRingEquivCoeffRing]
+    exact p.one_lt_valuation_pole
+
 section coeffRing
 
 variable [p : v.ExistsPole (coeffRing k v)]
@@ -204,3 +211,19 @@ end coeffRing
 end pole
 
 end CoeffRing
+
+section Place
+
+variable [Algebra k F] {v : Valuation F ℤᵐ⁰} {A : Type*} [CommRing A] [Algebra A F]
+  [FaithfulSMul A F]
+
+variable {k} in
+/-- Only place with value 1 < is `v`. -/
+lemma Place.eq_ofValuation_of_one_lt_valuation [IsCoeffRing k v A] (a : A)
+    [v.IsRankOneDiscrete] [v.IsTrivialOn k] {P : Place k F}
+    (hP : 1 < P.valuation (algebraMap A F a)) : P = Place.ofValuation k v := by
+  apply Place.eq_ofValuation_of_isEquiv (v := v)
+  by_contra hne
+  exact absurd ((P.valuation_le_one_iff _).mpr (IsCoeffRing.reg a P hne)) (not_le.mpr hP)
+
+end Place

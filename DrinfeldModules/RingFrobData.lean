@@ -37,8 +37,8 @@ variable (R : Type*) (p k : ℕ)
 
 section CommSemiring
 
-variable [CommSemiring R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type*) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
+variable [CommSemiring R] [CharP R p] [Fact (Nat.Prime p)]
+  (Fq : Type*) [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)] [Algebra Fq R]
 
 /-- The `MulSemiringAction` of `Multiplicative ℕ` on `R` induced by the by the `p^k-th`
 Frobenius map. -/
@@ -46,6 +46,8 @@ Frobenius map. -/
 instance mulSemiringAction [RingFrobData R p k] :
     MulSemiringAction (Multiplicative ℕ) R :=
   MulSemiringAction.compHom _ (powersHom _ (iterateFrobenius R p k))
+
+variable [RingFrobData R p k]
 
 lemma smul_def {c : Multiplicative ℕ} {x : R} :
     c • x = (iterateFrobenius R p k)^[toAdd c] x := rfl
@@ -58,17 +60,19 @@ instance : SMulCommClass (Multiplicative ℕ) Fq R where
   smul_comm m a r := by
     simp only [Algebra.smul_def, smul_mul', smul_def, ← iterateFrobenius_mul_apply,
       iterateFrobenius_def, ← RingHom.map_pow, pow_mul]
+    have : Fintype Fq := .ofFinite Fq
     conv_rhs => rw [← FiniteField.pow_card_pow (Multiplicative.toAdd m) a]
-    simp [h_card.out]
+    rw [Fintype.card_eq_nat_card]
+    simp [-Nat.card_eq_fintype_card, h_card.out]
 
 end CommSemiring
 
 section Ring
 
 variable [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type*) [Field Fq] [Fintype Fq] [h_card : Fact (Fintype.card Fq = p ^ k)] [Algebra Fq R]
+  (Fq : Type*) [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)] [Algebra Fq R]
 
-instance [RingFrobData R p k] [IsReduced R] : InjectiveSMul (Multiplicative ℕ) R where
+instance [IsReduced R] : InjectiveSMul (Multiplicative ℕ) R where
   eq_zero_of_smul_eq_zero {c} {x} h := by
     rwa [smul_def, ← iterate_map_zero (iterateFrobenius R p k) (toAdd c),
       (Function.Injective.iterate (iterateFrobenius_inj R p k) (toAdd c) ).eq_iff] at h
