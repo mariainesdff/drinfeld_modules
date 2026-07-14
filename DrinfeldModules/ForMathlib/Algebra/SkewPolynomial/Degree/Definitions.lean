@@ -1,6 +1,7 @@
 import Mathlib.Algebra.SkewPolynomial.Basic
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Algebra.Order.Ring.WithTop
+import Mathlib.Data.Finset.Fold
 import Mathlib.Data.Nat.Cast.WithTop
 import Mathlib.Data.Nat.SuccPred
 
@@ -418,6 +419,20 @@ theorem degree_sum_le (s : Finset ι) (f : ι → SkewPolynomial R) :
       degree (∑ i ∈ cons a s has, f i) ≤ max (degree (f a)) (degree (∑ i ∈ s, f i)) := by
         rw [Finset.sum_cons]; exact degree_add_le _ _
       _ ≤ _ := by rw [sup_cons]; exact max_le_max le_rfl ih
+
+theorem natDegree_sum_le (s : Finset ι) (f : ι → SkewPolynomial R) :
+    natDegree (∑ i ∈ s, f i) ≤ s.fold max 0 (natDegree ∘ f) :=
+  Finset.cons_induction_on s (by simp only [sum_empty, fold_empty, natDegree_zero, le_refl])
+    fun a s has ih =>
+    calc
+      _ ≤ max (natDegree (f a)) (natDegree (∑ i ∈ s, f i)) := by
+        rw [Finset.sum_cons]; exact natDegree_add_le _ _
+      _ ≤ _ := by rw [fold_cons]; exact max_le_max le_rfl ih
+
+theorem natDegree_sum_le_of_forall_le {n : ℕ} (s : Finset ι) (f : ι → SkewPolynomial R)
+    (h : ∀ i ∈ s, natDegree (f i) ≤ n) :
+    natDegree (∑ i ∈ s, f i) ≤ n :=
+  le_trans (natDegree_sum_le s f) <| (Finset.fold_max_le n).mpr <| by simpa
 
 theorem Monic.ne_zero [Nontrivial R] {p : SkewPolynomial R} (hp : p.Monic) :
     p ≠ 0 := by

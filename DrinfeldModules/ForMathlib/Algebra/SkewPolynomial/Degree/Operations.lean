@@ -588,7 +588,7 @@ end Ring
 
 section Nontrivial
 
-variable [Nontrivial R] [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
+variable [Nontrivial R] [Semiring R]
 
 @[simp]
 theorem degree_X_add_C (a : R) : degree (X + C a) = 1 := by
@@ -607,6 +607,8 @@ theorem nextCoeff_X_add_C [Semiring S] (c : S) [MulSemiringAction (Multiplicativ
     nextCoeff (X + C c) = c := by
   nontriviality S
   simp [nextCoeff_of_natDegree_pos]
+
+variable [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem degree_X_pow_add_C {n : ℕ} (hn : 0 < n) (a : R) :
     degree ((X : SkewPolynomial R) ^ n + C a) = n := by
@@ -683,7 +685,14 @@ lemma NoZeroDivisors.degree_mul (h : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
     · simp only [hq0, degree_zero, mul_zero, WithBot.add_bot]
     · refine degree_mul' <| mul_ne_zero (mt leadingCoeff_eq_zero.1 hp0) h
 
-theorem InjectiveSMul.injective {R : Type*} [CommRing R]
+@[simp]
+theorem φ_iterate_eq_zero_iff {R : Type*} [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
+    [InjectiveSMul (Multiplicative ℕ) R] {a : R} {n : ℕ} :
+    φ^[n] a = 0 ↔ a = 0 := by
+  rw [φ_iterate_apply]
+  exact ⟨InjectiveSMul.eq_zero_of_smul_eq_zero, fun h ↦ by simp [h]⟩
+
+theorem InjectiveSMul.injective {R : Type*} [Ring R]
     [MulSemiringAction (Multiplicative ℕ) R] [InjectiveSMul (Multiplicative ℕ) R] :
     Function.Injective (φ : R →+* R) := by
   rw [RingHom.injective_iff_ker_eq_bot]
@@ -701,15 +710,8 @@ lemma degree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
   · simp only [hp0, degree_zero, zero_mul, WithBot.bot_add]
   · by_cases hq0 : q = 0
     · simp only [hq0, degree_zero, mul_zero, WithBot.add_bot]
-    · refine degree_mul' <| mul_ne_zero (mt leadingCoeff_eq_zero.1 hp0) ?_
-      simp only [ne_eq]
-      rw [← iterate_map_zero φ p.natDegree]
-      rw [Function.Injective.eq_iff]
-      · simpa only [leadingCoeff_eq_zero]
-      refine Function.Injective.iterate ?_ p.natDegree
-      rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
-      simp only [φ, MulSemiringAction.toRingHom_apply]
-      exact fun x a => InjectiveSMul.eq_zero_of_smul_eq_zero a
+    · exact degree_mul' <| mul_ne_zero (mt leadingCoeff_eq_zero.1 hp0)
+        fun h ↦ hq0 (leadingCoeff_eq_zero.mp (φ_iterate_eq_zero_iff.mp h))
 
 @[simp]
 theorem leadingCoeff_mul_of_ne (h : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
@@ -731,17 +733,13 @@ theorem leadingCoeff_mul {R : Type*} [Semiring R] [NoZeroDivisors R]
   · by_cases hq : q = 0
     · simp [hq]
     · rw [leadingCoeff_mul']
-      apply mul_ne_zero (mt leadingCoeff_eq_zero.1 hp)
-      simp only [φ_iterate_apply, ne_eq]
-      exact fun hq' ↦ mt leadingCoeff_eq_zero.1 hq (InjectiveSMul.eq_zero_of_smul_eq_zero hq')
+      exact mul_ne_zero (mt leadingCoeff_eq_zero.1 hp)
+        fun h ↦ hq (leadingCoeff_eq_zero.mp (φ_iterate_eq_zero_iff.mp h))
 
 instance [InjectiveSMul (Multiplicative ℕ) R] : NoZeroDivisors (SkewPolynomial R) where
   eq_zero_or_eq_zero_of_mul_eq_zero {p} {q} hpq := by
-    simp_all only [← leadingCoeff_eq_zero, leadingCoeff_mul, mul_eq_zero,
-      φ_iterate_apply]
-    rcases hpq with hp | hq
-    · exact Or.inl hp
-    · exact Or.inr (InjectiveSMul.eq_zero_of_smul_eq_zero hq)
+    simpa only [← leadingCoeff_eq_zero, leadingCoeff_mul, mul_eq_zero,
+      φ_iterate_eq_zero_iff] using hpq
 
 lemma degree_le_mul_left {R : Type*} [Ring R] [NoZeroDivisors R]
     [MulSemiringAction (Multiplicative ℕ) R] [InjectiveSMul (Multiplicative ℕ) R]
@@ -783,7 +781,13 @@ end CommSemiring
 
 section Ring
 
-variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R]
+variable [Ring R]
+
+@[simp]
+theorem degree_X_sub_C [Nontrivial R] (a : R) : degree (X - C a) = 1 := by
+  rw [sub_eq_add_neg, ← map_neg C a, degree_X_add_C]
+
+variable [MulSemiringAction (Multiplicative ℕ) R]
 
 instance [NoZeroDivisors R] [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R] :
     IsDomain (SkewPolynomial R) :=
@@ -800,10 +804,6 @@ theorem leadingCoeff_X_pow_sub_one {n : ℕ} (hn : 0 < n) :
   leadingCoeff_X_pow_sub_C hn
 
 variable [Nontrivial R]
-
-@[simp]
-theorem degree_X_sub_C (a : R) : degree (X - C a) = 1 := by
-  rw [sub_eq_add_neg, ← map_neg C a, degree_X_add_C]
 
 theorem natDegree_X_sub_C (x : R) : (X - C x).natDegree = 1 := by
   rw [natDegree_sub_C, natDegree_X]
