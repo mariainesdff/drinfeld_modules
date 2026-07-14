@@ -1,17 +1,12 @@
 /-
-Copyright (c) 2018 Chris Hughes. All rights reserved.
+Copyright (c) 2026 Xavier Généreux, María Inés de Frutos-Fernández. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors:
+Authors: Xavier Généreux, María Inés de Frutos-Fernández
 -/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 
 /-!
-# Univariate polynomials form a domain
-
-## Main results
-
-* `Polynomial.instNoZeroDivisors`: `SkewPolynomial R` has no zero divisors if `R` does not
-* `Polynomial.instDomain`: `SkewPolynomial R` is a domain if `R` is
+# TODO fill
 -/
 
 noncomputable section
@@ -28,8 +23,7 @@ variable {R : Type u} {S : Type v} {a b c d : R} {n m : ℕ}
 
 section Semiring
 
-variable [Semiring R] [NoZeroDivisors R] {p q : SkewPolynomial R}
-variable [MulSemiringAction (Multiplicative ℕ) R]
+variable [Semiring R] {p q : SkewPolynomial R}
 
 @[simp]
 lemma NoZeroDivisors.natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
@@ -51,14 +45,11 @@ lemma natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
   have hq : q ≠ 0 := fun h0 ↦ by simp [h0] at hq
   have hpq : p * q ≠ 0 := by
     rw [← leadingCoeff_ne_zero, @leadingCoeff_mul R _ _ _ _ p q]
-    apply mul_ne_zero (leadingCoeff_ne_zero.mpr hp)
-    -- These two lines should be a thm.
-    simp only [φ_iterate_apply, ne_eq]
-    exact fun hq' ↦ mt leadingCoeff_eq_zero.1 hq (InjectiveSMul.eq_zero_of_smul_eq_zero hq')
+    exact mul_ne_zero (leadingCoeff_ne_zero.mpr hp)
+      fun h ↦ hq (leadingCoeff_eq_zero.mp (φ_iterate_eq_zero_iff.mp h))
   rw [← Nat.cast_inj (R := WithBot ℕ),  ← degree_eq_natDegree hpq,
     Nat.cast_add, ← degree_eq_natDegree hp, ← degree_eq_natDegree hq, degree_mul]
 
-omit [NoZeroDivisors R] in
 variable (p) in
 lemma natDegree_smul {S : Type*} [Semiring S] [Module S R] [Module.IsTorsionFree S R]
     [IsCancelMulZero S] {a : S}
@@ -72,13 +63,15 @@ lemma natDegree_smul {S : Type*} [Semiring S] [Module S R] [Module.IsTorsionFree
       apply smul_ne_zero ha
       simp [hp]
 
--- @[simp]
--- lemma natDegree_pow (p : SkewPolynomial R) (n : ℕ) : natDegree (p ^ n) = n * natDegree p := by
---   classical
---   obtain rfl | hp := eq_or_ne p 0
---   · obtain rfl | hn := eq_or_ne n 0 <;> simp [*]
---   exact natDegree_pow' <| by
---     rw [← leadingCoeff_pow, Ne, leadingCoeff_eq_zero]; exact pow_ne_zero _ hp
+@[simp]
+lemma natDegree_pow {R : Type*} [Ring R] [NoZeroDivisors R]
+    [MulSemiringAction (Multiplicative ℕ) R] [InjectiveSMul (Multiplicative ℕ) R]
+    (p : SkewPolynomial R) (n : ℕ) : natDegree (p ^ n) = n * natDegree p := by
+  obtain rfl | hp := eq_or_ne p 0
+  · obtain rfl | hn := eq_or_ne n 0 <;> simp [*]
+  · have : Nontrivial R := ⟨⟨p.leadingCoeff, 0, leadingCoeff_ne_zero.mpr hp⟩⟩
+    exact natDegree_pow' (pow_ne_zero n hp)
+      fun h ↦ hp (leadingCoeff_eq_zero.mp (φ_iterate_eq_zero_iff.mp h))
 
 -- lemma natDegree_le_of_dvd (h1 : p ∣ q) (h2 : q ≠ 0) : p.natDegree ≤ q.natDegree := by
 --   obtain ⟨q, rfl⟩ := h1
