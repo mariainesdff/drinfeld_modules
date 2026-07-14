@@ -7,7 +7,7 @@ namespace DrinfeldModule
 
 universe u
 
-open Polynomial RatFunc
+open Polynomial RatFunc Valuation
 
 section RatFunc
 
@@ -24,7 +24,7 @@ lemma RatFunc.inftyValuation.mem_valuationSubring_iff {f : RatFunc F} :
 
 @[simp]
 lemma normalized_inftyValuation : (inftyValuation F).normalized = inftyValuation F :=
-  Valuation.normalized_eq_self ⟨(algebraMap F[X] (RatFunc F) X)⁻¹, by simp⟩
+  normalized_eq_self ⟨(algebraMap F[X] (RatFunc F) X)⁻¹, by simp⟩
 
 /-
 Note:
@@ -41,7 +41,7 @@ TODO also consider:
 
 -/
 
-open Algebra Valuation in
+open Algebra in
 lemma degree_inftyValuation_eq_one [Finite F]
     [∀ y : F⟮X⟯, Module.Finite F[y] (integralClosure F[y] F⟮X⟯)] :
     (inftyValuation F).degree F = 1 := by
@@ -54,17 +54,15 @@ lemma degree_inftyValuation_eq_one [Finite F]
   -- Maybe it would be worth it to specialize `Polynomial.quotientSpanXSubCAlgEquiv` to `x = 0`
   -- after all?
   rw [show Ideal.span {(X : F[X])} = Ideal.span {Polynomial.X - Polynomial.C 0} by simp,
-    (Polynomial.quotientSpanXSubCAlgEquiv (0 : F)).toLinearEquiv.finrank_eq,
+    (quotientSpanXSubCAlgEquiv (0 : F)).toLinearEquiv.finrank_eq,
     Module.finrank_self] at h
   aesop
 
 end RatFunc
 
-variable (R Fq : Type u) (p k : ℕ) [CommRing R] [RingFrobData R p k]
+variable (R Fq : Type u) {p k : ℕ} [CommRing R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
   [Algebra Fq R] [Algebra Fq[X] R] [DecidableEq (RatFunc Fq)]
-
--- TODO: could p, k be implicit in `DrinfeldModule`?
 
 instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := polynomial_isCoeffRing Fq
 
@@ -74,18 +72,18 @@ open Algebra
 The rank of a Drinfeld module `ϕ` over `Fq[X]` is the `τ`-degree of `ϕ_X`. -/
 lemma rank_eq_natDegree [∀ x : Fq⟮X⟯, Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x]) Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R]
-    (ϕ : DrinfeldModule Fq[X] R p k Fq (inftyValuation Fq)) :
+    (ϕ : DrinfeldModule Fq[X] R Fq (inftyValuation Fq)) :
     ϕ.rank = (ϕ X).natDegree := by
   have h := ϕ.deg_tau_valuation_eq_valuation_pow_rank X
-  have hX : ϕ X ≠ 0 := fun h0 ↦ Polynomial.X_ne_zero (ϕ.injective (by rw [h0, map_zero]))
+  have hX : ϕ X ≠ 0 := fun h0 ↦ X_ne_zero (ϕ.injective (by rw [h0, map_zero]))
   simp_all [degree_inftyValuation_eq_one]
 
 variable [IsScalarTower Fq Fq[X] R]
 
 noncomputable abbrev x := SkewPolynomial.C (algebraMap Fq[X] R Polynomial.X)
 
-noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq[X] R p k Fq (inftyValuation Fq) where
-  toAlgHom := Polynomial.aeval (R := Fq) (A := SkewPolynomial R) (SkewPolynomial.X + (x R Fq))
+noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyValuation Fq) where
+  toAlgHom := Polynomial.aeval (SkewPolynomial.X + (x R Fq))
   coeff_zero' := by
     ext p
     induction p using Polynomial.induction_on with
@@ -103,17 +101,17 @@ noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq[X] R p k Fq (inftyV
     aesop
 
 @[simp]
-theorem carlitz_apply [Nontrivial R] (f : Fq[X]) : (carlitz R Fq p k) f =
-    Polynomial.aeval (R := Fq) (A := SkewPolynomial R) (SkewPolynomial.X + (x R Fq)) f :=
+theorem carlitz_apply [Nontrivial R] (f : Fq[X]) : carlitz R Fq f =
+    Polynomial.aeval (SkewPolynomial.X + (x R Fq)) f :=
   rfl
 
 lemma carlitz_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
-    (carlitz R Fq p k f).natDegree = f.natDegree := by
+    (carlitz R Fq f).natDegree = f.natDegree := by
   simp
 
 lemma rank_carlitz_eq_one [∀ x : Fq⟮X⟯, Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x]) Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R] :
-    (carlitz R Fq p k).rank = 1 := by
+    (carlitz R Fq).rank = 1 := by
   rw [rank_eq_natDegree, carlitz_natDegree, natDegree_X]
 
 end DrinfeldModule

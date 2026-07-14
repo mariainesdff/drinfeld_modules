@@ -14,7 +14,7 @@ variable {R : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k] [CharP R p] 
   {Fq : Type u} [Field Fq] [Finite Fq] [Fact (Nat.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} {A : Type u} [CommRing A]
   [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] [Algebra Fq A]
-  [Algebra A R] (ϕ₁ ϕ₂ : DrinfeldModule A R p k Fq v)
+  [Algebra A R] (ϕ₁ ϕ₂ : DrinfeldModule A R Fq v)
 
 /-- A morphism between two Drinfeld modules `ϕ₁` and `ϕ₂` is a skew polynomial `P` such that
   `∀ a : A, P * ϕ₁ a = ϕ₂ a * P.` [Goss, Definition 4.4.3]. -/
