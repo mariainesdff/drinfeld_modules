@@ -19,31 +19,6 @@ import Mathlib.RingTheory.Valuation.Quotient
 
 /-! # Equivalent discrete valuations. -/
 
-section OldProof
-
--- Note that this proof only works for `Field K` because the proof uses the `valuationSubring`;
--- however the result holds for general rings.
-
-lemma Valuation.IsEquiv.isUniformizer' {K Γ Γ' : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ]
-    [LinearOrderedCommGroupWithZero Γ'] {v : Valuation K Γ} {w : Valuation K Γ'} (h : v.IsEquiv w)
-    [v.IsRankOneDiscrete] [w.IsRankOneDiscrete] {π : K} (hπ : v.IsUniformizer π) :
-    w.IsUniformizer π := by
-  have h_sub : v.valuationSubring = w.valuationSubring := (isEquiv_iff_valuationSubring _ _).mp h
-  have hmem : π ∈ v.valuationSubring := hπ.val_lt_one.le -- with mem_valuationSubring_iff
-  let y := (⟨π, by simpa [h_sub] using hmem⟩ : w.valuationSubring)
-  change v.IsUniformizer (⟨π, hmem⟩ : v.valuationSubring) at hπ
-  have heq := hπ.is_generator
-  change w.IsUniformizer y
-  apply isUniformizer_of_maximalIdeal_eq_span
-  grind
-  -- Note this grind is doing a lot here!
-  -- It is solving the goal through hEq - which I believe would be quite
-  -- hard to do manually!
-  -- TODO: Add note about this.
-  -- NOTE (MI): The alternative proof below does not rely on HEq (as recommended).
-
-end OldProof
-
 namespace Valuation
 
 open IsRankOneDiscrete MonoidWithZeroHom
@@ -76,107 +51,7 @@ theorem IsEquiv.orderMonoidIso'_generator' (h : v.IsEquiv w) :
   simp [← valueGroup_genLTOne_eq_generator', LinearOrderedCommGroup.genLTOne_eq_of_top,
     h.orderMonoidIso'.map_genLTOne]
 
-/-
-Note on dependent rewrites and grind in the following proof:
-
-### The problem
-
-Let `S₁` and `S₂` be valuation subrings of `K` and `𝔐 S` be the maximal ideal associated
-to a valuation subring `S`. Note that in this example `S₁` and `S₂` are not variables which means
-that the `subst` tactic does not apply out of the box.
-We have the following goal:
-
-```
-⊢ ...
-heq : (𝔐 S₁ : Ideal S₁) = (span {⟨π, (hmem : π ∈ S₁)⟩} : Ideal S₁)
-hmem : π ∈ S₁
-h_sub : S₁ = S₂
-π : K
-```
-
-Using `rw [h_sub]` at `heq` successfully abstracts the 3 of the 4 occurrences of `S₁`
-```
-fun _a ↦ (𝔐 _a : Ideal _a) = (span {⟨π, (hmem : π ∈ S₁)⟩} : Ideal _a)
-```
-which misses `(hmem : π ∈ S₁)`. (TODO explain why - `hmem` is a free var., it lives elsewhere
-in the context independently of heq.)
-
-### Solutions
-
-The solution is using the equivalent `revert + rw` / `generalize + subst` or using `grind`.
-
-#### `revert + rw`
-
-If we revert the hypotheses
-```
-heq : 𝔐 S₁ = span {⟨π, hmem⟩}
-hmem : π ∈ S₁
-```
-we obtain the following target in the goal
-```
-∀ (hmem : π ∈ S₁),
-  v.IsUniformizer ↑⟨π, hmem⟩ → 𝔐 S₁ = Ideal.span {⟨π, hmem⟩}
-    → w.IsUniformizer π
-```
-and `rw [h_sub]` successfully abstracts all occurrences of `S₁`.
-
-#### `generalize + subst`
-
-Looking at the
-second, we abstract the valuation subring `S₁` to a variable `S`:
-```
-generalize S₁ = S at hmem heq h_sub
-```
-after which the `subst` tactic will handle the proper reverting and substituting of the context.
-Also note that `hmem` needs to be generalized before `heq` since it occurs in it as the
-`generalize` tactic assumes it should not. (The `revert` tactic is not sensitive to order,
-the distinction looks like a design decision but maybe we should ask?)
-
-#### `grind`
-
-The same goal as above is easily seen to be equivalent to
-```
-⊢ 𝔐 S₂ = Ideal.span {⟨π, h_sub ▸ hmem⟩}
-heq : 𝔐 S₁ = span {⟨π, hmem⟩}
-hmem : π ∈ S₁
-h_sub : S₁ = S₂
-```
-From `h_sub`, we get two results. On one side,
-```
-𝔐 S₁ ≍ 𝔐 S₂
-```
-and on the other we have that
-```
-(⟨π, ...⟩ : S₁) ≍ (⟨π, ...⟩ : S₂)
-```
-which, unfolded looks like
-```
-@mk K (· ∈ S₁) π _proof1 ≍ @mk K (· ∈ S₂) π _proof2
-```
-which are ≍ by congruence. Indeed, `(· ∈ S₁) = (· ∈ S₂)` is derived from `h_sub`.
-
-
-With these, we get
-```
-𝔐 S₂ ≍ 𝔐 S₁ = span {⟨π, hmem⟩} ≍ span {⟨π, h_sub ▸ hmem⟩}
-```
-which is an (homogenous) equality.
--/
-
-
-lemma IsEquiv.isUniformizer' (h : v.IsEquiv w) {π : K} (hπ : v.IsUniformizer π) :
-    w.IsUniformizer π := by
-  have h_sub : v.valuationSubring = w.valuationSubring := (isEquiv_iff_valuationSubring _ _).mp h
-  have hmem : π ∈ v.valuationSubring := hπ.val_lt_one.le -- with mem_valuationSubring_iff
-  change v.IsUniformizer (⟨π, hmem⟩ : v.valuationSubring) at hπ
-  have heq := hπ.is_generator
-  change w.IsUniformizer (⟨π, h_sub ▸ hmem⟩ : w.valuationSubring)
-  apply isUniformizer_of_maximalIdeal_eq_span
-  grind
-  -- Note this grind is doing a lot here!
-  -- NOTE (MI): The alternative proof below does not rely on HEq (as recommended).
-
-theorem IsUniformizer.iff' {π : K} : v.IsUniformizer π ↔ v.restrict π = generator' v := by
+theorem IsUniformizer.iff' {π : R} : v.IsUniformizer π ↔ v.restrict π = generator' v := by
   rw [← MonoidWithZeroHom.ValueGroup₀.embedding_strictMono.injective.eq_iff,
     IsUniformizer.iff, embedding_restrict, embedding_generator']
 
@@ -546,5 +421,118 @@ lemma isEquiv_iff_of_withZeroMulInt :
         simp [hc, valueGroup₀_equiv_withZeroMulInt_apply]
 
 end WithZeroMulInt
+
+section OldProof
+
+/-
+Note on dependent rewrites and grind in the following proof:
+
+### The problem
+
+Let `S₁` and `S₂` be valuation subrings of `K` and `𝔐 S` be the maximal ideal associated
+to a valuation subring `S`. Note that in this example `S₁` and `S₂` are not variables which means
+that the `subst` tactic does not apply out of the box.
+We have the following goal:
+
+```
+⊢ ...
+heq : (𝔐 S₁ : Ideal S₁) = (span {⟨π, (hmem : π ∈ S₁)⟩} : Ideal S₁)
+hmem : π ∈ S₁
+h_sub : S₁ = S₂
+π : K
+```
+
+Using `rw [h_sub]` at `heq` successfully abstracts the 3 of the 4 occurrences of `S₁`
+```
+fun _a ↦ (𝔐 _a : Ideal _a) = (span {⟨π, (hmem : π ∈ S₁)⟩} : Ideal _a)
+```
+which misses `(hmem : π ∈ S₁)`. (TODO explain why - `hmem` is a free var., it lives elsewhere
+in the context independently of heq.)
+
+### Solutions
+
+The solution is using the equivalent `revert + rw` / `generalize + subst` or using `grind`.
+
+#### `revert + rw`
+
+If we revert the hypotheses
+```
+heq : 𝔐 S₁ = span {⟨π, hmem⟩}
+hmem : π ∈ S₁
+```
+we obtain the following target in the goal
+```
+∀ (hmem : π ∈ S₁),
+  v.IsUniformizer ↑⟨π, hmem⟩ → 𝔐 S₁ = Ideal.span {⟨π, hmem⟩}
+    → w.IsUniformizer π
+```
+and `rw [h_sub]` successfully abstracts all occurrences of `S₁`.
+
+#### `generalize + subst`
+
+Looking at the
+second, we abstract the valuation subring `S₁` to a variable `S`:
+```
+generalize S₁ = S at hmem heq h_sub
+```
+after which the `subst` tactic will handle the proper reverting and substituting of the context.
+Also note that `hmem` needs to be generalized before `heq` since it occurs in it as the
+`generalize` tactic assumes it should not. (The `revert` tactic is not sensitive to order,
+the distinction looks like a design decision but maybe we should ask?)
+
+#### `grind`
+
+The same goal as above is easily seen to be equivalent to
+```
+⊢ 𝔐 S₂ = Ideal.span {⟨π, h_sub ▸ hmem⟩}
+heq : 𝔐 S₁ = span {⟨π, hmem⟩}
+hmem : π ∈ S₁
+h_sub : S₁ = S₂
+```
+From `h_sub`, we get two results. On one side,
+```
+𝔐 S₁ ≍ 𝔐 S₂
+```
+and on the other we have that
+```
+(⟨π, ...⟩ : S₁) ≍ (⟨π, ...⟩ : S₂)
+```
+which, unfolded looks like
+```
+@mk K (· ∈ S₁) π _proof1 ≍ @mk K (· ∈ S₂) π _proof2
+```
+which are ≍ by congruence. Indeed, `(· ∈ S₁) = (· ∈ S₂)` is derived from `h_sub`.
+
+
+With these, we get
+```
+𝔐 S₂ ≍ 𝔐 S₁ = span {⟨π, hmem⟩} ≍ span {⟨π, h_sub ▸ hmem⟩}
+```
+which is an (homogenous) equality.
+-/
+
+
+-- Note that this proof only works for `Field K` because the proof uses the `valuationSubring`;
+-- however the result holds for general rings.
+
+lemma IsEquiv.isUniformizer' {K Γ Γ' : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ]
+    [LinearOrderedCommGroupWithZero Γ'] {v : Valuation K Γ} {w : Valuation K Γ'} (h : v.IsEquiv w)
+    [v.IsRankOneDiscrete] [w.IsRankOneDiscrete] {π : K} (hπ : v.IsUniformizer π) :
+    w.IsUniformizer π := by
+  have h_sub : v.valuationSubring = w.valuationSubring := (isEquiv_iff_valuationSubring _ _).mp h
+  have hmem : π ∈ v.valuationSubring := hπ.val_lt_one.le -- with mem_valuationSubring_iff
+  let y := (⟨π, by simpa [h_sub] using hmem⟩ : w.valuationSubring)
+  change v.IsUniformizer (⟨π, hmem⟩ : v.valuationSubring) at hπ
+  have heq := hπ.is_generator
+  change w.IsUniformizer y
+  apply isUniformizer_of_maximalIdeal_eq_span
+  grind
+  -- Note this grind is doing a lot here!
+  -- It is solving the goal through hEq - which I believe would be quite
+  -- hard to do manually!
+  -- TODO: Add note about this.
+  -- NOTE (MI): The alternative proof below does not rely on HEq (as recommended).
+
+end OldProof
 
 end Valuation
