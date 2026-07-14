@@ -22,6 +22,10 @@ lemma RatFunc.inftyValuation.mem_valuationSubring_iff {f : RatFunc F} :
   · rw [inftyValuation_apply, inftyValuation_of_nonzero F hf, ← WithZero.exp_zero,
       WithZero.exp_le_exp]
 
+@[simp]
+lemma normalized_inftyValuation : (inftyValuation F).normalized = inftyValuation F :=
+  Valuation.normalized_eq_self ⟨(algebraMap F[X] (RatFunc F) X)⁻¹, by simp⟩
+
 /-
 Note:
 
@@ -33,13 +37,14 @@ TODO also consider:
    and get the degree from the isomorphic residue fields in Dedekind domain.
    The advantage is that this strategy also work for finding the degree of the
    other places of Fq(X).
+3. Using the rank formula. (Not a good idea but we could)
 
 -/
 
 open Algebra Valuation in
 lemma degree_inftyValuation_eq_one [Finite F]
-    [∀ y : F⟮X⟯, Module.Finite ↥F[y] ↥(integralClosure (↥F[y]) F⟮X⟯)] :
-    (Place.ofValuation F (inftyValuation F)).degree = 1 := by
+    [∀ y : F⟮X⟯, Module.Finite F[y] (integralClosure F[y] F⟮X⟯)] :
+    (inftyValuation F).degree F = 1 := by
   have hcr : IsCoeffRing F (inftyValuation F) F[X] := polynomial_isCoeffRing F
   have htr : Fact (Transcendental F (algebraMap F[X] F⟮X⟯ X)) :=
     ⟨(transcendental_algebraMap_iff (IsFractionRing.injective F[X] F⟮X⟯)).mpr
@@ -57,11 +62,25 @@ end RatFunc
 
 variable (R Fq : Type u) (p k : ℕ) [CommRing R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
-  [Algebra Fq R] [Algebra Fq[X] R] [IsScalarTower Fq Fq[X] R] [DecidableEq (RatFunc Fq)]
+  [Algebra Fq R] [Algebra Fq[X] R] [DecidableEq (RatFunc Fq)]
 
 -- TODO: could p, k be implicit in `DrinfeldModule`?
 
 instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := polynomial_isCoeffRing Fq
+
+open Algebra
+
+/-- **Papikian, Remark 3.2.4**
+The rank of a Drinfeld module `ϕ` over `Fq[X]` is the `τ`-degree of `ϕ_X`. -/
+lemma rank_eq_natDegree [∀ x : Fq⟮X⟯, Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x]) Fq⟮X⟯)]
+    [DecidableEq (SkewPolynomial R)] [IsDomain R]
+    (ϕ : DrinfeldModule Fq[X] R p k Fq (inftyValuation Fq)) :
+    ϕ.rank = (ϕ X).natDegree := by
+  have h := ϕ.deg_tau_valuation_eq_valuation_pow_rank X
+  have hX : ϕ X ≠ 0 := fun h0 ↦ Polynomial.X_ne_zero (ϕ.injective (by rw [h0, map_zero]))
+  simp_all [degree_inftyValuation_eq_one]
+
+variable [IsScalarTower Fq Fq[X] R]
 
 noncomputable abbrev x := SkewPolynomial.C (algebraMap Fq[X] R Polynomial.X)
 
@@ -88,48 +107,13 @@ theorem carlitz_apply [Nontrivial R] (f : Fq[X]) : (carlitz R Fq p k) f =
     Polynomial.aeval (R := Fq) (A := SkewPolynomial R) (SkewPolynomial.X + (x R Fq)) f :=
   rfl
 
-open Algebra
-
 lemma carlitz_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
     (carlitz R Fq p k f).natDegree = f.natDegree := by
   simp
 
-variable [∀ x : Fq⟮X⟯, Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x]) Fq⟮X⟯)]
-
--- TODO: fix instance warning
-lemma rank_carlitz_eq_one [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [IsDomain R] :
+lemma rank_carlitz_eq_one [∀ x : Fq⟮X⟯, Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x]) Fq⟮X⟯)]
+    [DecidableEq (SkewPolynomial R)] [IsDomain R] :
     (carlitz R Fq p k).rank = 1 := by
-  classical
-  have h := (carlitz R Fq p k).deg_tau_valuation_eq_valuation_pow_rank
-  -- `inftyValuation` is surjective, so it is its own normalization.
-  have hnorm : (inftyValuation Fq).normalized = inftyValuation Fq :=
-    Valuation.normalized_eq_self ⟨(algebraMap Fq[X] (RatFunc Fq) X)⁻¹, by simp⟩
-  simp only [hnorm] at h
-  have hne : (inftyValuation Fq).degree Fq ≠ 0 :=
-    Nat.ne_zero_of_lt ((inftyValuation Fq).degree_pos Fq)
-  have h' : ∀ (a : Fq[X]),(carlitz R Fq p k).deg_tau_valuation' a =
-    (inftyValuation Fq) ((algebraMap Fq[X] (RatFunc Fq)) a) ^
-      (1 * (inftyValuation Fq).degree Fq) := by
-    intro f
-    simp only [deg_tau_valuation', Valuation.coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk,
-      one_mul]
-    split_ifs with h0
-    · have hf : f = 0 := by
-        have h0' : (carlitz R Fq p k) 0 = 0 := by simp
-        rw [← h0'] at h0
-        exact (carlitz R Fq p k).injective h0
-      simp [hf, zero_pow hne]
-    · have hf : ((algebraMap Fq[X] Fq⟮X⟯) f) ≠ 0 := by
-        apply RatFunc.algebraMap_ne_zero
-        rintro rfl
-        exact h0 (by simp)
-      rw [← Place.degree_ofValuation, inftyValuation_apply, inftyValuation_of_nonzero Fq hf,
-        degree_inftyValuation_eq_one, pow_one]
-      congr
-      simp only [intDegree_polynomial, Nat.cast_inj]
-      exact carlitz_natDegree R Fq p k f
-  specialize h' X
-  have h1 : (inftyValuation Fq) ((algebraMap Fq[X] (RatFunc Fq)) X) ≠ 1 := by simp
-  simpa only [h, pow_right_inj₀ (by simp) h1, mul_eq_mul_right_iff, hne, or_false] using h'
+  rw [rank_eq_natDegree, carlitz_natDegree, natDegree_X]
 
 end DrinfeldModule
