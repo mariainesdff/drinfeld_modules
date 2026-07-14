@@ -434,8 +434,9 @@ private lemma Place.zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ Place.ze
       Valuation.isRankOneDiscrete_of_isEquiv w.valuation.normalized_isEquiv inferInstance
     have h_equiv : w.valuation.normalized.IsEquiv (q.valuation F) := by
       simp [isEquiv_iff_valuationSubring, Place.𝔭_zerosEquivFactors_valuationSubring, q, P]
-    have h_range1 : exp (-1 : ℤ) ∈ Set.range w.valuation.normalized :=
-      w.valuation.normalized_exp_neg_one_mem_range
+    have h_range1 : exp (-1 : ℤ) ∈ Set.range w.valuation.normalized := by
+      obtain ⟨π, hπ⟩ := exists_isUniformizer_of_isCyclic_of_nontrivial w.valuation
+      exact w.valuation.normalized_exp_neg_one_mem_range ⟨π, hπ⟩
     have h_range2 : exp (-1 : ℤ) ∈ Set.range (q.valuation F) :=
       q.valuation_exists_uniformizer F
     have h_eq : w.valuation.normalized = q.valuation F :=
@@ -530,6 +531,39 @@ theorem FunctionField.prod_normalized_valuation_eq_one :
   simp [finprod_eq_prod_of_mulSupport_subset _ (Place.mulSupport_valuation_pow_degree_subset k x),
     ← Place.zeros_union_poles_eq_support, Finset.prod_union (Place.zeros_disjoint_poles k x),
     Place.prod_zeros_eq k x, Place.prod_poles_eq k x]
+
+variable {k} in
+omit [FunctionField k F] [Algebra (RatFunc k) F] [IsScalarTower k (RatFunc k) F] h in
+theorem FunctionField.prod_normalized_valuation_eq_one_of_algebraMap {c : k} (hc : c ≠ 0) :
+    (∏ᶠ w : Place k F, (w.valuation.normalized (algebraMap _ F c)) ^ (w.degree)) = 1 := by
+  classical
+  apply finprod_eq_one_of_forall_eq_one
+  intro v
+  rw [pow_eq_one_iff, normalized_eq_one_iff]
+  exact Or.inl (IsTrivialOn.eq_one _ hc)
+
+omit [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F] h in
+lemma FunctionField.transcendental_or_C (hk : algebraicClosure k F = ⊥) (x : F) :
+    Transcendental k x ∨ ∃ (c : k), algebraMap k F c = x := by
+  by_cases ht : Transcendental k x
+  · exact Or.inl ht
+  · have ha : IsAlgebraic k x := by -- TODO: add lemma to Mathlib
+      rw [IsAlgebraic]
+      simp only [transcendental_iff, not_forall] at ht
+      obtain ⟨c, hc, hc0⟩ := ht
+      exact ⟨c, hc0, hc⟩
+    right
+    simpa [← mem_algebraicClosure_iff, hk, IntermediateField.mem_bot, mem_range] using ha
+
+-- TODO: rename (this should be the main one)
+theorem FunctionField.prod_normalized_valuation_eq_one_of_ne_zero (hk : algebraicClosure k F = ⊥)
+    {y : F} (hy : y ≠ 0) :
+    (∏ᶠ w : Place k F, (w.valuation.normalized y) ^ (w.degree)) = 1 := by
+  rcases FunctionField.transcendental_or_C k hk y with ht | hc
+  · have : Fact (Transcendental k y) := Fact.mk ht
+    apply FunctionField.prod_normalized_valuation_eq_one
+  · obtain ⟨c, rfl⟩ := hc
+    exact FunctionField.prod_normalized_valuation_eq_one_of_algebraMap (by aesop)
 
 -- TODO:
 -- Note : We are missing the case where `x` is a unit.

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.CoeffRing.Defs
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 
 open Place Valuation WithZero

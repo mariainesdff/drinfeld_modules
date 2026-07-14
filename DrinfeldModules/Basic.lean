@@ -20,40 +20,6 @@ noncomputable section
 
 open Function Multiplicative Set Valuation WithZero
 
--- section FiniteDimensional
-
--- variable {Fq F : Type u} [Field Fq] [Fintype Fq] [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
-
--- instance : SMul Fq ↥v.valuationSubring where
---   smul r x := ⟨r • ↑x,
---     by simp [Algebra.smul_def, mul_le_one' (FiniteField.valuation_algebraMap_le_one v r) x.2]⟩
-
--- @[simp]
--- lemma coe_smul (r : Fq) (x : ↥v.valuationSubring) :
---   ((r • x : ↥v.valuationSubring) : F) = r • (x : F) := rfl
-
--- instance : Algebra Fq ↥v.valuationSubring where
---   smul r x   := r • x
---   algebraMap := RingHom.codRestrict (algebraMap Fq F) _
---     (FiniteField.valuation_algebraMap_le_one v)
---   commutes' r x := by rw [mul_comm]
---   smul_def' r x := by ext; simp [Algebra.smul_def]
-
--- instance : IsScalarTower Fq (↥v.valuationSubring) F where
---   smul_assoc r a x := by
---     simp only [Algebra.smul_def, ValuationSubring.algebraMap_apply,
---       MulMemClass.coe_mul, mul_assoc]
---     rfl
-
--- variable [v.IsRankOneDiscrete] [Algebra (RatFunc Fq) F] [FunctionField Fq F]
---     [IsScalarTower Fq (RatFunc Fq) F]
-
--- instance : FiniteDimensional Fq (IsLocalRing.ResidueField ↥v.valuationSubring) :=
---   -- TODO : Use `Place Fq F` instead of `v`.
---   sorry
-
--- end FiniteDimensional
-
 section DrinfeldModule
 
 open MonoidWithZeroHom SkewPolynomial

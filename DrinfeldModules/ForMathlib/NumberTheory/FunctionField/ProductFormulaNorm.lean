@@ -31,7 +31,8 @@ noncomputable section
 
 section Place
 
-variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F] (x : F)
+variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F] [Algebra (RatFunc k) F]
+  [IsScalarTower k (RatFunc k) F] [FunctionField k F] (x : F)
 
 open NNReal Valuation
 
@@ -42,8 +43,8 @@ variable (S : Place k F)
 
 /-- The norm of a maximal ideal is `> 1` -/
 lemma one_lt_absNorm :
-    1 < (absNorm k) ^ (Place.degree S) := by
-  sorry
+    1 < (absNorm k) ^ (Place.degree S) :=
+  Nat.one_lt_pow S.degree_pos.ne' (by aesop (add norm [absNorm, Finite.one_lt_card]))
 
 /-- The norm of a maximal ideal as an element of `ℝ≥0` is `> 1` -/
 lemma one_lt_absNorm_nnreal :
@@ -99,12 +100,30 @@ theorem FunctionField.prod_norm_eq_one' (hx : x ≠ 0) : (∏ᶠ w : Place k F, 
         Function.comp_apply, /-Valuation.foo-/]
       simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, map_eq_zero,
         /-dif_neg (hx0 _)-/]
+      simp only [MonoidWithZeroHom.coe_ofClass,
+        IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_apply, map_eq_zero]
+      simp_rw [← Valuation.foo] at hx0
+
+      --simp_rw [if_neg hx0 _]
       sorry
     _ =  1 := by
       simp only [absNorm, Nat.cast_ite, Nat.cast_ofNat, ite_pow]
       split_ifs
       · sorry
       · sorry
+
+-- TODO: move
+lemma NNReal.coe_finprod {α : Type*} (f : α → ℝ≥0) : ∏ᶠ a, (f a : ℝ) = ∏ᶠ a, f a := by
+  classical
+  rw [finprod_def, finprod_def]
+  have : Function.HasFiniteMulSupport f ↔ Function.HasFiniteMulSupport (fun a ↦ (f a : ℝ)) := by
+    have : f.mulSupport = (fun a ↦ (f a : ℝ)).mulSupport := by ext; simp
+    simp [Function.HasFiniteMulSupport, this]
+  simp_rw [this]
+  split_ifs with h
+  · simp only [NNReal.coe_prod]
+    congr 1; ext; simp
+  · simp
 
 /- TODO: `Algebra k w.valuationSubring ≠ Algebra k w.valuation.valuationSubring` is causing trouble.
 -/
@@ -147,7 +166,6 @@ theorem aux (n : ℝ≥0) (hx : x ≠ 0) :
   --     · simp only [_root_.foo, eq_mpr_eq_cast]
   --       sorry
 
-
 -- set_option backward.isDefEq.respectTransparency false in
 -- TODO: use `log` in `WithZeroMulInt.toNNReal` in Mathlib.
 theorem FunctionField.prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w.norm x) = 1 := by
@@ -156,12 +174,7 @@ theorem FunctionField.prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w
   simp only [Place.degree] at h
   let (w : Place k F) := w.rankOne
   simp only [Place.norm, norm_def, ← NNReal.coe_one]
-  have : ∏ᶠ (w : Place k F),
-    ((RankOne.hom (w.valuation)) ((w.valuation).restrict x) : ℝ) =
-      ∏ᶠ (w : Place k F), ((RankOne.hom (w.valuation))
-        ((w.valuation).restrict x)) := by
-    sorry
-  rw [this, coe_inj]
+  rw [NNReal.coe_finprod, coe_inj]
   calc
     _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation).normalized
         (one_lt_absNorm_nnreal k w)).hom.comp (w.valuation).normalizedValueGroupHom)
@@ -174,6 +187,7 @@ theorem FunctionField.prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w
         WithZero.log ((w.valuation).normalized x)) := by
       simp only [IsRankOneDiscrete.rankOne_hom_eq, MonoidWithZeroHom.coe_comp,
         Function.comp_apply /-, Valuation.foo-/]
+      --simp_rw [Valuation.foo]
       simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, map_eq_zero,
         /-dif_neg (hx0 _)-/]
       -- The rest will not be needed once `toNNReal` uses `log`.
@@ -186,6 +200,8 @@ theorem FunctionField.prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w
     _ = 1 := by
       simp only [absNorm, Nat.cast_ite, Nat.cast_ofNat, ite_pow]
       split_ifs <;> exact aux k _ hx
+
+
 
 end norm
 

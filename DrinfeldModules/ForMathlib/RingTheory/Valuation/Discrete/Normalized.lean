@@ -74,70 +74,54 @@ lemma normalized_one_le_iff {x : R} : 1 ≤ v.normalized x ↔ 1 ≤ v x :=
 lemma normalized_one_lt_iff {x : R} : 1 < v.normalized x ↔ 1 < v x :=
   Valuation.IsEquiv.one_lt_iff_one_lt v.normalized_isEquiv.symm
 
-lemma normalized_normalized : v.normalized.normalized = v.normalized := by
-  ext r
-  simp only [normalized, map_apply]
-  simp only [MonoidWithZeroHom.coe_ofClass, valueGroup₀_equiv_withZeroMulInt_apply]
-  rw [restrict_def, ValueGroup₀.restrict₀_apply]
-  -- simp only [map_apply, MulEquiv.toMonoidWithZeroHom_apply,
-  --valueGroup₀_equiv_withZeroMulInt_apply,
-  --   map_eq_zero]
-  split_ifs with h
-  · simp; sorry
-  · --simp  [map'_coe, MonoidHom.coe_coe]
-    sorry
-
 open  MonoidWithZeroHom.ValueGroup₀
 
-lemma normalized_normalized' : v.normalized.normalized = v.normalized := by
-  have : v.restrict.IsRankOneDiscrete := sorry
-  ext r
-  by_cases hr : r = 0
-  · simp [hr]
-  · obtain ⟨k, hk⟩ : ∃ k : ℤ, (IsRankOneDiscrete.generator v.restrict) ^ k = v.restrict r := sorry
-    simp only [normalized, map_apply]
-    erw [← hk]
-    sorry
-    -- simp only [OrderMonoidIso.toMulEquiv_eq_coe, map_zpow₀, MulEquiv.toMonoidWithZeroHom_apply,
-    --   OrderMonoidIso.coe_mulEquiv, valueGroup₀_equiv_withZeroMulInt_apply]
-    -- erw [valueGroup₀_equiv_withZeroMulInt_apply]
-    -- erw [restrict_def, ValueGroup₀.restrict₀_of_ne_zero]
-    -- · simp only [map_apply, MulEquiv.toMonoidWithZeroHom_apply,
-    --     valueGroup₀_equiv_withZeroMulInt_apply]
-    --   simp only [map'_coe, MonoidHom.coe_coe/- , ← Units.val_zpow_eq_zpow_val -/]
-    --   rw [← IsRankOneDiscrete.embedding_generator' v.restrict]
-    --   simp only [embedding_apply, map'_coe, Subgroup.subtype_apply, recZeroCoe_coe,
-    --     /- ← Units.val_zpow_eq_zpow_val -/]
-    -- · sorry
-    -- · sorry
+-- TODO: move.
+lemma ofClass_apply {F α β : Type*} [MulZeroOneClass α] [MulZeroOneClass β] [FunLike F α β]
+    [MonoidWithZeroHomClass F α β] (f : F) (a : α) :
+    (MonoidWithZeroHom.ofClass f : α → β) a = f a := rfl
 
-set_option pp.instances true in
-lemma normalized_normalized'' : v.normalized.normalized = v.normalized := by
-  sorry
-  -- ext r
-  -- simp only [normalized, map_apply]
-  -- simp only [MulEquiv.toMonoidWithZeroHom_apply, valueGroup₀_equiv_withZeroMulInt_apply]
-  -- erw [valueGroup₀_equiv_withZeroMulInt_apply]
-  -- erw [restrict_def, ValueGroup₀.restrict₀_apply]
-  -- simp only [map_apply, MulEquiv.toMonoidWithZeroHom_apply,
-  --valueGroup₀_equiv_withZeroMulInt_apply,
-  --   map_eq_zero]
-  -- split_ifs with h
-  -- · simp [h]
-  -- /- have :
-  -- valueGroup (map (valueGroup₀_equiv_withZeroMulInt v).toMonoidWithZeroHom _ v.restrict) =
-  --   valueGroup v.restrict := sorry -/
-
-  -- · conv_rhs => erw [restrict_def, ValueGroup₀.restrict₀_apply]
-  --   have h' : v r ≠ 0 := sorry
-  --   simp only [map'_coe, MonoidHom.coe_coe, h', ↓reduceDIte, coe_inj]
-  --   --rw [intEquivOfZPowersEqTop_symm_self]
-  --   --have : valueGroup v := ⟨Units.mk0 (v r) h', mem_valueGroup _ ⟨r, rfl⟩⟩
-  --   obtain ⟨k, hk⟩ : ∃ k : ℤ, (IsRankOneDiscrete.generator v) ^ k = v r := sorry
-
-  --   sorry
+/-- `exp(-1) ∈ Set.range v.normalized` for any `IsRankOneDiscrete` valuation `v` on a field. -/
+lemma normalized_exp_neg_one_mem_range (π : v.Uniformizer) :
+    WithZero.exp (-1 : ℤ) ∈ Set.range v.normalized := by
+  obtain ⟨u, hu⟩ := IsRankOneDiscrete.exists_generator_lt_one v
+  simp only [Int.reduceNeg, exp_neg, Set.mem_range]
+  use π.val
+  have hπ := π.2
+  rw [IsUniformizer, ← embedding_generator', ← embedding_restrict,
+    embedding_strictMono.injective.eq_iff] at hπ
+  simp only [normalized, map_apply, hπ, ofClass_apply, valueGroup₀_equiv_withZeroMulInt_apply,
+    map'_coe, MonoidHom.coe_coe]
+  rw [exp, ← intEquivOfZPowersEqTop_symm_self (g := (generator' v)⁻¹ )
+    (by simp [Subgroup.zpowers_inv, generator'_zpowers_eq_top v])]
+  simp [_root_.map_inv]
 
 end Ring
+
+section CommRing
+
+variable {R : Type*} [CommRing R] (v : Valuation R Γ₀) [hv : v.IsRankOneDiscrete]
+
+/-- A rank-one discrete valuation into `ℤᵐ⁰` attaining `exp (-1)` is its own normalization. -/
+theorem normalized_eq_self {v : Valuation R ℤᵐ⁰} [IsDomain R] [v.IsRankOneDiscrete]
+    (h : WithZero.exp (-1 : ℤ) ∈ Set.range v) : v.normalized = v := by
+  have := generator_eq_exp_neg_one_of_mem_range h
+  obtain ⟨x, hx⟩ := h
+  let π : v.Uniformizer := {
+    val := by
+      refine ⟨x, ?_⟩
+      simp only [mem_integer_iff, hx, ← exp_zero]
+      exact right_eq_inf.mp rfl
+    valuation_gt_one := by
+      simp [IsUniformizer, hx, this]}
+  exact IsRankOneDiscrete.eq_of_isEquiv_of_mem_range
+    v.normalized_isEquiv.symm (v.normalized_exp_neg_one_mem_range π) ⟨x, hx⟩
+
+lemma normalized_normalized [IsDomain R] (π : v.Uniformizer) :
+    v.normalized.normalized = v.normalized :=
+  normalized_eq_self (v.normalized_exp_neg_one_mem_range π)
+
+end CommRing
 section Field
 
 variable {K : Type*} [Field K] (v : Valuation K Γ₀) [hv : v.IsRankOneDiscrete]
@@ -158,26 +142,16 @@ lemma normalized_surjective :
   rw [← hy, ← hr]
   rfl
 
---TODO: this should not assume `Field K`, right?
-/-- `exp(-1) ∈ Set.range v.normalized` for any `IsRankOneDiscrete` valuation `v` on a field. -/
-lemma normalized_exp_neg_one_mem_range :
-    WithZero.exp (-1 : ℤ) ∈ Set.range v.normalized :=
-  v.normalized_surjective _
-
-/-- A rank-one discrete valuation into `ℤᵐ⁰` attaining `exp (-1)` is its own normalization. -/
-theorem normalized_eq_self {v : Valuation K ℤᵐ⁰} [v.IsRankOneDiscrete]
-    (h : WithZero.exp (-1 : ℤ) ∈ Set.range v) : v.normalized = v :=
-  IsRankOneDiscrete.eq_of_isEquiv_of_mem_range v.normalized_isEquiv.symm
-    v.normalized_exp_neg_one_mem_range h
-
 /-- The normalization of a rank-one discrete valuation is an invariant of its equivalence
 class. -/
 theorem IsEquiv.normalized_eq {Γ'₀ : Type*} [LinearOrderedCommGroupWithZero Γ'₀]
     {v : Valuation K Γ₀} {w : Valuation K Γ'₀} [v.IsRankOneDiscrete] [w.IsRankOneDiscrete]
-    (h : v.IsEquiv w) : v.normalized = w.normalized :=
-  IsRankOneDiscrete.eq_of_isEquiv_of_mem_range
+    (h : v.IsEquiv w) : v.normalized = w.normalized := by
+  obtain ⟨x, hx⟩ := exists_isUniformizer_of_isCyclic_of_nontrivial v
+  obtain ⟨y, hy⟩ := exists_isUniformizer_of_isCyclic_of_nontrivial w
+  exact IsRankOneDiscrete.eq_of_isEquiv_of_mem_range
     (v.normalized_isEquiv.symm.trans (h.trans w.normalized_isEquiv))
-    v.normalized_exp_neg_one_mem_range w.normalized_exp_neg_one_mem_range
+    (v.normalized_exp_neg_one_mem_range ⟨x, hx⟩) (w.normalized_exp_neg_one_mem_range ⟨y, hy⟩)
 
 @[simp]
 theorem normalized_valuation_valuationSubring_eq_normalized :
@@ -211,34 +185,25 @@ noncomputable def normalizedValueGroupHom :
 @[simp]
 lemma normalizedValueGroupHom_restrict (x : K) :
     v.normalizedValueGroupHom (v.restrict x) = v.normalized.restrict x := by
-  simp only [normalizedValueGroupHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
-  erw [← (embedding_strictMono (f := ofClass v.normalized)).injective.eq_iff]
-  rw [restrict_def]
-  erw [embedding_restrict₀, toMonoidWithZeroHom_coe_eq_coe]
-  rw [restrict_def]
-  erw [embedding_restrict₀]
-  erw [toMonoidWithZeroHom_coe_eq_coe, normalized_inj, ← restrict₀_inj]
-  erw [(restrict₀_surjective (ofClass v) (v.restrict x)).choose_spec]
-  rw [restrict_def]
-  sorry
+  simp only [normalizedValueGroupHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk,
+    restrict_inj, normalized_inj]
+  rw [← ofClass_apply, ← embedding_restrict₀ (f := ofClass v),
+    (restrict₀_surjective (ofClass v) _).choose_spec, embedding_restrict]
 
--- TODO: reprove using normalizedValueGroupHom_restrict (should be easier)
 @[simp]
-lemma normalizedValueGroupHom_generator' :
+lemma normalizedValueGroupHom_generator :
     v.normalizedValueGroupHom hv.generator' = v.normalized_isRankOneDiscrete.generator' := by
   set g := (restrict₀_surjective (ofClass v) hv.generator').choose with hg_def
   have hg : (restrict₀ (ofClass v)) g = ↑(generator' v) :=
     (restrict₀_surjective (ofClass v) hv.generator').choose_spec
-  simp only [normalizedValueGroupHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ← hg_def]
-  erw [← (embedding_strictMono (f := ofClass v.normalized)).injective.eq_iff]
-  erw [← (embedding_strictMono (f := ofClass v)).injective.eq_iff,
-    embedding_restrict₀, toMonoidWithZeroHom_coe_eq_coe] at hg
-  erw [embedding_generator']
-  rw [restrict_def]
-  erw [embedding_restrict₀, toMonoidWithZeroHom_coe_eq_coe]
+  rw [← hg, ← restrict_def, normalizedValueGroupHom_restrict,
+    ← (embedding_strictMono (f := ofClass v.normalized)).injective.eq_iff,
+    embedding_generator', embedding_restrict]
   obtain ⟨π, hπ⟩ := v.normalized.exists_isUniformizer_of_isCyclic_of_nontrivial
-  rw [← hπ.val, normalized_inj, hg, v.normalized_isEquiv.isUniformizer_iff.mpr hπ]
-  erw [embedding_generator']
+  rw [← (embedding_strictMono (f := ofClass v)).injective.eq_iff,
+    embedding_restrict₀, ofClass_apply] at hg
+  rw [← hπ.val, normalized_inj, v.normalized_isEquiv.isUniformizer_iff.mpr hπ, hg,
+    embedding_generator']
 
 end Field
 
@@ -251,18 +216,20 @@ lemma IsRankOneDiscrete.rankOne_hom_eq_normalized :
    (hv.rankOne v he).hom =
       (IsRankOneDiscrete.rankOne v.normalized he).hom.comp v.normalizedValueGroupHom := by
   ext x
-  obtain ⟨k, hk⟩ : ∃ k : ℤ, x = hv.generator' ^ k := sorry
-  -- simp only [rankOne_hom_eq, hk, MonoidHom.coe_comp, MonoidHom.coe_mk, ZeroHom.toFun_eq_coe,
-  --   toZeroHom_coe, coe_comp,  OneHom.coe_mk, Function.comp_apply,
-  --   coeMonoidHom_apply, coe_zpow, map_zpow₀, valueGroup₀_equiv_withZeroMulInt_apply, map'_coe,
-  --   NNReal.coe_zpow, normalizedValueGroupHom_generator']
+  obtain ⟨k, rfl⟩ : ∃ k : ℤ, x = hv.generator' ^ k := by
+    have hx := Subgroup.mem_top x
+    rw [← hv.generator'_zpowers_eq_top, Subgroup.mem_zpowers_iff] at hx
+    obtain ⟨k, hk⟩ := hx
+    exact ⟨k, by rw [hk]⟩
+  simp only [rankOne_hom_eq, MonoidHom.coe_comp, MonoidHom.coe_mk, ZeroHom.toFun_eq_coe,
+    toZeroHom_coe, coe_comp, MonoidWithZeroHom.coe_ofClass, OneHom.coe_mk, Function.comp_apply,
+    coeMonoidHom_apply, coe_zpow, map_zpow₀, valueGroup₀_equiv_withZeroMulInt_apply, map'_coe,
+    MonoidHom.coe_coe, NNReal.coe_zpow, normalizedValueGroupHom_generator]
   congr
-  sorry
-  -- nth_rw 2 [← inv_inv (generator' v), ← inv_inv (generator' v.normalized),
-  --   ← zpow_neg_one]
-  -- conv_rhs => rw [← zpow_neg_one (generator' v.normalized)⁻¹]
-  -- rw [mulintEquivOfZPowersEqTop_symm_apply_zpow, mulintEquivOfZPowersEqTop_symm_apply_zpow]
-  --TODO: fix name in Mathlib
+  nth_rw 2 [← inv_inv (generator' v), ← inv_inv (generator' v.normalized),
+     ← zpow_neg_one]
+  conv_rhs => rw [← zpow_neg_one (generator' v.normalized)⁻¹]
+  rw [mulintEquivOfZPowersEqTop_symm_apply_zpow, mulintEquivOfZPowersEqTop_symm_apply_zpow]
 
 lemma foo (x : K) : (IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt v.normalized)
       (v.normalized.restrict x) = v.normalized x := sorry
