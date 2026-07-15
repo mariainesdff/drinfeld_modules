@@ -583,8 +583,8 @@ variable [Ring R] {p q : SkewPolynomial R}
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem degree_sub_le (p q : SkewPolynomial R) : degree (p - q) ≤ max (degree p) (degree q) := by
-  sorry
-  -- simpa only [degree_neg q] using degree_add_le p (-q)
+  rw [sub_eq_add_neg]
+  simpa only [degree_neg q] using degree_add_le p (-q)
 
 theorem degree_sub_le_of_le {a b : WithBot ℕ} (hp : degree p ≤ a) (hq : degree q ≤ b) :
     degree (p - q) ≤ max a b :=
@@ -592,8 +592,8 @@ theorem degree_sub_le_of_le {a b : WithBot ℕ} (hp : degree p ≤ a) (hq : degr
 
 theorem natDegree_sub_le (p q : SkewPolynomial R) :
     natDegree (p - q) ≤ max (natDegree p) (natDegree q) := by
-  sorry
-  -- simpa only [← natDegree_neg q] using natDegree_add_le p (-q)
+  rw [sub_eq_add_neg]
+  simpa only [natDegree_neg q] using natDegree_add_le p (-q)
 
 theorem natDegree_sub_le_of_le (hp : natDegree p ≤ m) (hq : natDegree q ≤ n) :
     natDegree (p - q) ≤ max m n :=

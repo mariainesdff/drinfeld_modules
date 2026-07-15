@@ -85,8 +85,7 @@ theorem sum_fin [AddCommMonoid S] (f : ℕ → R → S) (hf : ∀ i, f i 0 = 0) 
 
 theorem as_sum_range' (p : SkewPolynomial R) (n : ℕ) (hn : p.natDegree < n) :
     p = ∑ i ∈ range n, monomial i (coeff p i) :=
-  sorry
-  -- p.sum_monomial_eq.symm.trans <| p.sum_over_range' monomial_zero_right _ hn
+  p.sum_monomial_eq.symm.trans <| p.sum_over_range' (monomial_zero_right ·) _ hn
 
 theorem as_sum_range (p : SkewPolynomial R) :
     p = ∑ i ∈ range (p.natDegree + 1), monomial i (coeff p i) :=
@@ -102,14 +101,12 @@ theorem as_sum_range_C_mul_X_pow [MulSemiringAction (Multiplicative ℕ) R] (p :
 
 theorem mem_support_C_mul_X_pow [MulSemiringAction (Multiplicative ℕ) R] {n a : ℕ} {c : R}
     (h : a ∈ support (C c * X ^ n)) : a = n :=
-  sorry
-  -- mem_singleton.1 <| support_C_mul_X_pow' n c h
+  mem_singleton.1 <| support_C_mul_X_pow_subset n c h
 
 theorem card_support_C_mul_X_pow_le_one [MulSemiringAction (Multiplicative ℕ) R] {c : R} {n : ℕ} :
     #(support (C c * X ^ n)) ≤ 1 := by
-  sorry
-  -- rw [← card_singleton n]
-  -- apply card_le_card (support_C_mul_X_pow' n c)
+  rw [← card_singleton n]
+  exact card_le_card (support_C_mul_X_pow_subset n c)
 
 theorem card_supp_le_succ_natDegree (p : SkewPolynomial R) : #p.support ≤ p.natDegree + 1 := by
   rw [← Finset.card_range (p.natDegree + 1)]
