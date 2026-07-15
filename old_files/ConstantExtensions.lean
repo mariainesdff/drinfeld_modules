@@ -109,10 +109,9 @@ theorem FunctionField.FiniteDimensional_constantExtension (F : Type*) [Field F] 
     [Algebra E F] [IsScalarTower Fq E F] [Algebra Fq[X] F] [Algebra E[X] F] [FaithfulSMul Fq[X] F]
     [FaithfulSMul E[X] F] [IsScalarTower Fq[X] E[X] F] [FunctionField Fq F] :
     FiniteDimensional Fq E :=
-  letI := FunctionField.FiniteDimensional_constantExtension_ratFunc (Fq := Fq) (E := E) F
-  letI : NoZeroSMulDivisors (RatFunc Fq) (RatFunc E) :=
-    GroupWithZero.toNoZeroSMulDivisors
-    have finrank_FracRing_FracRing := RatFunc.finrank_ratFunc_ratFunc Fq E
+  have := FunctionField.FiniteDimensional_constantExtension_ratFunc (Fq := Fq) (E := E) F
+  have : NoZeroSMulDivisors (RatFunc Fq) (RatFunc E) := GroupWithZero.toNoZeroSMulDivisors
+  have finrank_FracRing_FracRing := RatFunc.finrank_ratFunc_ratFunc Fq E
   Module.finite_of_finrank_pos (finrank_FracRing_FracRing ▸ Module.finrank_pos)
 
 end Unbundled
@@ -131,7 +130,7 @@ variable [FunctionField Fq F] [Algebra.IsAlgebraic Fq E]
 instance : FiniteDimensional (RatFunc Fq) (RatFunc E) :=
   FunctionField.FiniteDimensional_constantExtension_ratFunc F
 
-instance [Algebra.IsAlgebraic Fq E] : FiniteDimensional Fq E :=
+instance : FiniteDimensional Fq E :=
   FunctionField.FiniteDimensional_constantExtension F
 
 end IntermediateField
