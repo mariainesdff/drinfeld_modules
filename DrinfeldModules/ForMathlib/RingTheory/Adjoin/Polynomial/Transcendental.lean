@@ -36,11 +36,6 @@ variable [Field K] [Algebra F K] (x : K)
 
 open IntermediateField algebraAdjoinAdjoin
 
--- Note : Maybe this needs to be moved to `FunctionField` because of `FiniteDimensional F⟮x⟯ K`...
-instance [Algebra.IsSeparable F⟮x⟯ K] [FiniteDimensional F⟮x⟯ K] [Fact (Transcendental F x)] :
-    IsDedekindDomain (integralClosure F[x] K) :=
-  integralClosure.isDedekindDomain F[x] F⟮x⟯ K
-
 end IntegralClosure
 
 noncomputable section RingEquiv
@@ -48,11 +43,6 @@ noncomputable section RingEquiv
 open Ideal Polynomial
 
 variable {A B : Type*} [CommRing A] [CommRing B] {y : B} [Algebra A B]
-
--- Duplicated from `PrimeDegreeFinite`, in #36439
-instance dup {A B : Type*} [CommSemiring A] [Semiring B] [Algebra A B] (x : B) :
-    CoeT B x (Algebra.adjoin A {x}) where
-  coe := ⟨x, (Algebra.self_mem_adjoin_singleton A x)⟩
 
 def quotientSpanXAlgEquiv : (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] A :=
   (Ideal.quotientEquivAlg _ _ (AlgEquiv.refl) (by simp)).trans (quotientSpanXSubCAlgEquiv (0 : A))
