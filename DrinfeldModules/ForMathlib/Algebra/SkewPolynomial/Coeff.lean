@@ -63,6 +63,14 @@ theorem sum_monomial_eq (p : SkewPolynomial R) : (p.sum fun n a ↦ monomial n a
   ext n
   simp [sum_def, coeff_monomial, eq_comm (a := p.coeff n)]
 
+lemma coeff_list_sum (l : List (SkewPolynomial R)) (n : ℕ) :
+    l.sum.coeff n = (l.map (lcoeff R n)).sum :=
+  map_list_sum (lcoeff R n) _
+
+lemma coeff_list_sum_map {ι : Type*} (l : List ι) (f : ι → SkewPolynomial R) (n : ℕ) :
+    (l.map f).sum.coeff n = (l.map (fun a ↦ (f a).coeff n)).sum := by
+  simp_rw [coeff_list_sum, List.map_map, Function.comp_def, lcoeff_apply]
+
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem sum_C_mul_X_pow_eq (p : SkewPolynomial R) :
@@ -99,7 +107,6 @@ protected theorem induction_on' {motive : SkewPolynomial R → Prop} (p : SkewPo
   SkewPolynomial.induction_on p (monomial 0) add fun n a _h ↦ by
     rw [C_mul_X_pow_eq_monomial]; exact monomial _ _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `SkewPolynomial.sum` as a linear map. -/
 @[simps]
 def lsum {R A M : Type*} [Semiring R] [Semiring A] [AddCommMonoid M] [Module R A] [Module R M]
@@ -111,15 +118,6 @@ def lsum {R A M : Type*} [Semiring R] [Semiring A] [AddCommMonoid M] [Module R A
     rw [SkewMonoidAlgebra.toFinsupp_smul]
     simp [Finsupp.smul_sum]
 
-lemma coeff_list_sum (l : List (SkewPolynomial R)) (n : ℕ) :
-    l.sum.coeff n = (l.map (lcoeff R n)).sum :=
-  map_list_sum (lcoeff R n) _
-
-lemma coeff_list_sum_map {ι : Type*} (l : List ι) (f : ι → SkewPolynomial R) (n : ℕ) :
-    (l.map f).sum.coeff n = (l.map (fun a ↦ (f a).coeff n)).sum := by
-  simp_rw [coeff_list_sum, List.map_map, Function.comp_def, lcoeff_apply]
-
-set_option backward.isDefEq.respectTransparency false in
 /-- Decomposes the coefficient of the product `p * q` as a sum
 over `antidiagonal`. A version which sums over `range (n + 1)` can be obtained
 by using `Finset.Nat.sum_antidiagonal_eq_sum_range_succ`. -/

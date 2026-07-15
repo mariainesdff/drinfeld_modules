@@ -213,7 +213,12 @@ end Semiring
 
 section Ring
 
-variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R] {p q : SkewPolynomial R}
+variable [Ring R] {p q : SkewPolynomial R}
+
+theorem coeff_sub_eq_neg_right_of_lt (df : p.natDegree < n) : (p - q).coeff n = -q.coeff n := by
+  rwa [sub_eq_add_neg, coeff_add_eq_right_of_lt, coeff_neg]
+
+variable [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem natDegree_sub : (p - q).natDegree = (q - p).natDegree := by rw [← natDegree_neg, neg_sub]
 
@@ -228,9 +233,6 @@ theorem natDegree_sub_le_iff_right (pn : p.natDegree ≤ n) :
 theorem coeff_sub_eq_left_of_lt (dg : q.natDegree < n) : (p - q).coeff n = p.coeff n := by
   rw [← natDegree_neg] at dg
   rw [sub_eq_add_neg, coeff_add_eq_left_of_lt dg]
-
-theorem coeff_sub_eq_neg_right_of_lt (df : p.natDegree < n) : (p - q).coeff n = -q.coeff n := by
-  rwa [sub_eq_add_neg, coeff_add_eq_right_of_lt, coeff_neg]
 
 end Ring
 
@@ -307,7 +309,14 @@ end NoZeroDivisors
 
 section DivisionRing
 
-variable {K : Type*} [DivisionRing K] [MulSemiringAction (Multiplicative ℕ) K]
+variable {K : Type*} [DivisionRing K]
+
+-- `simp` normal form of `degree_mul_leadingCoeff_inv`
+lemma degree_leadingCoeff_inv {p : SkewPolynomial K} (hp0 : p ≠ 0) :
+    degree (C (leadingCoeff p)⁻¹) = 0 := by
+  simp [hp0]
+
+variable [MulSemiringAction (Multiplicative ℕ) K]
 
 /-! Useful lemmas for the "monicization" of a nonzero polynomial `p`. -/
 @[simp]
@@ -326,11 +335,6 @@ theorem monic_mul_leadingCoeff_inv [InjectiveSMul (Multiplicative ℕ) K]
     {p : SkewPolynomial K} (h : p ≠ 0) : Monic (p * C (leadingCoeff p)⁻¹) := by
   sorry/- rw [Monic, leadingCoeff_mul, leadingCoeff_C,
     mul_inv_cancel₀ (show leadingCoeff p ≠ 0 from mt leadingCoeff_eq_zero.1 h)] -/
-
--- `simp` normal form of `degree_mul_leadingCoeff_inv`
-lemma degree_leadingCoeff_inv {p : SkewPolynomial K} (hp0 : p ≠ 0) :
-    degree (C (leadingCoeff p)⁻¹) = 0 := by
-  simp [hp0]
 
 theorem degree_mul_leadingCoeff_inv (p : SkewPolynomial K) {q : SkewPolynomial K} (h : q ≠ 0) :
     degree (p * C (leadingCoeff q)⁻¹) = degree p := by

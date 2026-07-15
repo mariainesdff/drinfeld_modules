@@ -582,18 +582,25 @@ end CommSemiring
 
 section Ring
 
-variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R] {p q r : SkewPolynomial R} [Ring S]
+variable [Ring R] {p q r : SkewPolynomial R} [Ring S]
   [MulSemiringAction (Multiplicative ℕ) S]
+
+@[simp]
+theorem eval₂_neg (f : R →+* S) {x : S} : (-p).eval₂ f x = -p.eval₂ f x := by
+  rw [eq_neg_iff_add_eq_zero, ← eval₂_add, neg_add_cancel, eval₂_zero]
+
+@[simp]
+theorem eval₂_sub (f : R →+* S) {x : S} :
+    (p - q).eval₂ f x = p.eval₂ f x - q.eval₂ f x := by
+  rw [sub_eq_add_neg, eval₂_add, eval₂_neg, sub_eq_add_neg]
+
+variable [MulSemiringAction (Multiplicative ℕ) R]
 
 @[simp]
 theorem eval₂_at_intCast [MulActionHomClass (R →+* S) (Multiplicative ℕ) R S] (f : R →+* S)
     (n : ℤ) : p.eval₂ f n = f (p.eval n) := by
   convert eval₂_at_apply (p := p) f n
   simp
-
-@[simp]
-theorem eval₂_neg (f : R →+* S) {x : S} : (-p).eval₂ f x = -p.eval₂ f x := by
-  rw [eq_neg_iff_add_eq_zero, ← eval₂_add, neg_add_cancel, eval₂_zero]
 
 @[simp]
 theorem eval₂_intCast (f : R →+* S) (x : S) (n : ℤ) :
@@ -606,11 +613,6 @@ theorem eval₂_intCast (f : R →+* S) (x : S) (n : ℤ) :
 @[simp]
 theorem eval_intCast {n : ℤ} {x : R} : (n : SkewPolynomial R).eval x = n * x := by
   simp only [← C_eq_intCast, eval_C]
-
-@[simp]
-theorem eval₂_sub (f : R →+* S) {x : S} :
-    (p - q).eval₂ f x = p.eval₂ f x - q.eval₂ f x := by
-  rw [sub_eq_add_neg, eval₂_add, eval₂_neg, sub_eq_add_neg]
 
 @[simp]
 theorem eval_neg (p : SkewPolynomial R) (x : R) : (-p).eval x = -p.eval x :=
@@ -635,7 +637,7 @@ variable [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R]
 
 -- Acts on coefficients (TODO: golf, move to correct file)
 instance : MulSemiringAction (Multiplicative ℕ) (SkewPolynomial R) where
-  one_smul r := by simp [smul_def]
+  one_smul r := by simp
   mul_smul n m p := by
     induction p using SkewPolynomial.induction_on with
     | C r =>
