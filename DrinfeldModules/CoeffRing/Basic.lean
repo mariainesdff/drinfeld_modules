@@ -318,12 +318,10 @@ theorem coeffRing_eq_P :
   rw [show (place_equiv_heightOneSpectrum Fq v) ⟨Q, hQP⟩ = 𝔭 Fq v Q hQP from rfl,
     ← valuationSubringAtPrime_toSubring, localization_at_𝔭_eq_valuationSubring Fq v Q hQP]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem coeffRing_eq_integralClosure :
     (coeffRing Fq v) = (integralClosure Fq[π] F).restrictScalars Fq :=
   Subalgebra.toSubring_injective (coeffRing_eq_P Fq v).symm
 
-set_option backward.isDefEq.respectTransparency false in
 instance inst_isIntegralClosure : IsIntegralClosure (coeffRing Fq v) Fq[π] F := by
   change IsIntegralClosure (coeffRing Fq v).toSubring Fq[π].toSubring F
   rw [← coeffRing_eq_P Fq v]
@@ -345,12 +343,10 @@ theorem IsCoeffRing.isDomain (A : Type u) [CommRing A] [Algebra A F]
     [FaithfulSMul A F] [IsCoeffRing Fq v A] : IsDomain A :=
   (IsCoeffRing.isDedekindDomain Fq v A).toIsDomain
 
-set_option backward.isDefEq.respectTransparency false in
 instance inst_isFractionRing : IsFractionRing (coeffRing Fq v) F :=
   IsIntegralClosure.isFractionRing_of_finite_extension
     Fq[π] Fq⟮algebraMap _ F π⟯ F (coeffRing Fq v)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem IsCoeffRing.isFractionRing (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
     [IsCoeffRing Fq v A] : IsFractionRing A F := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]

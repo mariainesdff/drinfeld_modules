@@ -53,9 +53,6 @@ instance : FunLike (DrinfeldModule A R Fq v) A (SkewPolynomial R) where
 @[simp]
 theorem coeff_zero (a : A) : (ϕ a).coeff 0 = algebraMap A R a := funext_iff.mp ϕ.coeff_zero' a
 
--- TODO: check if needed
---initialize_simps_projections DrinfeldModule (toFun → apply)
-
 attribute [coe] DrinfeldModule.toAlgHom
 
 -- TODO: check if needed
@@ -355,7 +352,6 @@ lemma card_torsion_eq_card_torsionBySet [Nontrivial R] [IsReduced R] [IsLeftCanc
     Nat.card (torsion ϕ S I) = Nat.card (Submodule.torsionBySet A (asModule S ϕ) I) :=
   Nat.card_congr (torsionBySetEquivTorsion S ϕ I).symm
 
-set_option backward.isDefEq.respectTransparency false in
 instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
     SMul A (torsion ϕ S I) where
   smul a s := by

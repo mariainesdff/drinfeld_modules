@@ -127,7 +127,6 @@ lemma NNReal.coe_finprod {α : Type*} (f : α → ℝ≥0) : ∏ᶠ a, (f a : �
 
 /- TODO: `Algebra k w.valuationSubring ≠ Algebra k w.valuation.valuationSubring` is causing trouble.
 -/
-set_option backward.isDefEq.respectTransparency false in
 theorem aux (n : ℝ≥0) (hx : x ≠ 0) :
     ∏ᶠ (w : Place k F), (n ^ w.degree) ^
       ((w.valuation).normalized x).log = 1 := by
@@ -166,7 +165,6 @@ theorem aux (n : ℝ≥0) (hx : x ≠ 0) :
   --     · simp only [_root_.foo, eq_mpr_eq_cast]
   --       sorry
 
--- set_option backward.isDefEq.respectTransparency false in
 -- TODO: use `log` in `WithZeroMulInt.toNNReal` in Mathlib.
 theorem FunctionField.prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w.norm x) = 1 := by
   have h := FunctionField.prod_normalized_valuation_eq_one k x

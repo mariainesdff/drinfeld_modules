@@ -339,7 +339,6 @@ theorem nextCoeff_of_natDegree_pos (hp : 0 < p.natDegree) :
 
 variable {p q : SkewPolynomial R} {ι : Type*}
 
-set_option backward.isDefEq.respectTransparency false in
 theorem degree_add_le (p q : SkewPolynomial R) : degree (p + q) ≤ max (degree p) (degree q) := by
   simp only [degree, support_eq_skewMonoidAlgebra_support,
     ← SkewMonoidAlgebra.support_toFinsupp (p + q), SkewMonoidAlgebra.toFinsupp_add p q,
