@@ -8,7 +8,7 @@ import DrinfeldModules.Place.Basic
 
 noncomputable section
 
-open Function Multiplicative Set Valuation Algebra IsLocalRing
+open Function Valuation Algebra IsLocalRing
 
 /-
 ## Notation
@@ -18,17 +18,13 @@ variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 
 open Polynomial
 
-open ValuationRing
-
 variable (k) in
 theorem ValuationSubring.transcendental_of_mem_maximalIdeal (A : ValuationSubring F)
     [A.valuation.IsTrivialOn k] (y : A) (h0 : y ≠ 0)
     (hy : y ∈ maximalIdeal A) : Transcendental k y := by
-  suffices Transcendental k (y : F) by
-    unfold Transcendental at *
-    contrapose! this
-    apply IsAlgebraic.algebraMap (S := A) this
-  apply Valuation.transcendental_of_ne_one (v := A.valuation) k y (by aesop) ?_
+  suffices Transcendental k (y : F) from
+    (transcendental_algebraMap_iff Subtype.val_injective).mp this
+  apply Valuation.transcendental_of_ne_one (v := A.valuation) k y (by simpa using h0) ?_
   simp_all [ValuationSubring.valuation_eq_one_iff]
 
 
@@ -86,18 +82,11 @@ theorem Algebra.adjoin.evalOfTranscendental_eq_zero_iff (ht : Transcendental A y
 theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
     {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0) :
     ∃ (n : ℕ), (∀ i ∈ s, b ^ n ∣ f i) ∧ ∃ j ∈ s, ¬ (b ^ (n + 1) ∣ f j) := by
-  classical
-  let σ : Finset ℕ := s.image (fun x ↦ multiplicity b (f x))
-  have hσ : σ.Nonempty := by simp [σ, Finset.image_nonempty, hsNe]
-  use (σ.min' hσ)
-  constructor
-  · intro i hi
-    apply (pow_dvd_pow _ _).trans (_ : b ^ (multiplicity b (f i)) ∣ f i) <;>
-      aesop (add safe Finset.min'_le) -- can unfold this aesop to make it fast
-  obtain ⟨j, hmem, hj⟩ := by simpa [σ] using Finset.min'_mem σ hσ
-  use j, hmem; simp only [← hj, σ]; clear hj
-  aesop (add safe [FiniteMultiplicity.not_pow_dvd_of_multiplicity_lt,
-    FiniteMultiplicity.of_not_isUnit, Irreducible.not_isUnit]) (erase Aesop.BuiltinRules.not_intro)
+  obtain ⟨j, hjs, hj⟩ := s.exists_min_image (fun x ↦ multiplicity b (f x)) hsNe
+  refine ⟨multiplicity b (f j),
+    fun i hi ↦ (pow_dvd_pow b (hj i hi)).trans (pow_multiplicity_dvd b (f i)), j, hjs,
+    (FiniteMultiplicity.of_not_isUnit hbI.not_isUnit (hNe0 j hjs)).not_pow_dvd_of_multiplicity_lt
+      (lt_add_one _)⟩
 
 theorem WfDvdMonoid.multiplicity_finsupp [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
     {ι : Type*} (f : ι →₀ B) (h0 : f ≠ 0) :
@@ -114,13 +103,9 @@ theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B]
   obtain ⟨n, h1, ⟨j, hmem, hj⟩⟩ := WfDvdMonoid.multiplicity_finset b hbI s hsNe f hNe0
   choose! f' hf using h1
   use n, f', hf, j, hmem
-  replace hf := hf j hmem
   contrapose! hj
-  simp_all only [ne_eq, dvd_def]
-  obtain ⟨w, h⟩ := hj
-  simp_all only
-  ring_nf
-  simp_all only [mul_eq_mul_left_iff, mul_eq_zero, pow_eq_zero_iff', ne_eq, exists_or_eq_left']
+  rw [hf j hmem, pow_succ]
+  exact mul_dvd_mul_left _ hj
 
 theorem WfDvdMonoid.max_power_factor_of_family_finsupp [IsDomain B] [WfDvdMonoid B]
     {ι : Type*} (b : B) (hbI : Irreducible b) (f : ι →₀ B) (h0 : f ≠ 0) :
@@ -129,21 +114,17 @@ theorem WfDvdMonoid.max_power_factor_of_family_finsupp [IsDomain B] [WfDvdMonoid
   classical
   obtain ⟨n, h1, ⟨j, hmem, hj⟩⟩ := WfDvdMonoid.multiplicity_finsupp b hbI f h0
   choose! f' hf using h1
-  let F : ι →₀ B:= ⟨f.support, f', by aesop⟩
-  use n, F
+  let f₀ : ι →₀ B := ⟨f.support, f', by aesop⟩
+  use n, f₀
   refine ⟨?_, ?_, ?_⟩
   · aesop (add norm Finsupp.ext_iff)
   · aesop
-  · simp only [Finsupp.coe_mk, Finsupp.mem_support_iff, ne_eq, F]
+  · simp only [Finsupp.coe_mk, Finsupp.mem_support_iff, ne_eq, f₀]
     use hf, j
     refine ⟨by aesop, ?_⟩
-    replace hf := hf j
     contrapose! hj
-    simp_all only [ne_eq, dvd_def]
-    obtain ⟨w, h⟩ := hj
-    simp_all only
-    (ring_nf)
-    simp_all only [mul_eq_mul_left_iff, mul_eq_zero, pow_eq_zero_iff', ne_eq, exists_or_eq_left']
+    rw [hf j, pow_succ]
+    exact mul_dvd_mul_left _ hj
 
 end CommRing
 
@@ -163,7 +144,7 @@ theorem coincide (p : k[X]) {y : A}
   rw [IsScalarTower.algebraMap_apply k A P, ResidueField.algebraMap_eq, ← sub_eq_zero,
     ← _root_.map_sub, residue_eq_zero_iff]
   refine Ideal.mem_of_dvd _ ?_ hy
-  obtain this := (_root_.map_dvd (aeval y) (X_dvd_sub_C (p := p))).neg_right
+  have this := (_root_.map_dvd (aeval y) (X_dvd_sub_C (p := p))).neg_right
   simp only [_root_.map_sub, neg_sub] at this
   convert this <;> simp [coeff_zero_eq_eval_zero]
 
@@ -172,51 +153,51 @@ open Algebra
 open Ideal
 
 open scoped Algebra in
+/-- Given `y` transcendental over `k`, evaluation at `y` with `0` agrees with reduction modulo
+the maximal ideal. -/
+theorem coincide_evalOfTranscendental {y : A} (ht : Transcendental k y)
+    (hy : y ∈ maximalIdeal A) (x : k[y]) :
+    algebraMap k P (Algebra.adjoin.evalOfTranscendental ht 0 x) = algebraMap A P x := by
+  induction x using adjoin_singleton_induction with
+  | f q =>
+    rw [Algebra.adjoin.evalOfTranscendental_aeval]
+    simpa using coincide A q hy
+
+open Quotient Finsupp in
+open scoped Algebra in
 theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
     (b : ι → P) (hy : y ∈ maximalIdeal A) (h : LinearIndependent k b) :
-    LinearIndependent k[y : F] ((algebraMap A F) ∘ Quotient.out ∘ b) := by
+    LinearIndependent k[y : F] ((algebraMap A F) ∘ out ∘ b) := by
   have ht := ValuationSubring.transcendental_of_mem_maximalIdeal k A y h0 hy
-  suffices LinearIndependent k[y] (Quotient.out ∘ b) from
+  suffices LinearIndependent k[y] (out ∘ b) from
     LinearIndependent.map_of_surjective_injective this
       (algebraMap _ k[algebraMap A F y]) (algebraMap A F).toAddMonoidHom
       (RingHom.adjoinAlgebraMap_surjective y) (by simp) (fun _ _ ↦ rfl)
   contrapose! h
-  simp only [not_linearIndependent_iff_linearCombination, Finsupp.linearCombination_apply] at h ⊢
+  simp only [not_linearIndependent_iff_linearCombination, linearCombination_apply] at h ⊢
   obtain ⟨f, hf, hf0⟩ := h
-  wlog hwlog : ∃ i ∈ f.support, ¬ (y : k[y]) ∣ f i generalizing f
-  · simp only [not_and, not_exists, not_not] at hwlog
-    have h0' : (y : k[y]) ≠ 0 := by simp [Subtype.ext_iff, h0]
-    letI instWfDvdMonoid : WfDvdMonoid k[y] := adjoin_wfDvdMonoid_of_transcendental ht
-    have hIrr : Irreducible (y : k[y]) := adjoin_irreducible_gen_of_transcendental ht
-    obtain ⟨n, f', h0f', hf'sup, hfdiv, hf'⟩ :=
-      WfDvdMonoid.max_power_factor_of_family_finsupp _ hIrr f hf0
-    apply this f' ?_ h0f' hf'
-    have : ∀ i ∈ f'.support, f i • (Quotient.out ∘ b) i =
-      (y : k[y]) ^ n • f' i • (Quotient.out ∘ b) i :=
-      (fun i hi ↦ by simp [hfdiv i, mul_smul])
-    simp only [Finsupp.sum, (Finset.sum_congr hf'sup.symm this), ← Finset.smul_sum,
-      smul_eq_zero (r := (y : k[y]) ^ n), pow_eq_zero_iff', ne_eq] at hf
-    obtain ⟨h, _⟩ | h := hf <;> tauto
-  · let g := (Algebra.adjoin.evalOfTranscendental ht 0)
-    use Finsupp.mapRange g (by simp) f
-    constructor
-    · rw [Finsupp.sum_mapRange_index (by simp)]
-      have heq : (f.sum fun a c ↦ g c • b a)
-          = algebraMap A (ResidueField A) (f.sum fun i a ↦ a • (Quotient.out ∘ b) i) := by
-        simp only [Finsupp.sum, map_sum]
-        apply (Finset.sum_congr (by simp) (fun a ha1 ↦ ?_))
-        induction f a using adjoin_singleton_induction with
-        | f q =>
-          simp only [smul_def, Subalgebra.algebraMap_apply, map_mul, g]
-          refine congr_arg₂ (· * ·) ?_ (Quotient.out_eq (b a)).symm
-          rw [Algebra.adjoin.evalOfTranscendental_aeval]
-          exact coincide A q hy
-      rw [heq, hf, map_zero]
-    · obtain ⟨i, _, _⟩ := hwlog
-      simp_all only [ne_eq, comp_apply, Finsupp.ext_iff, Finsupp.coe_zero, Pi.ofNat_apply,
-        not_forall, Finsupp.mem_support_iff, Finsupp.mapRange_apply,
-        adjoin.evalOfTranscendental_eq_zero_iff, map_zero, sub_zero, g]
-      use i
+  have hWf : WfDvdMonoid k[y] := adjoin_wfDvdMonoid_of_transcendental ht
+  have hIrr : Irreducible (y : k[y]) := adjoin_irreducible_gen_of_transcendental ht
+  obtain ⟨n, f', -, -, hfdiv, j, -, hj⟩ :=
+    WfDvdMonoid.max_power_factor_of_family_finsupp _ hIrr f hf0
+  rw [show f = (y : k[y]) ^ n • f' from ext fun i ↦ by simpa using hfdiv i,
+    Finsupp.sum_smul_index' (by simp)] at hf
+  replace hf : (f'.sum fun i a ↦ a • (out ∘ b) i) = 0 := by
+    simp only [Finsupp.sum, smul_eq_mul, mul_smul, ← Finset.smul_sum, smul_eq_zero,
+      pow_eq_zero_iff', ne_eq] at hf
+    exact hf.resolve_left fun ⟨hy0, _⟩ ↦ (by aesop)
+  let g := Algebra.adjoin.evalOfTranscendental ht 0
+  refine ⟨mapRange g (by simp) f', ?_, ?_⟩
+  · rw [sum_mapRange_index (by simp)]
+    suffices (f'.sum fun a c ↦ g c • b a)
+        = algebraMap A P (f'.sum fun i a ↦ a • (out ∘ b) i) by
+      rw [this, hf, map_zero]
+    simp only [Finsupp.sum, map_sum, smul_def, Subalgebra.algebraMap_apply, map_mul, g]
+    refine Finset.sum_congr rfl fun a _ ↦
+      congr_arg₂ (· * ·) (coincide_evalOfTranscendental A ht hy _)
+      (Quotient.out_eq (b a)).symm
+  · exact ne_iff.mpr
+      ⟨j, by simpa [g, adjoin.evalOfTranscendental_eq_zero_iff] using hj⟩
 
 open scoped IntermediateField IntermediateField.algebraAdjoinAdjoin in
 theorem lift_LinearIndependent_family {ι : Type*} (y : A) (h0 : y ≠ 0)
@@ -251,10 +232,10 @@ lemma FunctionField.residueField_finite :
     FiniteDimensional k (ResidueField w) := by
   obtain ⟨y, hy, h0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
     (IsDiscreteValuationRing.not_a_field w)
-  have hyt := w.toValuationSubring.transcendental_of_mem_maximalIdeal k y h0 hy
-  replace hyt := by simpa [← transcendental_algebraMap_iff
-                        (algebraMap_injective_of_field_isFractionRing w F F F)] using hyt
-  letI := finiteDimensional_of_adjoin_transcendental (F := k) (K := F) (y := y) hyt
+  have hyt : Transcendental k (y : F) :=
+    (transcendental_algebraMap_iff (A := F) Subtype.val_injective).mpr
+      (w.toValuationSubring.transcendental_of_mem_maximalIdeal k y h0 hy)
+  have := finiteDimensional_of_adjoin_transcendental (F := k) (K := F) (y := y) hyt
   exact FunctionField.residueField_finite_aux w.toValuationSubring y h0 hy
 
 /-- The degree of a place `w` of `F` over the base field `k`: the `k`-dimension of its residue
