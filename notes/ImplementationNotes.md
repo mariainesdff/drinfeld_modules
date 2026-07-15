@@ -148,3 +148,114 @@ I think that's probably fine what do you think?
   `local instance : Algebra E[X] F := (aeval (R := E) (algebraMap (RatFunc Fq) F X)).toAlgebra`
   versus a bunch of hypotheses (here a combination of `Algebra`, `IsScalarTower` and
   `FaithfulSMul`) that enforce it?
+
+
+### Grind prood and rewrite in dependent types
+
+Note on dependent rewrites and grind in the following proof:
+
+### The problem
+
+Let `S₁` and `S₂` be valuation subrings of `K` and `𝔐 S` be the maximal ideal associated
+to a valuation subring `S`. Note that in this example `S₁` and `S₂` are not variables which means
+that the `subst` tactic does not apply out of the box.
+We have the following goal:
+
+```
+⊢ ...
+heq : (𝔐 S₁ : Ideal S₁) = (span {⟨π, (hmem : π ∈ S₁)⟩} : Ideal S₁)
+hmem : π ∈ S₁
+h_sub : S₁ = S₂
+π : K
+```
+
+Using `rw [h_sub]` at `heq` successfully abstracts the 3 of the 4 occurrences of `S₁`
+```
+fun _a ↦ (𝔐 _a : Ideal _a) = (span {⟨π, (hmem : π ∈ S₁)⟩} : Ideal _a)
+```
+which misses `(hmem : π ∈ S₁)`. (TODO explain why - `hmem` is a free var., it lives elsewhere
+in the context independently of heq.)
+
+### Solutions
+
+The solution is using the equivalent `revert + rw` / `generalize + subst` or using `grind`.
+
+#### `revert + rw`
+
+If we revert the hypotheses
+```
+heq : 𝔐 S₁ = span {⟨π, hmem⟩}
+hmem : π ∈ S₁
+```
+we obtain the following target in the goal
+```
+∀ (hmem : π ∈ S₁),
+  v.IsUniformizer ↑⟨π, hmem⟩ → 𝔐 S₁ = Ideal.span {⟨π, hmem⟩}
+    → w.IsUniformizer π
+```
+and `rw [h_sub]` successfully abstracts all occurrences of `S₁`.
+
+#### `generalize + subst`
+
+Looking at the
+second, we abstract the valuation subring `S₁` to a variable `S`:
+```
+generalize S₁ = S at hmem heq h_sub
+```
+after which the `subst` tactic will handle the proper reverting and substituting of the context.
+Also note that `hmem` needs to be generalized before `heq` since it occurs in it as the
+`generalize` tactic assumes it should not. (The `revert` tactic is not sensitive to order,
+the distinction looks like a design decision but maybe we should ask?)
+
+#### `grind`
+
+The same goal as above is easily seen to be equivalent to
+```
+⊢ 𝔐 S₂ = Ideal.span {⟨π, h_sub ▸ hmem⟩}
+heq : 𝔐 S₁ = span {⟨π, hmem⟩}
+hmem : π ∈ S₁
+h_sub : S₁ = S₂
+```
+From `h_sub`, we get two results. On one side,
+```
+𝔐 S₁ ≍ 𝔐 S₂
+```
+and on the other we have that
+```
+(⟨π, ...⟩ : S₁) ≍ (⟨π, ...⟩ : S₂)
+```
+which, unfolded looks like
+```
+@mk K (· ∈ S₁) π _proof1 ≍ @mk K (· ∈ S₂) π _proof2
+```
+which are ≍ by congruence. Indeed, `(· ∈ S₁) = (· ∈ S₂)` is derived from `h_sub`.
+
+
+With these, we get
+```
+𝔐 S₂ ≍ 𝔐 S₁ = span {⟨π, hmem⟩} ≍ span {⟨π, h_sub ▸ hmem⟩}
+```
+which is an (homogenous) equality.
+
+Here is how to recreate the goal
+```
+lemma IsEquiv.isUniformizer' {K Γ Γ' : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ]
+    [LinearOrderedCommGroupWithZero Γ'] {v : Valuation K Γ} {w : Valuation K Γ'} (h : v.IsEquiv w)
+    [v.IsRankOneDiscrete] [w.IsRankOneDiscrete] {π : K} (hπ : v.IsUniformizer π) :
+    w.IsUniformizer π := by
+  have h_sub : v.valuationSubring = w.valuationSubring := (isEquiv_iff_valuationSubring _ _).mp h
+  have hmem : π ∈ v.valuationSubring := hπ.val_lt_one.le -- with mem_valuationSubring_iff
+  let y := (⟨π, by simpa [h_sub] using hmem⟩ : w.valuationSubring)
+  change v.IsUniformizer (⟨π, hmem⟩ : v.valuationSubring) at hπ
+  have heq := hπ.is_generator
+  change w.IsUniformizer y
+  apply isUniformizer_of_maximalIdeal_eq_span
+  grind
+  -- Note this grind is doing a lot here!
+  -- It is solving the goal through hEq - which I believe would be quite
+  -- hard to do manually!
+  -- TODO: Add note about this.
+  -- NOTE (MI): The alternative proof below does not rely on HEq (as recommended).
+```
+Here is the online version:
+https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMBQOJgCmAdnAGpLoCuKwExe6hIIScAkgM4CiAjlcABuAOmCcAqsWAAzaCGAAvQlADkcAN4BpOIGTgXWoBccACoBPIgCoAvnADaAMWCF0AEziaAunYAywYoSQoAHkoF2VCFwBhCBYAcSgIKjAAdWA0AC1lCF0PHDh8nz8A4NDwqJiQeMSUtNRMhP0vdUE4IwpqWnp3XRt1AHdW8koaGDpSbR0VGwAKVEGRLj4BFr6ASjyC2wXOACUkYgBrIP8AETEAYyhCGEIvWz7hLj3D48Izzkvr241AAeBBzRmqD%2BRm2khkckUyjgP1WrQ2%2BQeXDBsig8iUUGhrQAvHAsKYNqgkIJCHBUAB9ThULDzYSCYadYgAZSpUD8AHM4DiHnSOqN6MysKziByDDjpmIlkIyTJpGSeSMxgKhRyyXAyathOBSQSiSTUCBmIM%2FoAIIjgInlDKV7OxpJ%2BtMoZPQMDJ9EIwiYcAAtJ64H1anADSA5fS%2BUyWezpdJpBsmPBTDbpoAL8h%2BABpcfHOKAwGxbOTKVgvFRM8LSYHAJfkg25IcV4eF63y50JwpJoKkKLRUKTqdLzArIPtvJrgvZsJQtp1xNJhF4NqBok4ZLZJGUKGgG0b%2ByXvseEjbEPRcHx%2BSQYDA6HjYmR%2B%2BULtlrAAHqBKOwwg7pxTswx8myhS4gA
