@@ -1,3 +1,5 @@
+# Implementation notes
+
 ## NoZeroSMulDivisors'
 
 ```
@@ -105,3 +107,44 @@ we can write `v(aₙwⁿ) = v(∑ aᵢwⁱ)` obtaining `v(aₙwⁿ) = maxᵢ v(a
 
 ## Advantages of using `Prop` typed typeclass parameters.
 See this [mwe](https://live.lean-lang.org/#codez=K4OwlgbgpgTgzlABMAUCgJlAZogCogLjxgHsAHQgXkThJhgE80BjAGwEM45EBbBgYQ5dcpCgAoASoUQAVBmSTAAlIgDuAC1hQUiXgxHlpuNOXYBHYEj4ARbAfFSichchUBtPoM5x7iCQF1pADl2ABcqHRo6RjRMHGtpZyQCalp6JhQ2bz0vLmsw9kRJRPlFFQ0tSJsC6WsTMnNLPVssfNDC4qdS10QPASE4NsKA4LCI3TSYlAh2GDB2ACNWJElAQII%2FQCCCEpdlNCgAD3YeMmWi9QlViS2iC8RqK%2FdPAd8LwL7cn1FNwKIbOy%2FbtQ%2FlgXtdqAsmLpmCQQABzGB7Q7HU5ic6Xa5%2Bdb3DaPfreIaYt5PfE1K4%2FZrYAmAimtUlgxAQyLQuEIibRBhAA).
+
+
+
+##  Implementation note for ConstantExtensions
+
+In this file, I changed a few things from my previous approach of `ConstantExtensionsPR`:
+- Instead of defining the Algebra explicitely like this:
+  `local instance : Algebra E[X] F := (aeval (R := E) (algebraMap (RatFunc Fq) F X)).toAlgebra`,
+the information that we have the diagram
+
+                            E(X) - F
+                           /   \   |
+                        E[X]   Fq(X)
+                        /  \    /
+                       E   Fq[X]
+                        \  /
+                          Fq
+
+  is encoded in the hypotheses with a combination of `Algebra`, `IsScalarTower` and
+  `FaithfulSMul`.
+
+- I use `FractionRing` because `RatFunc` is missing some instances. I think this needs to be
+  fixed. (See huge list of `#synth` below.)
+
+- From the hypotheses, most of the obvious instances that one should get are derived automatically.
+  The only one that is missing is `IsScalarTower (FractionRing R) (FractionRing R') K`. I think
+  it would make sense to PR this in the file with `FractionRing.liftAlgebra`.
+
+### Comments
+
+- Not using `IntermediateField` is much faster but then since we don't carry the information
+that `E` is a subfield of `F` in the type, we can't declare that `E/Fq` is finite as an instance.
+I think that's probably fine what do you think?
+
+- I feel that using the combination of `Algebra`, `IsScalarTower` and `FaithfulSMul` kind of makes
+  more sense in this case.
+
+  What really is the difference of using something like:
+  `local instance : Algebra E[X] F := (aeval (R := E) (algebraMap (RatFunc Fq) F X)).toAlgebra`
+  versus a bunch of hypotheses (here a combination of `Algebra`, `IsScalarTower` and
+  `FaithfulSMul`) that enforce it?
