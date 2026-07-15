@@ -1,6 +1,7 @@
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import Mathlib.Algebra.Prime.Lemmas
+import Mathlib.Data.Nat.WithBot
 
 /-!
 # Theory of degrees of polynomials
@@ -28,13 +29,13 @@ variable [Semiring R] {p q r : SkewPolynomial R}
 
 section Degree
 
-theorem degree_pos_of_root [MulSemiringAction (Multiplicative ℕ) R] {p : SkewPolynomial R}
-(hp : p ≠ 0) (h : IsRoot p a) : 0 < degree p :=
+theorem degree_pos_of_root [MulSemiringAction (Multiplicative ℕ) R] [NoZeroDivisors R]
+    {p : SkewPolynomial R} (hp : p ≠ 0) (ha : a ≠ 0) (h : IsRoot p a) : 0 < degree p :=
   lt_of_not_ge fun hlt => by
     have := eq_C_of_degree_le_zero hlt
     rw [IsRoot, this, eval_C] at h
-    sorry --simp only [h, map_zero] at this
-    --exact hp this
+    rw [(mul_eq_zero.mp h).resolve_right ha, C_0] at this
+    contradiction
 
 theorem natDegree_le_iff_coeff_eq_zero : p.natDegree ≤ n ↔ ∀ N : ℕ, n < N → p.coeff N = 0 := by
   simp_rw [natDegree_le_iff_degree_le, degree_le_iff_coeff_zero, Nat.cast_lt]
@@ -174,7 +175,7 @@ theorem natDegree_sum_eq_of_disjoint (f : S → SkewPolynomial R) (s : Finset S)
         by_cases hb' : f b = 0
         · refine ⟨x, hx, ?_⟩
           contrapose! hx'
-          sorry --simpa [← Nat.cast_withBot, hb', degree_eq_bot] using hx'
+          simpa [hb', Nat.WithBot.lt_zero_iff, degree_eq_bot] using hx'
         exact ⟨b, hb, (degree_eq_natDegree hb').ge⟩
     · exact h.imp fun x y hxy hxy' => hxy (natDegree_eq_of_degree_eq hxy')
   · rw [Finset.sum_eq_zero H, natDegree_zero, eq_comm, show 0 = ⊥ from rfl, Finset.sup_eq_bot_iff]
@@ -183,19 +184,19 @@ theorem natDegree_sum_eq_of_disjoint (f : S → SkewPolynomial R) (s : Finset S)
 
 variable [Semiring S]
 
-theorem natDegree_pos_of_eval₂_root [MulSemiringAction (Multiplicative ℕ) S] {p : SkewPolynomial R}
-    (hp : p ≠ 0) (f : R →+* S) {z : S} (hz : eval₂ f z p = 0) (inj : ∀ x : R, f x = 0 → x = 0) :
-    0 < natDegree p :=
+theorem natDegree_pos_of_eval₂_root [MulSemiringAction (Multiplicative ℕ) S] [NoZeroDivisors S]
+    {p : SkewPolynomial R} (hp : p ≠ 0) (f : R →+* S) {z : S} (hz : eval₂ f z p = 0) (hz0 : z ≠ 0)
+    (inj : ∀ x : R, f x = 0 → x = 0) : 0 < natDegree p :=
   lt_of_not_ge fun hlt => by
     have A : p = C (p.coeff 0) := eq_C_of_natDegree_le_zero hlt
     rw [A, eval₂_C] at hz
-    sorry --simp only [inj (p.coeff 0) hz, map_zero] at A
-    --exact hp A
+    rw [inj (p.coeff 0) ((mul_eq_zero.mp hz).resolve_right hz0), C_0] at A
+    exact hp A
 
-theorem degree_pos_of_eval₂_root [MulSemiringAction (Multiplicative ℕ) S] {p : SkewPolynomial R}
-    (hp : p ≠ 0) (f : R →+* S) {z : S} (hz : eval₂ f z p = 0) (inj : ∀ x : R, f x = 0 → x = 0) :
-    0 < degree p :=
-  natDegree_pos_iff_degree_pos.mp (natDegree_pos_of_eval₂_root hp f hz inj)
+theorem degree_pos_of_eval₂_root [MulSemiringAction (Multiplicative ℕ) S] [NoZeroDivisors S]
+    {p : SkewPolynomial R} (hp : p ≠ 0) (f : R →+* S) {z : S} (hz : eval₂ f z p = 0) (hz0 : z ≠ 0)
+    (inj : ∀ x : R, f x = 0 → x = 0) : 0 < degree p :=
+  natDegree_pos_iff_degree_pos.mp (natDegree_pos_of_eval₂_root hp f hz hz0 inj)
 
 @[simp]
 theorem coe_lt_degree {p : SkewPolynomial R} {n : ℕ} :
@@ -260,15 +261,6 @@ lemma natDegree_eq_one : p.natDegree = 1 ↔ ∃ a ≠ 0, ∃ b, C a * X + C b =
   · rintro ⟨a, ha, b, rfl⟩
     simp [ha]
 
-theorem subsingleton_isRoot_of_natDegree_eq_one [IsLeftCancelMulZero R] [IsRightCancelAdd R]
-    (h : p.natDegree = 1) : { x | IsRoot p x }.Subsingleton := by
-  intro r₁
-  obtain ⟨r₂, hr₂, r₃, rfl⟩ : ∃ a, a ≠ 0 ∧ ∃ b, C a * X + C b = p := by rwa [natDegree_eq_one] at h
-  have (x y : R) := mul_left_cancel₀ hr₂ (b := x) (c := y)
-  /- simp only [IsRoot, eval_add, eval_mul_X, eval_C, MulSemiringAction.toRingHom_apply,
-    Set.mem_setOf_eq] -/
-  sorry
-
 end Semiring
 
 section Ring
@@ -318,6 +310,10 @@ lemma degree_leadingCoeff_inv {p : SkewPolynomial K} (hp0 : p ≠ 0) :
 
 variable [MulSemiringAction (Multiplicative ℕ) K]
 
+instance : InjectiveSMul (Multiplicative ℕ) K where
+  eq_zero_of_smul_eq_zero {c x} h :=
+    (map_eq_zero (a := x) (MulSemiringAction.toRingHom (Multiplicative ℕ) K c)).mp h
+
 /-! Useful lemmas for the "monicization" of a nonzero polynomial `p`. -/
 @[simp]
 theorem irreducible_mul_leadingCoeff_inv {p : SkewPolynomial K} :
@@ -328,18 +324,18 @@ theorem irreducible_mul_leadingCoeff_inv {p : SkewPolynomial K} :
     (isUnit_C.mpr (IsUnit.mk0 _ (inv_ne_zero (leadingCoeff_ne_zero.mpr hp0))))
 
 lemma dvd_mul_leadingCoeff_inv {p q : SkewPolynomial K} (hp0 : p ≠ 0) :
-    q ∣ p * C (leadingCoeff p)⁻¹ ↔ q ∣ p := by
-  sorry --simp [hp0]
+    q ∣ p * C (leadingCoeff p)⁻¹ ↔ q ∣ p :=
+  (isUnit_C.mpr (IsUnit.mk0 _ (inv_ne_zero (leadingCoeff_ne_zero.mpr hp0)))).dvd_mul_right
 
-theorem monic_mul_leadingCoeff_inv [InjectiveSMul (Multiplicative ℕ) K]
-    {p : SkewPolynomial K} (h : p ≠ 0) : Monic (p * C (leadingCoeff p)⁻¹) := by
-  sorry/- rw [Monic, leadingCoeff_mul, leadingCoeff_C,
-    mul_inv_cancel₀ (show leadingCoeff p ≠ 0 from mt leadingCoeff_eq_zero.1 h)] -/
+theorem monic_C_leadingCoeff_inv_mul {p : SkewPolynomial K} (h : p ≠ 0) :
+    Monic (C (leadingCoeff p)⁻¹ * p) := by
+  rw [Monic, leadingCoeff_mul, leadingCoeff_C, natDegree_C, Function.iterate_zero, id_eq,
+    inv_mul_cancel₀ (show leadingCoeff p ≠ 0 from mt leadingCoeff_eq_zero.1 h)]
 
 theorem degree_mul_leadingCoeff_inv (p : SkewPolynomial K) {q : SkewPolynomial K} (h : q ≠ 0) :
     degree (p * C (leadingCoeff q)⁻¹) = degree p := by
   have h₁ : (leadingCoeff q)⁻¹ ≠ 0 := inv_ne_zero (mt leadingCoeff_eq_zero.1 h)
-  sorry --rw [degree_mul_C h₁]
+  rw [degree_mul_C h₁]
 
 theorem natDegree_mul_leadingCoeff_inv (p : SkewPolynomial K) {q : SkewPolynomial K} (h : q ≠ 0) :
     natDegree (p * C (leadingCoeff q)⁻¹) = natDegree p :=
