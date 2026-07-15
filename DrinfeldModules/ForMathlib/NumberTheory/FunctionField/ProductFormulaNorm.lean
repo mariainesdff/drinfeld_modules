@@ -75,43 +75,6 @@ section norm
 
 open IntermediateField NNReal Valuation
 
-theorem FunctionField.prod_norm_eq_one' (hx : x ≠ 0) : (∏ᶠ w : Place k F, w.norm x) = 1 := by
-  have h := FunctionField.prod_normalized_valuation_eq_one k x
-  have hx0 (w : Place k F) : (w.valuation).normalized x ≠ 0 := sorry
-  simp only [Place.degree] at h
-  let (w : Place k F) := w.rankOne
-  simp only [Place.norm, norm_def, ← NNReal.coe_one]
-  have : ∏ᶠ (w : Place k F),
-    ((RankOne.hom (w.valuation)) ((w.valuation).restrict x) : ℝ) =
-      ∏ᶠ (w : Place k F), ((RankOne.hom (w.valuation))
-        ((w.valuation).restrict x)) := by sorry
-  rw [this, coe_inj]
-  calc
-    _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation).normalized
-        (one_lt_absNorm_nnreal k w)).hom.comp (w.valuation).normalizedValueGroupHom)
-          ((w.valuation).restrict x) := by
-      apply finprod_congr (fun _ ↦  by rw [IsRankOneDiscrete.rankOne_hom_eq_normalized])
-    _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation).normalized
-        (one_lt_absNorm_nnreal k w)).hom)
-          ((w.valuation).normalized.restrict x) := by simp [normalizedValueGroupHom_restrict]
-    _ = (∏ᶠ (w : Place k F), (↑(absNorm k) ^ w.degree) ^
-        Multiplicative.toAdd (WithZero.unzero (hx0 w))) := by
-      simp only [IsRankOneDiscrete.rankOne_hom_eq, MonoidWithZeroHom.coe_comp,
-        Function.comp_apply, /-Valuation.foo-/]
-      simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, map_eq_zero,
-        /-dif_neg (hx0 _)-/]
-      simp only [MonoidWithZeroHom.coe_ofClass,
-        IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_apply, map_eq_zero]
-      simp_rw [← Valuation.foo] at hx0
-
-      --simp_rw [if_neg hx0 _]
-      sorry
-    _ =  1 := by
-      simp only [absNorm, Nat.cast_ite, Nat.cast_ofNat, ite_pow]
-      split_ifs
-      · sorry
-      · sorry
-
 -- TODO: move
 lemma NNReal.coe_finprod {α : Type*} (f : α → ℝ≥0) : ∏ᶠ a, (f a : ℝ) = ∏ᶠ a, f a := by
   classical
@@ -125,46 +88,72 @@ lemma NNReal.coe_finprod {α : Type*} (f : α → ℝ≥0) : ∏ᶠ a, (f a : �
     congr 1; ext; simp
   · simp
 
-/- TODO: `Algebra k w.valuationSubring ≠ Algebra k w.valuation.valuationSubring` is causing trouble.
--/
-set_option backward.isDefEq.respectTransparency false in
-theorem aux (n : ℝ≥0) (hx : x ≠ 0) :
-    ∏ᶠ (w : Place k F), (n ^ w.degree) ^
-      ((w.valuation).normalized x).log = 1 := by
-  classical
-  have : ∏ᶠ (w : Place k F), n ^ ((w.degree : ℤ) *
-    ((w.valuation).normalized x).log) =
-    n ^ ∑ᶠ (w : Place k F), ((w.degree : ℤ) *
-    ((w.valuation).normalized x).log) := sorry
-  have h0 := FunctionField.sum_normalized_additive_valuation_eq_zero k x hx
-  simp_rw [← zpow_natCast]
-  simp_rw [← zpow_mul]
-  rw [this]
-  simp only [Place.degree, Int.nsmul_eq_mul] at h0
-  simp only [finsum_def, Function.support_mul, dite_eq_right_iff, pow_dite, zpow_zero] at h0 ⊢
-  intro h
-  have h' : Function.HasFiniteSupport fun (w : Place k F) ↦
-    (w.degree : ℤ) * ((w.valuation).normalized x).log := sorry
-  specialize h0 h'
-  convert zpow_zero n
-  sorry
-  -- have hw (w : Place k F) : (w.valuation).valuationSubring = w.valuationSubring := by
-  --   rw [ValuationSubring.valuationSubring_valuation]
+-- TODO: move
+theorem Finset.prod_zpow_eq_zpow_sum {ι G : Type*} [CommGroup G] (s : Finset ι) (f : ι → ℤ)
+    (g : G) : ∏ i ∈ s, g ^ f i = g ^ ∑ i ∈ s, f i := by
+  induction s using Finset.cons_induction with
+  | empty => simp
+  | cons i s hi h =>
+    simp [h, zpow_add]
 
-  -- convert h0 using 2
-  -- · congr
-  --   ext x
-  --   congr
-  --   · sorry
-  --   --simp? [ValuationSubring.valuationSubring_valuation]
-  --   · unfold foo1
-  --     grind
-  -- · congr
-  --   · rw [ValuationSubring.valuationSubring_valuation]
-  --   · refine heq_of_eqRec_eq ?_ ?_
-  --     · rw [ValuationSubring.valuationSubring_valuation]
-  --     · simp only [_root_.foo, eq_mpr_eq_cast]
-  --       sorry
+-- TODO: move
+theorem Finset.prod_zpow_eq_zpow_sum₀ {ι G : Type*} [CommGroupWithZero G] (s : Finset ι) (f : ι → ℤ)
+    {g : G} (hg : g ≠ 0) : ∏ i ∈ s, g ^ f i = g ^ ∑ i ∈ s, f i := by
+  induction s using Finset.cons_induction with
+  | empty => simp
+  | cons i s hi h =>
+    simp [h, zpow_add₀ hg]
+
+-- TODO: move
+theorem finprod_zpow_eq_zpow_finsum₀ {ι G₀ : Type*} (f : ι → ℤ) [CommGroupWithZero G₀]
+    [LinearOrder G₀] [PosMulStrictMono G₀] [ZeroLEOneClass G₀] {g : G₀} (hg : 0 < g) :
+    ∏ᶠ (i : ι), g ^ (f i) = g ^ ∑ᶠ (i : ι), f i := by
+  classical
+  by_cases hg1 : g = 1
+  · simp [hg1]
+  rw [finprod_def, finsum_def]
+  have hsupp : f.support = (fun a ↦ g ^ (f a)).mulSupport := by
+    ext x;
+    simp  [zpow_eq_one_iff_right₀ hg.le hg1]
+  have : Function.HasFiniteSupport f ↔ Function.HasFiniteMulSupport (fun i ↦ g ^ (f i)) := by
+    simp [Function.HasFiniteMulSupport, Function.HasFiniteSupport, hsupp]
+  simp_rw [this]
+  split_ifs with h
+  · rw [Finset.prod_zpow_eq_zpow_sum₀ _ _ hg.ne']
+    congr; ext; simp [hsupp]
+  · simp
+
+theorem aux (n : ℝ≥0) (hn : 0 < n) (hx : x ≠ 0) :
+    ∏ᶠ (w : Place k F), (n ^ w.degree) ^ ((w.valuation).normalized x).log = 1 := by
+  classical
+  have : ∏ᶠ (w : Place k F), n ^ (w.degree • ((w.valuation).normalized x).log) =
+      n ^ ∑ᶠ (w : Place k F), (w.degree • ((w.valuation).normalized x).log) := by
+    rw [finprod_zpow_eq_zpow_finsum₀ _  hn]
+  have h0 := FunctionField.sum_normalized_additive_valuation_eq_zero k x hx
+  rw [FunctionField.sum_normalized_additive_valuation_eq_zero k x hx, zpow_zero] at this
+  convert this using 3
+  simp [zpow_mul]
+
+omit ht h in
+theorem aux2 (hx : x ≠ 0)
+    [∀ (w : Place k F), w.valuation.normalized.IsRankOneDiscrete] :
+    ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation).normalized
+        (one_lt_absNorm_nnreal k w)).hom)
+      (w.valuation.normalized.restrict x) =
+      ∏ᶠ (w : Place k F), ((absNorm k : ℝ≥0) ^ w.degree) ^
+      (w.valuation.normalized x).log := by
+  apply finprod_congr
+  intro w
+  rw [IsRankOneDiscrete.rankOne_hom_eq]
+  simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_comp, MonoidWithZeroHom.coe_mk,
+    ZeroHom.coe_mk, MonoidWithZeroHom.coe_ofClass, Function.comp_apply]
+  rw [dif_neg (by simpa using hx)]
+  congr
+  rw [← WithZero.exp_inj]
+  rw [WithZero.exp_log (by simpa using hx)]
+  simp only [WithZero.exp, ofAdd_toAdd, WithZero.coe_unzero]
+  rw [IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_restrict_apply_of_surjective
+    (normalized_surjective w.valuation)]
 
 -- set_option backward.isDefEq.respectTransparency false in
 -- TODO: use `log` in `WithZeroMulInt.toNNReal` in Mathlib.
@@ -185,23 +174,12 @@ theorem FunctionField.prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w
           ((w.valuation).normalized.restrict x) := by simp [normalizedValueGroupHom_restrict]
     _ = (∏ᶠ (w : Place k F), (↑(absNorm k) ^ w.degree) ^
         WithZero.log ((w.valuation).normalized x)) := by
-      simp only [IsRankOneDiscrete.rankOne_hom_eq, MonoidWithZeroHom.coe_comp,
-        Function.comp_apply /-, Valuation.foo-/]
-      --simp_rw [Valuation.foo]
-      simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, map_eq_zero,
-        /-dif_neg (hx0 _)-/]
-      -- The rest will not be needed once `toNNReal` uses `log`.
-      apply finprod_congr
-      intro w
-      --congr
-      rw [← WithZero.exp_inj /-, WithZero.exp_log (by simp [hx])-/]
-      simp [WithZero.exp]
-      sorry
+      exact aux2 _ hx
     _ = 1 := by
       simp only [absNorm, Nat.cast_ite, Nat.cast_ofNat, ite_pow]
-      split_ifs <;> exact aux k _ hx
-
-
+      split_ifs
+      · exact aux k (Nat.card k) (by simp [Nat.card_pos]) hx
+      · exact aux k 6 (by norm_num) hx
 
 end norm
 
