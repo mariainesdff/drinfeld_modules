@@ -167,12 +167,12 @@ theorem FunctionField.prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w
   rw [NNReal.coe_finprod, coe_inj]
   calc
     _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation).normalized
-        (one_lt_absNorm_nnreal k w)).hom.comp (w.valuation).normalizedValueGroupHom)
+        (one_lt_absNorm_nnreal k w)).hom.comp
+          (w.valuation).normalizedOrderMonoidIso.toMonoidWithZeroHom)
           ((w.valuation).restrict x) := by
       apply finprod_congr (fun _ ↦  by rw [IsRankOneDiscrete.rankOne_hom_eq_normalized])
     _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne (w.valuation).normalized
-        (one_lt_absNorm_nnreal k w)).hom)
-          ((w.valuation).normalized.restrict x) := by simp [normalizedValueGroupHom_restrict]
+        (one_lt_absNorm_nnreal k w)).hom) ((w.valuation).normalized.restrict x) := by simp
     _ = (∏ᶠ (w : Place k F), (↑(absNorm k) ^ w.degree) ^
         WithZero.log ((w.valuation).normalized x)) := by
       exact aux2 _ hx

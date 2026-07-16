@@ -3,26 +3,37 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import Mathlib.RingTheory.Valuation.DiscreteValuativeRel
+import Mathlib.RingTheory.Valuation.ValuativeRel.Basic
 
-/-! # Discrete `ValuativeRel`s. -/
+/-! # Basic results about `ValuativeRel`s. -/
 
-variable {R Γ Γ' : Type*} [CommRing R] [ValuativeRel R] [LinearOrderedCommGroupWithZero Γ]
+variable {R Γ Γ' : Type*} [CommRing R] [LinearOrderedCommGroupWithZero Γ]
   [LinearOrderedCommGroupWithZero Γ'] (v : Valuation R Γ) (w : Valuation R Γ')
 
+open Valuation ValuativeRel
+
+lemma ValuativeRel.isEquiv_ofValuation : w.IsEquiv (ofValuation w).valuation := by
+  let := ofValuation w
+  have : w.Compatible := Compatible.ofValuation w
+  exact isEquiv w (ofValuation w).valuation
 namespace Valuation
 
-theorem Compatible.ofIsEquiv (h : v.IsEquiv (ValuativeRel.valuation R)) :
+variable [ValuativeRel R]
+
+theorem Compatible.ofIsEquiv (h : v.IsEquiv (valuation R)) :
     Compatible v :=
-  ⟨fun x y ↦ by simp [← (h x y).symm, ValuativeRel.valuation]⟩
+  ⟨fun x y ↦ by simp [← (h x y).symm, valuation]⟩
 
 theorem compatible_iff_isEquiv :
-    Compatible v ↔ v.IsEquiv (ValuativeRel.valuation R) :=
+    Compatible v ↔ v.IsEquiv (valuation R) :=
   ⟨fun _ _ _ ↦ by simp_rw [← Compatible.vle_iff_le], fun h ↦ Compatible.ofIsEquiv v h⟩
 
 lemma isEquiv_of_compatible_of_compatible [hv : v.Compatible] [hw : w.Compatible] :
     v.IsEquiv w := by
   rw [compatible_iff_isEquiv] at *
   exact hv.trans hw.symm
+
+
+
 
 end Valuation
