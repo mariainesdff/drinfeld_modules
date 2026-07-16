@@ -7,17 +7,22 @@ import Mathlib.RingTheory.Valuation.DiscreteValuativeRel
 
 /-! # Discrete `ValuativeRel`s. -/
 
-variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+variable {R Γ Γ' : Type*} [CommRing R] [ValuativeRel R] [LinearOrderedCommGroupWithZero Γ]
+  [LinearOrderedCommGroupWithZero Γ'] (v : Valuation R Γ) (w : Valuation R Γ')
 
 namespace Valuation
 
-theorem Compatible.ofIsEquiv {S : Type*} [CommRing S] (v : Valuation S Γ)
-    [ValuativeRel S] (h : v.IsEquiv (ValuativeRel.valuation S)) :
+theorem Compatible.ofIsEquiv (h : v.IsEquiv (ValuativeRel.valuation R)) :
     Compatible v :=
   ⟨fun x y ↦ by simp [← (h x y).symm, ValuativeRel.valuation]⟩
 
-theorem compatible_iff_isEquiv {S : Type*} [CommRing S] (v : Valuation S Γ) [ValuativeRel S] :
-    Compatible v ↔ v.IsEquiv (ValuativeRel.valuation S) :=
+theorem compatible_iff_isEquiv :
+    Compatible v ↔ v.IsEquiv (ValuativeRel.valuation R) :=
   ⟨fun _ _ _ ↦ by simp_rw [← Compatible.vle_iff_le], fun h ↦ Compatible.ofIsEquiv v h⟩
+
+lemma isEquiv_of_compatible_of_compatible [hv : v.Compatible] [hw : w.Compatible] :
+    v.IsEquiv w := by
+  rw [compatible_iff_isEquiv] at *
+  exact hv.trans hw.symm
 
 end Valuation

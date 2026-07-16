@@ -4,18 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
-
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions
 import Mathlib.Algebra.Group.Int.TypeTags
 import Mathlib.Analysis.AbsoluteValue.Equivalence
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.Topology.Algebra.Valued.NormedValued
-
-import Mathlib.RingTheory.Valuation.ExtendToLocalization
-import Mathlib.RingTheory.Localization.NumDen
-import Mathlib.RingTheory.Valuation.Quotient
 
 /-! # Equivalent discrete valuations. -/
 
@@ -70,7 +64,6 @@ theorem IsUniformizer.eq_one_iff_mul_isUniformizer {π : R} (hπ : v.IsUniformiz
   exact ⟨fun h ↦ h ▸ mul_one _,
     fun h ↦ mul_left_cancel₀ (generator_ne_zero v) (h.trans (mul_one _).symm)⟩
 
--- Q: can we generalize this one to `Ring`?
 theorem isEquiv_iff_isUniformizer {K Γ Γ' : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ]
     [LinearOrderedCommGroupWithZero Γ'] {v : Valuation K Γ} {w : Valuation K Γ'}
     [v.IsRankOneDiscrete] [w.IsRankOneDiscrete] :
@@ -88,7 +81,7 @@ end IsEquiv
 
 section AbsoluteValue
 
--- TODO: Can we generalize to `Ring K`?
+-- TODO: generalize to `Ring K`
 variable {K Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [Field K] {v w : Valuation K Γ}
   [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w] {e : NNReal} (he : 1 < e)
 
@@ -96,7 +89,7 @@ variable {K Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [Field K] {v w : Val
 @[simps]
 noncomputable def IsRankOneDiscrete.absoluteValue : AbsoluteValue K ℝ :=
   letI : v.RankOne := hv.rankOne v he
-  { toFun    := v.norm
+  { toFun    := v.norm -- TODO: generalize this to `Ring` in Mathlib.
     map_mul' := by simp [v.norm_def]
     nonneg'  := by simp [v.norm_def]
     eq_zero' := by simp [v.norm_def, v.restrict_def]
@@ -128,14 +121,10 @@ section WithZeroMulInt
 
 open WithZero WithZeroMulInt
 
-variable {K : Type*} [Field K] {v w : Valuation R ℤᵐ⁰} [hv : IsRankOneDiscrete v]
-  [hw : IsRankOneDiscrete w]
-
-variable {v w : Valuation K ℤᵐ⁰} [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w]
-
---renamed from IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range
-theorem IsRankOneDiscrete.eq_of_isEquiv_of_mem_range' (h : v.IsEquiv w)
-    (hv : WithZero.exp (-1) ∈ Set.range v) (hw : WithZero.exp (-1) ∈ Set.range w) : v = w := by
+private theorem IsRankOneDiscrete.eq_of_isEquiv_of_mem_range' {K : Type*} [Field K]
+    {v w : Valuation K ℤᵐ⁰} [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w]
+    (h : v.IsEquiv w) (hv : WithZero.exp (-1) ∈ Set.range v)
+    (hw : WithZero.exp (-1) ∈ Set.range w) : v = w := by
   have h_gen_eq : generator v = generator w := by
     rw [generator_eq_exp_neg_one_of_mem_range hv, generator_eq_exp_neg_one_of_mem_range hw]
   ext x
@@ -150,154 +139,10 @@ theorem IsRankOneDiscrete.eq_of_isEquiv_of_mem_range' (h : v.IsEquiv w)
 
 section Ring
 
-variable {R : Type*} [CommRing R] {v : Valuation R Γ} {w : Valuation R Γ'}
-  (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
+variable {R : Type*} [CommRing R] {v w : Valuation R ℤᵐ⁰} [hv : IsRankOneDiscrete v]
+  [hw : IsRankOneDiscrete w]
 
-lemma _root_.MonoidWithZeroHom.ValueGroup.mk_eq_div {A B : Type*} [MonoidWithZero A]
-    [CommGroupWithZero B] (f : A →*₀ B) {r s : A} (hr : f r ≠ 0) (hs : f s ≠ 0) :
-    (valueGroup.mk f r s hr hs : Bˣ) = f s / f r := by
-  simp [valueGroup.mk]
-  field_simp
-
-variable [vr : ValuativeRel R] [hv : v.Compatible]
-
-variable (v) in
-noncomputable def vQ : Valuation (R ⧸ vr.supp) Γ := v.onQuot (by
-  letI := ValuativeRel.ofValuation v
-  intro x
-  simp only [ValuativeRel.supp_eq_valuation_supp]
-  simp only [mem_supp_iff]
-  have : vr.valuation.IsEquiv v := by
-    apply IsEquiv.symm
-    rwa [← compatible_iff_isEquiv]
-  simp [this.eq_zero])
-
-lemma onQuot_mk (r : R) : vQ v ((Ideal.Quotient.mk vr.supp) r) = v r := rfl
-
-variable (L : Type*) [Field L] [Algebra (R ⧸ vr.supp) L] [IsFractionRing (R ⧸ vr.supp) L]
-
-omit vr hv in
-lemma IsEquiv.supp (h : v.IsEquiv w) : v.supp = w.supp := by
-  ext; simp [h.eq_zero]
-
-variable (R v) in
-noncomputable def vL : Valuation L Γ := by
-  refine (vQ v).extendToLocalization (S := nonZeroDivisors (R ⧸ vr.supp)) ?_ L
-  intro r hr
-  simp only [vQ, Ideal.mem_primeCompl_iff, mem_supp_iff]
-  simp only [mem_nonZeroDivisors_iff_ne_zero, ne_eq] at hr
-  rw [← mem_supp_iff]
-  rw [v.supp_quot]
-  have : v.supp = vr.valuation.supp := by
-    apply IsEquiv.supp
-    rwa [← compatible_iff_isEquiv]
-  rw [this]
-  simp_rw [← ValuativeRel.supp_eq_valuation_supp]
-  simp [Ideal.map_quotient_self (ValuativeRel.supp R), hr]
-
-
-@[simp]
-lemma vL_algebraMap [Algebra R L] [IsScalarTower R (R ⧸ vr.supp) L] (r : R) :
-    vL R v L (algebraMap R L r) = v r := by
-  have : (algebraMap R L) r = (algebraMap (R ⧸ vr.supp) L) (algebraMap R (R ⧸ vr.supp) r) :=
-    IsScalarTower.algebraMap_apply R (R ⧸ vr.supp) L r
-  simp only [vL, this, Ideal.Quotient.algebraMap_eq, extendToLocalization_apply_map_apply]
-  rw [onQuot_mk]
-
-@[simp]
-lemma vL_algebraMap' (r : R ⧸ vr.supp) :
-    vL R v L (algebraMap (R ⧸ vr.supp) L r) = vQ v r := by
-  simp only [vL,extendToLocalization_apply_map_apply]
-
-lemma vQ_isRankOneDiscrete [hv : IsRankOneDiscrete v] : v.vQ.IsRankOneDiscrete where
-  exists_generator_lt_one' := by
-    let hv' := hv
-    obtain ⟨γ, hγ, hg1⟩ := hv'
-    refine ⟨γ, ?_, hg1⟩
-    rw [hγ]
-    ext g
-    simp only [mem_valueGroup_iff_exists_mk_of_comm, MonoidWithZeroHom.coe_ofClass]
-    refine ⟨fun ⟨x, y, hx0, hy0, h⟩ ↦ by
-      use Ideal.Quotient.mk _ x, Ideal.Quotient.mk _ y
-      simp only [h, onQuot_mk, ne_eq, hy0, not_false_eq_true, exists_true_left, hx0]
-      ext
-      simp [ValueGroup.mk_eq_div, onQuot_mk],
-    fun ⟨x, y, hx0, hy0, h⟩ ↦ ?_⟩
-    obtain ⟨r, hr⟩ :=  Ideal.Quotient.mk_surjective x
-    obtain ⟨s, hs⟩ :=  Ideal.Quotient.mk_surjective y
-    use r, s
-    refine ⟨?_, ?_, ?_⟩
-    · simpa only [← hr, ne_eq, onQuot_mk] using hx0
-    · simpa only [← hs, ne_eq, onQuot_mk] using hy0
-    · ext
-      rw [ValueGroup.mk_eq_div]
-      rw [MonoidWithZeroHom.coe_ofClass]
-      simp [ h, ValueGroup.mk_eq_div, ← hr, ← hs, vQ]
-      rfl
-
-lemma vL_isRankOneDiscrete [hv : IsRankOneDiscrete v] : (vL R v L).IsRankOneDiscrete where
-  exists_generator_lt_one' := by
-    let hv' := v.vQ_isRankOneDiscrete
-    obtain ⟨γ, hγ, hg1⟩ := hv'
-    refine ⟨γ, ?_, hg1⟩
-    rw [hγ]
-    ext g
-    simp only [mem_valueGroup_iff_exists_mk_of_comm, MonoidWithZeroHom.coe_ofClass]
-    refine ⟨fun ⟨x, y, hx0, hy0, h⟩ ↦ ?_, fun ⟨x, y, hx0, hy0, h⟩ ↦ ?_⟩
-    · use algebraMap _ L x, algebraMap _ L y
-      refine ⟨by simp [hx0], by simp [hy0], ?_⟩
-      rw [h]
-      ext
-      simp [ValueGroup.mk_eq_div]
-    obtain ⟨nx, dx, hdx0, hx⟩ := IsFractionRing.div_surjective (R ⧸ vr.supp) x
-    obtain ⟨ny, dy, hdy0, hy⟩ := IsFractionRing.div_surjective (R ⧸ vr.supp) y
-    simp only [mem_nonZeroDivisors_iff_ne_zero, ne_eq] at hdx0 hdy0
-    simp only [← hx, map_div₀, vL_algebraMap', ne_eq, div_eq_zero_iff, not_or, ← hy] at hx0 hy0
-    refine ⟨nx * dy, dx * ny,by simp [hx0, hy0], by simp [hx0, hy0], ?_⟩
-    · ext
-      rw [ValueGroup.mk_eq_div]
-      rw [MonoidWithZeroHom.coe_ofClass]
-      simp [h, ValueGroup.mk_eq_div, ← hx, ← hy]
-      field_simp -- This is slow
-
-lemma isEquiv_of_compatible_of_compatible [hw : w.Compatible] : v.IsEquiv w := by
-  rw [compatible_iff_isEquiv] at *
-  exact hv.trans hw.symm
-
-variable (v w) in
-lemma vQ_isEquiv [w.Compatible] : (vQ v).IsEquiv (vQ w) := by
-  have h : v.IsEquiv w := isEquiv_of_compatible_of_compatible
-  rw [IsEquiv] at h
-  rw [IsEquiv]
-  intro x y
-  obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-  obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective y
-  simp [onQuot_mk, h]
-
-set_option linter.unusedSectionVars false in -- False positive
-lemma vL_isEquiv [w.Compatible] : (vL R v L).IsEquiv (vL R w L) := by
-  have h' : v.IsEquiv w := isEquiv_of_compatible_of_compatible
-  have h : v.vQ.IsEquiv w.vQ := vQ_isEquiv v w
-  rw [IsEquiv] at h
-  rw [isEquiv_iff_val_le_one]
-  intro x
-  obtain ⟨nx, dx, hx0, rfl⟩ := IsFractionRing.div_surjective (R ⧸ vr.supp) x
-  simp only [map_div₀]
-  rw [div_le_one₀, div_le_one₀]
-  · simp only [vL, extendToLocalization_apply_map_apply, h]
-  all_goals
-    rw [pos_iff_ne_zero, ne_zero_iff]
-    exact IsLocalization.to_map_ne_zero_of_mem_nonZeroDivisors L (fun ⦃x⦄ a ↦ a) hx0
-
-lemma vL_mem_range {v : Valuation R ℤᵐ⁰} [IsRankOneDiscrete v] [v.Compatible]
-    (hv : WithZero.exp (-1) ∈ Set.range v) :
-    WithZero.exp (-1) ∈ Set.range (vL R v L) := by
-  obtain ⟨r, hr⟩ := hv
-  exact ⟨algebraMap (R ⧸ ValuativeRel.supp R) L r, by  simp [vL, onQuot_mk, hr]⟩
-
---renamed from IsRankOneDiscrete.eq_of_valuationSubring_eq_of_mem_range
-omit vr in
-theorem IsRankOneDiscrete.eq_of_isEquiv_of_mem_range [IsDomain R] {v w : Valuation R ℤᵐ⁰}
+theorem IsRankOneDiscrete.eq_of_isEquiv_of_mem_range {v w : Valuation R ℤᵐ⁰}
     [IsRankOneDiscrete v] [IsRankOneDiscrete w] (h : v.IsEquiv w)
     (hv : WithZero.exp (-1) ∈ Set.range v) (hw : WithZero.exp (-1) ∈ Set.range w) : v = w := by
   let vr := ValuativeRel.ofValuation v
@@ -307,7 +152,6 @@ theorem IsRankOneDiscrete.eq_of_isEquiv_of_mem_range [IsDomain R] {v w : Valuati
     apply h.symm.trans
     rwa [← compatible_iff_isEquiv]
   let K := FractionRing (R ⧸ vr.supp)
-  -- TODO: generalize
   have hvK : (vL R v K).IsRankOneDiscrete := vL_isRankOneDiscrete K
   have hwK : (vL R w K).IsRankOneDiscrete := vL_isRankOneDiscrete K
   ext x
@@ -318,24 +162,20 @@ theorem IsRankOneDiscrete.eq_of_isEquiv_of_mem_range [IsDomain R] {v w : Valuati
       (vL_isEquiv K) (vL_mem_range K hv) (vL_mem_range K hw)]
     _ = w x := by simp [vL, IsScalarTower.algebraMap_apply R (R ⧸ vr.supp) K x, onQuot_mk]
 
--- TODO: check if other lemmas can be generalized to `Ring` as well.
-
-end Ring
-
-variable (v) in
-lemma valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq (x : K) :
+lemma valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq {v : Valuation R ℤᵐ⁰}
+    [hv : IsRankOneDiscrete v] (hv0 : ∀ x ≠ 0, v x ≠ 0) (x : R) :
     ((hv.valueGroup₀_equiv_withZeroMulInt v) (v.restrict x)) ^ (- logEquiv hv.generator) = v x := by
   by_cases hx : x = 0
   · simp only [hx, map_zero, logEquiv_apply, zpow_neg, inv_eq_zero]
     rw [zero_zpow]
     simp [ne_eq, ← exp_inj (y := (0 : ℤ)), (IsRankOneDiscrete.generator_lt_one v).ne]
   obtain ⟨c, hc⟩ : ∃ c : ℤ, (hv.generator' : ValueGroup₀ (ofClass v))⁻¹ ^ c = v.restrict x := by
-    rw [restrict_def, ValueGroup₀.restrict₀_of_ne_zero (by simp [hx])]
+    rw [restrict_def, ValueGroup₀.restrict₀_of_ne_zero (by simp [hv0, hx])]
     simp [← coe_inv, ← coe_zpow, coe_inj,-inv_zpow', ← Subgroup.mem_zpowers_iff,
        hv.generator'_zpowers_eq_top, Subgroup.mem_top]
   have hc' : hv.generator ^ (- c) = v x := by
     simp [← v.embedding_restrict, ← hc, hv.embedding_generator']
-  rw [restrict_def, ValueGroup₀.restrict₀_of_ne_zero (by simp [hx])] at hc ⊢
+  rw [restrict_def, ValueGroup₀.restrict₀_of_ne_zero (by simp [hv0, hx])] at hc ⊢
   simp only [← coe_inv, ← coe_zpow, coe_inj] at hc
   rw [IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_apply, map'_coe, MonoidHom.coe_coe]
   have hg' : Subgroup.zpowers (hv.generator' v)⁻¹ = ⊤ := by
@@ -345,7 +185,10 @@ lemma valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq (x : K) :
   conv_rhs => rw [← exp_log (hv.generator_ne_zero v)]
   simp [exp, ← WithZero.coe_zpow, ← Int.ofAdd_mul, mul_comm c]
 
-lemma isEquiv_iff_of_withZeroMulInt :
+end Ring
+
+lemma isEquiv_iff_of_withZeroMulInt {K : Type*} [Field K] {v w : Valuation K ℤᵐ⁰}
+    [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w] :
     v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v r ^ d = w r ^ n := by
   letI : v.RankOne := hv.rankOne v one_lt_two
   letI : w.RankOne := hw.rankOne w one_lt_two
@@ -407,8 +250,8 @@ lemma isEquiv_iff_of_withZeroMulInt :
           (by positivity) (by positivity) (by simpa),
           ← Real.rpow_mul NNReal.zero_le_coe, ← Real.rpow_mul NNReal.zero_le_coe]
         conv_rhs => rw [Int.cast_mul, mul_assoc, mul_inv_cancel₀ (by simpa), mul_one]
-        rw [← NNReal.coe_rpow, ← valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq,
-          ← valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq w]
+        rw [← NNReal.coe_rpow, ← valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq (by simp),
+          ← valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq (by simp)]
         simp only [logEquiv_apply, map_zpow₀,  Int.cast_mul, Int.cast_abs, NNReal.coe_rpow,
             NNReal.coe_zpow]
         rw [← Real.rpow_intCast, ← Real.rpow_mul (NNReal.zero_le_coe),
@@ -536,3 +379,5 @@ lemma IsEquiv.isUniformizer' {K Γ Γ' : Type*} [Field K] [LinearOrderedCommGrou
 end OldProof
 
 end Valuation
+
+#min_imports

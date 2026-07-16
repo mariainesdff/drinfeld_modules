@@ -231,18 +231,6 @@ lemma IsRankOneDiscrete.rankOne_hom_eq_normalized :
   conv_rhs => rw [← zpow_neg_one (generator' v.normalized)⁻¹]
   rw [mulintEquivOfZPowersEqTop_symm_apply_zpow, mulintEquivOfZPowersEqTop_symm_apply_zpow]
 
-lemma foo (x : K) : (IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt v.normalized)
-      (v.normalized.restrict x) = v.normalized x := sorry
-
-
-
-/- lemma IsRankOneDiscrete.rankOne_hom_normalized_eq :
-    (IsRankOneDiscrete.rankOne v.normalized he).hom =
-      (hv.rankOne v he).hom.comp sorry := by
-  ext x
-
-  sorry
- -/
 lemma isEquiv_iff :
     v.IsEquiv w ↔
       ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v.normalized r ^ d = w.normalized r ^ n := by
@@ -251,9 +239,5 @@ lemma isEquiv_iff :
     fun h ↦ (v.normalized_isEquiv).trans (h.trans (w.normalized_isEquiv).symm)⟩
 
 end IsEquiv
-
-/- noncomputable def IsRankOneDiscrete.valueGroup₀_orderMonoidIso_withZeroMulInt :
-    (ValueGroup₀ v) ≃*o ℤᵐ⁰ :=
-  ⟨valueGroup₀_equiv_withZeroMulInt v, (valueGroup₀_equiv_withZeroMulInt_strictMono v).le_iff_le⟩ -/
 
 end Valuation
