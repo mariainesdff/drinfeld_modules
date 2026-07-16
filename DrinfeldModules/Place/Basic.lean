@@ -9,6 +9,9 @@ import Mathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
 
 /-
+TODO:
+- Discuss whether we want a `Place.valuation` def which is surj. on `ℤᵐ⁰`.
+
 Design note:
 
 1. rather than giving `Place` its own `SetLike` instance, we route through a

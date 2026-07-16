@@ -29,7 +29,7 @@ variable [IsDomain R] [v.ExistsPole (coeffRing Fq v)]
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F]
 
-variable [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R p k Fq v)
+variable [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R Fq v)
 
 open IntermediateField
 

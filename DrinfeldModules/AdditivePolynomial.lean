@@ -33,7 +33,7 @@ noncomputable section
 
 open Multiplicative
 
-variable {R : Type*} {p k : ℕ} [RingFrobData R p k] [CommSemiring R] (f g : SkewPolynomial R)
+variable {R : Type*} {p k : ℕ} [CommSemiring R] (f g : SkewPolynomial R)
 
 namespace SkewPolynomial
 
@@ -42,6 +42,8 @@ with `RingFrobData R p k`, `f.toPolynomial` is the polynomial `∑ a_n X ^ ((p ^
 @[nolint unusedArguments]
 def toPolynomial [RingFrobData R p k] (f : SkewPolynomial R) : Polynomial R :=
   f.sum fun e a => (.C a) * ((.X : Polynomial R) ^ ((p ^ k) ^ e))
+
+variable [RingFrobData R p k]
 
 theorem toPolynomial_def :
     f.toPolynomial = f.sum fun e c => (.C c) * ((.X : Polynomial R) ^ ((p ^ k) ^ e)) := rfl
@@ -83,7 +85,7 @@ theorem toPolynomial_coeff_ne_zero_iff (hp : 2 ≤ p) (hk : k ≠ 0) (d : ℕ) :
   constructor
   · intro h
     contrapose! h
-    simp_all only [toPolynomial, sum_def, ne_eq, Polynomial.finset_sum_coeff,
+    simp_all only [toPolynomial, sum_def, ne_eq, Polynomial.finsetSum_coeff,
       Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero]
     rw [Finset.sum_ite_of_false ?_ f.coeff fun x => 0] <;> aesop
   · rintro ⟨_, ⟨_, rfl⟩⟩
@@ -124,7 +126,7 @@ variable [Fact (Nat.Prime p)]
 
 lemma eval₂_eq_toPolynomial {S : Type*} [CommSemiring S] (h : R →+* S) [CharP S p]
     [RingFrobData S p k] (x : S) : eval₂ h x f = f.toPolynomial.eval₂ h x := by
-  simp only [eval₂, sum_def, toPolynomial, Polynomial.eval₂_finset_sum, Polynomial.eval₂_mul,
+  simp only [eval₂, sum_def, toPolynomial, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul,
     Polynomial.eval₂_C, Polynomial.eval₂_X_pow]
   congr; ext n
   rw [φ_iterate_apply n x, RingFrobData.smul_apply, show toAdd (ofAdd n) = n from rfl]

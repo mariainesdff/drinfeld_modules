@@ -18,7 +18,7 @@ open Multiplicative
 
 variable (R : Type*) [CommRing R]
 
-instance iterateFrobenius.MulSemiringAction  :
+instance iterateFrobenius.MulSemiringAction :
     MulSemiringAction (Multiplicative ℕ) R :=
   MulSemiringAction.compHom _ (powersHom _ (RingHom.id R))
 

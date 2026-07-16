@@ -136,13 +136,6 @@ variable [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)]
 instance : IsDedekindDomain (R k x) :=
   IsDedekindDomain.of_finite k[x] k⟮x⟯ F (R k x)
 
-instance (w : IsDedekindDomain.HeightOneSpectrum (R k x)) :
-    (w.valuation F).IsTrivialOn k := by
-  apply IsTrivialOn.of_le_one
-  intro a
-  rw [IsScalarTower.algebraMap_apply k (R k x) F]
-  apply IsDedekindDomain.HeightOneSpectrum.valuation_le_one
-
 end integralClosure
 
 /-! ### Prime factors of the ideal `(x)` are the primes containing x -/

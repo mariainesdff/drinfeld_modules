@@ -24,7 +24,7 @@ section DrinfeldModule
 
 open MonoidWithZeroHom SkewPolynomial
 
-variable (A R : Type u) (p k : ℕ) [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
+variable (A R : Type u) {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)]
   (Fq : Type u) [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
@@ -42,24 +42,21 @@ structure DrinfeldModule [IsCoeffRing Fq v A] extends
 
 namespace DrinfeldModule
 
-variable {A R} [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R p k Fq v)
+variable {A R} [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R Fq v)
 
-variable {Fq p k v}
+variable {Fq v}
 
-instance : FunLike (DrinfeldModule A R p k Fq v) A (SkewPolynomial R) where
+instance : FunLike (DrinfeldModule A R Fq v) A (SkewPolynomial R) where
   coe ϕ := ϕ.toFun
   coe_injective ϕ₁ ϕ₂ h := by ext; simp at h; simp [h];
 
 @[simp]
 theorem coeff_zero (a : A) : (ϕ a).coeff 0 = algebraMap A R a := funext_iff.mp ϕ.coeff_zero' a
 
--- TODO: check if needed
---initialize_simps_projections DrinfeldModule (toFun → apply)
-
 attribute [coe] DrinfeldModule.toAlgHom
 
 -- TODO: check if needed
-/- instance : CoeOut (DrinfeldModule A R p k Fq v) (A →ₐ[Fq] SkewPolynomial R) :=
+/- instance : CoeOut (DrinfeldModule A R Fq v) (A →ₐ[Fq] SkewPolynomial R) :=
   ⟨DrinfeldModule.toAlgHom⟩ -/
 
 lemma toFun_apply (a : A) : ϕ.toFun a = ϕ a := rfl
@@ -68,7 +65,7 @@ lemma toRingHom_apply (a : A) : ϕ.toRingHom a = ϕ a := rfl
 
 lemma toAlgHom_apply (a : A) : ϕ.toAlgHom a = ϕ a := rfl
 
-instance : AlgHomClass (DrinfeldModule A R p k Fq v) Fq A (SkewPolynomial R) where
+instance : AlgHomClass (DrinfeldModule A R Fq v) Fq A (SkewPolynomial R) where
   map_zero := by simp [← toFun_apply]
   map_one  := by simp [← toFun_apply]
   map_mul  := by simp [← toFun_apply]
@@ -263,26 +260,26 @@ def torsion (I : Ideal A) : AddSubgroup S where
     simp [iterate_map_neg, sum_neg, hx a ha]
 
 @[simps, implicit_reducible]
-def smul (ϕ : DrinfeldModule A R p k Fq v) :
+def smul (ϕ : DrinfeldModule A R Fq v) :
     SMul A S where
   smul a s  := eval₂ (algebraMap _ _ ) s (ϕ a)
 
 variable {S}
 
-lemma smul_def (ϕ : DrinfeldModule A R p k Fq v) (a : A) (s : S) :
+lemma smul_def (ϕ : DrinfeldModule A R Fq v) (a : A) (s : S) :
     (smul S ϕ).smul a s = eval₂ (algebraMap _ _ ) s (ϕ a) := rfl
 
-lemma one_smul (ϕ : DrinfeldModule A R p k Fq v) (s : S) :
+lemma one_smul (ϕ : DrinfeldModule A R Fq v) (s : S) :
     (smul S ϕ).smul 1 s = s := by simp [smul_def]
 
-lemma zero_smul (ϕ : DrinfeldModule A R p k Fq v) (s : S) :
+lemma zero_smul (ϕ : DrinfeldModule A R Fq v) (s : S) :
     (smul S ϕ).smul 0 s = 0 := by simp [smul_def]
 
-lemma smul_zero (ϕ : DrinfeldModule A R p k Fq v) (a : A) :
+lemma smul_zero (ϕ : DrinfeldModule A R Fq v) (a : A) :
     (smul S ϕ).smul a 0 = 0 := by simp [smul_def, eval₂_def]
 
 theorem mul_smul [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
-    (ϕ : DrinfeldModule A R p k Fq v) (a b : A) (s : S) :
+    (ϕ : DrinfeldModule A R Fq v) (a b : A) (s : S) :
     (smul S ϕ).smul (a * b) s = (smul S ϕ).smul a ((smul S ϕ).smul b s) := by
   simp only [smul_def, map_mul]
   rw [eval₂_mul]
@@ -291,17 +288,17 @@ theorem mul_smul [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulS
     simp [RingFrobData.smul_def, iterateFrobenius, powMonoidHom]
   · exact (iterateFrobenius_inj R p k)
 
-theorem smul_add (ϕ : DrinfeldModule A R p k Fq v) (a : A) (s t : S) :
+theorem smul_add (ϕ : DrinfeldModule A R Fq v) (a : A) (s t : S) :
     (smul S ϕ).smul a (s + t) = (smul S ϕ).smul a s + (smul S ϕ).smul a t := by simp [smul_def]
 
-theorem add_smul (ϕ : DrinfeldModule A R p k Fq v) (a b : A) (s : S) :
+theorem add_smul (ϕ : DrinfeldModule A R Fq v) (a b : A) (s : S) :
     (smul S ϕ).smul (a + b) s = (smul S ϕ).smul a s + (smul S ϕ).smul b s := by simp [smul_def]
 
 variable (S) in
 --TODO: rename
 @[implicit_reducible]
 def mod' [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
-    (ϕ : DrinfeldModule A R p k Fq v) : Module A S where
+    (ϕ : DrinfeldModule A R Fq v) : Module A S where
   smul a s  := (smul S ϕ).smul a s
   one_smul  := one_smul ϕ
   mul_smul  := mul_smul ϕ
@@ -312,14 +309,14 @@ def mod' [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
 
 -- WIP : Will something like this work?
 variable (S) in
-/-- If `ϕ : DrinfeldModule A R p k Fq v`, then `ϕ.asModule S` is a type synonym for `S`, which we
+/-- If `ϕ : DrinfeldModule A R Fq v`, then `ϕ.asModule S` is a type synonym for `S`, which we
 equip with the canonical instance `Module A (ϕ.asModule S)` given by the Drinfeld action `mod' S ϕ`
 (i.e. `a • s = ϕ_a s`, evaluated via `eval₂`).
 
 This mirrors `Representation.asModule`, the type synonym carrying the `MonoidAlgebra k G`-module
 structure of a `k`-linear representation of `G`. -/
 @[nolint unusedArguments]
-def asModule (_ : DrinfeldModule A R p k Fq v) := S
+def asModule (_ : DrinfeldModule A R Fq v) := S
 
 instance : AddCommGroup (asModule S ϕ) := inferInstanceAs (AddCommGroup S)
 
@@ -330,7 +327,7 @@ variable (S) in
 /-- The additive equivalence from `ϕ.asModule S` to the underlying `S`. This is just the identity,
 but it is helpful for typechecking and keeping track of instances. Mirrors
 `Representation.asModuleEquiv`. -/
-def asModuleEquiv (ϕ : DrinfeldModule A R p k Fq v) : asModule S ϕ ≃+ S := AddEquiv.refl _
+def asModuleEquiv (ϕ : DrinfeldModule A R Fq v) : asModule S ϕ ≃+ S := AddEquiv.refl _
 
 lemma asModuleEquiv_smul [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
     (a : A) (s : asModule S ϕ) :
@@ -346,7 +343,7 @@ lemma mem_torsionBySet_asModule_iff [Nontrivial R] [IsReduced R] [IsLeftCancelMu
 
 variable (S) in
 def torsionBySetEquivTorsion [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S]
-    [FaithfulSMul R S] (ϕ : DrinfeldModule A R p k Fq v) (I : Ideal A) :
+    [FaithfulSMul R S] (ϕ : DrinfeldModule A R Fq v) (I : Ideal A) :
     Submodule.torsionBySet A (asModule S ϕ) I ≃ torsion ϕ S I :=
   (asModuleEquiv S ϕ).toEquiv.subtypeEquiv fun x ↦ mem_torsionBySet_asModule_iff ϕ I x
 
@@ -355,7 +352,6 @@ lemma card_torsion_eq_card_torsionBySet [Nontrivial R] [IsReduced R] [IsLeftCanc
     Nat.card (torsion ϕ S I) = Nat.card (Submodule.torsionBySet A (asModule S ϕ) I) :=
   Nat.card_congr (torsionBySetEquivTorsion S ϕ I).symm
 
-set_option backward.isDefEq.respectTransparency false in
 instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
     SMul A (torsion ϕ S I) where
   smul a s := by

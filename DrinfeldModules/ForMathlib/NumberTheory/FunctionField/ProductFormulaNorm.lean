@@ -89,6 +89,7 @@ lemma NNReal.coe_finprod {α : Type*} (f : α → ℝ≥0) : ∏ᶠ a, (f a : �
   · simp
 
 -- TODO: move
+
 theorem Finset.prod_zpow_eq_zpow_sum {ι G : Type*} [CommGroup G] (s : Finset ι) (f : ι → ℤ)
     (g : G) : ∏ i ∈ s, g ^ f i = g ^ ∑ i ∈ s, f i := by
   induction s using Finset.cons_induction with
