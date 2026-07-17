@@ -1,10 +1,15 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import Mathlib.FieldTheory.RatFunc.Basic
 import Mathlib.RingTheory.EuclideanDomain
 import Mathlib.RingTheory.DedekindDomain.AdicValuation
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.RingTheory.Polynomial.Content
 
--- TODO: PR this file
+/-! # TODO: seems unused (?)-/
 section Polynomial
 
 variable (R : Type*) [CommRing R]

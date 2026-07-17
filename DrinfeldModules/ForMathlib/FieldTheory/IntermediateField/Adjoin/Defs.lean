@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
 
-
+/-! # adjoin_eq_adjoin_inv -/
 open IntermediateField Set
 
 variable {F K : Type*} [Field F] [Field K] [Algebra F K]

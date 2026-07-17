@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import Mathlib.Algebra.Module.Torsion.PrimaryComponent
 import Mathlib.Analysis.Normed.Ring.Lemmas
 import Mathlib.GroupTheory.Divisible
@@ -6,6 +11,8 @@ import Mathlib.RingTheory.DedekindDomain.Factorization
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.RingTheory.DedekindDomain.AdicValuation
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+
+/-! # Helper lemmas for working with torsion submodules of Drinfeld modules -/
 
 /-
 TODO:

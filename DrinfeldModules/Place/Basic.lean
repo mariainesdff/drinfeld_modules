@@ -8,6 +8,7 @@ import Mathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
 
+/-! # Places in function fields -/
 /-
 TODO:
 - Discuss whether we want a `Place.valuation` def which is surj. on `ℤᵐ⁰`.

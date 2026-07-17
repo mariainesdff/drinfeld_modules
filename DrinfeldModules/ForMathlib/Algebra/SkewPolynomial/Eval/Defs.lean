@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2025 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
@@ -9,7 +9,7 @@ import Mathlib.Algebra.Group.Nat.Hom
 import Mathlib.Algebra.GroupWithZero.Associated
 
 /-!
-# Evaluating a polynomial
+# Evaluating a skew polynomial
 
 TODO: update docstring
 

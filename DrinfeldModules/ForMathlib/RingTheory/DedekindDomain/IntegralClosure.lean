@@ -7,6 +7,8 @@ import Mathlib.RingTheory.Adjoin.Singleton
 import Mathlib.RingTheory.Algebraic.Basic
 import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 
+/-! # Integral closure of Dedekind domains-/
+
 section IsDedekindDomain
 
 variable (A K L C : Type*) [CommRing A] [Field K] [Algebra A K] [IsFractionRing A K]

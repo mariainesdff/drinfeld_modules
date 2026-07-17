@@ -6,6 +6,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 
 import Mathlib.Algebra.Notation.Defs
 
+/-! # InjectiveSMul -/
 section
 
 /-- Auxiliary class used to conclude injecivity of the ring homomorphism associated to a
