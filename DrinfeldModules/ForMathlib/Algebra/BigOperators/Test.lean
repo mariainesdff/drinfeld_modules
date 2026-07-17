@@ -1,5 +1,12 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import Mathlib.Algebra.Group.TypeTags.Basic
 import Mathlib.Algebra.Order.Antidiag.Prod
+
+/-! # To be deleted (superseded by #38623)-/
 
 namespace Finset
 

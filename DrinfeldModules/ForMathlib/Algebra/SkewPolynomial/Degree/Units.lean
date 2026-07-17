@@ -1,8 +1,13 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 
 /-!
-# Degree of polynomials that are units
+# Degree of skew polynomials that are units
 -/
 
 noncomputable section

@@ -1,28 +1,14 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import Mathlib.Algebra.SkewPolynomial.Basic
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Algebra.Order.Ring.WithTop
 import Mathlib.Data.Finset.Fold
 import Mathlib.Data.Nat.Cast.WithTop
 import Mathlib.Data.Nat.SuccPred
-
-/-
-TODO : Organise sections.
-TODO : Fix outdated lemmas
-TODO : lint for unused variables and reorganize accordingly
--/
-set_option linter.unusedSectionVars false
-
-/-!
-# Theory of univariate skew polynomials
-
-The definitions include
-`degree`, `Monic`, `leadingCoeff`
-
-Results include
-- `degree_mul` : The degree of the product is the sum of degrees.
-- `leadingCoeff_add_of_degree_eq` and `leadingCoeff_add_of_degree_lt` :
-    The leading_coefficient of a sum is determined by the leading coefficients and degrees
--/
 
 /-!
 # Degree of univariate skew polynomials
@@ -38,6 +24,11 @@ Results include
 ## Main results
 
 * `SkewPolynomial.degree_eq_natDegree`: the degree and natDegree coincide for nonzero polynomials
+-/
+
+/-
+TODO : Organise sections.
+TODO : Fix outdated lemmas
 -/
 
 noncomputable section
@@ -183,16 +174,18 @@ theorem degree_monomial_le (n : ℕ) (a : R) : degree (monomial n a) ≤ n := by
 
 section MulSemiringAction
 
-variable [MulSemiringAction (Multiplicative ℕ) R]
-
 theorem degree_one_le : degree (1 : SkewPolynomial R) ≤ (0 : WithBot ℕ) := by
   rw [← C_1]; exact degree_C_le
 
 @[simp]
 theorem natDegree_one : natDegree (1 : SkewPolynomial R) = 0 := natDegree_C 1
 
+
+variable [MulSemiringAction (Multiplicative ℕ) R]
+
 @[simp]
-theorem natDegree_natCast (n : ℕ) : natDegree (n : SkewPolynomial R) = 0 := by
+theorem natDegree_natCast (n : ℕ) :
+    natDegree (n : SkewPolynomial R) = 0 := by
   simp [← C_eq_natCast, natDegree_C]
 
 @[simp]
@@ -282,7 +275,7 @@ end NonzeroSemiring
 
 section Ring
 
-variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R]
+variable [Ring R]
 
 @[simp]
 theorem degree_neg (p : SkewPolynomial R) : degree (-p) = degree p := by
@@ -299,10 +292,12 @@ theorem natDegree_neg_le_of_le {p : SkewPolynomial R} (hp : natDegree p ≤ m) :
   (natDegree_neg p).le.trans hp
 
 @[simp]
-theorem natDegree_intCast (n : ℤ) : natDegree (n : SkewPolynomial R) = 0 := by
+theorem natDegree_intCast [MulSemiringAction (Multiplicative ℕ) R] (n : ℤ) :
+    natDegree (n : SkewPolynomial R) = 0 := by
   rw [← C_eq_intCast, natDegree_C]
 
-theorem degree_intCast_le (n : ℤ) : degree (n : SkewPolynomial R) ≤ 0 :=
+theorem degree_intCast_le [MulSemiringAction (Multiplicative ℕ) R] (n : ℤ) :
+    degree (n : SkewPolynomial R) ≤ 0 :=
   degree_le_of_natDegree_le (by simp)
 
 @[simp]
@@ -579,7 +574,6 @@ end NontrivialSemiring
 section Ring
 
 variable [Ring R] {p q : SkewPolynomial R}
-variable [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem degree_sub_le (p q : SkewPolynomial R) : degree (p - q) ≤ max (degree p) (degree q) := by
   rw [sub_eq_add_neg]

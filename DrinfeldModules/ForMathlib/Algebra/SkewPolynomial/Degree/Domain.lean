@@ -5,9 +5,7 @@ Authors: Xavier Généreux, María Inés de Frutos-Fernández
 -/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 
-/-!
-# TODO fill
--/
+/-! # # Theory of degrees of skew polynomials -/
 
 noncomputable section
 

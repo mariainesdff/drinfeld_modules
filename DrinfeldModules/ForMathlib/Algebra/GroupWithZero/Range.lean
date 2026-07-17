@@ -6,6 +6,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import Mathlib.Algebra.GroupWithZero.Range
 
 /-! # The range of a MonoidWithZeroHom -/
+
 namespace MonoidWithZeroHom
 
 variable {A B : Type*} [MonoidWithZero A]

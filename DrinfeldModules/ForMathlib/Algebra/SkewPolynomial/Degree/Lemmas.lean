@@ -1,10 +1,15 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import Mathlib.Algebra.Prime.Lemmas
 import Mathlib.Data.Nat.WithBot
 
 /-!
-# Theory of degrees of polynomials
+# Theory of degrees of skew polynomials
 
 Some of the main results include
 - `natDegree_comp_le` : The degree of the composition is at most the product of degrees

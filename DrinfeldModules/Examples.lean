@@ -1,7 +1,19 @@
+/-
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
+-/
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
 import DrinfeldModules.Rank
+
+/- # Examples of Drinfeld Modules
+
+- Currently contains the Carlitz module.
+
+-TODO: add examples of higher rank and or genus.
+-/
 
 namespace DrinfeldModule
 
