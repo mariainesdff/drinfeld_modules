@@ -224,8 +224,6 @@ variable [Ring R] {p q : SkewPolynomial R}
 theorem coeff_sub_eq_neg_right_of_lt (df : p.natDegree < n) : (p - q).coeff n = -q.coeff n := by
   rwa [sub_eq_add_neg, coeff_add_eq_right_of_lt, coeff_neg]
 
-variable [MulSemiringAction (Multiplicative ℕ) R]
-
 theorem natDegree_sub : (p - q).natDegree = (q - p).natDegree := by rw [← natDegree_neg, neg_sub]
 
 theorem natDegree_sub_le_iff_left (qn : q.natDegree ≤ n) :

@@ -541,7 +541,11 @@ end NontrivialSemiring
 
 section Ring
 
-variable [Ring R] {p q : SkewPolynomial R} [MulSemiringAction (Multiplicative ℕ) R]
+variable [Ring R] {p q : SkewPolynomial R}
+
+section MulSemiringAction
+
+variable [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem degree_sub_C (hp : 0 < degree p) : degree (p - C a) = degree p := by
   rw [sub_eq_add_neg, ← C_neg, degree_add_C hp]
@@ -549,6 +553,8 @@ theorem degree_sub_C (hp : 0 < degree p) : degree (p - C a) = degree p := by
 @[simp]
 theorem natDegree_sub_C {a : R} : natDegree (p - C a) = natDegree p := by
   rw [sub_eq_add_neg, ← C_neg, natDegree_add_C]
+
+end MulSemiringAction
 
 theorem leadingCoeff_sub_of_degree_lt (h : SkewPolynomial.degree q < SkewPolynomial.degree p) :
     (p - q).leadingCoeff = p.leadingCoeff := by

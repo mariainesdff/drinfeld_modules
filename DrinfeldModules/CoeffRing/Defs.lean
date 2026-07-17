@@ -9,6 +9,8 @@ import Mathlib.FieldTheory.Finite.Valuation
 import DrinfeldModules.Place.Basic
 import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 
+/-! # Coefficient rings of Drinfeld modules -/
+
 universe u
 
 open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero

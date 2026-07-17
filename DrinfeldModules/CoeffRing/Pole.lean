@@ -6,6 +6,8 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.CoeffRing.Basic
 import Mathlib.NumberTheory.FunctionField
 
+/-! # Examples of poles -/
+
 section Polynomial
 
 variable {k Γ : Type*} [Field k] [DecidableEq (RatFunc k)]

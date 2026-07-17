@@ -7,6 +7,8 @@ import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 
+/-! # Equivalent characterizations of `coeffRing` -/
+
 open Place Valuation WithZero
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]

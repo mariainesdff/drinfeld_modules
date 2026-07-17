@@ -8,7 +8,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
 import DrinfeldModules.Rank
 
-/- # Examples of Drinfeld Modules
+/-! # Examples of Drinfeld Modules
 
 - Currently contains the Carlitz module.
 
