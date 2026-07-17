@@ -52,7 +52,7 @@ theorem IsUniformizer.iff' {π : R} : v.IsUniformizer π ↔ v.restrict π = gen
 lemma IsEquiv.isUniformizer (h : v.IsEquiv w) {π : R} (hπ : v.IsUniformizer π) :
     w.IsUniformizer π := by
   rw [IsUniformizer.iff'] at hπ ⊢
-  rw [← orderMonoidIso'_generator' h, orderMonoidIso'_eq, ← hπ, orderMonoidIso_restrict]
+  rw [← orderMonoidIso'_generator' h, orderMonoidIso'_eq, ← hπ, orderMonoidIso_spec]
 
 theorem IsEquiv.isUniformizer_iff (h : v.IsEquiv w) {π : R} :
     v.IsUniformizer π ↔ w.IsUniformizer π :=

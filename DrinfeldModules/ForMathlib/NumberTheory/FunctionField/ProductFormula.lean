@@ -424,7 +424,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ Place.ze
   -- The Place's normalized valuation agrees with `q.valuation F` at `x`.
   have hval : w.valuation.normalized x = q.valuation F x := by
     have : w.valuation.normalized.IsRankOneDiscrete :=
-      Valuation.isRankOneDiscrete_of_isEquiv w.valuation.normalized_isEquiv inferInstance
+      Valuation.isRankOneDiscrete_of_isEquiv w.valuation.normalized_isEquiv
     have h_equiv : w.valuation.normalized.IsEquiv (q.valuation F) := by
       simp [isEquiv_iff_valuationSubring, Place.𝔭_zerosEquivFactors_valuationSubring, q, P]
     have h_range1 : exp (-1 : ℤ) ∈ Set.range w.valuation.normalized := by

@@ -25,7 +25,6 @@ theorem maximalIdeal_valuation_isEquiv [IsDiscreteValuationRing A] :
 /-- The valuation of a DVR valuation subring is rank-one discrete. -/
 instance ValuationSubring.valuation_isRankOneDiscrete [IsDiscreteValuationRing A] :
     A.valuation.IsRankOneDiscrete :=
-  Valuation.isRankOneDiscrete_of_isEquiv
-    (maximalIdeal_valuation_isEquiv A)  (IsDiscreteValuationRing.isRankOneDiscrete A F)
+  Valuation.isRankOneDiscrete_of_isEquiv (maximalIdeal_valuation_isEquiv A)
 
 end IsRankOneDiscrete

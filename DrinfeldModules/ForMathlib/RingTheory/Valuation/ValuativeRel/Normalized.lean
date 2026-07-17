@@ -18,7 +18,7 @@ variable {F Γ : Type*} [CommRing F] [LinearOrderedCommGroupWithZero Γ] (w : Va
 
 instance instIsRankOneDiscrete [hw : w.IsRankOneDiscrete] :
     (ofValuation w).valuation.IsRankOneDiscrete :=
-  isRankOneDiscrete_of_isEquiv (isEquiv_ofValuation w) hw
+  isRankOneDiscrete_of_isEquiv (isEquiv_ofValuation w)
 
 instance instIsRankLeOneOfIsRankOneDiscrete [hw : w.IsRankOneDiscrete] :
     (ofValuation w).IsRankLeOne F := by

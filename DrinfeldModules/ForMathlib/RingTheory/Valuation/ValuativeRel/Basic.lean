@@ -33,7 +33,4 @@ lemma isEquiv_of_compatible_of_compatible [hv : v.Compatible] [hw : w.Compatible
   rw [compatible_iff_isEquiv] at *
   exact hv.trans hw.symm
 
-
-
-
 end Valuation
