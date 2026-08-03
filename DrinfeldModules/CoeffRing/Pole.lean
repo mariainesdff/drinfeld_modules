@@ -13,6 +13,8 @@ import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.RingTheory.IsAdjoinRoot
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.FieldTheory.Galois.IsGaloisGroup
+import DrinfeldModules.FromFLT.DedekindDomain.IntegralClosure
+import Mathlib.NumberTheory.RamificationInertia.Galois
 
 /-! # Examples of poles -/
 
@@ -141,6 +143,8 @@ lemma exists_linearComb_A (a : A) : ∃ (p q : k[X]), a = p + q * α := by
   simp [Finset.sum_range]
 
 instance : Module.Finite k[X] A := Finite.of_basis powerBasis_A.basis
+
+lemma finrank_A : finrank k[X] A = 2 := sorry
 
 instance : Algebra.IsAlgebraic k[X] A := inferInstance
 
@@ -404,6 +408,8 @@ lemma v_x' : v x' = exp 2 := by
     Algebra.norm_algebraMap, map_pow, inftyValuation.X, ← exp_nsmul, Int.nsmul_eq_mul, mul_one,
     ← Nat.cast_two (R := ℤ), Algebra.IsQuadraticExtension.finrank_eq_two k⟮X⟯ F]
 
+lemma one_lt_v_x' : 1 < v x' := by simp [v_x', ← exp_zero]
+
 instance : CharP F 2 := by
   refine CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero ?_
   have : (2 : F) = (2 : k⟮X⟯) := rfl
@@ -456,6 +462,16 @@ variable [LinearOrderedCommGroupWithZero Γ]
 omit [DecidableEq k⟮X⟯] in
 lemma x'_eq : x' = (algebraMap k⟮X⟯ F) RatFunc.X := by sorry
 
+omit [DecidableEq k⟮X⟯] in
+lemma one_lt_x'_iff {w : Valuation F Γ} :
+    1 < w x' ↔ 1 < w.comap (algebraMap k⟮X⟯ F) RatFunc.X := by
+  simp [x'_eq]
+
+omit [DecidableEq k⟮X⟯] in
+lemma x'_le_one_iff {w : Valuation F Γ} :
+    w x' ≤ 1 ↔ w.comap (algebraMap k⟮X⟯ F) RatFunc.X ≤ 1 := by
+  simp [x'_eq]
+
 lemma isEquiv_v_iff {w : Valuation F Γ} :
     w.IsEquiv v ↔ 1 < w x' := by
   refine ⟨fun h ↦ by simp [h.one_lt_iff_one_lt, v_x', ← exp_zero], fun h ↦ ?_⟩
@@ -476,8 +492,8 @@ lemma isEquiv_v_iff {w : Valuation F Γ} :
             have hf : w (f β) = w β := sorry
             simp only [← AdjoinRoot.algebraMap_eq, AlgEquiv.commutes]
             by_cases hlt : w (algebraMap _ _ r) < w ((algebraMap _ _ s) * f β)
-            · rw [w.map_add_eq_of_lt_right hlt, eq_comm,
-                w.map_add_eq_of_lt_right (by simpa [map_mul, hf] using hlt), map_mul _ _ (f _), hf, map_mul]
+            · rw [w.map_add_eq_of_lt_right hlt, eq_comm, w.map_add_eq_of_lt_right
+                (by simpa [map_mul, hf] using hlt), map_mul _ _ (f _), hf, map_mul]
             · simp only [AdjoinRoot.algebraMap_eq, map_mul, not_lt] at hlt
               rcases le_iff_eq_or_lt.mp hlt with heq | hlt
               · by_cases hs0 : s = 0
@@ -509,31 +525,101 @@ lemma isEquiv_v_iff {w : Valuation F Γ} :
     simp only [v, Valuation.coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, this]
     rw [← Valuation.comap_apply, Valuation.isEquiv_iff_val_le_one.mp hequiv]
 
-lemma isEquiv_v_iff' (w : Valuation F Γ) :
-      w.IsEquiv v ↔ (w.comap (algebraMap k⟮X⟯ F)).IsEquiv (RatFunc.inftyValuation k) := by
-
-    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-    · apply (Valuation.IsEquiv.comap (algebraMap k⟮X⟯ F) h).trans
-      sorry
-    have h1 (x : k⟮X⟯) : v (algebraMap _ _ x) ≤ 1 ↔ inftyValuation k x ≤ 1 := by
-      rw [v, ← vF_algebraMap_le_one_iff]
-    rw [Valuation.isEquiv_iff_val_le_one] at h ⊢
-    simp only [Valuation.comap_apply] at h
-    intro f
-    obtain ⟨r, s, rfl⟩ := exists_linearComb_F f
-    simp only [← AdjoinRoot.algebraMap_eq, Valuation.coe_mk, MonoidWithZeroHom.coe_mk,
-      ZeroHom.coe_mk]
-    sorry
-
 open IsDedekindDomain HeightOneSpectrum
 
+instance Valuation.comap_isRankOneDiscrete {w : Valuation F Γ} [hw : w.IsRankOneDiscrete] :
+    (Valuation.comap (algebraMap k⟮X⟯ F) w).IsRankOneDiscrete := by
+  sorry
+
+-- instance : MulSemiringAction Gal(F/k⟮X⟯) A where
+--   smul σ a := by
+--     have := σ (algebraMap A F a)
+--     sorry
+--   mul_smul := ?mul_smul
+--   one_smul := ?one_smul
+--   smul_zero := ?smul_zero
+--   smul_add := ?smul_add
+--   smul_one := ?smul_one
+--   smul_mul := ?smul_mul
+
+-- instance : SMulDistribClass Gal(F/k⟮X⟯) A F := sorry
+
+-- instance : IsGaloisGroup (Gal(F/k⟮X⟯)) k[X] A := by
+--   apply IsGaloisGroup.of_isFractionRing Gal(F/k⟮X⟯) k[X] A k⟮X⟯ F
+
+-- instance : MulSemiringAction Gal(A/k[X]) F :=
+--   IsFractionRing.mulSemiringAction Gal(A/k[X]) A F
+
+-- instance : SMulDistribClass Gal(A/k[X]) A F :=
+--   IsFractionRing.smulDistribClass Gal(A/k[X]) A F
+
+-- instance : IsGaloisGroup Gal(A/k[X]) k⟮X⟯ F where
+--   faithful := IsFractionRing.faithfulSMul _ A _
+--   commutes := IsFractionRing.smulCommClass _ k[X] A _ _
+--   isInvariant := by sorry
+
+-- instance : IsGaloisGroup Gal(A/k[X]) k[X] A :=
+--   IsGaloisGroup.of_isFractionRing Gal(A/k[X]) k[X] A k⟮X⟯ F
+
+def AlgEquiv.id (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A] :
+    A ≃ₐ[R] A where
+  __ := AlgHom.id R A
+  invFun := AlgHom.id R A
+
+lemma card_aut_A : Nat.card Gal(A/k[X]) = 2 := sorry
+
+lemma AlgEquiv.id_zpow (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A] (n : ℤ) :
+  (AlgEquiv.id R A ^ n) = AlgEquiv.id R A := sorry
+
+instance : IsGaloisGroup (A ≃ₐ[k[X]] A) k[X] A where
+  faithful := AlgEquiv.apply_faithfulSMul
+  commutes := AlgEquiv.apply_smulCommClass'
+  isInvariant := by
+    have hG : IsCyclic Gal(A/k[X]) := isCyclic_of_prime_card card_aut_A
+    obtain ⟨σ, hσ⟩ := hG.exists_generator
+    rw [Algebra.isInvariant_iff]
+    intro a ha
+    have : ¬ σ α = α := by
+      by_contra h
+      have hσ_eq : σ = AlgEquiv.id k[X] A := sorry
+      have : Subsingleton Gal(A/k[X]) := by
+        rw [subsingleton_iff_forall_eq (AlgEquiv.id k[X] A)]
+        intro y
+        obtain ⟨k, hk⟩ := hσ y
+        rw [← hk, hσ_eq]
+        ext x
+        simp only [AlgEquiv.id_zpow _ _ k]
+      have : Nat.card Gal(A/k[X]) ≤ 1 := Finite.card_le_one_iff_subsingleton.mpr this
+      have := card_aut_A
+      omega
+    obtain ⟨p, q, rfl⟩ := exists_linearComb_A a
+    specialize ha σ
+    simp only [← AdjoinRoot.algebraMap_eq, smul_add, smul_algebraMap, smul_mul', AlgEquiv.smul_def,
+      add_right_inj, mul_eq_mul_left_iff, FaithfulSMul.algebraMap_eq_zero_iff] at ha
+    exact ⟨p, by aesop⟩
+
 omit [DecidableEq k⟮X⟯] in
-lemma valuation_isEquiv_adic_of_valuation_X_le_one {w : Valuation F Γ} (hle : w x' ≤ 1) :
-    ∃ (u : HeightOneSpectrum A), w.IsEquiv (u.valuation _) :=
+lemma valuation_isEquiv_adic_of_valuation_x'_le_one {w : Valuation F Γ} [hw : w.IsRankOneDiscrete]
+    (hle : w x' ≤ 1) :
+    ∃ (u : HeightOneSpectrum A), w.IsEquiv (u.valuation _) := by
+  rw [x'_le_one_iff] at hle
+  obtain ⟨⟨p, hpp, hpb⟩, hp⟩ := valuation_isEquiv_adic_of_valuation_X_le_one hle
+
+  have : (p.primesOver A).ncard * (p.ramificationIdxIn A * p.inertiaDegIn A) = 2 := by
+    rw [p.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn A Gal(A/k[X]),
+      IsGaloisGroup.card_eq_finrank' _ k[X] A, finrank_A]
+
   sorry
 
 lemma adicValuation_not_isEquiv_infty_valuation (p : HeightOneSpectrum A) :
-    ¬ (p.valuation F).IsEquiv v := by sorry
+    ¬ (p.valuation F).IsEquiv v := by
+  simp only [Valuation.isEquiv_iff_val_le_one]
+  push Not
+  refine ⟨x', .inl ⟨?_, one_lt_v_x'⟩⟩
+  have : x' = algebraMap A F x := by
+    simp [x', x, IsScalarTower.algebraMap_apply k[X] A]
+  rw [this]
+  exact p.valuation_le_one (K := F) _
 
 theorem ostrowski_F {w : Valuation F Γ} [w.IsRankOneDiscrete] [Valuation.IsTrivialOn k w] :
     Xor (w.IsEquiv v)
@@ -545,12 +631,9 @@ theorem ostrowski_F {w : Valuation F Γ} [w.IsRankOneDiscrete] [Valuation.IsTriv
     refine .inl ⟨hv, ?_⟩
     simp only [ExistsUnique, not_exists, not_and, not_forall]
     intro pw hw
-    -- apply Valuation.IsEquiv.comap (algebraMap k⟮X⟯ F) at hv
-    -- apply Valuation.IsEquiv.comap (algebraMap k⟮X⟯ F) at hw
     exact absurd (hw.symm.trans hv) (adicValuation_not_isEquiv_infty_valuation pw)
-    --exact absurd (hw.symm.trans hv) (adicValuation_not_isEquiv_infty_valuation pw)
   /- Prime case -/
-  · obtain ⟨pw, hw⟩ := valuation_isEquiv_adic_of_valuation_X_le_one hge
+  · obtain ⟨pw, hw⟩ := valuation_isEquiv_adic_of_valuation_x'_le_one hge
     exact .inr ⟨⟨pw, hw, fun pw' hw' ↦ eq_of_valuation_isEquiv_valuation (hw'.symm.trans hw)⟩,
       fun hv ↦ absurd (hw.symm.trans hv) (adicValuation_not_isEquiv_infty_valuation pw)⟩
 
@@ -587,25 +670,34 @@ theorem valuation_isEquiv_adic_of_not_isEquiv_infty {w : Valuation F Γ} [w.IsRa
 example : IsCoeffRing k v A where
   reg a w hw := by
     obtain ⟨u, hu, _⟩ := valuation_isEquiv_adic_of_not_isEquiv_infty hw
---     rw [← S.valuation_le_one_iff, IsEquiv.le_one_iff_le_one hu]
---     exact valuation_le_one u p
-    --have hv : 1 < v ((algebraMap A F) a) := sorry
     rw [← ValuationSubring.valuation_le_one_iff]
-    sorry
-  univ B _ _ hB := by sorry
+    rw [hu.le_one_iff_le_one]
+    exact valuation_le_one u a
+  univ B _ _ hB := by
+    have hB_eq (x : B) : ∃ (p q : k[X]),
+        (algebraMap B F x) = (p : RatFunc k) + (q : RatFunc k) * β := by
+      obtain ⟨r, s, h⟩ := exists_linearComb_F (algebraMap B F x)
+      sorry
+    set φ : B →+* A := {
+      toFun x       := (hB_eq x).choose + (hB_eq x).choose_spec.choose * α
+      map_one'      := by
+        set p1 := (hB_eq 1).choose with hp1
+        nth_rw 1 [← hp1]
+        set q1 := (hB_eq 1).choose_spec.choose
+        have : (algebraMap B F) 1 = (of g) p1 + (of g) q1 * β :=
+          (hB_eq 1).choose_spec.choose_spec
+        simp only [map_one, coePolynomial_eq_algebraMap, of_g_eq_algebraMap, ← algebraMap_A_F_α,
+          ← map_mul, ← map_add] at this
+        nth_rw 1 [← map_one (algebraMap A F)] at this
+        rwa [(FaithfulSMul.algebraMap_injective A F).eq_iff, eq_comm] at this
+      map_mul' x y  := by sorry
+      map_zero'     := by sorry
+      map_add' x y  := by sorry
+    } with hφ
+    use φ
+    ext x
+    rw [(hB_eq x).choose_spec.choose_spec]
+    simp [hφ, of_g_eq_algebraMap]
+
 
 end EllipticCurve
-
-
--- -- TODO: move
--- lemma comap_isRankOneDiscrete {R Γ₀ S : Type*} [Ring R] [LinearOrderedCommGroupWithZero Γ₀]
---     [Ring S] (f : S →+* R) (hf : Function.Injective f) (v : Valuation R Γ₀)
---     [hv : v.IsRankOneDiscrete] :
---     (Valuation.comap f v).IsRankOneDiscrete where
---   exists_generator_lt_one' := by
---     let γ := hv.generator
---     have hγ := hv.generator'_zpowers_eq_top
---     have φ : (MonoidWithZeroHom.ofClass (Valuation.comap f v)).valueGroup →*
---       (MonoidWithZeroHom.ofClass v).valueGroup := sorry
---     have hφ : Function.Injective φ := sorry
---     sorry
