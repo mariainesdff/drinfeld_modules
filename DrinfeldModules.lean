@@ -3,6 +3,7 @@ import DrinfeldModules.Basic
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Equiv
+import DrinfeldModules.CoeffRing.Examples
 --import DrinfeldModules.CoeffRing.Defs2
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.CoeffRing.ProductFormula
@@ -20,7 +21,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Lemmas -- Uses sorry
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Lemmas
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
@@ -40,10 +41,10 @@ import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
 import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- TODO: delete; partly in #35479
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- Partly in #35479
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Partly in #35503
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- Uses sorry
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized

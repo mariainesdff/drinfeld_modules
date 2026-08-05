@@ -13,77 +13,16 @@ import Mathlib.NumberTheory.ClassNumber.Finite
 import Mathlib.RingTheory.SimpleRing.Principal
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 
-/-! -/
+/-! # Coefficient rings of Drinfeld modules
+
+We show that the coefficient ring of a Drinfeld module is a Dedekind domain with finite class
+number.
+
+-/
 
 universe u
 
 open Valuation
-
-section Polynomial
-
-open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero RatFunc
-
-variable (Fq : Type*) [Field Fq] (F : Type u) [Field F] [DecidableEq (RatFunc Fq)]
-
-lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B]
-    [Algebra B (RatFunc Fq)] (hB : ∀ (x : B),
-    algebraMap _ _ x ∈ coeffRing Fq (inftyValuation Fq)) :
-    ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
-  simp only [mem_coeffRing_iff] at hB
-  revert hB
-  contrapose!
-  rintro ⟨b, hb1⟩
-  have hb0 : ((algebraMap B (RatFunc Fq)) b).denom ≠ 0 :=
-    denom_ne_zero ((algebraMap B (RatFunc Fq)) b)
-  obtain ⟨p, hp_irred, hp_dvd⟩ :
-      ∃ p, Irreducible p ∧ p ∣ ((algebraMap B (RatFunc Fq)) b).denom := by
-    apply WfDvdMonoid.exists_irreducible_factor _ hb0
-    rwa [(monic_denom _).isUnit_iff]
-  set mp : IsDedekindDomain.HeightOneSpectrum Fq[X] :=
-    ofPrime (Ideal.prime_span_singleton_iff.mpr hp_irred.prime)
-  have hmp : mp.asIdeal = Ideal.span {p} := rfl
-  use b, mp.toPlace Fq
-  refine ⟨?_, ?_⟩
-  · exact fun h ↦ adicValuation_not_isEquiv_infty_valuation mp
-      ((Valuation.isEquiv_valuation_valuationSubring _).trans h)
-  · rw [Place.ofValuationSubring_valuationSubring, mem_valuationSubring_iff, not_le]
-    rw [← num_div_denom ((algebraMap B (RatFunc Fq)) b), div_eq_mul_inv]
-    have hnum : 1 ≤ mp.valuation _
-        ((algebraMap _ (RatFunc Fq)) ((algebraMap B (RatFunc Fq)) b).num) := by
-      rw [← not_lt, valuation_lt_one_iff_dvd, hmp, Ideal.span_singleton_dvd_span_singleton_iff_dvd]
-      exact fun this ↦ Irreducible.not_isUnit hp_irred
-        (IsCoprime.isUnit_of_dvd' (isCoprime_num_denom _) this hp_dvd)
-    simp only [map_mul, map_inv₀]
-    rw [eq_of_le_of_ge (valuation_le_one mp _) hnum, one_mul,
-      one_lt_inv₀ (by simp [pos_iff, hb0]), valuation_lt_one_iff_dvd, hmp,
-      Ideal.span_singleton_dvd_span_singleton_iff_dvd]
-    exact hp_dvd
-
-theorem polynomial_isCoeffRing : IsCoeffRing Fq (inftyValuation Fq) Fq[X] where
-  reg p S hne := by
-    obtain ⟨u, hu, _⟩ := valuation_isEquiv_adic_of_not_isEquiv_infty hne
-    rw [← S.valuation_le_one_iff, IsEquiv.le_one_iff_le_one hu]
-    exact valuation_le_one u p
-  univ B _ _ hB := by
-    have hdenom : ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 :=
-      denom_eq_one_of_mem_coeffRing _ _ hB
-    have hnum (x : B) : (algebraMap B (RatFunc Fq) x).num = (algebraMap B (RatFunc Fq) x) := by
-      conv_rhs => rw [← num_div_denom (algebraMap B (RatFunc Fq) x)]
-      simp only [hdenom, map_one, div_one, coePolynomial]
-    set f : B →+* Fq[X] := {
-      toFun x       := (algebraMap B (RatFunc Fq) x).num
-      map_one'      := by simp only [map_one, num_one]
-      map_mul' x y  := by simpa using mul_num_of_denom_eq_one (hdenom x) (hdenom y)
-      map_zero'     := by simp only [map_zero, num_zero]
-      map_add' x y  := by simpa using add_num_of_denom_eq_one (hdenom x) (hdenom y)
-    } with hf
-    use f
-    ext x
-    simp only [hf, RingHom.coe_comp, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
-      Function.comp_apply]
-    rw [← coePolynomial, hnum x]
-
-end Polynomial
 
 noncomputable section
 
@@ -97,7 +36,6 @@ variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] [Algebra Fq F]
 open Function Multiplicative Set Valuation IntermediateField
 
 namespace Polynomial
-
 variable [p : v.ExistsPole (coeffRing Fq v)] [v.IsTrivialOn Fq]
 
 open coeffRing
@@ -425,7 +363,6 @@ instance fintype_classGroup : Fintype (ClassGroup (coeffRing Fq v)) := by
 lemma finite_classGroup (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
     Finite (ClassGroup A) :=
-  -- sorry
   Finite.of_equiv _ (ClassGroup.mulEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
 
 def IsCoeffRing.classNumber (A : Type u) [CommRing A] [IsDomain A]
