@@ -301,11 +301,13 @@ def φDM : DrinfeldModule A F k v where
       conv_rhs => rw [hab z]
       simp [φ, φ', φ_β, ← AdjoinRoot.algebraMap_eq, ← IsScalarTower.algebraMap_apply]
       congr
-      · sorry
+      · simp [aeval_def, eval₂_eq_sum]
+        sorry
       · sorry
     nontrivial  := by
-      have ha : a α = 0 := sorry
-      have hb : b α = 1 := sorry
+      have hα : α = (0 : k[X]) + (1 : k[X]) * α := by simp
+      have ha : a α = 0 := by rw [hα, a_linearComb]
+      have hb : b α = 1 := by rw [hα, b_linearComb]
       simp only [φ, AlgHom.toRingHom_eq_coe, AlgHom.coe_ringHom_mk, RingHom.toMonoidHom_eq_coe,
         RingHom.coe_monoidHom_mk, OneHom.toFun_eq_coe, OneHom.coe_mk, AddMonoidHom.coe_comp,
         AddMonoidHom.coe_coe, ne_eq, funext_iff, Function.comp_apply, not_forall]
@@ -327,27 +329,21 @@ instance : IsScalarTower k A F := by
 
 open Algebra WithZero
 
+omit [RingFrobData F 2 1] in
 lemma v_u : v (x'/β) = exp (-1) := by
   simp [v_x', v_β]
   field_simp
   simp [← WithZero.exp_add]
 
 -- Don't we already have surjective => discrete?
+omit [RingFrobData F 2 1] in
 instance : v.IsRankOneDiscrete := by
   sorry
 
--- instance : v.IsRankOneDiscrete where
---   exists_generator_lt_one' := by
---     refine ⟨Units.mk0 (exp (-1)) (by simp), ?_, ?_⟩
---     · ext g
---       refine ⟨fun hg ↦ ?_, fun hg ↦ ?_⟩
---       · sorry
---       · sorry
---     simp only [← Units.val_lt_val, Units.val_mk0, Units.val_one, ← exp_zero]
---     exact compareOfLessAndEq_eq_lt.mp rfl
-
+omit [RingFrobData F 2 1] in
 lemma v_normalized : v.normalized = v := normalized_eq_self ⟨x'/β, v_u⟩
 
+omit [DecidableEq k⟮X⟯] in
 lemma span_le_comap : Ideal.span {x ^ 3 + x + 1} ≤
     Ideal.comap (↑(AdjoinRoot.ofAlgHom k f)) (Ideal.span {α}) := by
   intro p hp
@@ -372,28 +368,49 @@ def foo : (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) ≃ₐ[k] (A ⧸ Ideal.span {α}
       simp only [AdjoinRoot.toRingHom_ofAlgHom, Ideal.mem_comap, Ideal.mem_span_singleton,
         dvd_iff_exists_eq_mul_left] at hp ⊢
       obtain ⟨c, hc⟩ := hp
+      have hp' : (p : A) = p + (0 : k[X]) * α := by simp
       rw [hab c] at hc
-      have : α * α = α + (x ^ 3 + x + 1) := sorry
+      have : α * α = α + (x ^ 3 + x + 1 : k[X]) := sorry
       rw [add_mul, mul_assoc, this] at hc
-      rw [mul_add] at hc
-      use b c
-
-      sorry
+      rw [mul_add, ← add_assoc, ← add_mul, add_comm, hp'] at hc
+      simp only [← map_add, ← map_mul, A.ext_iff'] at hc
+      exact ⟨b c, hc.1⟩
   · intro s
     obtain ⟨as, rfl⟩ := Ideal.Quotient.mk_surjective s
     use a as
     conv_rhs => rw [hab as]
     simp [bar]
 
-omit [DecidableEq k⟮X⟯] in
-lemma fooo : Module.finrank k (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) = 3 := sorry
+omit [DecidableEq k⟮X⟯] [RingFrobData F 2 1] in
+lemma fooo : Module.finrank k (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) = 3 := by
+  simp only [finrank_quotient_span_eq_natDegree, x]
+  compute_degree
+  exact one_ne_zero
 
 open Algebra in
 lemma v_degree [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] : v.degree k = 1 := by
-  have : Fact (Transcendental k ((algebraMap (AdjoinRoot f) F) α)) := sorry
+  have : Fact (Transcendental k ((algebraMap (AdjoinRoot f) F) α)) := by
+    apply Fact.mk
+    by_contra h
+    simp only [algebraMap_A_F_α, Transcendental, not_not] at h
+    have : IsAlgebraic k (x ^ 3 + x + 1) := by
+      have hα : IsAlgebraic k α := by rwa [← algebraMap_A_F_α, isAlgebraic_algebraMap_iff
+        (FaithfulSMul.algebraMap_injective A F)] at h
+      have heq : α ^ 2 + α = algebraMap _ _ (x ^ 3 + x + 1) := by sorry
+      have : IsAlgebraic k (α ^ 2 + α) := (hα.pow 2).add hα
+      rwa [heq, isAlgebraic_algebraMap_iff (FaithfulSMul.algebraMap_injective _ _)] at this
+    have : Transcendental k (x ^ 3 + x + 1) := by
+      have h3 : (x ^ 3 + x + 1).natDegree = 3 := by
+        simp only [x]; compute_degree; exact one_ne_zero
+      have h1 : (x ^ 3 + x + 1).leadingCoeff = 1 := by
+        simp only [x]; monicity; omega
+      exact Polynomial.transcendental _ (by omega) (by simp [h1])
+    aesop
   have h := IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient
     (Fq := k) (v := v) (α : A)
-  have hr : Module.finrank k (A⧸ Ideal.span {α}) = 3 := sorry
+  have hr : Module.finrank k (A⧸ Ideal.span {α}) = 3 := by
+    rw [← fooo]
+    exact LinearEquiv.finrank_eq (foo.symm)
   simpa [v_normalized, algebraMap_A_F_α, v_β, hr] using h
 
 lemma rank_φDM_eq_one [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] :
@@ -404,8 +421,9 @@ lemma rank_φDM_eq_one [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) 
   have hφα : φDM.deg_tau_valuation' α = exp 3 := by
     rw [φDM.deg_tau_valuation'_apply_of_ne_zero]
     · simp only [φDM_α_natDegree, Nat.cast_ofNat]
-    · have ha : a α = 0 := sorry
-      have hb : b α = 1 := sorry
+    · have hα : α = (0 : k[X]) + (1 : k[X]) * α := by simp
+      have ha : a α = 0 := by rw [hα, a_linearComb]
+      have hb : b α = 1 := by rw [hα, b_linearComb]
       simp [φDM_apply, φ', ha, hb, φ_β_ne_zero]
   have := deg_tau_valuation_eq_valuation_pow_rank φDM α
   aesop
