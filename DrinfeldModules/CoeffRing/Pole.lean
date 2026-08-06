@@ -10,7 +10,6 @@ import DrinfeldModules.CoeffRing.Examples
 noncomputable section
 
 open RatFunc Polynomial
-
 section Polynomial
 
 variable {k Γ : Type*} [Field k] [DecidableEq k⟮X⟯]

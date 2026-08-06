@@ -178,7 +178,7 @@ theorem powerBasis_A_dim : powerBasis_A.dim = 2 := by
   exact one_ne_zero
 
 lemma exists_linearComb_A (a : A) : ∃ (p q : k[X]), a = p + q * α := by
-  obtain ⟨p, hp2, hp⟩ :=  powerBasis_A.exists_eq_aeval a
+  obtain ⟨p, hp2, hp⟩ := powerBasis_A.exists_eq_aeval a
   rw [powerBasis_A_dim] at hp2
   use p.coeff 0, p.coeff 1
   simp only [hp, powerBasis_A_gen, aeval_eq]
