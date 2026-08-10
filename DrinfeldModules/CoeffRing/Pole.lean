@@ -27,6 +27,75 @@ instance coeffRing_inftyValuation_existsPole :
 
 end Polynomial
 
+section AdicValuation
+
+open IsDedekindDomain HeightOneSpectrum Polynomial RatFunc Valuation WithZero Ideal
+
+/-
+Question X:
+Here I model the height one prime with
+`(P : HeightOneSpectrum k[X]) {f : k[X]} (hf : span {f} = P.asIdeal)`.
+
+Alternatively, we could make a def
+`HeightOneSpectrum.ofIrr (f : k[X]) (hf : Irreducible f) : HeightOneSpectrum k[X]`,
+carry the hypotheses `(f : k[X]) (hf : Irreducible f)` around and
+use `HeightOneSpectrum.ofIrr f hf` instead of `P`.
+-/
+
+variable {k : Type*} [Field k] (P : HeightOneSpectrum k[X]) {f : k[X]}
+
+lemma ne_zero_of_span_eq_asIdeal (hf : span {f} = P.asIdeal) : f ≠ 0 :=
+  fun h ↦ P.ne_bot (by simp_all)
+
+lemma inv_algebraMap_mem_coeffRing_adicValuation (hf : span {f} = P.asIdeal) :
+    (algebraMap k[X] (RatFunc k) f)⁻¹ ∈ coeffRing k (P.valuation (RatFunc k)) := by
+  classical
+  have hf0 : f ≠ 0 := ne_zero_of_span_eq_asIdeal P hf
+  intro Q hQP
+  rw [← Q.toValuationSubring.valuation_le_one_iff]
+  by_cases hQ : Q.valuation.IsEquiv (inftyValuation k)
+  · rw [hQ.le_one_iff_le_one]
+    simp [inftyValuation_apply, RatFunc.inftyValuation.polynomial k hf0, ← exp_neg, ← exp_zero]
+  · obtain ⟨u, hu, -⟩ := valuation_isEquiv_adic_of_not_isEquiv_infty hQ
+    have hval : u.valuation (RatFunc k) (algebraMap k[X] (RatFunc k) f) = 1 := by
+      rw [valuation_of_algebraMap, intValuation_eq_one_iff_mem_primeCompl]
+      exact fun hmem ↦ hQP ((HeightOneSpectrum.ext (P.isMaximal.eq_of_le u.isPrime.ne_top
+        (hf ▸ (u.asIdeal.span_singleton_le_iff_mem).mpr hmem))).symm ▸ hu)
+    rw [hu.le_one_iff_le_one, map_inv₀, hval, inv_one]
+
+lemma adicValuation_inv_algebraMap (hf : span {f} = P.asIdeal) :
+    P.valuation (RatFunc k) (algebraMap k[X] (RatFunc k) f)⁻¹ = exp 1 := by
+  simp [valuation_of_algebraMap, P.intValuation_singleton (ne_zero_of_span_eq_asIdeal P hf) hf.symm]
+
+lemma one_lt_adicValuation_inv_algebraMap (hf : span {f} = P.asIdeal) :
+    1 < P.valuation (RatFunc k) (algebraMap k[X] (RatFunc k) f)⁻¹ := by
+  simp [adicValuation_inv_algebraMap P hf, ← exp_zero]
+
+noncomputable def adicPole (hf : span {f} = P.asIdeal) :
+    coeffRing k (P.valuation (RatFunc k)) :=
+  ⟨(algebraMap k[X] (RatFunc k) f)⁻¹, inv_algebraMap_mem_coeffRing_adicValuation P hf⟩
+
+@[simp]
+lemma algebraMap_adicPole (hf : span {f} = P.asIdeal) :
+    algebraMap _ (RatFunc k) (adicPole P hf) = (algebraMap k[X] (RatFunc k) f)⁻¹ :=
+rfl
+
+@[simp]
+lemma coe_adicPole (hf : span {f} = P.asIdeal) :
+    adicPole P hf = (algebraMap k[X] (RatFunc k) f)⁻¹ :=
+rfl
+
+lemma adicPole_ne_zero (hf : span {f} = P.asIdeal) : adicPole P hf ≠ 0 := by
+  simp [adicPole, Subtype.ext_iff, inv_eq_zero, ne_zero_of_span_eq_asIdeal P hf]
+
+noncomputable instance adicValuation_existsPole :
+    (P.valuation (RatFunc k)).ExistsPole (coeffRing k (P.valuation (RatFunc k))) where
+  pole := adicPole P (span_singleton_generator _)
+  one_lt_valuation_pole :=
+    one_lt_adicValuation_inv_algebraMap P (span_singleton_generator _)
+
+end AdicValuation
+
 section EllipticCurve
 
 variable [DecidableEq k⟮X⟯]

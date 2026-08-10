@@ -72,6 +72,45 @@ lemma degree_inftyValuation_eq_one [Finite F]
 
 end RatFunc
 
+section AdicPlaceRank
+
+open Algebra IsDedekindDomain HeightOneSpectrum WithZero
+
+variable {R Fq : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k]
+  [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
+  [Algebra Fq R]
+  [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
+  [DecidableEq (SkewPolynomial R)] [IsDomain R]
+
+lemma natDegree_apply_adicPole (P : HeightOneSpectrum Fq[X]) {f : Fq[X]}
+    (hf : Ideal.span {f} = P.asIdeal)
+    [Algebra (coeffRing Fq (P.valuation (RatFunc Fq))) R]
+    (ϕ : DrinfeldModule (coeffRing Fq (P.valuation (RatFunc Fq))) R Fq
+      (P.valuation (RatFunc Fq))) :
+    (ϕ (adicPole P hf)).natDegree = ϕ.rank * (P.valuation (RatFunc Fq)).degree Fq := by
+  have h := ϕ.deg_tau_valuation_eq_valuation_pow_rank (adicPole P hf)
+  have hne : ϕ (adicPole P hf) ≠ 0 :=
+    fun h0 ↦ adicPole_ne_zero P hf (ϕ.injective (by rw [h0, map_zero]))
+  simp_all [adicValuation_inv_algebraMap P hf]
+  norm_cast at h
+
+/--
+Let `f` be an irreducible polynomial in `Fq[X]`. A Drinfeld module over the coefficient ring
+with the valuation associated to `f` as infinity is such that
+`(ϕ (1 / f)).natDegree = ϕ.rank * f.natDegree`.
+
+Note: Compare with `rank_eq_natDegree` -/
+lemma natDegree_apply_adicPole_of_span_eq (P : HeightOneSpectrum Fq[X]) {f : Fq[X]}
+    (hf : Ideal.span {f} = P.asIdeal)
+    [Algebra (coeffRing Fq (P.valuation (RatFunc Fq))) R]
+    (ϕ : DrinfeldModule (coeffRing Fq (P.valuation (RatFunc Fq))) R Fq
+      (P.valuation (RatFunc Fq))) :
+    (ϕ (adicPole P hf)).natDegree = ϕ.rank * f.natDegree := by
+  rw [natDegree_apply_adicPole P hf, (finrank_quotient_eq_degree P).symm, ← hf,
+    finrank_quotient_span_eq_natDegree]
+
+end AdicPlaceRank
+
 section Carlitz
 
 variable (R Fq : Type u) {p k : ℕ} [CommRing R] [RingFrobData R p k]
@@ -271,6 +310,7 @@ omit [DecidableEq k⟮X⟯] in
 lemma φ'_poly : φ' (x ^ 3 + x + 1) = φ_β ^ 2 + φ_β := by
   simp only [map_add, map_pow, φ'_x, map_one, φ_β]
   rw [pow_three, pow_two (_ + SkewPolynomial.C β)]
+  simp [add_mul, mul_add]
   -- This will be very painful. It suggests that to work with concrete examples, we will
   -- need automation for SkewPolynomial (e.g., analogues of `polynomial`, `monicity`,
   --`compute_degree`, and a tactic to move all `τ` to the right in a product).
