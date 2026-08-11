@@ -111,7 +111,7 @@ lemma natDegree_apply_adicPole_of_span_eq (P : HeightOneSpectrum Fq[X]) {f : Fq[
 
 end AdicPlaceRank
 
-section Carlitz
+section Polynomial
 
 variable (R Fq : Type u) {p k : ℕ} [CommRing R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
@@ -135,6 +135,8 @@ variable [IsScalarTower Fq Fq[X] R]
 
 noncomputable abbrev xx := SkewPolynomial.C (algebraMap Fq[X] R Polynomial.X)
 
+section Carlitz
+
 noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyValuation Fq) where
   toAlgHom := Polynomial.aeval (SkewPolynomial.X + (xx R Fq))
   coeff_zero' := by
@@ -155,8 +157,7 @@ noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyValua
 
 @[simp]
 theorem carlitz_apply [Nontrivial R] (f : Fq[X]) : carlitz R Fq f =
-    Polynomial.aeval (SkewPolynomial.X + (xx R Fq)) f :=
-  rfl
+    f.aeval (SkewPolynomial.X + (xx R Fq)) := rfl
 
 lemma carlitz_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
     (carlitz R Fq f).natDegree = f.natDegree := by
@@ -168,6 +169,58 @@ lemma rank_carlitz_eq_one [∀ x : Fq⟮X⟯, Module.Finite ↥Fq[x] ↥(integra
   rw [rank_eq_natDegree, carlitz_natDegree, natDegree_X]
 
 end Carlitz
+
+section RankThree
+
+private lemma natDegree_ex [Nontrivial R] :
+    (SkewPolynomial.X (R := R) ^ 3 + 2 * SkewPolynomial.X).natDegree = 3 := by
+  have h3 : (SkewPolynomial.X (R := R) ^ 3).natDegree = 3 := by apply SkewPolynomial.natDegree_X_pow 3
+  have hlt : (2 * SkewPolynomial.X (R := R)).natDegree <
+      (SkewPolynomial.X (R := R) ^ 3).natDegree := by
+    calc _
+      _ ≤ (2 : SkewPolynomial R).natDegree + (SkewPolynomial.X (R := R)).natDegree :=
+          SkewPolynomial.natDegree_mul_le
+      _ = 0 + 1 := by simp [SkewPolynomial.natDegree_X]
+      _ < (SkewPolynomial.X ^ 3).natDegree := by omega
+  rw [SkewPolynomial.natDegree_add_eq_left_of_natDegree_lt hlt, h3]
+
+noncomputable def rankThreeEx [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyValuation Fq) where
+  toAlgHom := Polynomial.aeval (SkewPolynomial.X ^ 3 + 2 * SkewPolynomial.X + (xx R Fq))
+  coeff_zero' := by
+    ext p
+    induction p using Polynomial.induction_on with
+    | C =>
+      simp_all [C_eq_algebraMap, ← IsScalarTower.algebraMap_apply]
+    | add p q hp hq => simp [← hp, ← hq]
+    | monomial n a h =>
+        simp_all [pow_succ, ← mul_assoc]
+  nontrivial  := by
+    have hX : ¬ (aeval (SkewPolynomial.X ^ 3 + 2 * SkewPolynomial.X + (xx R Fq))) (X : Fq[X]) =
+        (SkewPolynomial.C ∘ (algebraMap Fq[X] R)) X := by
+      have h3 := natDegree_ex R
+      simp only [xx, aeval_X, Function.comp_apply, add_eq_right]
+      exact SkewPolynomial.ne_zero_of_natDegree_gt (n := 0) (by omega)
+    rw [Ne, funext_iff]
+    contrapose! hX
+    aesop
+
+@[simp]
+theorem rankThreeEx_apply [Nontrivial R] (f : Fq[X]) : rankThreeEx R Fq f =
+    f.aeval (SkewPolynomial.X ^ 3 + 2 * SkewPolynomial.X + (xx R Fq)) :=
+  rfl
+
+lemma rankThreeEx_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
+    (rankThreeEx R Fq f).natDegree = 3 * f.natDegree := by
+  simp [natDegree_ex, mul_comm 3]
+
+lemma rank_rankThreeEx_eq_three [∀ x : Fq⟮X⟯, Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x]) Fq⟮X⟯)]
+    [DecidableEq (SkewPolynomial R)] [IsDomain R] :
+    (rankThreeEx R Fq).rank = 3 := by
+  rw [rank_eq_natDegree, rankThreeEx_natDegree, natDegree_X]
+
+end RankThree
+
+end Polynomial
 
 section EllipticCurve
 
