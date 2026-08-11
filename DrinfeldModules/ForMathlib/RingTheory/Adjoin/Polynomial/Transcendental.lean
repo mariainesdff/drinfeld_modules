@@ -18,14 +18,16 @@ variable {F S K : Type*} [Field F]
 
 section EuclideanDomain
 
+open Ideal
+
 variable [Ring S] [Algebra F S] (s : S)
 
 noncomputable instance [Fact (Transcendental F s)] : EuclideanDomain F[s] :=
   (Polynomial.algEquivOfTranscendental F s Fact.out).symm.euclideanDomain
 
 theorem Algebra.adjoin_transcendental_self_isPrime [ht : Fact (Transcendental F s)] :
-    (Ideal.span {(⟨s, self_mem_adjoin_singleton F s⟩ : F[s])}).IsPrime := by
-  refine (Ideal.span_singleton_prime (by simpa [Subtype.ext_iff] using ht.out.ne_zero)).mpr ?_
+    (span {(s : F[s])}).IsPrime := by
+  refine (span_singleton_prime (by simpa [Subtype.ext_iff] using ht.out.ne_zero)).mpr ?_
   simp [← MulEquiv.prime_iff (Polynomial.algEquivOfTranscendental F s ht.out).symm,
     Polynomial.prime_X]
 
@@ -45,18 +47,18 @@ open Ideal Polynomial
 
 variable {A B : Type*} [CommRing A] [CommRing B] {y : B} [Algebra A B]
 
-def quotientSpanXAlgEquiv : (A[X] ⧸ Ideal.span {(X : A[X])}) ≃ₐ[A] A :=
-  (Ideal.quotientEquivAlg _ _ (AlgEquiv.refl) (by simp)).trans (quotientSpanXSubCAlgEquiv (0 : A))
+def quotientSpanXAlgEquiv : (A[X] ⧸ span {(X : A[X])}) ≃ₐ[A] A :=
+  (quotientEquivAlg _ _ (AlgEquiv.refl) (by simp)).trans (quotientSpanXSubCAlgEquiv (0 : A))
 
 @[simp]
 theorem quotientSpanXAlgEquiv_mk (p : A[X]) :
-    quotientSpanXAlgEquiv (Ideal.Quotient.mk (Ideal.span {(X : A[X])}) p) = p.eval 0 :=
+    quotientSpanXAlgEquiv (Ideal.Quotient.mk (span {(X : A[X])}) p) = p.eval 0 :=
   rfl
 
 def algEquivQuotientXOfTranscendental (ht : Transcendental A y) :
     (A[X] ⧸ span {(X : A[X])}) ≃ₐ[A] A[y] ⧸ span {(y : A[y])} :=
   quotientEquivAlg _ _ (algEquivOfTranscendental A y ht)
-  (by simp [Ideal.map_span])
+  (by simp [map_span])
 
 def _root_.Algebra.algEquiv_adjoin_quotient_self (ht : Transcendental A y) :
     (A[y] ⧸ span {(y : A[y])}) ≃ₐ[A] A :=
