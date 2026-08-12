@@ -5,11 +5,12 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
 import Mathlib.FieldTheory.Finite.Valuation
 
 universe u
 
-open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
+open Polynomial WithZero
 
 -- NOTE: `Type u` is required for universe reasons (see `IsCoeffRing`).
 variable (k : Type*) [Field k] {F : Type u} [Field F] (R : ValuationSubring F)
@@ -25,13 +26,13 @@ lemma Valuation.isTrivialOn_iff_mem_valuationSubring {Γ₀ B : Type*}
   ⟨fun _ a ↦ (v.mem_valuationSubring_iff _).mpr (by simp),
     fun hA ↦ .of_le_one v fun a ↦ (v.mem_valuationSubring_iff _).mp (hA a)⟩
 
-/-- If the valuation of `S` is trivial on the subfield `k`, then the image of `k` in `F` is
-contained in `S`. -/
-lemma ValuationSubring.algebraMap_mem_of_isTrivialOn {k F : Type*} [Field k] [Field F]
-    [Algebra k F] (S : ValuationSubring F) [h : IsTrivialOn k S.valuation] (c : k) :
-    algebraMap k F c ∈ S := by
-  have hc := (Valuation.isTrivialOn_iff_mem_valuationSubring k S.valuation).mp h c
-  rwa [S.valuationSubring_valuation] at hc
+-- /-- If the valuation of `S` is trivial on the subfield `k`, then the image of `k` in `F` is
+-- contained in `S`. -/
+-- lemma ValuationSubring.algebraMap_mem_of_isTrivialOn {k F : Type*} [Field k] [Field F]
+--     [Algebra k F] (S : ValuationSubring F) [h : IsTrivialOn k S.valuation] (c : k) :
+--     algebraMap k F c ∈ S := by
+--   have hc := (Valuation.isTrivialOn_iff_mem_valuationSubring k S.valuation).mp h c
+--   rwa [S.valuationSubring_valuation] at hc
 
 /-- Conversely, if the image of `k` in `F` is contained in `S`, then `S`'s valuation is trivial
 on `k`. -/
@@ -41,11 +42,11 @@ lemma ValuationSubring.isTrivialOn_of_algebraMap_mem {k F : Type*} [Field k] [Fi
   rw [Valuation.isTrivialOn_iff_mem_valuationSubring k S.valuation]
   simpa only [S.valuationSubring_valuation] using h
 
-/-- Triviality on `k` transfers from a valuation to the valuation of its valuation subring. -/
-instance Valuation.isTrivialOn_valuationSubring_valuation {Γ₀ B : Type*}
-    [LinearOrderedCommGroupWithZero Γ₀] (A : Type*) [CommSemiring A] [Field B] [Algebra A B]
-    (v : Valuation B Γ₀) [IsTrivialOn A v] : IsTrivialOn A v.valuationSubring.valuation :=
-  (Valuation.isEquiv_valuation_valuationSubring v).isTrivialOn inferInstance
+-- /-- Triviality on `k` transfers from a valuation to the valuation of its valuation subring. -/
+-- instance Valuation.isTrivialOn_valuationSubring_valuation {Γ₀ B : Type*}
+--     [LinearOrderedCommGroupWithZero Γ₀] (A : Type*) [CommSemiring A] [Field B] [Algebra A B]
+--     (v : Valuation B Γ₀) [IsTrivialOn A v] : IsTrivialOn A v.valuationSubring.valuation :=
+--   (Valuation.isEquiv_valuation_valuationSubring v).isTrivialOn inferInstance
 
 section CoeffRing
 
