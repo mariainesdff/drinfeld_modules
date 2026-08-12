@@ -38,3 +38,5 @@ These definitions can be inspected in `DrinfeldModules/CoeffRing`. Each variant 
 
 TODO: Address different equvalent hypothses (`(_ : S ≠ R)` vs `(_ : ¬ Q.valuation.IsEquiv v)`,
 `x ∈ S` vs `w.valuation F x ≤ 1`).
+
+TODO: Maybe remove the sorries at some point. (These come from WIP example files downstream).
