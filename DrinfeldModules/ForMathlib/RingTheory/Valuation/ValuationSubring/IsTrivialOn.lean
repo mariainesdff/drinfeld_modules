@@ -38,7 +38,6 @@ end ValuationSubring
 
 section Valuation
 
--- TODO : Check if needed.
 /-- Triviality on `k` transfers from a valuation to the valuation of its valuation subring. -/
 instance Valuation.isTrivialOn_valuationSubring_valuation {Γ₀ B : Type*}
     [LinearOrderedCommGroupWithZero Γ₀] (A : Type*) [CommSemiring A] [Field B] [Algebra A B]

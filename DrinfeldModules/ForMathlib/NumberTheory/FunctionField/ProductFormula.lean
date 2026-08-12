@@ -70,18 +70,6 @@ The other option is to simply assume 2. `[h : ∀ x : F, Module.Finite k[x] (int
 We can then deduce 1. via `IsDedekindDomain.of_finite`.
 -/
 
-section IsTrivialOn
-
-variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
-variable {F k : Type*} [Field F] [CommRing k] [Algebra k F]
-variable (v : Valuation F Γ) [v.IsTrivialOn k]
-
-instance : Algebra k v.valuationSubring := by
-  apply ((algebraMap k F).codRestrict v.valuationSubring ?_).toAlgebra
-  simp
-
-end IsTrivialOn
-
 section ProductFormula
 
 variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F]
