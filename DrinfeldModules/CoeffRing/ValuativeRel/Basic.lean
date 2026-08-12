@@ -3,23 +3,31 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.CoeffRing.Defs
+import DrinfeldModules.CoeffRing.ValuativeRel.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
---import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Ostrowski
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
 import Mathlib.NumberTheory.RatFunc.Ostrowski
 import Mathlib.RingTheory.Valuation.DiscreteValuativeRel
+import Mathlib.RingTheory.Valuation.Integral
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.RingTheory.Valuation.RankOne
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
+
+/-! # Coefficient rings of Drinfeld modules
+
+We show that the coefficient ring of a Drinfeld module is a Dedekind domain with finite class
+number.
+
+-/
 
 universe u
 
@@ -59,7 +67,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
   use b, ValuativeRel.ofValuation (mp.valuation _)
   rw [← RatFunc.num_div_denom ((algebraMap B (RatFunc Fq)) b), div_eq_mul_inv]
   have : 1 ≤ mp.valuation _ ((algebraMap _ (RatFunc Fq)) ((algebraMap B (RatFunc Fq)) b).num) := by
-    rw [← not_lt, valuation_lt_one_iff_dvd, hmp, span_singleton_dvd_span_singleton_iff_dvd]
+    rw [← not_lt, valuation_lt_one_iff_dvd, hmp, Ideal.span_singleton_dvd_span_singleton_iff_dvd]
     exact fun this ↦ Irreducible.not_isUnit hp_irred
       (IsCoprime.isUnit_of_dvd' (RatFunc.isCoprime_num_denom _) this hp_dvd)
   refine ⟨inferInstance, inferInstance, inferInstance, inferInstance, ?_, ?_⟩
@@ -74,7 +82,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
     simp only [map_mul, map_inv₀]
     rw [eq_of_le_of_ge (valuation_le_one mp _) this, one_mul,
     one_lt_inv₀ (by simp [Valuation.pos_iff, hb0]), valuation_lt_one_iff_dvd, hmp,
-    span_singleton_dvd_span_singleton_iff_dvd]
+    Ideal.span_singleton_dvd_span_singleton_iff_dvd]
     exact hp_dvd
 
 open RatFunc in
@@ -92,7 +100,7 @@ theorem polynomial_isCoeffRing : IsCoeffRing Fq (inftyValuation Fq) Fq[X] where
   univ B _ _ hB := by
     have hdenom : ∀ (x : B), (algebraMap B (RatFunc Fq) x).denom = 1 := by
       apply RatFunc.denom_eq_one_of_mem_coeffRing _
-      convert hB
+      exact hB
     have hnum (x : B) : (algebraMap B (RatFunc Fq) x).num = (algebraMap B (RatFunc Fq) x) := by
       conv_rhs => rw [← RatFunc.num_div_denom (algebraMap B (RatFunc Fq) x)]
       simp only [hdenom, _root_.map_one, div_one, RatFunc.coePolynomial]
@@ -153,7 +161,7 @@ lemma Polynomial.aeval_pole_injective :
       intro d hd
       have hd' : d ∈ p.support := by
         rw [← Finset.mem_coe] at hd ⊢
-        exact mem_of_subset_of_mem (by simp only [Finset.coe_sdiff, diff_subset]) hd
+        exact mem_of_subset_of_mem (by simp only [Finset.coe_sdiff, Set.sdiff_subset]) hd
       rw [hvd hd', hlc, pow_lt_pow_iff_right₀ (by exact pole_spec Fq v)]
       · simp only [Finset.mem_sdiff, mem_support_iff, ne_eq, Finset.mem_singleton] at hd
         exact lt_of_le_of_ne (le_natDegree_of_mem_supp d hd') hd.2
@@ -199,7 +207,7 @@ set_option backward.isDefEq.respectTransparency false in
 instance : IsFractionRing Fq[π] (fieldAdjoinPole Fq v) := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv (fieldAdjoinPole Fq v)
     (Algebra.RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) (pole Fq v))]
-  convert algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq
+  convert! algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq
       {(algebraMap (coeffRing Fq v) F) (pole Fq v)}
   rw [Algebra.compHom_algebraMap_eq _ (Algebra.RingHom.adjoinAlgebraMapEquiv (A := Fq)
     (C := F) (pole Fq v)).toRingHom]
@@ -294,20 +302,19 @@ instance : IsRankOneDiscrete (ValuativeRel.valuation F) :=
 instance : IsDiscreteValuationRing ↥(ValuativeRel.valuation F).valuationSubring := by
   exact valuationSubring_isDiscreteValuationRing (ValuativeRel.valuation F)
 
+-- This enables the instances coming from the iso with `R[X]`.
+instance : Fact (Transcendental Fq π) := ⟨transcendental_pole Fq v⟩
+
+variable [Algebra.IsSeparable (fieldAdjoinPole Fq v) F]
+
+instance : IsDedekindDomain (integralClosure Fq[π] F) :=
+  integralClosure.isDedekindDomain Fq[π] (fieldAdjoinPole Fq v) F
+
 def 𝔭 (w : ValuativeRel F) [IsTrivialOn Fq w.valuation]
     [w.IsRankLeOne] [w.IsDiscrete] [w.IsNontrivial] [hwv : Fact ¬v.Compatible] :
     IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) :=
   comapMaximalIdealOfLE w.valuation.valuationSubring
     (fun r ↦ integralClosure_adjoin_pole_le_valuationSubring Fq v w r.2)
-
--- This enables the instances coming from the iso with `R[X]`.
-instance : Fact (Transcendental Fq π) := ⟨transcendental_pole Fq v⟩
-
-instance [Algebra.IsSeparable (fieldAdjoinPole Fq v) F] :
-    IsDedekindDomain (integralClosure Fq[π] F) :=
-  integralClosure.isDedekindDomain Fq[π] (fieldAdjoinPole Fq v) F
-
-variable [Algebra.IsSeparable (fieldAdjoinPole Fq v) F]
 
 open Localization ValuationSubring
 
@@ -538,7 +545,7 @@ lemma finite_classGroup [IsRankOneDiscrete v] (A : Type u) [CommRing A] [IsDomai
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
     Finite (ClassGroup A) :=
   -- have : Fintype Fq := Fintype.ofFinite Fq
-  Finite.of_equiv _ (RingEquiv.classGroupEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
+  Finite.of_equiv _ (ClassGroup.mulEquiv (isCoeffRingEquivCoeffRing Fq v A)).symm.toEquiv
 
 -- TODO: add namespaces in this file
 
@@ -581,7 +588,7 @@ instance inst_isFractionRing [v.ExistsPole (coeffRing Fq v)]
 theorem IsCoeffRing.isFractionRing [v.ExistsPole (coeffRing Fq v)]
     [Algebra.IsSeparable (fieldAdjoinPole Fq v) F] : IsFractionRing A F := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
-  convert inst_isFractionRing
+  convert! inst_isFractionRing
   · congr 1
     simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, RingHomCompTriple.comp_eq]
     ext x
@@ -590,7 +597,7 @@ theorem IsCoeffRing.isFractionRing [v.ExistsPole (coeffRing Fq v)]
     simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, RingEquiv.symm_apply_apply]
     rw [isCoeffRingEquivCoeffRing_apply]
     aesop
-  all_goals aesop
+  all_goals infer_instance
 
 end IsFractionRing
 
@@ -679,9 +686,6 @@ instance : Nontrivial (HeightOneSpectrum Fq[π]) where
     have hsub : p - p1 = 1 := by simp [Subtype.ext_iff, p, p1]
     simp only [← hsub, HeightOneSpectrum.ofPrime_asIdeal, P]
     exact Ideal.sub_mem _ (Ideal.mem_span_singleton_self p) (h ▸ Ideal.mem_span_singleton_self p1)
-
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [Algebra.IsSeparable (fieldAdjoinPole Fq v) F]
 
 instance : Nontrivial (HeightOneSpectrum (coeffRing Fq v)) :=
   Algebra.IsIntegral.nontrivial_heightOneSpectrum Fq[π] (coeffRing Fq v)
