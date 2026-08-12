@@ -4,13 +4,11 @@ import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Equiv
 import DrinfeldModules.CoeffRing.Examples
---import DrinfeldModules.CoeffRing.Defs2
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
-import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal -- In #37432
---import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic -- Not needed
+import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
 import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic
@@ -41,8 +39,8 @@ import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
 import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- Partly in #35479
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Partly in #35503
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
@@ -54,6 +52,10 @@ import DrinfeldModules.Morphism
 import DrinfeldModules.Rank
 import DrinfeldModules.RingFrobData
 import DrinfeldModules.AdditivePolynomial
+import DrinfeldModules.CoeffRing.ValuativeRel.Defs
+import DrinfeldModules.CoeffRing.ValuativeRel.Basic
+import DrinfeldModules.CoeffRing.ValuationSubring.Defs
+import DrinfeldModules.CoeffRing.ValuationSubring.Basic
 
 set_option linter.style.longLine false
 set_option linter.style.whitespace false
