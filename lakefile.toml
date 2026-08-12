@@ -17,3 +17,9 @@ scope = "leanprover-community"
 
 [[lean_lib]]
 name = "DrinfeldModules"
+
+globs = [
+  "DrinfeldModules",
+  "DrinfeldModules.CoeffRing.ValuationSubring.Basic",
+  "DrinfeldModules.CoeffRing.ValuativeRel.Basic",
+]

@@ -7,7 +7,6 @@ import DrinfeldModules.CoeffRing.Examples
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
-import DrinfeldModules.Examples
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
@@ -52,10 +51,6 @@ import DrinfeldModules.Morphism
 import DrinfeldModules.Rank
 import DrinfeldModules.RingFrobData
 import DrinfeldModules.AdditivePolynomial
-import DrinfeldModules.CoeffRing.ValuativeRel.Defs
-import DrinfeldModules.CoeffRing.ValuativeRel.Basic
-import DrinfeldModules.CoeffRing.ValuationSubring.Defs
-import DrinfeldModules.CoeffRing.ValuationSubring.Basic
 
 set_option linter.style.longLine false
 set_option linter.style.whitespace false
