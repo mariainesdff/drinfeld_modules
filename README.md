@@ -1,9 +1,9 @@
 # Alternative definitions of the coefficient ring of a Drinfeld module
 
-This is an archive branch with purpose to record alternative definitions of the coefficient ring of a
+This is an archive branch with the purpose of recording alternative definitions of the coefficient ring of a
 Drinfeld module.
 
-The place-based definition (1) is the one found on main. Variants (2) and (3) were carried
+The place-based definition (1) is the one found on master. Variants (2) and (3) were carried
 far enough to reproduce the `Defs`/`Basic` layer and then abandoned; they compile, but 
 were never cleaned up. Their purpose here is to demonstrate feasability.
 
@@ -35,3 +35,6 @@ These definitions can be inspected in `DrinfeldModules/CoeffRing`. Each variant 
      ...
    ```
 4. TODO: Mention definition in terms of valuations in old_files?
+
+TODO: Address different equvalent hypothses (`(_ : S ≠ R)` vs `(_ : ¬ Q.valuation.IsEquiv v)`,
+`x ∈ S` vs `w.valuation F x ≤ 1`).
