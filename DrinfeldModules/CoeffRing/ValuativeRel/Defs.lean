@@ -6,10 +6,13 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.FieldTheory.Finite.Valuation
+import Mathlib.RingTheory.Valuation.ValuativeRel.Basic
+
+/-! # Coefficient rings of Drinfeld modules -/
 
 universe u
 
-open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
+open Polynomial WithZero
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 
@@ -29,10 +32,10 @@ def coeffRing [Algebra k F] : Subalgebra k F where
     [w.IsDiscrete] [w.IsNontrivial] (_ : ¬ v.Compatible), w.valuation F x ≤ 1}
   mul_mem'  := fun hx hy w hwt hw1 hwd hwnt hwv ↦ by
     simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
-    exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
+    exact mul_le_one₀ (hx w hwv) (zero_le) (hy w hwv)
   one_mem'  := by simp [mem_setOf_eq, _root_.map_one]
   add_mem' ha hb w _ _ _ _ hwv := le_trans (w.valuation.map_add _ _) (max_le (ha w hwv) (hb w hwv))
-  zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
+  zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le, implies_true]
   algebraMap_mem' x w _ _ _ _ _ := by
     by_cases hx : x = 0
     · simp [hx]

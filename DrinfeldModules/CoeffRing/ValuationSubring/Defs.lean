@@ -8,6 +8,8 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
 import Mathlib.FieldTheory.Finite.Valuation
 
+/-! # Coefficient rings of Drinfeld modules -/
+
 universe u
 
 open Polynomial WithZero

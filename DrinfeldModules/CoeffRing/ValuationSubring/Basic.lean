@@ -18,6 +18,13 @@ import Mathlib.RingTheory.Valuation.RankOne
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 
+/-! # Coefficient rings of Drinfeld modules
+
+We show that the coefficient ring of a Drinfeld module is a Dedekind domain with finite class
+number.
+
+-/
+
 universe u
 
 open Valuation
