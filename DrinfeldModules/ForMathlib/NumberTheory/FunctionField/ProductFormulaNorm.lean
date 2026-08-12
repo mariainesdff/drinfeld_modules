@@ -9,7 +9,6 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFi
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
-import DrinfeldModules.FromFLT.DedekindDomain.IntegralClosure
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import Mathlib.NumberTheory.RamificationInertia.Basic
 /-!

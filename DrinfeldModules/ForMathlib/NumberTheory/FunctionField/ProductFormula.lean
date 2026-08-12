@@ -10,9 +10,9 @@ import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
-import DrinfeldModules.FromFLT.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.RamificationInertia.Basic
 import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+import Mathlib.NumberTheory.RamificationInertia.Valuation
 
 /-!
 # The Product Formula for function fields
@@ -329,7 +329,10 @@ lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
     w.valuation F x = exp (- Ideal.ramificationIdx (under k[x] w).asIdeal w.asIdeal : ℤ) := by
   change (w.valuation F) (algebraMap k⟮x⟯ F (algebraMap k[x] _ x : k⟮x⟯))
     = exp (- (under k[x] w).asIdeal.ramificationIdx w.asIdeal : ℤ)
-  rw [← valuation_comap k[x] k⟮x⟯, under_w_intValuation_x _ _ _ hw]
+  have : Module.IsTorsionFree ↥k[x] ↥(R k x) :=
+    inferInstanceAs (Module.IsTorsionFree k[x] (integralClosure k[x] F))
+  have : w.asIdeal.LiesOver (under k[x] w).asIdeal := ⟨rfl⟩
+  rw [← valuation_liesOver F (under k[x] w) w, under_w_intValuation_x _ _ _ hw]
   simp
 
 instance : Algebra (R k x) (w.valuation F).valuationSubring :=
