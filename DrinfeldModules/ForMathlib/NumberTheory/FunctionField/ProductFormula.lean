@@ -238,11 +238,6 @@ theorem finite_zeros : {P : Place k F | P.valuation x < 1}.Finite :=
 instance : Fact (Transcendental k x⁻¹) := by
   aesop (add norm [Transcendental, IsAlgebraic.inv_iff])
 
--- TODO: move?
--- instance : Module.Finite k[x⁻¹] (R k x⁻¹) := by
---   rw [adjoin_eq_adjoin_inv, inv_inv]
---   infer_instance
-
 open IntermediateField Set
 
 theorem finite_poles : {P : Place k F | 1 < P.valuation x}.Finite := by
@@ -376,18 +371,6 @@ lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
 
 end HeightOneSpectrum
 
--- TODO : PR
-instance (S : ValuationSubring F) [IsDiscreteValuationRing S] :
-    IsRankOneDiscrete S.valuation := by
-  apply Valuation.isRankOneDiscrete_of_isEquiv
-    (hv := IsDiscreteValuationRing.isRankOneDiscrete S F)
-  -- This part needs to be PRed
-  rw [isEquiv_iff_valuationSubring ((IsDiscreteValuationRing.maximalIdeal S).valuation F)
-      S.valuation]
-  apply ValuationSubring.toSubring_injective
-  ext
-  simp [← IsDiscreteValuationRing.map_algebraMap_eq_valuationSubring]
-
 open WithZero
 
 /-- The zeros of `x` (as `Place`s) are in bijection with the primes of `R k x` lying over
@@ -471,11 +454,6 @@ private lemma Place.zeros_term_eq_exp (w : Place k F) (hw : w ∈ Place.zeros k 
   congr 1
   ring
 
--- TODO : PR?
-lemma WithZero.prod_exp {α : Type*} (s : Finset α) (f : α → ℤ) :
-    ∏ i ∈ s, exp (f i) = exp (∑ i ∈ s, f i) := by
-  simp_rw [exp_eq_coe_ofAdd, ofAdd_sum, ← coeMonoidHom_apply, map_prod]
-
 /-- The product of `(normalized x)^deg` over zeros of `x` equals `exp(-[k⟮x⟯ : F])`. -/
 lemma Place.prod_zeros_eq :
     ∏ w ∈ Place.zeros k x, (w.valuation.normalized x) ^ (w.degree) =
@@ -492,7 +470,7 @@ lemma Place.prod_zeros_eq :
     -- Collapse `∏ exp (f P) = exp (∑ f P)`.
     _ = exp (∑ P ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x),
           -(ramificationIdx (span {(x : k[x])}) P *
-            inertiaDeg (span {(x : k[x])}) P : ℤ)) := WithZero.prod_exp _ _
+            inertiaDeg (span {(x : k[x])}) P : ℤ)) := (WithZero.exp_sum _ _).symm
     -- `∑ e · f = [k⟮x⟯ : F]` by `Ideal.sum_ramification_inertia`.
     _ = exp (- (Module.finrank k⟮x⟯ F : ℤ)) := by
         have hp_ne_bot : span {(x : k[x])} ≠ ⊥ := by
@@ -543,13 +521,9 @@ lemma FunctionField.transcendental_or_C (hk : algebraicClosure k F = ⊥) (x : F
     Transcendental k x ∨ ∃ (c : k), algebraMap k F c = x := by
   by_cases ht : Transcendental k x
   · exact Or.inl ht
-  · have ha : IsAlgebraic k x := by -- TODO: add lemma to Mathlib
-      rw [IsAlgebraic]
-      simp only [transcendental_iff, not_forall] at ht
-      obtain ⟨c, hc, hc0⟩ := ht
-      exact ⟨c, hc0, hc⟩
+  · replace ht : IsAlgebraic k x := by simp_all [Transcendental]
     right
-    simpa [← mem_algebraicClosure_iff, hk, IntermediateField.mem_bot, mem_range] using ha
+    simpa [← mem_algebraicClosure_iff, hk, IntermediateField.mem_bot, mem_range] using ht
 
 -- TODO: rename (this should be the main one)
 theorem FunctionField.prod_normalized_valuation_eq_one_of_ne_zero (hk : algebraicClosure k F = ⊥)
@@ -560,10 +534,6 @@ theorem FunctionField.prod_normalized_valuation_eq_one_of_ne_zero (hk : algebrai
     apply FunctionField.prod_normalized_valuation_eq_one
   · obtain ⟨c, rfl⟩ := hc
     exact FunctionField.prod_normalized_valuation_eq_one_of_algebraMap (by aesop)
-
--- TODO:
--- Note : We are missing the case where `x` is a unit.
--- For the theorem, I believe we need some hypothesis like `IsIntegrallyClosedIn k F`.
 
 open WithZero in
 /-- The **additive product formula**: the degree-weighted sum of the additive normalized
@@ -590,5 +560,3 @@ theorem FunctionField.sum_zeros_add_sum_poles_eq_zero (hx : x ≠ 0) :
   exact FunctionField.sum_normalized_additive_valuation_eq_zero k x hx
 
 end ProductFormula
-
-open MonoidWithZeroHom NNReal Valuation
