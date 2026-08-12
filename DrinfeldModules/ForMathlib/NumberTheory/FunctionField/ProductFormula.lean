@@ -411,20 +411,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ Place.ze
     rw [h_eq]
   rw [hval]
   congr 1
-  -- Note here we already know that `w.toValuationSubring = (q.valuation F).valuationSubring`.
-  -- However, a rewrite will not work.
-  change Module.finrank k (IsLocalRing.ResidueField w.toValuationSubring) =
-    Module.finrank k (IsLocalRing.ResidueField (q.valuation F).valuationSubring)
-  refine LinearEquiv.finrank_eq (R := k) ?_
-  -- Step 1: `RingEquiv` between carriers via `subringCongr`
-  let e_ring : w.toValuationSubring ≃+* (q.valuation F).valuationSubring :=
-    RingEquiv.subringCongr (congrArg ValuationSubring.toSubring (by simp [q, P]))
-  -- Step 2: push through residue field via `IsLocalRing.ResidueField.mapEquiv`.
-  let e_resid : IsLocalRing.ResidueField w.toValuationSubring ≃+*
-      IsLocalRing.ResidueField (q.valuation F).valuationSubring :=
-    IsLocalRing.ResidueField.mapEquiv e_ring
-  -- Step 3: promote `e_resid` to an `AlgEquiv` over `k`, then convert to `LinearEquiv`.
-  exact (AlgEquiv.ofRingEquiv (R := k) (f := e_resid) (fun r => rfl)).toLinearEquiv
+  simp [degree]
 
 /-- Per-term identity for the zero side: for `w ∈ Place.zeros k x` corresponding to a prime
 `P ∈ primesOverFinset (span {(x : k[x])}) (R k x)` via `Place.zerosEquivFactors`, the contribution
