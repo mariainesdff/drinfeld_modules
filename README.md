@@ -3,8 +3,12 @@
 This is an archive branch with purpose to record alternative definitions of the coefficient ring of a
 Drinfeld module.
 
-These definitions can be inspected in `DrinfeldModules/CoeffRing`. Each version consist of a
-`Defs.lean` and `Basic.lean` development with the considered definition.
+The place-based definition (1) is the one found on main. Variants (2) and (3) were carried
+far enough to reproduce the `Defs`/`Basic` layer and then abandoned; they compile, but 
+were never cleaned up. Their purpose here is to demonstrate feasability.
+
+These definitions can be inspected in `DrinfeldModules/CoeffRing`. Each variant consists of a
+`Defs.lean`/`Basic.lean` pair developing the corresponding definition.
 
 1. `CoeffRing/(Defs - Basic).lean`: The definition found on master.
    It is built by quantifying over places.
