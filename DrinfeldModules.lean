@@ -1,11 +1,5 @@
-import DrinfeldModules.AdditivePolynomial
-import DrinfeldModules.Basic
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
-import DrinfeldModules.CoeffRing.Equiv
-import DrinfeldModules.CoeffRing.Examples
-import DrinfeldModules.CoeffRing.Pole
-import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range
@@ -13,18 +7,13 @@ import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
 import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Lemmas
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
@@ -47,10 +36,6 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Construction
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.ForMathlib.TorsionLemmas
-import DrinfeldModules.Morphism
-import DrinfeldModules.Rank
-import DrinfeldModules.RingFrobData
-import DrinfeldModules.AdditivePolynomial
 
 set_option linter.style.longLine false
 set_option linter.style.whitespace false
