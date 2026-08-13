@@ -109,7 +109,6 @@ set_option backward.isDefEq.respectTransparency false in
 instance : IsFractionRing Fq[π] Fq⟮algebraMap _ F π⟯ := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv Fq⟮algebraMap _ F π⟯
     (RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) (pole Fq v))]
-  -- sorry
   convert! algebraAdjoinAdjoin.instIsFractionRingSubtypeMemSubalgebraAdjoinAdjoin Fq
       {(algebraMap _ F) π}
   rw [compHom_algebraMap_eq _ (RingHom.adjoinAlgebraMapEquiv (A := Fq) (C := F) π).toRingHom]
