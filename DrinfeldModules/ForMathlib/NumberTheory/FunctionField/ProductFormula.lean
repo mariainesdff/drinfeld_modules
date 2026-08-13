@@ -9,9 +9,8 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFi
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import Mathlib.NumberTheory.RamificationInertia.Basic
-import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import Mathlib.NumberTheory.RamificationInertia.Valuation
 
 /-!
@@ -372,7 +371,7 @@ def Place.zerosEquivFactors :
 lemma Place.𝔭_zerosEquivFactors_valuationSubring (w : Place k F) (hw : w ∈ Place.zeros k x) :
     ((𝔭 k x (Place.zerosEquivFactors k x ⟨w, hw⟩)).valuation F).valuationSubring =
       w.toValuationSubring :=
-  valuationSubring_valuation_comapMaximalIdealOfLE _ _
+  valuationSubring_valuation_comapMaximalIdealOfLE _
 
 theorem Place.mulSupport_valuation_pow_degree_subset :
     (Function.mulSupport fun w : Place k F ↦ w.valuation.normalized x

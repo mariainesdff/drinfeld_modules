@@ -4,14 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.CoeffRing.Defs
-import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
-import Mathlib.RingTheory.SimpleRing.Principal
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+import Mathlib.NumberTheory.FunctionField
 
 /-! # Coefficient rings of Drinfeld modules
 
@@ -226,7 +224,7 @@ include hQP in
 theorem localization_at_𝔭_eq_valuationSubring :
     valuationSubringAtPrime F (𝔭 Fq v Q hQP) = Q.toValuationSubring := by
   rw [valuationSubringAtPrime_eq_valuationSubring]
-  exact valuationSubring_valuation_comapMaximalIdealOfLE _ _
+  exact valuationSubring_valuation_comapMaximalIdealOfLE _
 
 /-- Places of `F` over `Fq` that differ from `R` correspond to the height-one primes of the
 integral closure `integralClosure Fq[π] F`. -/
