@@ -149,6 +149,35 @@ I think that's probably fine what do you think?
   versus a bunch of hypotheses (here a combination of `Algebra`, `IsScalarTower` and
   `FaithfulSMul`) that enforce it?
 
+## Using @[congr]
+
+In the goal
+```
+⊢ finrank k (ResidueField w.toValuationSubring) = finrank k (ResidueField (q.valuation F).valuationSubring)
+```
+Just knowing `w.toValuationSubring = (q.valuation F).valuationSubring` is not enough because a
+plain `rw` does not go through because it is blocked by `Algebra k ↥(q.valuation F).valuationSubring`.
+Note that the solutions discussed in `### Grind prood and rewrite in dependent types` do not 
+apply here. (Explain)
+
+At first we used
+```
+  change Module.finrank k (IsLocalRing.ResidueField w.toValuationSubring) =
+    Module.finrank k (IsLocalRing.ResidueField (q.valuation F).valuationSubring)
+  refine LinearEquiv.finrank_eq (R := k) ?_
+  -- Step 1: `RingEquiv` between carriers via `subringCongr`
+  let e_ring : w.toValuationSubring ≃+* (q.valuation F).valuationSubring :=
+    RingEquiv.subringCongr (congrArg ValuationSubring.toSubring (by simp [q, P]))
+  -- Step 2: push through residue field via `IsLocalRing.ResidueField.mapEquiv`.
+  let e_resid : IsLocalRing.ResidueField w.toValuationSubring ≃+*
+      IsLocalRing.ResidueField (q.valuation F).valuationSubring :=
+    IsLocalRing.ResidueField.mapEquiv e_ring
+  -- Step 3: promote `e_resid` to an `AlgEquiv` over `k`, then convert to `LinearEquiv`.
+  exact (AlgEquiv.ofRingEquiv (R := k) (f := e_resid) (fun r => rfl)).toLinearEquiv
+```
+
+However another solution is to use a `congr` lemma. (See `ValuationSubring.finrank_residueField_congr`)
+This allows us to the `rw` using `simp`.
 
 ### Grind prood and rewrite in dependent types
 

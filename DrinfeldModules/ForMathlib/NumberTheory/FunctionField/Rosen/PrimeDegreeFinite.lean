@@ -228,6 +228,13 @@ theorem FunctionField.residueField_finite_aux (y : A) (h0 : y ≠ 0)
 
 end ValuationSubring
 
+@[congr]
+theorem ValuationSubring.finrank_residueField_congr {A B : ValuationSubring F}
+    [A.valuation.IsTrivialOn k] [B.valuation.IsTrivialOn k] (h : A = B) :
+    Module.finrank k (ResidueField A) = Module.finrank k (ResidueField B) := by
+  subst h
+  rfl
+
 section Place
 
 variable (w : Place k F) [Algebra (RatFunc k) F] [IsScalarTower k (RatFunc k) F]

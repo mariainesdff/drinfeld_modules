@@ -19,20 +19,6 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
 /-! # comapMaximalIdeal -/
 /-
 TODO:
-- This is not used anymore but could be PRed:
-```
-  have : S.valuation.IsRankOneDiscrete := by
-    have := IsDiscreteValuationRing.isRankOneDiscrete S F
-    apply IsEquiv.isRankOneDiscrete (hv := this)
-    -- This part needs to be PRed
-    rw [isEquiv_iff_valuationSubring (valuation F (IsDiscreteValuationRing.maximalIdeal ↥S))
-        S.valuation]
-    simp only [valuationSubring_valuation]
-    apply ValuationSubring.toSubring_injective
-    rw [← IsDiscreteValuationRing.map_algebraMap_eq_valuationSubring]
-    ext y
-    simp
-```
 - Fix names
 - Think about name of `comapMaximalIdeal`
 

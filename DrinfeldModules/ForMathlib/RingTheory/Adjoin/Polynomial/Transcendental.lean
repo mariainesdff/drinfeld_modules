@@ -33,14 +33,6 @@ theorem Algebra.adjoin_transcendental_self_isPrime [ht : Fact (Transcendental F 
 
 end EuclideanDomain
 
-section IntegralClosure
-
-variable [Field K] [Algebra F K] (x : K)
-
-open IntermediateField algebraAdjoinAdjoin
-
-end IntegralClosure
-
 noncomputable section RingEquiv
 
 open Ideal Polynomial

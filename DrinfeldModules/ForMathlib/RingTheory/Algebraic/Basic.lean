@@ -5,6 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.Algebraic.Basic
 
+-- In #42668
 /-! # Transcendental elements are nonzero -/
 
 variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A] {r : A} [Nontrivial R]

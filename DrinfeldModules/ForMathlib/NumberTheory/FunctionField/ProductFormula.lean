@@ -10,9 +10,9 @@ import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
-import DrinfeldModules.FromFLT.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.RamificationInertia.Basic
 import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+import Mathlib.NumberTheory.RamificationInertia.Valuation
 
 /-!
 # The Product Formula for function fields
@@ -69,18 +69,6 @@ If we assume `[Algebra.IsSeparable k⟮x⟯ F]`, we get
 The other option is to simply assume 2. `[h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)]`
 We can then deduce 1. via `IsDedekindDomain.of_finite`.
 -/
-
-section IsTrivialOn
-
-variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
-variable {F k : Type*} [Field F] [CommRing k] [Algebra k F]
-variable (v : Valuation F Γ) [v.IsTrivialOn k]
-
-instance : Algebra k v.valuationSubring := by
-  apply ((algebraMap k F).codRestrict v.valuationSubring ?_).toAlgebra
-  simp
-
-end IsTrivialOn
 
 section ProductFormula
 
@@ -238,11 +226,6 @@ theorem finite_zeros : {P : Place k F | P.valuation x < 1}.Finite :=
 instance : Fact (Transcendental k x⁻¹) := by
   aesop (add norm [Transcendental, IsAlgebraic.inv_iff])
 
--- TODO: move?
--- instance : Module.Finite k[x⁻¹] (R k x⁻¹) := by
---   rw [adjoin_eq_adjoin_inv, inv_inv]
---   infer_instance
-
 open IntermediateField Set
 
 theorem finite_poles : {P : Place k F | 1 < P.valuation x}.Finite := by
@@ -329,7 +312,10 @@ lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
     w.valuation F x = exp (- Ideal.ramificationIdx (under k[x] w).asIdeal w.asIdeal : ℤ) := by
   change (w.valuation F) (algebraMap k⟮x⟯ F (algebraMap k[x] _ x : k⟮x⟯))
     = exp (- (under k[x] w).asIdeal.ramificationIdx w.asIdeal : ℤ)
-  rw [← valuation_comap k[x] k⟮x⟯, under_w_intValuation_x _ _ _ hw]
+  have : Module.IsTorsionFree ↥k[x] ↥(R k x) :=
+    inferInstanceAs (Module.IsTorsionFree k[x] (integralClosure k[x] F))
+  have : w.asIdeal.LiesOver (under k[x] w).asIdeal := ⟨rfl⟩
+  rw [← valuation_liesOver F (under k[x] w) w, under_w_intValuation_x _ _ _ hw]
   simp
 
 instance : Algebra (R k x) (w.valuation F).valuationSubring :=
@@ -372,18 +358,6 @@ lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
   rw [e.symm.commutes r, (IsScalarTower.algebraMap_apply k _ _ r).symm]
 
 end HeightOneSpectrum
-
--- TODO : PR
-instance (S : ValuationSubring F) [IsDiscreteValuationRing S] :
-    IsRankOneDiscrete S.valuation := by
-  apply Valuation.isRankOneDiscrete_of_isEquiv
-    (hv := IsDiscreteValuationRing.isRankOneDiscrete S F)
-  -- This part needs to be PRed
-  rw [isEquiv_iff_valuationSubring ((IsDiscreteValuationRing.maximalIdeal S).valuation F)
-      S.valuation]
-  apply ValuationSubring.toSubring_injective
-  ext
-  simp [← IsDiscreteValuationRing.map_algebraMap_eq_valuationSubring]
 
 open WithZero
 
@@ -437,20 +411,7 @@ private lemma Place.zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ Place.ze
     rw [h_eq]
   rw [hval]
   congr 1
-  -- Note here we already know that `w.toValuationSubring = (q.valuation F).valuationSubring`.
-  -- However, a rewrite will not work.
-  change Module.finrank k (IsLocalRing.ResidueField w.toValuationSubring) =
-    Module.finrank k (IsLocalRing.ResidueField (q.valuation F).valuationSubring)
-  refine LinearEquiv.finrank_eq (R := k) ?_
-  -- Step 1: `RingEquiv` between carriers via `subringCongr`
-  let e_ring : w.toValuationSubring ≃+* (q.valuation F).valuationSubring :=
-    RingEquiv.subringCongr (congrArg ValuationSubring.toSubring (by simp [q, P]))
-  -- Step 2: push through residue field via `IsLocalRing.ResidueField.mapEquiv`.
-  let e_resid : IsLocalRing.ResidueField w.toValuationSubring ≃+*
-      IsLocalRing.ResidueField (q.valuation F).valuationSubring :=
-    IsLocalRing.ResidueField.mapEquiv e_ring
-  -- Step 3: promote `e_resid` to an `AlgEquiv` over `k`, then convert to `LinearEquiv`.
-  exact (AlgEquiv.ofRingEquiv (R := k) (f := e_resid) (fun r => rfl)).toLinearEquiv
+  simp [degree]
 
 /-- Per-term identity for the zero side: for `w ∈ Place.zeros k x` corresponding to a prime
 `P ∈ primesOverFinset (span {(x : k[x])}) (R k x)` via `Place.zerosEquivFactors`, the contribution
@@ -468,11 +429,6 @@ private lemma Place.zeros_term_eq_exp (w : Place k F) (hw : w ∈ Place.zeros k 
   congr 1
   ring
 
--- TODO : PR?
-lemma WithZero.prod_exp {α : Type*} (s : Finset α) (f : α → ℤ) :
-    ∏ i ∈ s, exp (f i) = exp (∑ i ∈ s, f i) := by
-  simp_rw [exp_eq_coe_ofAdd, ofAdd_sum, ← coeMonoidHom_apply, map_prod]
-
 /-- The product of `(normalized x)^deg` over zeros of `x` equals `exp(-[k⟮x⟯ : F])`. -/
 lemma Place.prod_zeros_eq :
     ∏ w ∈ Place.zeros k x, (w.valuation.normalized x) ^ (w.degree) =
@@ -489,7 +445,7 @@ lemma Place.prod_zeros_eq :
     -- Collapse `∏ exp (f P) = exp (∑ f P)`.
     _ = exp (∑ P ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x),
           -(ramificationIdx (span {(x : k[x])}) P *
-            inertiaDeg (span {(x : k[x])}) P : ℤ)) := WithZero.prod_exp _ _
+            inertiaDeg (span {(x : k[x])}) P : ℤ)) := (WithZero.exp_sum _ _).symm
     -- `∑ e · f = [k⟮x⟯ : F]` by `Ideal.sum_ramification_inertia`.
     _ = exp (- (Module.finrank k⟮x⟯ F : ℤ)) := by
         have hp_ne_bot : span {(x : k[x])} ≠ ⊥ := by
@@ -540,13 +496,9 @@ lemma FunctionField.transcendental_or_C (hk : algebraicClosure k F = ⊥) (x : F
     Transcendental k x ∨ ∃ (c : k), algebraMap k F c = x := by
   by_cases ht : Transcendental k x
   · exact Or.inl ht
-  · have ha : IsAlgebraic k x := by -- TODO: add lemma to Mathlib
-      rw [IsAlgebraic]
-      simp only [transcendental_iff, not_forall] at ht
-      obtain ⟨c, hc, hc0⟩ := ht
-      exact ⟨c, hc0, hc⟩
+  · replace ht : IsAlgebraic k x := by simp_all [Transcendental]
     right
-    simpa [← mem_algebraicClosure_iff, hk, IntermediateField.mem_bot, mem_range] using ha
+    simpa [← mem_algebraicClosure_iff, hk, IntermediateField.mem_bot, mem_range] using ht
 
 -- TODO: rename (this should be the main one)
 theorem FunctionField.prod_normalized_valuation_eq_one_of_ne_zero (hk : algebraicClosure k F = ⊥)
@@ -557,10 +509,6 @@ theorem FunctionField.prod_normalized_valuation_eq_one_of_ne_zero (hk : algebrai
     apply FunctionField.prod_normalized_valuation_eq_one
   · obtain ⟨c, rfl⟩ := hc
     exact FunctionField.prod_normalized_valuation_eq_one_of_algebraMap (by aesop)
-
--- TODO:
--- Note : We are missing the case where `x` is a unit.
--- For the theorem, I believe we need some hypothesis like `IsIntegrallyClosedIn k F`.
 
 open WithZero in
 /-- The **additive product formula**: the degree-weighted sum of the additive normalized
@@ -587,5 +535,3 @@ theorem FunctionField.sum_zeros_add_sum_poles_eq_zero (hx : x ≠ 0) :
   exact FunctionField.sum_normalized_additive_valuation_eq_zero k x hx
 
 end ProductFormula
-
-open MonoidWithZeroHom NNReal Valuation

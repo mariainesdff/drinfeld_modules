@@ -102,7 +102,7 @@ noncomputable def isCoeffRingEquivCoeffRing :
   refine bijective_iff_has_inverse.mpr ⟨g, ?_, ?_⟩
   · have : g.comp f = RingHom.id _ := by
       nth_rewrite 1 [hg, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap A F)] at hf
-      exact ((RingHom.Injective.right_cancellable
+      exact ((RingHom.cancel_left
         (FaithfulSMul.algebraMap_injective ..)).mp hf).symm
     rw [Function.leftInverse_iff_comp]
     simp only [RingHom.ext_iff, RingHom.coe_comp, comp_apply, RingHom.id_apply] at this
@@ -110,7 +110,7 @@ noncomputable def isCoeffRingEquivCoeffRing :
     simpa only [comp_apply, id_eq] using this x
   · have : RingHom.id _ = f.comp g := by
       nth_rewrite 1 [hf, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap (coeffRing k v) F)] at hg
-      exact ((RingHom.Injective.right_cancellable (FaithfulSMul.algebraMap_injective ..)).mp hg)
+      exact ((RingHom.cancel_left (FaithfulSMul.algebraMap_injective ..)).mp hg)
     rw [Function.rightInverse_iff_comp]
     simp only [RingHom.ext_iff, RingHom.id_apply, RingHom.coe_comp, comp_apply] at this
     ext x
