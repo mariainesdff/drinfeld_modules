@@ -36,7 +36,5 @@ These definitions can be inspected in `DrinfeldModules/CoeffRing`. Each variant 
    ```
 4. TODO: Mention definition in terms of valuations in old_files?
 
-TODO: Address different equvalent hypothses (`(_ : S ≠ R)` vs `(_ : ¬ Q.valuation.IsEquiv v)`,
+TODO: Address different equivalent hypotheses (`(_ : S ≠ R)` vs `(_ : ¬ Q.valuation.IsEquiv v)`,
 `x ∈ S` vs `w.valuation F x ≤ 1`).
-
-TODO: Maybe remove the sorries at some point. (These come from WIP example files downstream).
