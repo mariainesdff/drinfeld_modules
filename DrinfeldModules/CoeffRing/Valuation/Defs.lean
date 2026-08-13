@@ -9,9 +9,13 @@ import Mathlib.FieldTheory.Finite.Valuation
 
 universe u
 
-open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
+open Polynomial WithZero
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+
+instance Valuation.setoidIsEquiv {F : Type*} [Ring F] : Setoid (Valuation F Γ) where
+  r := IsEquiv
+  iseqv := ⟨fun _ ↦ IsEquiv.refl, (IsEquiv.symm ·), (IsEquiv.trans · ·)⟩
 
 -- NOTE: `Type u` is required for universe reasons (see `IsCoeffRing`).
 variable (k : Type*) [Field k] {F : Type u} [Field F] (v : Valuation F Γ)
@@ -29,10 +33,10 @@ def coeffRing [Algebra k F] : Subalgebra k F where
     (_ : ¬ w.IsEquiv v), w x ≤ 1}
   mul_mem'  := fun hx hy w hw htw hwv ↦ by
     simp only [mem_setOf_eq, _root_.map_mul] at hx hy ⊢
-    exact mul_le_one₀ (hx w hwv) (zero_le') (hy w hwv)
+    exact mul_le_one₀ (hx w hwv) (zero_le) (hy w hwv)
   one_mem'  := by simp [mem_setOf_eq, _root_.map_one, implies_true]
   add_mem' ha hb w hw htw hwv := le_trans (w.map_add _ _) (max_le (ha w hwv) (hb w hwv))
-  zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, zero_le', implies_true]
+  zero_mem' := by simp [mem_setOf_eq, _root_.map_zero, implies_true]
   algebraMap_mem' x w _ _ _ := by
     by_cases hx : x = 0
     · simp [hx]
@@ -58,7 +62,7 @@ theorem coeffRing_toSubring_eq_iInf_quotient [Algebra k F] (v : Valuation F ℤ�
     replace ht : IsTrivialOn k (⟦w⟧ : Quotient setoidIsEquiv).out :=
       hEquiv.isTrivialOn (by infer_instance)
     simpa [Valuation.IsEquiv.le_one_iff_le_one hEquiv] using hx
-      ⟨⟦w⟧, isRankOneDiscrete_of_isEquiv hEquiv hd, ht, by simpa [Quotient.eq]⟩
+      ⟨⟦w⟧, isRankOneDiscrete_of_isEquiv hEquiv (hv := hd), ht, by simpa [Quotient.eq]⟩
 
 theorem coeffRing_toSubring_eq_iInf_quotient_of_fintype [Finite k] [Algebra k F]
     (v : Valuation F ℤᵐ⁰) : (coeffRing k v).toSubring =

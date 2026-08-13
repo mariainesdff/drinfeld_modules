@@ -30,11 +30,17 @@ These definitions can be inspected in `DrinfeldModules/CoeffRing`. Each variant 
    It is built by quantifying over valuative relations with the appropriate place hypotheses.
    ```lean
    def coeffRing (v : Valuation F Γ) : Subalgebra k F where
-     carrier   := {x : F | ∀ (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne]
+     carrier := {x : F | ∀ (w : ValuativeRel F) [IsTrivialOn k w.valuation] [w.IsRankLeOne]
        [w.IsDiscrete] [w.IsNontrivial] (_ : ¬ v.Compatible), w.valuation F x ≤ 1}
      ...
    ```
-4. TODO: Mention definition in terms of valuations in old_files?
+4. `CoeffRing/Valuation/(Defs - Basic).lean`:
+   It is built by quantifying over valuations with the appropriate place hypotheses.
+   ```lean
+   def coeffRing (v : Valuation F Γ) : Subalgebra k F where
+     carrier := {x : F | ∀ (w : Valuation F Γ) [IsTrivialOn k w] [w.IsRankOneDiscrete]
+       (_ : ¬ w.IsEquiv v), w x ≤ 1}
+   ```
 
 TODO: Address different equivalent hypotheses (`(_ : S ≠ R)` vs `(_ : ¬ Q.valuation.IsEquiv v)`,
 `x ∈ S` vs `w.valuation F x ≤ 1`).
