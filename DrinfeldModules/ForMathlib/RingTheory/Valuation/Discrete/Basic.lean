@@ -4,9 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range
+import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic
+import Mathlib.Algebra.Group.Subgroup.Order
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 
 /-! # Discrete valuations -/
+
 noncomputable section
 
 open MonoidWithZeroHom Valuation WithZero
@@ -78,6 +81,23 @@ theorem Valuation.isRankOneDiscrete_of_isEquiv (h : v.IsEquiv w) [hv : IsRankOne
 theorem Valuation.IsEquiv.isRankOneDiscrete_iff (h : v.IsEquiv w) :
     v.IsRankOneDiscrete ↔ w.IsRankOneDiscrete :=
   ⟨fun _ ↦ isRankOneDiscrete_of_isEquiv h, fun _ ↦ isRankOneDiscrete_of_isEquiv h.symm⟩
+
+theorem Valuation.IsRankOneDiscrete.valueGroup_genLTOne_eq_generator' [v.IsRankOneDiscrete] :
+    LinearOrderedCommGroup.genLTOne (ofClass v).valueGroup = generator' v := by
+  simp only [LinearOrderedCommGroup.genLTOne_eq_of_top]
+  let f := Subgroup.topOrderMonoidIso (G := (ofClass v).valueGroup)
+  rw [← f.symm.injective.eq_iff]
+  simp only [OrderMonoidIso.toMulEquiv_eq_coe,
+     OrderMonoidIso.coe_mulEquiv ]
+  rw [f.symm.map_genLTOne, eq_comm]
+  apply LinearOrderedCommGroup.Subgroup.genLTOne_unique
+  · rw [← map_one f.symm, OrderMonoidIso.lt_symm_apply]
+    simp [generator'_lt_one v]
+  · simp only [Subgroup.eq_top_iff', Subtype.forall, Subgroup.mem_top, forall_true_left]
+    intro γ hγ
+    rw [← generator_zpowers_eq_valueGroup, Subgroup.mem_zpowers_iff] at hγ
+    obtain ⟨k, hk⟩ := hγ
+    exact ⟨k, by simp only [← hk]; rfl⟩
 
 end Ring
 

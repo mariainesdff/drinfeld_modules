@@ -34,7 +34,7 @@ noncomputable def normalized : Valuation R ℤᵐ⁰ :=
     (valueGroup₀_equiv_withZeroMulInt_strictMono v).monotone
 
 theorem normalized_isEquiv : v.IsEquiv v.normalized :=
-  IsEquiv.trans v.isEquiv_restrict (IsEquiv.map_self
+  v.isEquiv_restrict.trans (IsEquiv.map_self
     (valueGroup₀_equiv_withZeroMulInt_strictMono v) v.restrict)
 
 instance : v.normalized.IsNontrivial := by
@@ -123,8 +123,8 @@ theorem valuationSubring_normalized_eq_valuationSubring :
 `v.normalized : K → ℤᵐ⁰` is surjective. -/
 lemma normalized_surjective : Function.Surjective v.normalized := by
   intro z
-  obtain ⟨y, hy⟩ := (Valuation.IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt v).surjective z
-  obtain ⟨r, hr⟩ := MonoidWithZeroHom.ValueGroup₀.restrict₀_surjective (f := ofClass v) y
+  obtain ⟨y, hy⟩ := (hv.valueGroup₀_equiv_withZeroMulInt v).surjective z
+  obtain ⟨r, hr⟩ := ValueGroup₀.restrict₀_surjective (f := ofClass v) y
   exact ⟨r, by simp [← hy, ← hr, normalized, restrict_def]⟩
 
 /-- The normalization of a rank-one discrete valuation is an invariant of its equivalence
@@ -193,11 +193,10 @@ lemma IsRankOneDiscrete.rankOne_hom_eq_normalized :
     MonoidHom.coe_coe, NNReal.coe_zpow, OrderMonoidIso.toMulEquiv_eq_coe,
     MulEquiv.toMonoidWithZeroHom_apply, OrderMonoidIso.coe_mulEquiv,
     normalizedOrderMonoidIso_generator']
-  congr
   nth_rw 2 [← inv_inv (generator' v), ← inv_inv (generator' v.normalized),
      ← zpow_neg_one]
-  conv_rhs => rw [← zpow_neg_one (generator' v.normalized)⁻¹]
-  rw [mulintEquivOfZPowersEqTop_symm_apply_zpow, mulintEquivOfZPowersEqTop_symm_apply_zpow]
+  rw [← zpow_neg_one (generator' v.normalized)⁻¹, mulintEquivOfZPowersEqTop_symm_apply_zpow,
+    mulintEquivOfZPowersEqTop_symm_apply_zpow]
 
 lemma isEquiv_iff :
     v.IsEquiv w ↔

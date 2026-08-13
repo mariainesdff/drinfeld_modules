@@ -3,7 +3,6 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions
 import Mathlib.Algebra.Group.Int.TypeTags
 import Mathlib.Analysis.AbsoluteValue.Equivalence
@@ -20,23 +19,6 @@ open IsRankOneDiscrete MonoidWithZeroHom
 variable {R Γ Γ' : Type*} [Ring R] [LinearOrderedCommGroupWithZero Γ]
   [LinearOrderedCommGroupWithZero Γ'] {v : Valuation R Γ} {w : Valuation R Γ'}
   [v.IsRankOneDiscrete] [w.IsRankOneDiscrete]
-
-theorem IsRankOneDiscrete.valueGroup_genLTOne_eq_generator' :
-    LinearOrderedCommGroup.genLTOne (ofClass v).valueGroup = generator' v := by
-  simp only [LinearOrderedCommGroup.genLTOne_eq_of_top]
-  let f := Subgroup.topOrderMonoidIso (G := (ofClass v).valueGroup)
-  rw [← f.symm.injective.eq_iff]
-  simp only [OrderMonoidIso.toMulEquiv_eq_coe,
-     OrderMonoidIso.coe_mulEquiv ]
-  rw [f.symm.map_genLTOne, eq_comm]
-  apply LinearOrderedCommGroup.Subgroup.genLTOne_unique
-  · rw [← map_one f.symm, OrderMonoidIso.lt_symm_apply]
-    simp [generator'_lt_one v]
-  · simp only [Subgroup.eq_top_iff', Subtype.forall, Subgroup.mem_top, forall_true_left]
-    intro γ hγ
-    rw [← generator_zpowers_eq_valueGroup, Subgroup.mem_zpowers_iff] at hγ
-    obtain ⟨k, hk⟩ := hγ
-    exact ⟨k, by simp only [← hk]; rfl⟩
 
 section IsEquiv
 
@@ -152,15 +134,17 @@ theorem IsRankOneDiscrete.eq_of_isEquiv_of_mem_range {v w : Valuation R ℤᵐ�
     apply h.symm.trans
     rwa [← compatible_iff_isEquiv]
   let K := FractionRing (R ⧸ vr.supp)
-  have hvK : (vL R v K).IsRankOneDiscrete := vL_isRankOneDiscrete K
-  have hwK : (vL R w K).IsRankOneDiscrete := vL_isRankOneDiscrete K
+  have hvK : (onQuotSuppExtend R v K).IsRankOneDiscrete := onQuotSuppExtend_isRankOneDiscrete K
+  have hwK : (onQuotSuppExtend R w K).IsRankOneDiscrete := onQuotSuppExtend_isRankOneDiscrete K
   ext x
   calc v x
-    _ = vL R v K (algebraMap R K x) := by
-      simp [vL, IsScalarTower.algebraMap_apply R (R ⧸ vr.supp) K x, onQuot_mk]
-    _ = vL R w K (algebraMap R K x) := by rw [IsRankOneDiscrete.eq_of_isEquiv_of_mem_range'
-      (vL_isEquiv K) (vL_mem_range K hv) (vL_mem_range K hw)]
-    _ = w x := by simp [vL, IsScalarTower.algebraMap_apply R (R ⧸ vr.supp) K x, onQuot_mk]
+    _ = onQuotSuppExtend R v K (algebraMap R K x) := by
+      simp [onQuotSuppExtend, IsScalarTower.algebraMap_apply R (R ⧸ vr.supp) K x, onQuotSupp_mk]
+    _ = onQuotSuppExtend R w K (algebraMap R K x) := by
+      rw [IsRankOneDiscrete.eq_of_isEquiv_of_mem_range' (onQuotSuppExtend_isEquiv v w K)
+        (onQuotSuppExtend_mem_range K hv) (onQuotSuppExtend_mem_range K hw)]
+    _ = w x := by
+      simp [onQuotSuppExtend, IsScalarTower.algebraMap_apply R (R ⧸ vr.supp) K x, onQuotSupp_mk]
 
 lemma valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq {v : Valuation R ℤᵐ⁰}
     [hv : IsRankOneDiscrete v] (hv0 : ∀ x ≠ 0, v x ≠ 0) (x : R) :
@@ -182,7 +166,7 @@ lemma valueGroup₀_equiv_withZeroMulInt_restrict_zpow_eq {v : Valuation R ℤ�
     simp [Subgroup.zpowers_inv, IsRankOneDiscrete.generator'_zpowers_eq_top v]
   rw [← hc, mulintEquivOfZPowersEqTop_symm_apply_zpow hg' c]
   simp only [logEquiv_apply, ← hc', zpow_neg]
-  conv_rhs => rw [← exp_log (hv.generator_ne_zero v)]
+  nth_rw 2 [← exp_log (hv.generator_ne_zero v)]
   simp [exp, ← WithZero.coe_zpow, ← Int.ofAdd_mul, mul_comm c]
 
 end Ring
@@ -230,15 +214,13 @@ lemma isEquiv_iff_of_withZeroMulInt {K : Type*} [Field K] {v w : Valuation K ℤ
     -- TODO: update comment
     · refine ⟨- log hv.generator * |Multiplicative.toAdd (unzero ha0')|,
         - log hw.generator * |Multiplicative.toAdd (unzero ha0)|, ?_, ?_, ?_⟩
-      · apply mul_pos
-        · simp only [Int.neg_pos, log_lt_iff_lt_exp (hv.generator_ne_zero v), exp_zero]
-          exact hv.generator_lt_one v
-        · simpa [abs_pos, ne_eq]
+      · apply mul_pos _ (by simpa [abs_pos, ne_eq])
+        simp only [Int.neg_pos, log_lt_iff_lt_exp (hv.generator_ne_zero v), exp_zero]
+        exact hv.generator_lt_one v
       · apply mul_pos
         · simp only [Int.neg_pos, log_lt_iff_lt_exp (hw.generator_ne_zero w), exp_zero]
           exact hw.generator_lt_one w
-        · simp only [abs_pos, ne_eq, toAdd_eq_zero]
-          rw [← WithZero.coe_inj]
+        · rw [abs_pos, ne_eq, toAdd_eq_zero, ← WithZero.coe_inj]
           simp [- IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_apply,
             w.restrict_eq_one_iff, ha1]
       · have (a b c d : ℝ) : a * ((b * c) * d) = (c * d) * (b * a) := by ring
@@ -257,7 +239,6 @@ lemma isEquiv_iff_of_withZeroMulInt {K : Type*} [Field K] {v w : Valuation K ℤ
         rw [← Real.rpow_intCast, ← Real.rpow_mul (NNReal.zero_le_coe),
           ← Real.rpow_intCast, ← Real.rpow_mul (NNReal.zero_le_coe), this,
           Real.rpow_mul NNReal.zero_le_coe]
-        congr
         simp only [MonoidWithZeroHom.coe_ofClass, valueGroup₀_equiv_withZeroMulInt_apply] at h_eq
         simp only [valueGroup₀_equiv_withZeroMulInt_apply, ← h_eq]
         rw [← abs_eq_self.mpr (le_of_lt hc_pos)]
