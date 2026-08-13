@@ -1,6 +1,5 @@
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
-import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
