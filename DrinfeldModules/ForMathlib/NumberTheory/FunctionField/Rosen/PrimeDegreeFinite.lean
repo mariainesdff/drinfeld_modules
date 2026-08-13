@@ -270,7 +270,6 @@ lemma Place.degree_ofValuation (v : Valuation F Γ₀) [v.IsRankOneDiscrete] [v.
 
 variable [Algebra (RatFunc k) F] [IsScalarTower k (RatFunc k) F] [FunctionField k F]
 
-
 lemma _root_.Valuation.degree_pos (v : Valuation F Γ₀) [v.IsRankOneDiscrete]
     [v.IsTrivialOn k] : 0 < v.degree k :=
   (Place.ofValuationSubring k v.valuationSubring).degree_pos

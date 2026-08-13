@@ -7,6 +7,7 @@ import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.NumberTheory.RamificationInertia.Galois
@@ -103,9 +104,25 @@ lemma deg_cubic_eq_three : (x ^ 3 + x + 1).natDegree = 3 := by
   have : 1 + x.coeff 3 ≠ 0 := by simp [coeff_X]
   compute_degree!
 
+lemma f_monic : f.Monic := by
+  simp only [f, y, map_add, map_pow, map_one]
+  monicity <;> grind
+
 lemma degree_f_eq_two : f.degree = 2 := by
   simp only [f, y]
   compute_degree <;> simp
+
+lemma f_ne_zero : f ≠ 0 := by
+  have hf : f.degree = 2 := degree_f_eq_two
+  aesop
+
+lemma f_ne_one : f ≠ 1 := by
+  have hf : f.degree = 2 := degree_f_eq_two
+  aesop
+
+lemma natDegree_f_eq_two : f.natDegree = 2 := by
+  have hf := degree_f_eq_two
+  rwa [degree_eq_natDegree f_ne_zero, show (2 : WithBot ℕ) = (2 : ℕ) by rfl, Nat.cast_inj] at hf
 
 lemma f_C0_irred : Irreducible (x ^ 3 + x + 1) := by
   have : Fintype k := Fintype.ofFinite k
@@ -121,13 +138,21 @@ lemma f_C0_irred : Irreducible (x ^ 3 + x + 1) := by
     grind
   · exact Polynomial.ne_zero_of_natDegree_gt (n := 0) (by simp [h3])
 
-lemma f_monic : f.Monic := by
-  simp only [f, y, map_add, map_pow, map_one]
-  monicity <;> grind
-
-lemma f_ne_one : f ≠ 1 := by
-  have hf : f.degree = 2 := degree_f_eq_two
-  aesop
+private lemma Polynomial.isMonicOfDegreeOne_of_mul {R : Type*} [Semiring R] [Nontrivial R]
+    [NoZeroDivisors R] {f g g' : R[X]} (hg : g.Monic) (hg' : g'.Monic)
+    (hg1 : g ≠ 1) (hg'1 : g' ≠ 1) (hf : f.IsMonicOfDegree 2) (h : g * g' = f) :
+    g.IsMonicOfDegree 1 ∧ g'.IsMonicOfDegree 1 := by
+  have h2 : g.natDegree + g'.natDegree = 2 := by
+    rw [← natDegree_mul (hg.ne_zero) (hg'.ne_zero), h, hf.1]
+  obtain ⟨hgd, hg'd⟩ : g.natDegree = 1 ∧ g'.natDegree = 1 := by
+    have h1 : g.natDegree = 1 := by
+      have hle : g.natDegree ≤ 1 := by
+        have : g.natDegree ≠ 2 := by aesop
+        omega
+      rw [Nat.le_one_iff_eq_zero_or_eq_one] at hle
+      aesop
+    grind
+  exact ⟨⟨hgd, hg⟩, ⟨hg'd, hg'⟩⟩
 
 open Polynomial in
 lemma f_irred : Irreducible f := by
@@ -135,31 +160,28 @@ lemma f_irred : Irreducible f := by
   intro g g' hg hg'
   contrapose!
   intro h1 h
-  obtain ⟨a, rfl⟩ : ∃ a, g = y - .C a := sorry
-  obtain ⟨b, rfl⟩ : ∃ b, g' = y - .C b := sorry
+  have := Polynomial.isMonicOfDegreeOne_of_mul hg hg' h1.1 h1.2 ⟨natDegree_f_eq_two, f_monic⟩ h
+  obtain ⟨a, rfl⟩ : ∃ a, g = y + .C a := isMonicOfDegree_one_iff.mp this.1
+  obtain ⟨b, rfl⟩ : ∃ b, g' = y + .C b := isMonicOfDegree_one_iff.mp this.2
   ring_nf at h
   rw [Polynomial.ext_iff] at h
   have hadd : a + b = 1 := by
     specialize h 1
-    simp only [X_mul_C, coeff_add, coeff_sub, coeff_neg, coeff_mul_X, coeff_C_zero, coeff_X_pow,
-      OfNat.one_ne_ofNat, ↓reduceIte, add_zero, coeff_mul_C, coeff_C_succ, zero_mul, coeff_X_one]
-      at h
+    simp only [X_mul_C, coeff_add, coeff_mul_X, coeff_C_zero, coeff_X_pow, OfNat.one_ne_ofNat,
+      ↓reduceIte, add_zero, coeff_mul_C, coeff_C_succ, zero_mul, coeff_X_one] at h
     rw [← h]
-    grind
   have hmul : x ^ 3 + x + 1 = a * b := by
     specialize h 0
-    simp only [X_mul_C, coeff_add, coeff_sub, coeff_neg, mul_coeff_zero, coeff_C_zero, coeff_X_zero,
-      mul_zero, neg_zero, sub_self, coeff_X_pow, OfNat.zero_ne_ofNat, ↓reduceIte, add_zero,
-      zero_add] at h
+    simp only [X_mul_C, coeff_add, mul_coeff_zero, coeff_C_zero, coeff_X_zero, mul_zero,
+      coeff_X_pow, OfNat.zero_ne_ofNat, ↓reduceIte, add_zero, zero_add] at h
     rw [h]
     polynomial
+  have hx : x ^ 3 + x + 1 ≠ 0 :=
+    ne_zero_of_natDegree_gt (n := 0) (by simp [deg_cubic_eq_three])
   rcases of_irreducible_mul (hmul ▸ f_C0_irred) with hu | hu
   all_goals
-  have hx : x ^ 3 + x + 1 ≠ 0 := by
-    apply Polynomial.ne_zero_of_natDegree_gt (n := 0)
-    simp [deg_cubic_eq_three]
-  obtain ⟨c, hc, rfl⟩ := Polynomial.isUnit_iff.mp hu
-  sorry --simp_all --slow
+  obtain ⟨c, hc, rfl⟩ := isUnit_iff.mp hu
+  simp_all -- still slow, but better
 
 abbrev α := AdjoinRoot.root f
 abbrev A := AdjoinRoot f
@@ -558,6 +580,16 @@ lemma β_root : β ^ 2 + β = x' ^ 3 + x' + 1 := by
   simp
 
 omit [DecidableEq k⟮X⟯] in
+lemma β_ne_zero : β ≠ 0 := by
+  simp only [β, ← mk_X, ne_eq, mk_eq_zero, Polynomial.map_add, Polynomial.map_pow, map_X, map_add,
+    map_pow, map_one, map_C, algebraMap_X, Polynomial.map_one]
+  intro h
+  have hdeg : (Polynomial.X ^ 2 + Polynomial.X + (Polynomial.C RatFunc.X ^ 3 +
+      Polynomial.C RatFunc.X + 1 : k⟮X⟯[X])).degree = 2 := by compute_degree <;> simp
+  have := Polynomial.degree_le_of_dvd h X_ne_zero
+  simp [hdeg] at this
+
+omit [DecidableEq k⟮X⟯] in
 lemma norm_eq (a b : k⟮X⟯) :
     Algebra.norm k⟮X⟯ (a + b * β) = a ^ 2 + a * b + b ^ 2 * (x ^ 3 + x + 1) := by
   classical
@@ -680,6 +712,29 @@ lemma x'_le_one_iff {w : Valuation F Γ} :
     w x' ≤ 1 ↔ w.comap (algebraMap k⟮X⟯ F) RatFunc.X ≤ 1 := by
   simp [x'_eq]
 
+omit [DecidableEq k⟮X⟯] in
+lemma σ_β_eq (σ : Gal(F/k⟮X⟯)) :
+    σ β = β ∨ σ β = β + 1 := by
+
+  sorry
+
+omit [DecidableEq k⟮X⟯] in
+lemma w_σ_β {w : Valuation F Γ} (h : 1 < w x') (σ : Gal(F/k⟮X⟯)) :
+    w (σ β) = w β := by
+  rcases σ_β_eq σ with h | h
+  · simp [h]
+  · have h1 : w (x' ^ 3 + x' + 1) = w β * w (σ β) := by
+      rw [← map_mul, h, ← β_root]
+      ring_nf
+    have h2 : w (x' ^ 3 + x' + 1) = w β ^ 2 := by
+      rw [← β_root]
+      rw [w.map_add_eq_of_lt_left, map_pow]
+      sorry
+    rw [h1, pow_two] at h2
+    simp only [mul_eq_mul_left_iff, map_eq_zero] at h2
+    have : ¬ β = 0 := by sorry
+    tauto
+
 lemma isEquiv_v_iff {w : Valuation F Γ} :
     w.IsEquiv v ↔ 1 < w x' := by
   refine ⟨fun h ↦ by simp [h.one_lt_iff_one_lt, v_x', ← exp_zero], fun h ↦ ?_⟩
@@ -696,18 +751,20 @@ lemma isEquiv_v_iff {w : Valuation F Γ} :
           _ = ∏ (σ : Gal(F/k⟮X⟯)), w (σ (of g r) + σ (of g s) * σ β) := by simp
           _ = ∏ (σ : Gal(F/k⟮X⟯)), w (of g r + of g s * β) := by
             apply Finset.prod_congr rfl
-            intro f _
-            have hf : w (f β) = w β := sorry
+            intro σ _
+            have hσ : w (σ β) = w β := by
+              extract_goal
+              sorry
             simp only [← AdjoinRoot.algebraMap_eq, AlgEquiv.commutes]
-            by_cases hlt : w (algebraMap _ _ r) < w ((algebraMap _ _ s) * f β)
+            by_cases hlt : w (algebraMap _ _ r) < w ((algebraMap _ _ s) * σ β)
             · rw [w.map_add_eq_of_lt_right hlt, eq_comm, w.map_add_eq_of_lt_right
-                (by simpa [map_mul, hf] using hlt), map_mul _ _ (f _), hf, map_mul]
+                (by simpa [map_mul, hσ] using hlt), map_mul _ _ (σ _), hσ, map_mul]
             · simp only [AdjoinRoot.algebraMap_eq, map_mul, not_lt] at hlt
               rcases le_iff_eq_or_lt.mp hlt with heq | hlt
               · by_cases hs0 : s = 0
                 · have hr0 : w ((of g) r) = 0 := by simpa [hs0] using heq.symm
                   simp [hr0, hs0]
-                rw [hf] at heq
+                rw [hσ] at heq
                 have heq' : w ((of g) s) ^ 2 * w β ^ 2 = w ((of g) r) ^ 2 := by
                   simp [← mul_pow, heq]
                 rw [valuation_β h] at heq'
@@ -723,7 +780,8 @@ lemma isEquiv_v_iff {w : Valuation F Γ} :
                     rw [← log_exp 3, heq']
                     simp
                   omega
-              sorry
+              · rw [w.map_add_eq_of_lt_left (by simp [hlt]),
+                  w.map_add_eq_of_lt_left (by simp [← hσ, hlt])]
           _ = w ((of g) r + (of g) s * β) ^ 2 := by
             rw [Finset.prod_const, Finset.card_univ, Fintype.card_eq_nat_card,
               IsGaloisGroup.card_eq_finrank _ k⟮X⟯ F,
@@ -734,10 +792,43 @@ lemma isEquiv_v_iff {w : Valuation F Γ} :
 
 open IsDedekindDomain HeightOneSpectrum
 
-instance Valuation.comap_isRankOneDiscrete {w : Valuation F Γ} [hw : w.IsRankOneDiscrete] :
-    (Valuation.comap (algebraMap k⟮X⟯ F) w).IsRankOneDiscrete := by
+open MonoidWithZeroHom
 
-  sorry
+def Valuation.valueGroupComapHom (w : Valuation F Γ) :
+    (ofClass (comap (algebraMap k⟮X⟯ F) w)).valueGroup →* (ofClass w).valueGroup := by
+  apply MonoidHom.codRestrict (Subgroup.subtype _)
+  intro γ
+  obtain ⟨r, s, hr, hs, rfl⟩ := (MonoidWithZeroHom.exists_mk _ γ)
+  simp only [AdjoinRoot.algebraMap_eq, mem_valueGroup_iff_exists_mk_of_comm,
+    MonoidWithZeroHom.coe_ofClass, ne_eq, map_eq_zero]
+  exact ⟨r, s, by simpa using hr, by simpa using hs, rfl⟩
+
+omit [DecidableEq k⟮X⟯] in
+lemma Valuation.valueGroupComapHom_injective {w : Valuation F Γ} :
+    Function.Injective w.valueGroupComapHom := by
+  intro g g' h
+  ext
+  simp only [valueGroupComapHom, MonoidHom.codRestrict_apply, Subtype.ext_iff,
+    Subgroup.subtype_apply] at h
+  rw [h]
+
+instance Valuation.comap_isRankOneDiscrete {w : Valuation F Γ} [hw : w.IsRankOneDiscrete] :
+    (w.comap (algebraMap k⟮X⟯ F)).IsRankOneDiscrete := by
+  obtain ⟨⟨u, hu_mem⟩, hu⟩ := w.exists_isUniformizer_of_isCyclic_of_nontrivial
+  set wu := w.comap (algebraMap k⟮X⟯ F) (Algebra.norm k⟮X⟯ u)
+  have hwu : IsUnit wu := sorry
+  have hwu_mem : hwu.unit ∈ (ofClass (comap (of g) w)).valueGroup := sorry
+  have : Nontrivial (ofClass (comap (algebraMap k⟮X⟯ F) w)).valueGroup := {
+    exists_pair_ne := by
+      use 1, ⟨hwu.unit, hwu_mem⟩
+      rw [ne_eq, Subtype.ext_iff, ← Units.val_inj]
+      simp only [OneMemClass.coe_one, Units.val_one, IsUnit.unit_spec, comap_apply, wu]
+      rw [Algebra.norm_eq_prod_automorphisms]
+      sorry
+  }
+  have : IsCyclic (ofClass (comap (algebraMap k⟮X⟯ F) w)).valueGroup :=
+    isCyclic_of_injective _ w.valueGroupComapHom_injective
+  exact Valuation.IsRankOneDiscrete.mk' _
 
 instance : IsGaloisGroup (A ≃ₐ[k[X]] A) k[X] A where
   faithful := AlgEquiv.apply_faithfulSMul

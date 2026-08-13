@@ -105,8 +105,7 @@ instance v_pole : v.ExistsPole A where
   one_lt_valuation_pole := by
     convert one_lt_v_x'; simp [x'_eq_x]
 
-instance coeffRing_v_existsPole :
-    v.ExistsPole (coeffRing k v) :=
+instance coeffRing_v_existsPole : v.ExistsPole (coeffRing k v) :=
   have := polynomial_isCoeffRing k
   IsCoeffRing.existsPole_coeffRing k v A
 

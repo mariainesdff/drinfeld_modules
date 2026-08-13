@@ -431,7 +431,8 @@ lemma v_u : v (x'/β) = exp (-1) := by
 -- Don't we already have surjective => discrete?
 omit [RingFrobData F 2 1] in
 instance : v.IsRankOneDiscrete := by
-  sorry
+  have : v.IsNontrivial := ⟨β, by simp [v_β]⟩
+  infer_instance
 
 omit [RingFrobData F 2 1] in
 lemma v_normalized : v.normalized = v := normalized_eq_self ⟨x'/β, v_u⟩
