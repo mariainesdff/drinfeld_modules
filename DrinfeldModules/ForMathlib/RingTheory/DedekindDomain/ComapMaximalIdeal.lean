@@ -26,20 +26,20 @@ open IsDedekindDomain HeightOneSpectrum ValuationSubring Valuation
 variable {R S K : Type*} [CommRing R] [IsDomain R] [CommRing S] [Field K] [Algebra R K]
   [IsFractionRing R K] [Algebra S K]
 
--- MI: A direct proof is easier
--- Note theorem found and suggested by claude+gemini-pro.
-/-- If `f : R →+* S` maps a domain `R` into a local ring `S ⊆ K`, compatibly with the embeddings
-  into the fraction field `K` (`hf`), and `S` is not a field itself, then the pullback of its
-  maximal ideal along `f` is non-zero. -/
-lemma comap_maximalIdeal_ne_bot [IsLocalRing S] [FaithfulSMul S K]
-    {f : R →+* S} (hf : (algebraMap S K).comp f = algebraMap R K)
-    (h : IsLocalRing.maximalIdeal S ≠ ⊥) : (IsLocalRing.maximalIdeal S).comap f ≠ ⊥ := by
-  simp only [ne_eq, Submodule.eq_bot_iff, IsLocalRing.mem_maximalIdeal, _root_.mem_nonunits_iff,
-    not_forall, Ideal.mem_comap] at h ⊢
+lemma comap_ne_bot [FaithfulSMul S K] {f : R →+* S}
+    (hf : (algebraMap S K).comp f = algebraMap R K) {I : Ideal S} (h : I ≠ ⊥) :
+    I.comap f ≠ ⊥ := by
+  simp only [ne_eq, Submodule.eq_bot_iff, not_forall, Ideal.mem_comap] at h ⊢
   obtain ⟨x, hx, hx0⟩ := h
   obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (nonZeroDivisors R) (algebraMap S K x)
   have habS : x * f b = f a := FaithfulSMul.algebraMap_injective S K (by simpa [← hf] using hab)
-  exact ⟨a, (by simp [← habS, hx]), fun ha ↦ hx0 (by simpa [ha] using hab)⟩
+  exact ⟨a, habS ▸ I.mul_mem_right (f b) hx, fun ha ↦ hx0 (by simpa [ha] using hab)⟩
+
+lemma comap_maximalIdeal_ne_bot [IsLocalRing S] [FaithfulSMul S K] {f : R →+* S}
+    (hf : (algebraMap S K).comp f = algebraMap R K)
+    (h : IsLocalRing.maximalIdeal S ≠ ⊥) : (IsLocalRing.maximalIdeal S).comap f ≠ ⊥ :=
+  comap_ne_bot hf h
+
 
 end comap
 
@@ -88,7 +88,7 @@ theorem isLocalization_valuationSubring (p : HeightOneSpectrum R) :
   exact (IsLocalization.isLocalization_iff_of_ringEquiv _
     (.subringCongr (by rw [valuationSubringAtPrime_eq_valuationSubring]))).mp h
 
--- TODO: PR
+-- in #42769
 open WithZero Function in
 theorem valuationSubring_valuation_injective :
     Injective (fun (v : HeightOneSpectrum R) ↦ (v.valuation F).valuationSubring) := by
