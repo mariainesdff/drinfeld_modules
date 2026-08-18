@@ -3,7 +3,7 @@
 This is an archive branch with the purpose of recording alternative definitions of the coefficient ring of a
 Drinfeld module.
 
-The place-based definition (1) is the one found on master. Variants (2) and (3) were carried
+The place-based definition (1) is the one found on master. Variants (2), (3) and (4) were carried
 far enough to reproduce the `Defs`/`Basic` layer and then abandoned; they compile, but 
 were never cleaned up. Their purpose here is to demonstrate feasability.
 
