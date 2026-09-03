@@ -7,6 +7,7 @@ import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
 import DrinfeldModules.Rank
+import DrinfeldModules.Tactic.SkewPoly.SkewNF
 
 /-! # Examples of Drinfeld Modules
 
@@ -362,12 +363,15 @@ lemma φ'_x : φ' x = (τ ^ 2 + (x' ^ 2 + x') • τ + SkewPolynomial.C x') := b
 omit [DecidableEq k⟮X⟯] in
 lemma φ'_poly : φ' (x ^ 3 + x + 1) = φ_β ^ 2 + φ_β := by
   simp only [map_add, map_pow, φ'_x, map_one, φ_β]
-  rw [pow_three, pow_two (_ + SkewPolynomial.C β)]
-  simp [add_mul, mul_add]
+  skew_poly [β_root]
   -- This will be very painful. It suggests that to work with concrete examples, we will
   -- need automation for SkewPolynomial (e.g., analogues of `polynomial`, `monicity`,
   --`compute_degree`, and a tactic to move all `τ` to the right in a product).
-  sorry
+
+omit [DecidableEq k⟮X⟯] in
+lemma φ'_x_commute : Commute (φ' x) φ_β := by
+  rw [φ'_x, φ_β]
+  skew_poly [β_root]
 
 def φ : A →ₐ[k] SkewPolynomial F where
   toFun z   := φ' (a z) + φ' (b z) • φ_β
