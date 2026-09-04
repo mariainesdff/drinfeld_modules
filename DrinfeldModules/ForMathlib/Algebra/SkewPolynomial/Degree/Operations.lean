@@ -286,7 +286,7 @@ theorem coeff_mul_degree_add_degree :
     _ = coeff p (natDegree p) * φ^[natDegree p] (coeff q (natDegree q)) := by
       refine Finset.sum_eq_single (natDegree p, natDegree q) ?_ (by aesop)
       rintro ⟨i, j⟩ h₁ h₂
-      rw [mem_antidiagonal] at h₁
+      rw [HasAntidiagonal.mem_antidiagonal] at h₁
       by_cases H : natDegree p < i
       · rw [coeff_eq_zero_of_degree_lt
             (lt_of_le_of_lt degree_le_natDegree (WithBot.coe_lt_coe.2 H)), zero_mul]
@@ -417,7 +417,7 @@ theorem coeff_mul_add_eq_of_natDegree_le [MulSemiringAction (Multiplicative ℕ)
     {f g : SkewPolynomial R} (hdf : natDegree f ≤ df) (hdg : natDegree g ≤ dg) :
     (f * g).coeff (df + dg) = f.coeff df * (⇑φ)^[df] (g.coeff dg) := by
   rw [coeff_mul, Finset.sum_eq_single_of_mem (df, dg)]
-  · rw [mem_antidiagonal]
+  · rw [HasAntidiagonal.mem_antidiagonal]
   rintro ⟨df', dg'⟩ hmem hne
   obtain h | hdf' := lt_or_ge df df'
   · rw [coeff_eq_zero_of_natDegree_lt (hdf.trans_lt h), zero_mul]

@@ -8,7 +8,6 @@ import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
-import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal -- In #37432
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 --import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic -- Not needed
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range

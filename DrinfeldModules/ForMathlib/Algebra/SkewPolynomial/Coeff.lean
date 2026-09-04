@@ -3,10 +3,10 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.SkewMonoidAlgebra.Basic
 import Mathlib.Algebra.SkewPolynomial.Basic
 import Mathlib.Algebra.CharP.Defs
+import Mathlib.Data.Finset.MulAntidiagonal
 import Mathlib.Data.Nat.Choose.Sum
 
 /-!
@@ -123,18 +123,14 @@ over `antidiagonal`. A version which sums over `range (n + 1)` can be obtained
 by using `Finset.Nat.sum_antidiagonal_eq_sum_range_succ`. -/
 theorem coeff_mul (n : ℕ) :
     coeff (p * q) n = ∑ x ∈ antidiagonal n, coeff p x.1 * φ^[x.1] (coeff q x.2) := by
-  set s : Finset (Multiplicative ℕ × Multiplicative ℕ) := ofAdd_antidiagonal n
-  have hs {p : Multiplicative ℕ × Multiplicative ℕ} : p ∈ s ↔ p.1 * p.2 = ofAdd n := by
-    rw [mem_map, ← ofAdd_toAdd (p.1 * p.2), Equiv.apply_eq_iff_eq ofAdd]
-    refine ⟨fun h ↦ ?_, fun h ↦ ⟨(toAdd p.1, toAdd p.2), ⟨by simpa using h, by simp⟩⟩⟩
-    obtain ⟨a, ha, h⟩ := h
-    simpa [← h] using ha
-  rw [coeff, SkewMonoidAlgebra.coeff_mul_antidiagonal_of_finset _ _ _ s hs]
-  exact Finset.sum_bij (fun a _ ↦ (toAdd a.1, toAdd a.2))
-    (fun _ hd ↦ (mem_ofAdd_antidiagonal_iff_toAdd_mem_antidiagonal n).mp hd)
+  set s : Finset (Multiplicative ℕ × Multiplicative ℕ) := mulAntidiagonal (ofAdd n)
+  have hs {p : Multiplicative ℕ × Multiplicative ℕ} : p ∈ s ↔ p.1 * p.2 = ofAdd n :=
+    HasMulAntidiagonal.mem_mulAntidiagonal
+  rw [coeff, SkewMonoidAlgebra.coeff_mul_antidiagonal_of_finset _ _ _ s
+    HasMulAntidiagonal.mem_mulAntidiagonal]
+  exact Finset.sum_bij (fun a _ ↦ (toAdd a.1, toAdd a.2)) (by aesop)
     (fun _ _ _ _ h ↦ by simpa [Prod.ext_iff] using h)
-    (fun d _ ↦ ⟨(ofAdd d.1, ofAdd d.2),
-      ⟨by rwa [mem_ofAdd_antidiagonal_iff_toAdd_mem_antidiagonal], by simp⟩⟩)
+    (fun d hd ↦ ⟨(ofAdd d.1, ofAdd d.2), by simpa [s, ← ofAdd_add] using hd, by simp⟩)
     (fun _ _ ↦ by simp [coeff, ofAdd_toAdd, φ_iterate_apply])
 
 @[simp]
