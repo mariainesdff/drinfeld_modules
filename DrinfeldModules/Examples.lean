@@ -62,7 +62,7 @@ lemma degree_inftyValuation_eq_one [Finite F]
     ⟨(transcendental_algebraMap_iff (IsFractionRing.injective F[X] F⟮X⟯)).mpr
       (transcendental_X F)⟩
   have h := IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient
-    (Fq := F) (v := inftyValuation F) (X : F[X])
+    (Fq := F) (v := inftyValuation F) (a := (X : F[X])) (by simp [RatFunc.X_ne_zero])
   -- Maybe it would be worth it to specialize `Polynomial.quotientSpanXSubCAlgEquiv` to `x = 0`
   -- after all?
   rw [show Ideal.span {(X : F[X])} = Ideal.span {Polynomial.X - Polynomial.C 0} by simp,
@@ -78,8 +78,7 @@ open Algebra IsDedekindDomain HeightOneSpectrum WithZero
 
 variable {R Fq : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
-  [Algebra Fq R]
-  [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
+  [Algebra Fq R] [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
   [DecidableEq (SkewPolynomial R)] [IsDomain R]
 
 lemma natDegree_apply_adicPole (P : HeightOneSpectrum Fq[X]) {f : Fq[X]}
@@ -174,7 +173,8 @@ section RankThree
 
 private lemma natDegree_ex [Nontrivial R] :
     (SkewPolynomial.X (R := R) ^ 3 + 2 * SkewPolynomial.X).natDegree = 3 := by
-  have h3 : (SkewPolynomial.X (R := R) ^ 3).natDegree = 3 := by apply SkewPolynomial.natDegree_X_pow 3
+  have h3 : (SkewPolynomial.X (R := R) ^ 3).natDegree = 3 := by
+    apply SkewPolynomial.natDegree_X_pow 3
   have hlt : (2 * SkewPolynomial.X (R := R)).natDegree <
       (SkewPolynomial.X (R := R) ^ 3).natDegree := by
     calc _
@@ -213,7 +213,8 @@ lemma rankThreeEx_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
     (rankThreeEx R Fq f).natDegree = 3 * f.natDegree := by
   simp [natDegree_ex, mul_comm 3]
 
-lemma rank_rankThreeEx_eq_three [∀ x : Fq⟮X⟯, Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x]) Fq⟮X⟯)]
+lemma rank_rankThreeEx_eq_three
+    [∀ x : Fq⟮X⟯, Module.Finite ↥Fq[x] ↥(integralClosure (↥Fq[x]) Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R] :
     (rankThreeEx R Fq).rank = 3 := by
   rw [rank_eq_natDegree, rankThreeEx_natDegree, natDegree_X]
@@ -428,7 +429,6 @@ lemma v_u : v (x'/β) = exp (-1) := by
   field_simp
   simp [← WithZero.exp_add]
 
--- Don't we already have surjective => discrete?
 omit [RingFrobData F 2 1] in
 instance : v.IsRankOneDiscrete := by
   have : v.IsNontrivial := ⟨β, by simp [v_β]⟩
@@ -483,25 +483,8 @@ lemma fooo : Module.finrank k (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) = 3 := by
 
 open Algebra in
 lemma v_degree [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] : v.degree k = 1 := by
-  have : Fact (Transcendental k ((algebraMap (AdjoinRoot f) F) α)) := by
-    apply Fact.mk
-    by_contra h
-    simp only [algebraMap_A_F_α, Transcendental, not_not] at h
-    have : IsAlgebraic k (x ^ 3 + x + 1) := by
-      have hα : IsAlgebraic k α := by rwa [← algebraMap_A_F_α, isAlgebraic_algebraMap_iff
-        (FaithfulSMul.algebraMap_injective A F)] at h
-      have heq : α ^ 2 + α = algebraMap _ _ (x ^ 3 + x + 1) := by sorry
-      have : IsAlgebraic k (α ^ 2 + α) := (hα.pow 2).add hα
-      rwa [heq, isAlgebraic_algebraMap_iff (FaithfulSMul.algebraMap_injective _ _)] at this
-    have : Transcendental k (x ^ 3 + x + 1) := by
-      have h3 : (x ^ 3 + x + 1).natDegree = 3 := by
-        simp only [x]; compute_degree; exact one_ne_zero
-      have h1 : (x ^ 3 + x + 1).leadingCoeff = 1 := by
-        simp only [x]; monicity; omega
-      exact Polynomial.transcendental _ (by omega) (by simp [h1])
-    aesop
-  have h := IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient
-    (Fq := k) (v := v) (α : A)
+  have hα0 : ((algebraMap (AdjoinRoot f) F) α) ≠ 0 := by simp [β_ne_zero]
+  have h := IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient (Fq := k) (v := v) hα0
   have hr : Module.finrank k (A⧸ Ideal.span {α}) = 3 := by
     rw [← fooo]
     exact LinearEquiv.finrank_eq (foo.symm)
@@ -525,5 +508,97 @@ lemma rank_φDM_eq_one [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) 
 end
 
 end EllipticCurve
+
+namespace Example
+
+instance : RingFrobData F3 3 1 where
+
+instance : RingFrobData F3⟮X⟯ 3 1 where
+
+instance : Fact (Nat.card F3 = 3 ^ 1) := ⟨by simp⟩
+
+--TODO: move
+noncomputable def _root_.AdjoinRoot.lift' {R S : Type*} [CommRing R] {f : Polynomial R} [Ring S]
+    (i : R →+* S) (x : S) (hc : ∀ r, Commute (i r) x)
+    (h : f.eval₂ i x = 0) : AdjoinRoot f →+* S := by
+  apply Ideal.Quotient.lift _ (eval₂RingHom' i x hc)
+  intro g hg
+  rcases Ideal.mem_span_singleton.1 hg with ⟨y, hy⟩
+  simp_all [map_mul]
+
+theorem _root_.AdjoinRoot.lift'_mk {R S : Type*} [CommRing R] {f : Polynomial R} [Ring S]
+    {i : R →+* S} {a : S} (hc : ∀ r, Commute (i r) a) (h : Polynomial.eval₂ i a f = 0)
+    (g : Polynomial R) :
+    (AdjoinRoot.lift' i a hc h) ((AdjoinRoot.mk f) g) = Polynomial.eval₂ i a g := rfl
+
+theorem _root_.AdjoinRoot.lift'_of {R S : Type*} [CommRing R] {f : Polynomial R} [Ring S]
+    {i : R →+* S} {a : S} (hc : ∀ r, Commute (i r) a)
+    (h : f.eval₂ i a = 0) {x : R} : AdjoinRoot.lift' i a hc h x = i x := by
+  rw [← AdjoinRoot.mk_C x, AdjoinRoot.lift'_mk, eval₂_C]
+
+@[simps!]
+noncomputable def _root_.AdjoinRoot.liftAlgHom' {R S T : Type*} [CommRing R] [CommRing S] [Ring T]
+    [Algebra R S] [Algebra R T] (p : Polynomial S) (i : S →ₐ[R] T) (x : T)
+    (hc : ∀ r, Commute (i r) x) (h : p.eval₂ i x = 0) : AdjoinRoot p →ₐ[R] T where
+  __ :=  _root_.AdjoinRoot.lift' i _ hc h
+  commutes' r := by
+    simp only [AdjoinRoot.algebraMap_eq', OneHom.toFun_eq_coe, RingHom.coe_comp]
+    erw [AdjoinRoot.lift'_of hc h] --TODO: remove erw
+    simp
+
+-- TODO: move
+open Algebra in
+@[simps!]
+noncomputable def _root_.Algebra.adjoin.liftSingleton' (F : Type*) [Field F] {S T : Type*}
+    [CommRing S] [Ring T] [Algebra F S] [Algebra F T] (i : F →ₐ[F] T) (x : S) (y : T)
+    (hc : ∀ r, Commute (i r) y) (h : eval₂ i y (minpoly F x) = 0) :
+    F[x] →ₐ[F] T :=
+  (AdjoinRoot.liftAlgHom' (minpoly F x) i y hc h).comp
+    (AlgEquiv.adjoinSingletonEquivAdjoinRootMinpoly F x).toAlgHom
+
+noncomputable def foo' : F3 →ₐ[F3] SkewPolynomial F3⟮X⟯ where
+  __ := algebraMap F3 (SkewPolynomial F3⟮X⟯)
+  commutes' r := by simp
+
+noncomputable def foo : A →ₐ[F3] SkewPolynomial F3⟮X⟯ := by
+  apply Algebra.adjoin.liftSingleton' _ foo' _ (-SkewPolynomial.X + SkewPolynomial.C poly_inv)
+  · intro r
+    simp only [foo', AlgHom.coe_mk, SkewPolynomial.algebraMap_apply, algebraMap_eq_C,
+      commute_iff_eq, mul_add, ← SkewPolynomial.C_mul, add_mul, mul_comm poly_inv, add_left_inj,
+      mul_neg, neg_mul, SkewPolynomial.X_mul, map_zero, SkewPolynomial.sum_C_index,
+      SkewPolynomial.monomial_zero_left, neg_inj, mul_eq_mul_right_iff, SkewPolynomial.C_inj]
+    have : SkewPolynomial.φ (RatFunc.C r) = (RatFunc.C r) ^ 3 := rfl -- Do we have a lemma?
+    have h3 : RatFunc.C r ^ 3 = RatFunc.C (r ^ 3) := by simp [pow_three]
+    simp [this, h3, ZMod.pow_card]
+  · simp only [foo', AlgHom.coe_ringHom_mk, poly_inv, coePolynomial_eq_algebraMap, algebraMap_X]
+    sorry
+
+open Algebra in
+noncomputable def φDM : DrinfeldModule A (RatFunc F3) F3 (p.valuation F3⟮X⟯) where
+  toAlgHom    := foo
+  coeff_zero' := by
+    ext a
+    obtain ⟨p, hp⟩ := Algebra.adjoin_eq_exists_aeval F3 poly_inv a
+    have ha : a = ⟨(aeval poly_inv) p, Polynomial.aeval_mem_adjoin_singleton F3 _⟩ := by simp [hp]
+    simp only [AlgHom.toRingHom_eq_coe, RingHom.toMonoidHom_eq_coe, AlgHom.toRingHom_toMonoidHom,
+      OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe, ha, Function.comp_apply,
+      Subalgebra.algebraMap_apply]
+    induction p using Polynomial.induction_on with
+    | C =>
+      simp only [aeval_C, algebraMap_eq_C]
+      simp [foo, foo', adjoin.liftSingleton']
+      sorry
+    | add => sorry
+    | monomial => sorry
+  nontrivial  := by
+    simp only [foo, coePolynomial_eq_algebraMap, algebraMap_X, AlgHom.toRingHom_eq_coe,
+      RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe,
+      RingHom.coe_coe, AddMonoidHom.coe_comp, AddMonoidHom.coe_coe, ne_eq, funext_iff,
+      Function.comp_apply, Subalgebra.algebraMap_apply, Subtype.forall, not_forall]
+    refine ⟨poly_inv, by sorry, ?_⟩
+    simp only [foo']
+    sorry
+
+end Example
 
 end DrinfeldModule

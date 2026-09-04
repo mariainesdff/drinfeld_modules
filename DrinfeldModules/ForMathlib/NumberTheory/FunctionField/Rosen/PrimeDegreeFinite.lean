@@ -3,13 +3,10 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
 import Mathlib.NumberTheory.FunctionField
-import Mathlib.RingTheory.Valuation.Basic
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.FieldTheory.Finite.Valuation
-import DrinfeldModules.Place.Basic
 
-/-! # Degree of places and valuations -/
+/-! # Prerequisites to define degree of places and valuations -/
 
 noncomputable section
 
@@ -17,6 +14,7 @@ open Function Valuation Algebra IsLocalRing
 
 /-
 ## Notation
+
 In what follows, `F` is a function field over the base field `k`. -/
 
 variable {k F : Type*} [Field k] [Field F] [Algebra k F]
@@ -234,51 +232,3 @@ theorem ValuationSubring.finrank_residueField_congr {A B : ValuationSubring F}
     Module.finrank k (ResidueField A) = Module.finrank k (ResidueField B) := by
   subst h
   rfl
-
-section Place
-
-variable (w : Place k F) [Algebra (RatFunc k) F] [IsScalarTower k (RatFunc k) F]
-  [FunctionField k F]
-
-lemma FunctionField.residueField_finite :
-    FiniteDimensional k (ResidueField w) := by
-  obtain ⟨y, hy, h0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
-    (IsDiscreteValuationRing.not_a_field w)
-  have hyt : Transcendental k (y : F) :=
-    (transcendental_algebraMap_iff (A := F) Subtype.val_injective).mpr
-      (w.toValuationSubring.transcendental_of_mem_maximalIdeal k y h0 hy)
-  have := finiteDimensional_of_adjoin_transcendental (F := k) (K := F) (y := y) hyt
-  exact FunctionField.residueField_finite_aux w.toValuationSubring y h0 hy
-
-/-- The degree of a place `w` of `F` over the base field `k`: the `k`-dimension of its residue
-field. (Finite when `F` is a function field over `k`, see `FunctionField.residueField_finite`.) -/
-def Place.degree : ℕ := Module.finrank k (ResidueField w)
-
-lemma Place.degree_pos : 0 < w.degree :=
-  have := FunctionField.residueField_finite w
-  Module.finrank_pos
-
-end Place
-
-section Valuation
-
-variable {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
-
-variable (k)
-
-/-- The degree of a valuation `v` on `F` trivial on the base field `k`: the `k`-dimension of
-the residue field of its valuation subring. -/
-def _root_.Valuation.degree (v : Valuation F Γ₀) [v.IsTrivialOn k] : ℕ :=
-  Module.finrank k (ResidueField v.valuationSubring)
-
-open WithZero in
-lemma Place.degree_ofValuation (v : Valuation F Γ₀) [v.IsRankOneDiscrete] [v.IsTrivialOn k] :
-    (Place.ofValuation k v).degree = v.degree k := rfl
-
-variable [Algebra (RatFunc k) F] [IsScalarTower k (RatFunc k) F] [FunctionField k F]
-
-lemma _root_.Valuation.degree_pos (v : Valuation F Γ₀) [v.IsRankOneDiscrete]
-    [v.IsTrivialOn k] : 0 < v.degree k :=
-  (Place.ofValuationSubring k v.valuationSubring).degree_pos
-
-end Valuation

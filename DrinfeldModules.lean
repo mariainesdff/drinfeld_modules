@@ -4,12 +4,12 @@ import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Equiv
 import DrinfeldModules.CoeffRing.Examples
---import DrinfeldModules.CoeffRing.Defs2
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.NatAntidiagonal -- In #37432
+import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 --import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic -- Not needed
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
@@ -31,10 +31,10 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
+import DrinfeldModules.ForMathlib.Data.NNReal.Basic
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormulaNorm
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.DegreeQuotient
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
@@ -51,6 +51,8 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
 import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Morphism
+import DrinfeldModules.Place.Basic
+import DrinfeldModules.Place.Support
 import DrinfeldModules.Rank
 import DrinfeldModules.RingFrobData
 import DrinfeldModules.AdditivePolynomial

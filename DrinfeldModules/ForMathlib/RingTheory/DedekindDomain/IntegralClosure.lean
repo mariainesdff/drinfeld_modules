@@ -12,9 +12,9 @@ import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 section IsDedekindDomain
 
 variable (A K L C : Type*) [CommRing A] [Field K] [Algebra A K] [IsFractionRing A K]
-   [Field L] [CommRing C] [Algebra K L] [Algebra A L] [IsScalarTower A K L] [Algebra C L]
-   [IsIntegralClosure C A L] [Algebra A C] [IsScalarTower A C L] [FiniteDimensional K L]
-   [Module.Finite A C] [IsDomain C] [IsDedekindDomain A]
+  [Field L] [CommRing C] [Algebra K L] [Algebra A L] [IsScalarTower A K L] [Algebra C L]
+  [IsIntegralClosure C A L] [Algebra A C] [IsScalarTower A C L] [FiniteDimensional K L]
+  [Module.Finite A C] [IsDomain C] [IsDedekindDomain A]
 
 include A K L in
 theorem IsDedekindDomain.of_finite : IsDedekindDomain C :=

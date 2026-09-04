@@ -44,6 +44,10 @@ use `HeightOneSpectrum.ofIrr f hf` instead of `P`.
 
 variable {k : Type*} [Field k] (P : HeightOneSpectrum k[X]) {f : k[X]}
 
+-- def IsDedekindDomain.HeightOneSpectrum.ofIrreducible {f : k[X]} (hf : Irreducible f) :
+--     HeightOneSpectrum k[X] :=
+--   ofPrime (prime_span_singleton_iff.mpr hf.prime)
+
 lemma ne_zero_of_span_eq_asIdeal (hf : span {f} = P.asIdeal) : f ≠ 0 :=
   fun h ↦ P.ne_bot (by simp_all)
 
@@ -93,6 +97,29 @@ noncomputable instance adicValuation_existsPole :
   pole := adicPole P (span_singleton_generator _)
   one_lt_valuation_pole :=
     one_lt_adicValuation_inv_algebraMap P (span_singleton_generator _)
+
+namespace DrinfeldModule.Example
+
+abbrev F3 := ZMod 3
+
+def poly : F3[X] := Polynomial.X ^ 2 + 1
+
+abbrev poly_inv : RatFunc F3 := ((X : F3[X]) ^ 2 + 1 : RatFunc F3)⁻¹
+
+lemma irred_poly : Irreducible poly := sorry
+
+def p := (ofPrime (prime_span_singleton_iff.mpr irred_poly.prime))
+
+def A := Algebra.adjoin F3 {((X : F3[X]) ^ 2 + 1 : RatFunc F3)⁻¹}
+
+instance : IsCoeffRing F3 (p.valuation F3⟮X⟯) A where
+  reg a v hv    := by sorry
+  univ B _ _ hB := by sorry
+
+instance : (p.valuation F3⟮X⟯).ExistsPole A :=
+  IsCoeffRing.existsPole F3 (p.valuation (RatFunc F3)) A
+
+end DrinfeldModule.Example
 
 end AdicValuation
 

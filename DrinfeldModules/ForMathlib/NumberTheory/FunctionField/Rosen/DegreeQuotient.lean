@@ -3,13 +3,11 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
 import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
+import Mathlib.FieldTheory.Finite.Valuation
 import Mathlib.RingTheory.Ideal.Quotient.Index
---import Mathlib.RingTheory.Localization.AtPrime.Basic
-import Mathlib.RingTheory.Trace.Quotient --TODO: replace by the above.
 
 /-! # Finrank of a quotient ring -/
 noncomputable section

@@ -216,13 +216,13 @@ instance instIsTrivialOn_prime_valuation
 include hQP in
 /-- The height-one prime of `integralClosure Fq[π] F` corresponding to a place `Q` whose
 valuation is not equivalent to `v`: the centre of `Q` in `integralClosure Fq[π] F`. -/
-def 𝔭 : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) :=
+def 𝔮 : IsDedekindDomain.HeightOneSpectrum (integralClosure Fq[π] F) :=
   comapMaximalIdealOfLE Q.toValuationSubring
     (fun r ↦ integralClosure_adjoin_pole_le_valuationSubring Fq v Q hQP r.2)
 
 include hQP in
-theorem localization_at_𝔭_eq_valuationSubring :
-    valuationSubringAtPrime F (𝔭 Fq v Q hQP) = Q.toValuationSubring := by
+theorem localization_at_𝔮_eq_valuationSubring :
+    valuationSubringAtPrime F (𝔮 Fq v Q hQP) = Q.toValuationSubring := by
   rw [valuationSubringAtPrime_eq_valuationSubring]
   exact valuationSubring_valuation_comapMaximalIdealOfLE _
 
@@ -251,8 +251,8 @@ theorem coeffRing_eq_P :
     coeffRing_toSubring_eq_iInf]
   symm
   apply Equiv.iInf_congr (place_equiv_heightOneSpectrum Fq v) (fun ⟨Q, hQP⟩ ↦ ?_)
-  rw [show (place_equiv_heightOneSpectrum Fq v) ⟨Q, hQP⟩ = 𝔭 Fq v Q hQP from rfl,
-    ← valuationSubringAtPrime_toSubring, localization_at_𝔭_eq_valuationSubring Fq v Q hQP]
+  rw [show (place_equiv_heightOneSpectrum Fq v) ⟨Q, hQP⟩ = 𝔮 Fq v Q hQP from rfl,
+    ← valuationSubringAtPrime_toSubring, localization_at_𝔮_eq_valuationSubring Fq v Q hQP]
 
 theorem coeffRing_eq_integralClosure :
     (coeffRing Fq v) = (integralClosure Fq[π] F).restrictScalars Fq :=
@@ -343,7 +343,6 @@ instance : Infinite ↥Fq[π] :=
   Transcendental.infinite (x := (⟨pole Fq v, Algebra.self_mem_adjoin_singleton _ _⟩ : Fq[π]))
     ((transcendental_algebraMap_iff Subtype.val_injective).mp
       (transcendental_pole Fq v))
-
 section ClassGroup
 
 -- Here since we have `Module.Finite Fq[π] (coeffRing Fq v)` we can use

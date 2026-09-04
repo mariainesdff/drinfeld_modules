@@ -100,8 +100,6 @@ lemma exists_nat_rank' :
   have ha0 : a ≠ 0 := fun h0 ↦ haker (h0 ▸ charR.zero_mem)
   have haϕ0 : ϕ a ≠ 0 := fun h0 ↦ ha0 (injective ϕ (by simp [h0]))
   have hamem : a ∈ P.asIdeal := Ideal.pow_le_self hA0 (by simp [ha])
-  have : Fact (Transcendental Fq (algebraMap A F a)) :=
-    ⟨P.transcendental_algebraMap_of_mem Fq ha0 hamem⟩
   set e := Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal)
   have hdeg : (ϕ a).natDegree = hA * e * (P.valuation F).degree Fq :=
     natDegree_apply_of_pow_eq_span ϕ P hA0 ha haker
@@ -111,13 +109,13 @@ lemma exists_nat_rank' :
     simp_all
   have hnn : 0 ≤ (v.normalized (algebraMap A F a)).log :=
     le_log_of_exp_le (by simpa [exp_zero, Valuation.normalized_one_le_iff] using
-      IsCoeffRing.one_le_valuation_algebraMap Fq (v := v) a)
+      IsCoeffRing.one_le_valuation_algebraMap Fq (v := v) (by simp [ha0]))
   have heq : (v.normalized (algebraMap A F a)).log * (v.degree Fq : ℤ) =
       hA * ((P.valuation F).degree Fq : ℤ) := by
     have : (v.normalized (algebraMap A F a)).log.toNat * v.degree Fq =
         hA * (P.valuation F).degree Fq := by
-      rw [IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient (v := v) a, ← ha,
-        finrank_quotient_pow_eq_mul_degree (F := F)]
+      rw [IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient (v := v) (by simp [ha0]),
+        ← ha, finrank_quotient_pow_eq_mul_degree (F := F)]
     zify at this
     rwa [Int.toNat_of_nonneg hnn] at this
   have hde : n = d * e := by
