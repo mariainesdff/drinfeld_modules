@@ -138,12 +138,16 @@ instance : Algebra (R k x) (w.valuation F).valuationSubring :=
     (fun r ↦ by simpa [mem_valuationSubring_iff] using valuation_le_one w r)).toAlgebra
 
 instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := by
-  have hEq := valuationSubringAtPrime_eq_valuationSubring w (K := F)
-  have h : IsLocalization.AtPrime (valuationSubringAtPrime F w) w.asIdeal :=
-    Localization.subalgebra.isLocalization_ofField _ _ _
-  let hEquiv : valuationSubringAtPrime F w ≃+* (w.valuation F).valuationSubring :=
-    .subringCongr (by grind)
-  exact (IsLocalization.isLocalization_iff_of_ringEquiv _ hEquiv).mp h
+  apply isLocalization_valuationSubring
+  -- have hEq := valuationSubringAtPrime_eq_valuationSubring w (K := F)
+  -- have h : IsLocalization.AtPrime (valuationSubringAtPrime F w) w.asIdeal :=
+  --   Localization.subalgebra.isLocalization_ofField _ _ _
+  -- let hEquiv : valuationSubringAtPrime F w ≃+* (w.valuation F).valuationSubring :=
+  --   .subringCongr (by grind)
+  --   -- TODO : PR Unify?
+  --   -- Note this name is really annoying to find...
+  --   -- (Compared to say Subalgebra.equivOfEq)
+  -- apply (IsLocalization.isLocalization_iff_of_ringEquiv _ hEquiv).mp h
 
 open Module in
 lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))

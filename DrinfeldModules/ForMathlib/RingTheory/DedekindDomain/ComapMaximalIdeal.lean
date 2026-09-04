@@ -40,7 +40,6 @@ lemma comap_maximalIdeal_ne_bot [IsLocalRing S] [FaithfulSMul S K] {f : R →+* 
     (h : IsLocalRing.maximalIdeal S ≠ ⊥) : (IsLocalRing.maximalIdeal S).comap f ≠ ⊥ :=
   comap_ne_bot hf h
 
-
 end comap
 
 section ValuationSubring
@@ -120,7 +119,7 @@ section OfLE
 
 open IsDedekindDomain ValuationSubring Valuation IsLocalRing IsDiscreteValuationRing
 
-variable {R : Type*} {F : Type*} [CommRing R] [IsDedekindDomain R]
+variable {R : Type*} {F : Type*} [CommRing R]
 variable [Field F] [Algebra R F] [IsFractionRing R F]
 
 namespace IsDedekindDomain.HeightOneSpectrum
@@ -141,10 +140,12 @@ HeightOneSpectrum R ≃ {S : ValuationSubring F //
 ```
 is a nice way to state the equivalence. All in all, I don't think using `Algebra R S` buys
 us a lot. -/
-def comapMaximalIdealOfLE (hle : ∀ r : R, algebraMap R F r ∈ S) : HeightOneSpectrum R :=
+def comapMaximalIdealOfLE [IsDomain R] (hle : ∀ r : R, algebraMap R F r ∈ S) :
+    HeightOneSpectrum R :=
   comapMaximalIdeal ((algebraMap R F).codRestrict S.toSubring hle)
     (comap_maximalIdeal_ne_bot (K := F) rfl (not_a_field S))
 
+variable [IsDedekindDomain R]
 variable {S}
 
 @[simp]

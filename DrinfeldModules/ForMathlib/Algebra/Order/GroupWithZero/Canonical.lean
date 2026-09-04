@@ -5,7 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.Algebra.Order.GroupWithZero.Canonical
 
-/-! # Lemmas about `log` -/
+/-! # Lemmas about `exp` and `log` -/
 
 namespace WithZero
 
@@ -24,5 +24,20 @@ lemma log_eq_zero_iff {M : Type*} [AddMonoid M] (x : Mᵐ⁰) :
   · exact Or.inl hx
   · rw [← WithZero.exp_inj, WithZero.exp_log hx, WithZero.exp_zero] at h
     exact Or.inr h
+
+section exp
+
+variable {M : Type*} [AddMonoid M] [Preorder M] {a : M}
+
+-- [Mathlib.Algebra.Order.GroupWithZero.Canonical]
+lemma exp_le_one : exp a ≤ 1 ↔ a ≤ 0 := by rw [← exp_zero, exp_le_exp]
+
+lemma one_le_exp : 1 ≤ exp a ↔ 0 ≤ a := by rw [← exp_zero, exp_le_exp]
+
+lemma exp_lt_one : exp a < 1 ↔ a < 0 := by rw [← exp_zero, exp_lt_exp]
+
+lemma one_lt_exp : 1 < exp a ↔ 0 < a := by rw [← exp_zero, exp_lt_exp]
+
+end exp
 
 end WithZero
