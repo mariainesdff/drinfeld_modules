@@ -10,7 +10,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 import Mathlib.GroupTheory.Divisible
 import Mathlib.RingTheory.Valuation.Extension
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 
 /-! # Drinfeld modules -/
 

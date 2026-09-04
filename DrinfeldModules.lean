@@ -35,8 +35,8 @@ import DrinfeldModules.ForMathlib.Data.NNReal.Basic
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.DegreeQuotient
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.DegreeQuotient
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
 import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
@@ -63,6 +63,3 @@ import DrinfeldModules.Tactic.Test.SkewPoly
 import DrinfeldModules.Tactic.Test.ValuationGrind
 import DrinfeldModules.Tactic.ValuationGrind
 import DrinfeldModules.AdditivePolynomial
-
-set_option linter.style.longLine false
-set_option linter.style.whitespace false

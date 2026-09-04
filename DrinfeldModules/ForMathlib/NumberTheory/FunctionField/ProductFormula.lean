@@ -7,7 +7,7 @@ import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
 import DrinfeldModules.ForMathlib.Data.NNReal.Basic
 import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Rosen.PrimeDegreeFinite
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import DrinfeldModules.Place.Support
 import Mathlib.NumberTheory.RamificationInertia.Basic
