@@ -9,7 +9,6 @@ import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
---import DrinfeldModules.ForMathlib.Algebra.Group.Submonoid.Basic -- Not needed
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
 import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic
@@ -26,18 +25,23 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
+import DrinfeldModules.ForMathlib.Data.Nat.Prime.Defs
 import DrinfeldModules.ForMathlib.Data.NNReal.Basic
+import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.DegreeQuotient
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
+import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
+import DrinfeldModules.ForMathlib.RingTheory.Algebraic.Basic
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
 import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
@@ -45,6 +49,7 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- Partly 
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Partly in #35503
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
