@@ -40,7 +40,7 @@ open Submodule Set
 -- Maybe inline this?
 theorem Nat.card_submodule_map_subtype (N₁ : Submodule A M) (N₂ : Submodule A N₁) :
     Nat.card (N₂.map N₁.subtype) = Nat.card N₂ := by
-  rw [← coe_setOf, SetLike.setOf_mem_eq, map_coe,
+  rw [← coe_ofPred, SetLike.setOfPred_mem_eq, map_coe,
     card_image_of_injective (subtype_injective _), SetLike.coe_sort_coe]
 
 end

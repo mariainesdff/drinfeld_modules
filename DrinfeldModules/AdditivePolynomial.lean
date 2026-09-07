@@ -68,13 +68,13 @@ theorem toPolynomial_coeff (hp : 2 ≤ p) (hk : k ≠ 0) (n : ℕ) :
       Polynomial.coeff_add, Polynomial.coeff_monomial, coeff_add, coeff_monomial]
     by_cases hmn : m = n
     · have : (p ^ k) ^ m = (p ^ k) ^ n := by rw [hmn]
-      rw [if_pos hmn, if_pos this]
+      rw [ite_eq_left hmn, ite_eq_left this]
     · have : (p ^ k) ^ m ≠ (p ^ k) ^ n := by
         rw [ne_eq, pow_right_inj₀ (Nat.pow_pos (by omega))]
         · exact hmn
         · simp only [← pow_zero p, ne_eq, pow_right_inj₀ (a := p) (by omega) (by omega), hk,
             not_false_eq_true]
-      rw [if_neg hmn, if_neg this]
+      rw [ite_eq_right hmn, ite_eq_right this]
 
 @[simp]
 theorem toPolynomial_coeff_one (hp : 2 ≤ p) (hk : k ≠ 0) :

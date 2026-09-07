@@ -198,7 +198,7 @@ theorem finite_zeros (hx : x ≠ 0) : {P : Place k F | P.valuation x < 1}.Finite
   · simp only [Transcendental, not_not] at ht
     convert Set.finite_empty
     ext P
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_lt]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
     apply le_of_eq
     contrapose! ht
     exact Valuation.transcendental_of_ne_one k x hx ht.symm
@@ -217,7 +217,7 @@ theorem finite_poles : {P : Place k F | 1 < P.valuation x}.Finite := by
     simp only [Transcendental, not_not] at ht
     convert Set.finite_empty
     ext P
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_lt]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
     apply le_of_eq
     contrapose! ht
     exact Valuation.transcendental_of_ne_one k x hx ht

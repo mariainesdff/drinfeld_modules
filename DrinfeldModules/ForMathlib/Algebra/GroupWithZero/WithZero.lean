@@ -44,10 +44,11 @@ theorem exp_finsum (f : α → M) :
     exp (∑ᶠ (i : α), f i) = ∏ᶠ (i : α), exp (f i) := by
   classical
   by_cases hf : Function.HasFiniteSupport f
-  · rw [finsum_def, dif_pos hf, exp_sum, finprod_def, dif_pos (hf.hasFiniteMulSupport exp_zero)]
+  · rw [finsum_def, dite_eq_left hf, exp_sum, finprod_def,
+      dite_eq_left (hf.hasFiniteMulSupport exp_zero)]
     congr
     aesop
-  · rw [finsum_def, dif_neg hf, exp_zero, finprod_def, dif_neg]
+  · rw [finsum_def, dite_eq_right hf, exp_zero, finprod_def, dite_eq_right]
     by_contra h
     have := h.hasFiniteSupport log_one
     aesop

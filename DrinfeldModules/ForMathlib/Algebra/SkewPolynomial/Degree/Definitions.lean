@@ -233,7 +233,7 @@ theorem natDegree_monomial_le (a : R) {m : ℕ} : (monomial m a).natDegree ≤ m
 
 theorem natDegree_monomial_eq (i : ℕ) {r : R} (r0 : r ≠ 0) : (monomial i r).natDegree = i :=
   letI := Classical.decEq R
-  Eq.trans (natDegree_monomial _ _) (if_neg r0)
+  Eq.trans (natDegree_monomial _ _) (ite_eq_right r0)
 
 theorem degree_X_pow_le (n : ℕ) : degree (X ^ n : SkewPolynomial R) ≤ n := by
   simpa only [C_1, one_mul] using degree_C_mul_X_pow_le n (1 : R)
@@ -328,7 +328,7 @@ theorem nextCoeff_C_eq_zero (c : R) : nextCoeff (C c) = 0 := by
 
 theorem nextCoeff_of_natDegree_pos (hp : 0 < p.natDegree) :
     nextCoeff p = p.coeff (p.natDegree - 1) := by
-  rw [nextCoeff, if_neg]
+  rw [nextCoeff, ite_eq_right]
   contrapose! hp
   simpa
 
@@ -336,10 +336,10 @@ variable {p q : SkewPolynomial R} {ι : Type*}
 
 theorem degree_add_le (p q : SkewPolynomial R) : degree (p + q) ≤ max (degree p) (degree q) := by
   simp only [degree, support_eq_skewMonoidAlgebra_support,
-    ← SkewMonoidAlgebra.support_toFinsupp (p + q), SkewMonoidAlgebra.toFinsupp_add p q,
-     ← SkewMonoidAlgebra.support_toFinsupp p, ← SkewMonoidAlgebra.support_toFinsupp q]
+    ← SkewMonoidAlgebra.support_coeff (p + q), SkewMonoidAlgebra.coeff_add p q,
+     ← SkewMonoidAlgebra.support_coeff p, ← SkewMonoidAlgebra.support_coeff q]
   apply le_trans (Finset.max_mono (map_subset_map.mpr Finsupp.support_add))
-  simp [Finset.map_union, Finset.max_union, SkewMonoidAlgebra.support_toFinsupp]
+  simp [Finset.map_union, Finset.max_union, SkewMonoidAlgebra.support_coeff]
 
 theorem degree_add_le_of_degree_le {p q : SkewPolynomial R} {n : ℕ} (hp : degree p ≤ n)
     (hq : degree q ≤ n) : degree (p + q) ≤ n :=
@@ -479,7 +479,7 @@ theorem leadingCoeff_monomial (a : R) (n : ℕ) : leadingCoeff (monomial n a) = 
   classical
   by_cases ha : a = 0
   · simp only [ha, (monomial n).map_zero, leadingCoeff_zero]
-  · rw [leadingCoeff, natDegree_monomial, if_neg ha, coeff_monomial]
+  · rw [leadingCoeff, natDegree_monomial, ite_eq_right ha, coeff_monomial]
     simp
 
 theorem leadingCoeff_C_mul_X_pow (a : R) (n : ℕ) : leadingCoeff (C a * X ^ n) = a := by

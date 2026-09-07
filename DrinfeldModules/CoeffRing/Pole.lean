@@ -59,7 +59,7 @@ lemma inv_algebraMap_mem_coeffRing_adicValuation (hf : span {f} = P.asIdeal) :
   rw [← Q.toValuationSubring.valuation_le_one_iff]
   by_cases hQ : Q.valuation.IsEquiv (inftyValuation k)
   · rw [hQ.le_one_iff_le_one]
-    simp [inftyValuation_apply, RatFunc.inftyValuation.polynomial k hf0, ← exp_neg, ← exp_zero]
+    simp [inftyValuation_apply, RatFunc.inftyValuation.polynomial k hf0, ← exp_zero]
   · obtain ⟨u, hu, -⟩ := valuation_isEquiv_adic_of_not_isEquiv_infty hQ
     have hval : u.valuation (RatFunc k) (algebraMap k[X] (RatFunc k) f) = 1 := by
       rw [valuation_of_algebraMap, intValuation_eq_one_iff_mem_primeCompl]

@@ -83,7 +83,7 @@ lemma _root_.Valuation.nonempty_valueGroup₀_orderIso_withZeroMulInt_iff {Γ R 
   · simp only [ ← Units.val_lt_val, Units.coe_map,IsUnit.unit_spec, MonoidHom.coe_mk,
       ZeroHom.toFun_eq_coe, toZeroHom_coe, OneHom.coe_mk, Units.val_one]
     rw [← map_one (embedding (f := ofClass v)), embedding_strictMono.lt_iff_lt]
-    exact (OrderMonoidIso.symm_apply_lt f).mpr (by simp [-exp_neg, ← WithZero.exp_zero])
+    exact (OrderMonoidIso.symm_apply_lt f).mpr (by simp [← WithZero.exp_zero])
 
 instance valuation_isRankOneDiscrete (wr : ValuativeRel F) [hd : wr.IsDiscrete]
     [ht : wr.IsNontrivial] [hr : wr.IsRankLeOne] :
