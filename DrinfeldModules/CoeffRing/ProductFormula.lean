@@ -59,7 +59,8 @@ lemma one_le_valuation_algebraMap (ha : algebraMap A F a ≠ 0) : 1 ≤ v (algeb
   rw [poles_eq_empty_of_valuation_le_one (v := v) a hlt.le, Finset.sum_empty, add_zero] at h
   have hzero : ofValuation Fq v ∈ zeros Fq ha := by
     simpa [mem_zeros_iff] using (v.isEquiv_valuation_valuationSubring).lt_one_iff_lt_one.mp hlt
-  have hneg : ∀ w ∈ zeros Fq ha, w.degree • log (w.valuation.normalized (algebraMap A F a)) < 0 := by
+  have hneg : ∀ w ∈ zeros Fq ha,
+      w.degree • log (w.valuation.normalized (algebraMap A F a)) < 0 := by
     intro w hw
     have hlt : w.valuation.normalized (algebraMap A F a) < 1 := by grind
     have hne : w.valuation.normalized (algebraMap A F a) ≠ 0 :=

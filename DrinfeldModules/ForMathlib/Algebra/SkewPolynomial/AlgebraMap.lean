@@ -3,21 +3,9 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import Mathlib.Algebra.Algebra.Pi
-import Mathlib.Algebra.Algebra.Prod
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.Algebra.Algebra.Tower
-import Mathlib.Algebra.SkewPolynomial.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
---import Mathlib.Algebra.Polynomial.Eval.Algebra
---import Mathlib.Algebra.Polynomial.Eval.Degree
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
+import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 
 /-!
 # Theory of univariate polynomials

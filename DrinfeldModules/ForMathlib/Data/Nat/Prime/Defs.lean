@@ -5,7 +5,8 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.Data.Nat.Prime.Defs
 
-/-- # To be removed (?)-/
+/-! # To be removed (?) -/
+
 -- TODO: delete?
 -- MI: Just in case, but we should probably inline this.
 theorem Nat.Prime.two_le_pow {p k : ℕ} [hp : Fact (Nat.Prime p)] (hk : k ≠ 0) :

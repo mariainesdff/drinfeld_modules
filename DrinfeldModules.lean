@@ -27,7 +27,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
-import DrinfeldModules.ForMathlib.Data.Nat.Prime.Defs
+-- import DrinfeldModules.ForMathlib.Data.Nat.Prime.Defs -- Unused
 import DrinfeldModules.ForMathlib.Data.NNReal.Basic
 import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
@@ -53,7 +53,7 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivia
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring
+-- import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring -- Unused
 import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Morphism
 import DrinfeldModules.Place.Basic
