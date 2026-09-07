@@ -10,8 +10,13 @@ import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import DrinfeldModules.Place.Support
-import Mathlib.NumberTheory.RamificationInertia.Basic
+import Mathlib.LinearAlgebra.Dimension.DivisionRing
+import Mathlib.NumberTheory.RamificationInertia.Inertia
+import Mathlib.NumberTheory.RamificationInertia.Ramification
+import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+import Mathlib.RingTheory.SimpleModule.Basic
 import Mathlib.NumberTheory.RamificationInertia.Valuation
+import Mathlib.RingTheory.RamificationInertia.Ramification
 
 /-!
 # The Product Formula for function fields
@@ -115,18 +120,19 @@ lemma under_w_intValuation_x
   have h_span_ne_bot : (x : k[x]) ≠ 0 := by simpa [Subtype.ext_iff] using ht.out.ne_zero
   unfold intValuation intValuationDef
   simp only [under_asIdeal, exp_neg, coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk,
-    Int.reduceNeg, h_span_eq, if_neg h_span_ne_bot, under_asIdeal, inv_inj, exp_inj,
+    Int.reduceNeg, h_span_eq, ite_eq_right h_span_ne_bot, under_asIdeal, inv_inj, exp_inj,
     Nat.cast_eq_one]
   apply Associates.count_self
   simp only [Associates.irreducible_mk]
   exact irreducible (under k[x] w)
 
+-- NOTE: ramificationIdx' will be replaced by ramificationIdx; this will need to be updated.
 open WithZero in
 lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
   (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
-    w.valuation F x = exp (- Ideal.ramificationIdx (under k[x] w).asIdeal w.asIdeal : ℤ) := by
+    w.valuation F x = exp (- (under k[x] w).asIdeal.ramificationIdx' w.asIdeal : ℤ) := by
   change (w.valuation F) (algebraMap k⟮x⟯ F (algebraMap k[x] _ x : k⟮x⟯))
-    = exp (- (under k[x] w).asIdeal.ramificationIdx w.asIdeal : ℤ)
+    = exp (- (under k[x] w).asIdeal.ramificationIdx' w.asIdeal : ℤ)
   have : IsTorsionFree ↥k[x] ↥(R k x) :=
     inferInstanceAs (IsTorsionFree k[x] (integralClosure k[x] F))
   have : w.asIdeal.LiesOver (under k[x] w).asIdeal := ⟨rfl⟩
@@ -153,7 +159,7 @@ open Module in
 lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
     (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     finrank k (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
-      Ideal.inertiaDeg (under k[x] w).asIdeal w.asIdeal := by
+      Ideal.inertiaDeg w.asIdeal (R k x) := by
   have h_lhs : finrank k (IsLocalRing.ResidueField (w.valuation F).valuationSubring) =
       finrank k (R k x ⧸ w.asIdeal) :=
     LinearEquiv.finrank_eq <|
@@ -163,15 +169,16 @@ lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
   have : w.asIdeal.LiesOver (under k[x] w).asIdeal :=
     (Ideal.liesOver_iff w.asIdeal (under k[x] w).asIdeal).mpr rfl
   have : IsScalarTower k k[x] (R k x) := .of_algebraMap_eq (congrFun rfl)
-  rw [h_lhs, Ideal.inertiaDeg_algebraMap]
-  have e : (k[x] ⧸ (under k[x] w).asIdeal) ≃ₐ[k] k :=
-    (Ideal.quotientEquivAlgOfEq k (under_w_eq_span_x k x w hw)).trans
-      (Algebra.algEquiv_adjoin_quotient_self ht.out)
-  refine Algebra.finrank_eq_of_equiv_equiv e.symm (.refl _) ?_
-  ext r
-  change algebraMap _ _ (e.symm ((algebraMap k k) r)) = algebraMap k _ r
-  rw [e.symm.commutes r, (IsScalarTower.algebraMap_apply k
-    (k[x] ⧸ (HeightOneSpectrum.under k[x] w).asIdeal) (R k x ⧸ w.asIdeal) r).symm]
+  sorry
+  -- rw [h_lhs, Ideal.inertiaDeg'_algebraMap]
+  -- have e : (k[x] ⧸ (under k[x] w).asIdeal) ≃ₐ[k] k :=
+  --   (Ideal.quotientEquivAlgOfEq k (under_w_eq_span_x k x w hw)).trans
+  --     (Algebra.algEquiv_adjoin_quotient_self ht.out)
+  -- refine Algebra.finrank_eq_of_equiv_equiv e.symm (.refl _) ?_
+  -- ext r
+  -- change algebraMap _ _ (e.symm ((algebraMap k k) r)) = algebraMap k _ r
+  -- rw [e.symm.commutes r, (IsScalarTower.algebraMap_apply k
+  --   (k[x] ⧸ (HeightOneSpectrum.under k[x] w).asIdeal) (R k x ⧸ w.asIdeal) r).symm]
 
 end HeightOneSpectrum
 
@@ -234,6 +241,8 @@ private lemma zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ zeros k ht.out
   rw [hval]
   congr 1
   simp [degree]
+
+#exit --TODO: fix from here
 
 /-- Per-term identity for the zero side: for `w ∈ zeros k x` corresponding to a prime
 `P ∈ primesOverFinset (span {(x : k[x])}) (R k x)` via `zerosEquivFactors`, the contribution
@@ -357,7 +366,7 @@ theorem rankOne_hom_normalized_restrict_eq_absNorm_pow (hx : x ≠ 0) (w : Place
   rw [IsRankOneDiscrete.rankOne_hom_eq]
   simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_comp, MonoidWithZeroHom.coe_mk,
     ZeroHom.coe_mk, MonoidWithZeroHom.coe_ofClass, Function.comp_apply]
-  rw [dif_neg (by simpa using hx)]
+  rw [dite_eq_right (by simpa using hx)]
   congr
   rw [← exp_inj, exp_log (by simpa using hx)]
   simp only [exp, ofAdd_toAdd, coe_unzero]

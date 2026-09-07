@@ -127,7 +127,7 @@ theorem eval₂_mul [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] [I
         simp only [map_mul, sum_def, iterate_map_sum, iterate_map_mul, coeff_X_pow,
           MonoidWithZeroHom.map_ite_one_zero, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
           Finset.sum_ite_eq', mem_support_iff, ↓reduceIte, ne_eq] at h
-        rw [if_pos] at h
+        rw [ite_eq_left] at h
         · have hsupp : ((X : SkewPolynomial R) * X ^ n).support = {n + 1} := by
             nth_rw 1 [← pow_one X, ← pow_add, add_comm, support_X_pow (n + 1)]
           simp only [ hsupp,
@@ -184,7 +184,7 @@ theorem eval₂_sum (p : SkewPolynomial T) (g : ℕ → T → SkewPolynomial R) 
       map_add' := fun p q => eval₂_add _ _ }
   have A : ∀ y, eval₂ f x y = T y := fun y => rfl
   simp only [A]
-  rw [sum_def', SkewMonoidAlgebra.map_sum, sum]
+  rw [sum_def', map_finsuppSum, sum]
 
 theorem eval₂_list_sum (l : List (SkewPolynomial R)) (x : S) :
     eval₂ f x l.sum = (l.map (eval₂ f x)).sum :=
@@ -359,7 +359,7 @@ theorem eval_eq_sum : p.eval x = p.sum fun e a => a * φ^[e] x := by
 theorem eval₂_at_apply {S : Type*} [Semiring S] [MulSemiringAction (Multiplicative ℕ) S]
     [MulActionHomClass (R →+* S) (Multiplicative ℕ) R S]
     (f : R →+* S) (r : R) : p.eval₂ f (f r) = f (p.eval r) := by
-  rw [eval₂_eq_sum, eval_eq_sum, sum_def', sum_def', SkewMonoidAlgebra.map_sum f]
+  rw [eval₂_eq_sum, eval_eq_sum, sum_def', sum_def', map_finsuppSum f]
   simp [f.map_mul, φ_iterate_apply]
 
 @[simp]

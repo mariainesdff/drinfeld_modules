@@ -55,8 +55,8 @@ theorem lcoeff_apply (n : ℕ) (f : SkewPolynomial R) : lcoeff R n f = coeff f n
 
 @[simp]
 theorem coeff_sum [Semiring S] (n : ℕ) (f : ℕ → R → SkewPolynomial S) :
-    coeff (p.sum f) n = p.sum fun a b ↦ coeff (f a b) n :=
-  SkewMonoidAlgebra.coeff_sum ..
+    coeff (p.sum f) n = p.sum fun a b ↦ coeff (f a b) n := by
+  simp [sum_def]
 
 @[simp]
 theorem sum_monomial_eq (p : SkewPolynomial R) : (p.sum fun n a ↦ monomial n a) = p := by
@@ -112,11 +112,8 @@ protected theorem induction_on' {motive : SkewPolynomial R → Prop} (p : SkewPo
 def lsum {R A M : Type*} [Semiring R] [Semiring A] [AddCommMonoid M] [Module R A] [Module R M]
     (f : ℕ → A →ₗ[R] M) : (SkewPolynomial A) →ₗ[R] M where
   toFun p := p.sum (f · ·)
-  map_add' p q := SkewMonoidAlgebra.sum_add_index (f := p) (g := q) (by simp) (by simp)
-  map_smul' c p := by
-    simp only [sum_def', SkewMonoidAlgebra.sum, RingHom.id_apply]
-    rw [SkewMonoidAlgebra.toFinsupp_smul]
-    simp [Finsupp.smul_sum]
+  map_add' p q := sum_add_index p q (fun x1 x2 ↦ (f x1) x2) (by simp) (by simp)
+  map_smul' c p := by simp [sum_def']
 
 /-- Decomposes the coefficient of the product `p * q` as a sum
 over `antidiagonal`. A version which sums over `range (n + 1)` can be obtained
@@ -141,6 +138,7 @@ theorem mul_coeff_one (p q : SkewPolynomial R) :
     coeff (p * q) 1 = coeff p 0 * coeff q 1 + coeff p 1 * φ (coeff q 0) := by
   rw [coeff_mul, Nat.antidiagonal_eq_map]
   simp [sum_range_succ]
+  congr
 
 /-- `constantCoeff p` returns the constant term of the polynomial `p`,
   defined as `coeff p 0`. This is a ring homomorphism. -/
@@ -254,14 +252,15 @@ open Finset
 theorem support_binomial {k m : ℕ} (hkm : k ≠ m) {x y : R} (hx : x ≠ 0) (hy : y ≠ 0) :
     support (C x * X ^ k + C y * X ^ m) = {k, m} := by
   apply subset_antisymm (support_binomial_subset k m x y)
-  simp [insert_subset_iff, if_neg hkm, if_neg hkm.symm, hx, hy]
+  simp [insert_subset_iff, ite_eq_right hkm, ite_eq_right hkm.symm, hx, hy]
 
 theorem support_trinomial {k m n : ℕ} (hkm : k < m) (hmn : m < n) {x y z : R} (hx : x ≠ 0)
     (hy : y ≠ 0) (hz : z ≠ 0) :
     support (C x * X ^ k + C y * X ^ m + C z * X ^ n) = {k, m, n} := by
   apply subset_antisymm (support_trinomial_subset k m n x y z)
-  simp [insert_subset_iff, if_neg hkm.ne, if_neg hkm.ne', if_neg hmn.ne, if_neg hmn.ne',
-    if_neg (hkm.trans hmn).ne, if_neg (hkm.trans hmn).ne', hx, hy, hz]
+  simp [insert_subset_iff, ite_eq_right hkm.ne, ite_eq_right hkm.ne', ite_eq_right hmn.ne,
+    ite_eq_right hmn.ne', ite_eq_right (hkm.trans hmn).ne, ite_eq_right (hkm.trans hmn).ne',
+    hx, hy, hz]
 
 theorem card_support_binomial {k m : ℕ} (h : k ≠ m) {x y : R} (hx : x ≠ 0) (hy : y ≠ 0) :
     #(support (C x * X ^ k + C y * X ^ m)) = 2 := by
@@ -278,14 +277,14 @@ end Fewnomials
 @[simp]
 theorem coeff_mul_X_pow (p : SkewPolynomial R) (n d : ℕ) :
     coeff (p * SkewPolynomial.X ^ n) (d + n) = coeff p d := by
-  rw [coeff_mul, Finset.sum_eq_single (d, n), coeff_X_pow, if_pos rfl] <;> aesop
+  rw [coeff_mul, Finset.sum_eq_single (d, n), coeff_X_pow, ite_eq_left rfl] <;> aesop
 
 theorem coeff_mul_X_pow' (p : SkewPolynomial R) (n d : ℕ) :
     (p * X ^ n).coeff d = if n ≤ d then (p.coeff (d - n)) else 0 := by
   split_ifs with h
   · rw [← tsub_add_cancel_of_le h, coeff_mul_X_pow, add_tsub_cancel_right]
   · refine (coeff_mul _).trans (Finset.sum_eq_zero fun x hx ↦ ?_)
-    rw [coeff_X_pow, if_neg, iterate_map_zero, mul_zero]
+    rw [coeff_X_pow, ite_eq_right, iterate_map_zero, mul_zero]
     exact ((le_of_add_le_right (mem_antidiagonal.mp hx).le).trans_lt <| not_le.mp h).ne
 
 @[simp]
@@ -303,15 +302,15 @@ theorem coeff_X_pow_mul (p : SkewPolynomial R) (n d : ℕ) :
         mul_zero]
     simp only [mul_assoc, ← pow_add, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
     by_cases hdk : d = k + 1
-    · rw [if_pos hdk, if_pos (by omega)]
-    · rw [if_neg hdk, if_neg (by omega), iterate_map_zero]
+    · rw [ite_eq_left hdk, ite_eq_left (by omega)]
+    · rw [ite_eq_right hdk, ite_eq_right (by omega), iterate_map_zero]
 
 theorem coeff_X_pow_mul' (p : SkewPolynomial R) (n d : ℕ) :
      (X ^ n * p).coeff d = if n ≤ d then (φ^[n] (p.coeff (d - n))) else 0 := by
   split_ifs with h
   · nth_rw 1 [← tsub_add_cancel_of_le h, coeff_X_pow_mul]
   · refine (coeff_mul _).trans (Finset.sum_eq_zero fun x hx ↦ ?_)
-    rw [coeff_X_pow, if_neg, zero_mul]
+    rw [coeff_X_pow, ite_eq_right, zero_mul]
     exact ((le_of_add_le_left (mem_antidiagonal.mp hx).le).trans_lt <| not_le.mp h).ne
 
 @[simp]
@@ -423,7 +422,7 @@ theorem update_eq_add_sub_coeff {R : Type*} [Ring R] [MulSemiringAction (Multipl
     (p : SkewPolynomial R) (n : ℕ) (a : R) :
     p.update n a = p + SkewPolynomial.C (a - p.coeff n) * SkewPolynomial.X ^ n := by
   ext
-  rw [coeff_update_apply, coeff_add, coeff_C_mul_X_pow]
+  rw [coeff_update, coeff_add, coeff_C_mul_X_pow]
   aesop
 
 end Coeff

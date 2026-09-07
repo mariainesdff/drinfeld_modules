@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.Adjoin.Singleton
-import Mathlib.RingTheory.Algebraic.Basic
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+import Mathlib.RingTheory.DedekindDomain.Basic
 
 /-! # Integral closure of Dedekind domains-/
 

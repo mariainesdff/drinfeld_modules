@@ -8,7 +8,6 @@ import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import DrinfeldModules.ForMathlib.RingTheory.Algebraic.Basic
 
 /-! # Adjoining transcendental elements -/
 

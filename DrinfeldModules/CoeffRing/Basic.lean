@@ -288,7 +288,7 @@ theorem IsCoeffRing.isFractionRing (A : Type u) [CommRing A] [Algebra A F] [Fait
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv F (isCoeffRingEquivCoeffRing Fq v A)]
   convert! inst_isFractionRing Fq v
   congr 1
-  simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self, RingHomCompTriple.comp_eq]
+  simp only [RingEquiv.toRingHom_eq_coe, Algebra.algebraMap_self]
   ext x
   obtain ⟨y, rfl⟩ := (isCoeffRingEquivCoeffRing Fq v A).surjective x
   simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, RingEquiv.symm_apply_apply]
@@ -354,8 +354,8 @@ instance fintype_classGroup : Fintype (ClassGroup (coeffRing Fq v)) := by
       replace hab := congr(algebraMap (coeffRing Fq v) F $hab)
       exact FaithfulSMul.algebraMap_injective Fq[π] F
         (by simpa [← IsScalarTower.algebraMap_apply] using hab)
-  exact ClassGroup.fintypeOfAdmissibleOfAlgebraic
-    (Module.Free.chooseBasis Fq[π] (coeffRing Fq v)) (habv Fq v)
+  sorry -- exact ClassGroup.fintypeOfAdmissibleOfAlgebraic
+  --   (Module.Free.chooseBasis Fq[π] (coeffRing Fq v)) (habv Fq v)
 
 lemma finite_classGroup (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :

@@ -70,7 +70,7 @@ variable {K Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [Field K] {v w : Val
 /-- Absolute value corresponding to a discrete valuation. -/
 @[simps]
 noncomputable def IsRankOneDiscrete.absoluteValue : AbsoluteValue K ℝ :=
-  letI : v.RankOne := hv.rankOne v he
+  let : v.RankOne := hv.rankOne v he
   { toFun    := v.norm -- TODO: generalize this to `Ring` in Mathlib.
     map_mul' := by simp [v.norm_def]
     nonneg'  := by simp [v.norm_def]
@@ -85,8 +85,8 @@ noncomputable def IsRankOneDiscrete.absoluteValue : AbsoluteValue K ℝ :=
 
 lemma isEquiv_iff_absoluteValue_isEquiv :
     v.IsEquiv w ↔ (hv.absoluteValue he).IsEquiv (hw.absoluteValue he) := by
-  letI : v.RankOne := hv.rankOne v he
-  letI : w.RankOne := hw.rankOne w he
+  let : v.RankOne := hv.rankOne v he
+  let : w.RankOne := hw.rankOne w he
   simp [IsEquiv, AbsoluteValue.IsEquiv, v.norm_def, w.norm_def,
     (RankOne.strictMono v).le_iff_le, (RankOne.strictMono w).le_iff_le]
 
@@ -174,8 +174,8 @@ end Ring
 lemma isEquiv_iff_of_withZeroMulInt {K : Type*} [Field K] {v w : Valuation K ℤᵐ⁰}
     [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w] :
     v.IsEquiv w ↔ ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧ ∀ (r : K), v r ^ d = w r ^ n := by
-  letI : v.RankOne := hv.rankOne v one_lt_two
-  letI : w.RankOne := hw.rankOne w one_lt_two
+  let : v.RankOne := hv.rankOne v one_lt_two
+  let : w.RankOne := hw.rankOne w one_lt_two
   /- Since w is nontrivial, there exists `a : K` with `w a ≠ 0` and `w a ≠ 1`. -/
   obtain ⟨a, ha0'', ha1⟩  : w.IsNontrivial := inferInstance
   have ha0 : ((hw.valueGroup₀_equiv_withZeroMulInt w) (w.restrict a)) ≠ 0 := by

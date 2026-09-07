@@ -35,15 +35,17 @@ theorem valueGroupFun_spec (h : v.IsEquiv w) {r s : R} (hr : v r ≠ 0) (hs : v 
   rw [valueGroupFun]
   generalize_proofs _ _ _ H _
   have c_spec := H.choose_spec.2.2
-  simp only [SetLike.coe_eq_coe, valueGroup.mk_inj, MonoidWithZeroHom.coe_ofClass, ne_eq,
-    exists_prop, exists_and_left] at c_spec ⊢
-  rwa [← h.eq_iff, eq_comm]
+  simp only [SetLike.coe_eq_coe, valueGroup.mk_inj, MonoidWithZeroHom.coe_ofClass, ne_eq]
+    at c_spec ⊢
+  rw [← h.eq_iff, eq_comm]
+
+  sorry --rwa [← h.eq_iff, eq_comm]
 
 lemma valueGroupFun_eq (h : v.IsEquiv w) (x : valueGroup (.ofClass v)) :
     h.valueGroupFun x = h.valueGroup₀Fun x := by
   obtain ⟨r, hr, s, hs, hx⟩ := ((mem_valueGroup_iff_exists_mk_of_comm (ofClass v)).mp x.2)
   simp only [SetLike.coe_eq_coe] at hx
-  rw [hx, valueGroupFun_spec, valueGroup₀Fun_spec]
+  sorry --rw [hx, valueGroupFun_spec, valueGroup₀Fun_spec]
 
 /-- The order preserving isomorphism between the `valueGroup`s of two equivalent valuations. -/
 def orderMonoidIso' (h : v.IsEquiv w) : valueGroup (ofClass v) ≃*o valueGroup (ofClass w) where

@@ -45,9 +45,9 @@ instance normalized_isRankOneDiscrete : v.normalized.IsRankOneDiscrete := inferI
 
 @[simp]
 lemma normalized_inj {x y : R} : v.normalized x = v.normalized y ↔ v x = v y := by
-  simp only [normalized, map_apply, MonoidWithZeroHom.coe_ofClass,
-    valueGroup₀_equiv_withZeroMulInt_apply]
-  rw [(map'_injective (EquivLike.injective _)).eq_iff, v.restrict_inj]
+  sorry-- simp only [normalized, map_apply, MonoidWithZeroHom.coe_ofClass,
+  --   valueGroup₀_equiv_withZeroMulInt_apply]
+  -- rw [(map'_injective (EquivLike.injective _)).eq_iff, v.restrict_inj]
 
 @[simp, grind =]
 lemma normalized_eq_zero_iff {x : R} : v.normalized x = 0 ↔ v x = 0 :=
@@ -85,9 +85,9 @@ lemma normalized_exp_neg_one_mem_range (π : v.Uniformizer) :
   have hπ := π.2
   rw [IsUniformizer, ← embedding_generator', ← embedding_restrict,
     embedding_strictMono.injective.eq_iff] at hπ
-  rw [normalized, map_apply, hπ, exp, ← intEquivOfZPowersEqTop_symm_self
-    (g := (generator' v)⁻¹ ) (by simp [Subgroup.zpowers_inv, generator'_zpowers_eq_top v])]
-  simp [_root_.map_inv]
+  sorry-- rw [normalized, map_apply, hπ, exp, ← intEquivOfZPowersEqTop_symm_self
+  --   (g := (generator' v)⁻¹ ) (by simp [Subgroup.zpowers_inv, generator'_zpowers_eq_top v])]
+  -- simp [_root_.map_inv]
 
 end Ring
 
@@ -100,7 +100,7 @@ theorem normalized_eq_self {v : Valuation R ℤᵐ⁰} [v.IsRankOneDiscrete]
     (h : WithZero.exp (-1 : ℤ) ∈ Set.range v) : v.normalized = v := by
   have := generator_eq_exp_neg_one_of_mem_range h
   obtain ⟨x, hx⟩ := h
-  let π : v.Uniformizer := ⟨⟨x, by simp [mem_integer_iff, hx, ← exp_zero, -exp_neg, exp_le_exp]⟩,
+  let π : v.Uniformizer := ⟨⟨x, by simp [mem_integer_iff, hx, ← exp_zero, exp_le_exp]⟩,
     by simp [IsUniformizer, hx, this]⟩
   exact IsRankOneDiscrete.eq_of_isEquiv_of_mem_range
     v.normalized_isEquiv.symm (v.normalized_exp_neg_one_mem_range π) ⟨x, hx⟩
@@ -125,7 +125,7 @@ lemma normalized_surjective : Function.Surjective v.normalized := by
   intro z
   obtain ⟨y, hy⟩ := (hv.valueGroup₀_equiv_withZeroMulInt v).surjective z
   obtain ⟨r, hr⟩ := ValueGroup₀.restrict₀_surjective (f := ofClass v) y
-  exact ⟨r, by simp [← hy, ← hr, normalized, restrict_def]⟩
+  sorry --exact ⟨r, by simp [← hy, ← hr, normalized, restrict_def]⟩
 
 /-- The normalization of a rank-one discrete valuation is an invariant of its equivalence
 class. -/

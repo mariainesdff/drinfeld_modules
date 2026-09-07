@@ -87,15 +87,6 @@ theorem isLocalization_valuationSubring (p : HeightOneSpectrum R) :
   exact (IsLocalization.isLocalization_iff_of_ringEquiv _
     (.subringCongr (by rw [valuationSubringAtPrime_eq_valuationSubring]))).mp h
 
--- in #42769
-open WithZero Function in
-theorem valuationSubring_valuation_injective :
-    Injective (fun (v : HeightOneSpectrum R) ↦ (v.valuation F).valuationSubring) := by
-  intro x y hxy
-  ext r
-  simp_all only [← valuation_lt_one_iff_mem (K := F), ← isEquiv_iff_valuationSubring]
-  exact IsEquiv.lt_one_iff_lt_one hxy
-
 theorem valuationSubringAtPrime_comapMaximalIdeal_eq [FaithfulSMul S F]
     {f : R →+* S} (hf : (algebraMap S F).comp f = algebraMap R F) (hbot : maximalIdeal S ≠ ⊥)
     (h : (maximalIdeal S).comap f ≠ ⊥) :
@@ -157,13 +148,15 @@ theorem valuationSubring_valuation_comapMaximalIdealOfLE (hle : ∀ r : R, algeb
 theorem mem_comapMaximalIdealOfLE_iff (hle : ∀ r : R, algebraMap R F r ∈ S) {r : R} :
     r ∈ (comapMaximalIdealOfLE S hle).asIdeal ↔ S.valuation (algebraMap R F r) < 1 := by
   rw [← S.valuation_lt_one_iff ⟨algebraMap R F r, hle r⟩]
-  simp [comapMaximalIdealOfLE, comapMaximalIdeal, RingHom.codRestrict]
+  simp only [comapMaximalIdealOfLE, comapMaximalIdeal, RingHom.codRestrict, Ideal.mem_comap,
+    mem_maximalIdeal, _root_.mem_nonunits_iff]
+  congr!
 
 @[simp]
 theorem comapMaximalIdealOfLE_valuationSubring_valuation {p : HeightOneSpectrum R}
     (hle : ∀ r : R, algebraMap R F r ∈ (p.valuation F).valuationSubring) :
     comapMaximalIdealOfLE (p.valuation F).valuationSubring hle = p :=
-  valuationSubring_valuation_injective (valuationSubring_valuation_comapMaximalIdealOfLE _)
+  valuationSubring_valuation_injective _ (valuationSubring_valuation_comapMaximalIdealOfLE _)
 
 variable (R F) in
 /-- **Height-one primes of a Dedekind domain correspond to the DVRs of its fraction field
@@ -179,7 +172,7 @@ noncomputable def equivValuationSubringLE :
     have := S.2.1
     comapMaximalIdealOfLE S.1 S.2.2
   left_inv p :=
-    valuationSubring_valuation_injective (valuationSubring_valuation_comapMaximalIdealOfLE _)
+    valuationSubring_valuation_injective _ (valuationSubring_valuation_comapMaximalIdealOfLE _)
   right_inv S := by
     have := S.2.1
     exact Subtype.ext (valuationSubring_valuation_comapMaximalIdealOfLE S.2.2)
@@ -221,7 +214,7 @@ noncomputable def equivHeightOneSpectrum :
   left_inv P := Subtype.ext (toValuationSubring_injective
     (valuationSubring_valuation_comapMaximalIdealOfLE P.2))
   right_inv p :=
-    valuationSubring_valuation_injective (valuationSubring_valuation_comapMaximalIdealOfLE _)
+    valuationSubring_valuation_injective _ (valuationSubring_valuation_comapMaximalIdealOfLE _)
 
 @[simp]
 theorem equivHeightOneSpectrum_apply

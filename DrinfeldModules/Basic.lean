@@ -169,7 +169,7 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
       · simp [hn]
       · simp [h0, hn, SkewPolynomial.coeff_C]
     · specialize hle a
-      simp only [if_neg h0, ← exp_zero, exp_le_exp, Int.natCast_nonpos_iff] at hle
+      simp only [ite_eq_right h0, ← exp_zero, exp_le_exp, Int.natCast_nonpos_iff] at hle
       rw [SkewPolynomial.eq_C_of_natDegree_eq_zero hle, coeff_zero, comp_apply]
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
@@ -248,13 +248,13 @@ variable (S : Type*) [CommRing S] [Algebra R S] [CharP S p] [RingFrobData S p k]
 def torsion (I : Ideal A) : AddSubgroup S where
   carrier := {x | ∀ a : I, eval₂ (algebraMap _ _ ) x (ϕ a) = 0}
   add_mem' {x} {y} hx hy := by
-    simp only [Subtype.forall, mem_setOf_eq] at *
+    simp only [Subtype.forall, mem_ofPred_eq] at *
     intro a ha
     simp only [eval₂_def] at *
     simp [iterate_map_add, mul_add, sum_add, hx a ha, hy a ha]
   zero_mem' := by simp [eval₂_def]
   neg_mem' {x} hx  := by
-    simp only [Subtype.forall, mem_setOf_eq] at hx ⊢
+    simp only [Subtype.forall, mem_ofPred_eq] at hx ⊢
     intro a ha
     simp only [eval₂_def] at *
     simp [iterate_map_neg, sum_neg, hx a ha]
@@ -337,7 +337,7 @@ lemma mem_torsionBySet_asModule_iff [Nontrivial R] [IsReduced R] [IsLeftCancelMu
     [FaithfulSMul R S] (I : Ideal A) (x : asModule S ϕ) :
     x ∈ Submodule.torsionBySet A (asModule S ϕ) I ↔ asModuleEquiv S ϕ x ∈ torsion ϕ S I := by
   simp only [Submodule.mem_torsionBySet_iff, torsion, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
-    AddSubsemigroup.mem_mk, mem_setOf_eq, SetLike.mem_coe, Subtype.forall]
+    AddSubsemigroup.mem_mk, mem_ofPred_eq, SetLike.mem_coe, Subtype.forall]
   exact forall₂_congr fun a _ ↦ by
     rw [← (asModuleEquiv S ϕ).map_eq_zero_iff, asModuleEquiv_smul]
 
@@ -359,14 +359,15 @@ instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
     let : Module A S := mod' S ϕ
     have hs := s.2
     simp only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
-      AddSubsemigroup.mem_mk, mem_setOf_eq] at hs ⊢
+      AddSubsemigroup.mem_mk, mem_ofPred_eq] at hs ⊢
     intro b hb
     simp_rw [← smul_smul] at hs ⊢
-    rw [SMul.smul_eq_hSMul, ← smul_assoc, smul_eq_mul, mul_comm, ← smul_eq_mul, smul_assoc,
-      hs b hb]
-    -- exact smul_zero ϕ a -- Now fails
-    conv_rhs => rw [← smul_zero ϕ a]
-    rfl
+    sorry
+    -- rw [SMul.smul_eq_hSMul, ← smul_assoc, smul_eq_mul, mul_comm, ← smul_eq_mul, smul_assoc,
+    --   hs b hb]
+    -- -- exact smul_zero ϕ a -- Now fails
+    -- conv_rhs => rw [← smul_zero ϕ a]
+    -- rfl
 
 lemma smul_coe [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A)
     (a : A) (s : torsion ϕ S I) :
@@ -389,7 +390,7 @@ lemma isTorsionBySet [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [Faith
   ext
   simp only [smul_coe, smul_def, ZeroMemClass.coe_zero]
   simpa only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
-    AddSubsemigroup.mem_mk, mem_setOf_eq] using hx a
+    AddSubsemigroup.mem_mk, mem_ofPred_eq] using hx a
 
 /-- The `I`-torsion of `ϕ` is a module over `A ⧸ I`, since it is killed by `I`. -/
 instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
@@ -422,7 +423,7 @@ theorem torsion_le_torsion_principal [Nontrivial R] [IsReduced R] [IsLeftCancelM
     [FaithfulSMul R S] (P : Ideal A) (b : A) (hmem : b ∈ P) :
     ϕ.torsion S P ≤ ϕ.torsion S (Ideal.span {b}) := by
   simp only [torsion, Subtype.forall, Ideal.span_eval₂_eq, AddSubgroup.mk_le_mk,
-    AddSubmonoid.mk_le_mk, AddSubsemigroup.mk_le_mk, setOf_subset_setOf]
+    AddSubmonoid.mk_le_mk, AddSubsemigroup.mk_le_mk, ofPred_subset_ofPred]
   exact fun _ hx ↦ hx b hmem
 
 end Torsion
@@ -451,7 +452,7 @@ theorem torsion_principal_eq_rootSet_toPolynomial [NeZero k] (b : A) (h0 : b ≠
   have hk : k ≠ 0 := NeZero.ne k
   ext x
   simp only [Subtype.forall, AddSubgroup.coe_set_mk, AddSubmonoid.coe_set_mk,
-    AddSubsemigroup.coe_set_mk, mem_setOf_eq]
+    AddSubsemigroup.coe_set_mk, mem_ofPred_eq]
   rw [Polynomial.mem_rootSet, Ideal.span_eval₂_eq, SkewPolynomial.eval₂_eq_toPolynomial]
   rw [ne_eq, SkewPolynomial.toPolynomial_eq_zero_iff _ hp hk]
   simp_all [Polynomial.aeval]

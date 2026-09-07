@@ -36,7 +36,6 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.DegreeQuotient
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
-import DrinfeldModules.ForMathlib.RingTheory.Algebraic.Basic
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization

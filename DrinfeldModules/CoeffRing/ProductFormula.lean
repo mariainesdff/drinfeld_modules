@@ -6,7 +6,6 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.DegreeQuotient
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
-import DrinfeldModules.ForMathlib.RingTheory.Algebraic.Basic
 
 /-! # The product formula specialized to a coefficient ring. -/
 

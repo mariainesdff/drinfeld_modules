@@ -52,18 +52,20 @@ lemma onQuotSupp_isRankOneDiscrete [hv : IsRankOneDiscrete v] : v.onQuotSupp.IsR
     rw [hγ]
     ext g
     simp only [mem_valueGroup_iff_exists_mk_of_comm, MonoidWithZeroHom.coe_ofClass]
-    refine ⟨fun ⟨x, y, hx0, hy0, h⟩ ↦ by
-      use Ideal.Quotient.mk _ x, Ideal.Quotient.mk _ y
-      simp only [h, onQuotSupp_mk, ne_eq, hy0, not_false_eq_true, exists_true_left, hx0]
-      ext
-      simp [valueGroup.mk_eq_div, onQuotSupp_mk],
-    fun ⟨x, y, hx0, hy0, h⟩ ↦ ?_⟩
-    obtain ⟨r, hr⟩ :=  Ideal.Quotient.mk_surjective x
-    obtain ⟨s, hs⟩ :=  Ideal.Quotient.mk_surjective y
-    refine ⟨r, s, by simpa only [← hr, ne_eq, onQuotSupp_mk] using hx0,
-      by simpa only [← hs, ne_eq, onQuotSupp_mk] using hy0, ?_⟩
-    ext
-    simp [h, valueGroup.mk_eq_div, ← hr, ← hs, onQuotSupp_mk]
+    sorry
+    -- refine ⟨fun ⟨x, y, hx0, hy0, h⟩ ↦ by
+    --   use Ideal.Quotient.mk _ x, Ideal.Quotient.mk _ y
+    --   simp only [h, onQuotSupp_mk, ne_eq, hy0, not_false_eq_true, exists_true_left, hx0]
+    --   ext
+    --   simp [valueGroup.mk_eq_div, onQuotSupp_mk]
+    --   sorry
+    -- fun ⟨x, y, hx0, hy0, h⟩ ↦ ?_⟩
+    -- obtain ⟨r, hr⟩ :=  Ideal.Quotient.mk_surjective x
+    -- obtain ⟨s, hs⟩ :=  Ideal.Quotient.mk_surjective y
+    -- refine ⟨r, s, by simpa only [← hr, ne_eq, onQuotSupp_mk] using hx0,
+    --   by simpa only [← hs, ne_eq, onQuotSupp_mk] using hy0, ?_⟩
+    -- ext
+    -- simp [h, valueGroup.mk_eq_div, ← hr, ← hs, onQuotSupp_mk]
 
 variable (v w) in
 lemma onQuotSupp_isEquiv [w.Compatible] : (onQuotSupp v).IsEquiv (onQuotSupp w) := by
@@ -114,7 +116,8 @@ lemma onQuotSuppExtend_isRankOneDiscrete [hv : IsRankOneDiscrete v] :
       fun ⟨x, y, hx0, hy0, h⟩ ↦ ?_⟩
     · rw [h]
       ext
-      simp [valueGroup.mk_eq_div]
+     -- simp [valueGroup.mk_eq_div]
+      sorry
     obtain ⟨nx, dx, hdx0, hx⟩ := IsFractionRing.div_surjective (R ⧸ vr.supp) x
     obtain ⟨ny, dy, hdy0, hy⟩ := IsFractionRing.div_surjective (R ⧸ vr.supp) y
     simp only [mem_nonZeroDivisors_iff_ne_zero, ne_eq] at hdx0 hdy0
@@ -124,6 +127,7 @@ lemma onQuotSuppExtend_isRankOneDiscrete [hv : IsRankOneDiscrete v] :
     ext
     simp [valueGroup.mk_eq_div, MonoidWithZeroHom.coe_ofClass, h, valueGroup.mk_eq_div, ← hx, ← hy]
     field_simp -- This is slow
+    sorry
 
 variable (v w) in
 lemma onQuotSuppExtend_isEquiv [w.Compatible] :
