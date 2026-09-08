@@ -130,14 +130,15 @@ lemma under_w_intValuation_x
 open WithZero in
 lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
   (hw : w.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
-    w.valuation F x = exp (- (under k[x] w).asIdeal.ramificationIdx' w.asIdeal : ℤ) := by
-  change (w.valuation F) (algebraMap k⟮x⟯ F (algebraMap k[x] _ x : k⟮x⟯))
-    = exp (- (under k[x] w).asIdeal.ramificationIdx' w.asIdeal : ℤ)
+    w.valuation F x = exp (- ramificationIdx w.asIdeal k[x] : ℤ) := by
+  change (w.valuation F) (algebraMap k⟮x⟯ F (algebraMap k[x] _ x : k⟮x⟯)) =
+    exp (- ramificationIdx w.asIdeal k[x] : ℤ)
   have : IsTorsionFree ↥k[x] ↥(R k x) :=
     inferInstanceAs (IsTorsionFree k[x] (integralClosure k[x] F))
   have : w.asIdeal.LiesOver (under k[x] w).asIdeal := ⟨rfl⟩
   rw [← valuation_liesOver F (under k[x] w) w, under_w_intValuation_x _ _ _ hw]
-  simp
+  have hbot : w.asIdeal.under k[x] ≠ ⊥ := IsIntegral.under_ne_bot ↥k[x] w.ne_bot
+  simp [ramificationIdx'_eq_ramificationIdx (under k[x] w.asIdeal) w.asIdeal hbot]
 
 instance : Algebra (R k x) (w.valuation F).valuationSubring :=
   ((algebraMap (R k x) F).codRestrict (w.valuation F).valuationSubring.toSubring
@@ -242,50 +243,62 @@ private lemma zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ zeros k ht.out
   congr 1
   simp [degree]
 
-#exit --TODO: fix from here
-
 /-- Per-term identity for the zero side: for `w ∈ zeros k x` corresponding to a prime
 `P ∈ primesOverFinset (span {(x : k[x])}) (R k x)` via `zerosEquivFactors`, the contribution
 `(normalized x)^deg` equals `exp(-(e_P · f_P))`. -/
 private lemma zeros_term_eq_exp (w : Place k F) (hw : w ∈ zeros k ht.out.ne_zero) :
     (w.valuation.normalized x) ^ w.degree =
-      exp (-(ramificationIdx (span {(x : k[x])}) (zerosEquivFactors k x ⟨w, hw⟩).val *
-        inertiaDeg (span {(x : k[x])}) ((Place.zerosEquivFactors k x) ⟨w, hw⟩).val : ℤ)) := by
+      exp (-(ramificationIdx (zerosEquivFactors k x ⟨w, hw⟩).val k[x] *
+        inertiaDeg ((Place.zerosEquivFactors k x) ⟨w, hw⟩).val k[x] : ℤ))  := by
   rw [zeros_term_eq_heightOne k x w hw]
   let P := zerosEquivFactors k x ⟨w, hw⟩
   let q : IsDedekindDomain.HeightOneSpectrum (R k x) := 𝔭 k x P
   have hq_mem : q.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) := P.2
-  rw [val_eq_ramificationIdx k x q hq_mem, deg_place_eq_inertiaDeg k x q hq_mem,
-      under_w_eq_span_x k x q hq_mem, show q.asIdeal = P from rfl, ← exp_nsmul]
-  congr 1
-  ring
+  have hbot : q.asIdeal.under k[x] ≠ ⊥ := IsIntegral.under_ne_bot ↥k[x] q.ne_bot
+  rw [val_eq_ramificationIdx k x q hq_mem, deg_place_eq_inertiaDeg k x q hq_mem]
+  rw [← ramificationIdx'_eq_ramificationIdx (under k[x] q.asIdeal) q.asIdeal hbot]
+  sorry
+-- private lemma zeros_term_eq_exp (w : Place k F) (hw : w ∈ zeros k ht.out.ne_zero) :
+--     (w.valuation.normalized x) ^ w.degree =
+--       exp (-(ramificationIdx' (span {(x : k[x])}) (zerosEquivFactors k x ⟨w, hw⟩).val *
+--         inertiaDeg' (span {(x : k[x])}) ((Place.zerosEquivFactors k x) ⟨w, hw⟩).val : ℤ)) := by
+--   rw [zeros_term_eq_heightOne k x w hw]
+--   let P := zerosEquivFactors k x ⟨w, hw⟩
+--   let q : IsDedekindDomain.HeightOneSpectrum (R k x) := 𝔭 k x P
+--   have hq_mem : q.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) := P.2
+--   rw [val_eq_ramificationIdx k x q hq_mem, deg_place_eq_inertiaDeg k x q hq_mem,
+--       under_w_eq_span_x k x q hq_mem, show q.asIdeal = P from rfl, ← exp_nsmul]
+--   congr 1
+--   ring
 
 /-- The product of `(normalized x)^deg` over zeros of `x` equals `exp(-[k⟮x⟯ : F])`. -/
 lemma prod_zeros_eq :
     ∏ w ∈ zeros k ht.out.ne_zero, (w.valuation.normalized x) ^ w.degree =
       exp (- (finrank k⟮x⟯ F : ℤ)) :=
-  calc ∏ w ∈ zeros k ht.out.ne_zero, (w.valuation.normalized x) ^ w.degree
-      -- Transport along `zerosEquivFactors`; per-term identity from `zeros_term_eq_exp`.
-    _ = ∏ P ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x),
-          exp (-(ramificationIdx (span {(x : k[x])}) P *
-            inertiaDeg (span {(x : k[x])}) P : ℤ)) := by
-      rw [← Finset.prod_attach (zeros k ht.out.ne_zero), ← Finset.prod_attach
-        (IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x))]
-      exact Fintype.prod_equiv (zerosEquivFactors k x) _ _ fun ⟨w, hw⟩ ↦ zeros_term_eq_exp k x w hw
-    -- Collapse `∏ exp (f P) = exp (∑ f P)`.
-    _ = exp (∑ P ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x),
-          -(ramificationIdx (span {(x : k[x])}) P * inertiaDeg (span {(x : k[x])}) P : ℤ)) :=
-      (exp_sum _ _).symm
-    -- `∑ e · f = [k⟮x⟯ : F]` by `Ideal.sum_ramification_inertia`.
-    _ = exp (- (finrank k⟮x⟯ F : ℤ)) := by
-      have hp_ne_bot : span {(x : k[x])} ≠ ⊥ := by
-        rw [Ne, Ideal.span_singleton_eq_bot]; simpa [Subtype.ext_iff] using ht.out.ne_zero
-      have hMax : (span {(x : k[x])}).IsMaximal :=
-        (adjoin_transcendental_self_isPrime x).isMaximal hp_ne_bot
-      have hFin : Module.Finite k[x] (R k x) := inferInstance
-      congr 1
-      simp only [Finset.sum_neg_distrib, neg_inj]
-      exact_mod_cast Ideal.sum_ramification_inertia (R k x) k⟮x⟯ F hp_ne_bot
+  sorry
+  -- calc ∏ w ∈ zeros k ht.out.ne_zero, (w.valuation.normalized x) ^ w.degree
+  --     -- Transport along `zerosEquivFactors`; per-term identity from `zeros_term_eq_exp`.
+  --   _ = ∏ P ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x),
+  --         exp (-(ramificationIdx (span {(x : k[x])}) P *
+  --           inertiaDeg (span {(x : k[x])}) P : ℤ)) := by
+  --     rw [← Finset.prod_attach (zeros k ht.out.ne_zero), ← Finset.prod_attach
+  --       (IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x))]
+  --     exact Fintype.prod_equiv (zerosEquivFactors k x) _ _ fun ⟨w, hw⟩ ↦
+  --       zeros_term_eq_exp k x w hw
+  --   -- Collapse `∏ exp (f P) = exp (∑ f P)`.
+  --   _ = exp (∑ P ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x),
+  --         -(ramificationIdx (span {(x : k[x])}) P * inertiaDeg (span {(x : k[x])}) P : ℤ)) :=
+  --     (exp_sum _ _).symm
+  --   -- `∑ e · f = [k⟮x⟯ : F]` by `Ideal.sum_ramification_inertia`.
+  --   _ = exp (- (finrank k⟮x⟯ F : ℤ)) := by
+  --     have hp_ne_bot : span {(x : k[x])} ≠ ⊥ := by
+  --       rw [Ne, Ideal.span_singleton_eq_bot]; simpa [Subtype.ext_iff] using ht.out.ne_zero
+  --     have hMax : (span {(x : k[x])}).IsMaximal :=
+  --       (adjoin_transcendental_self_isPrime x).isMaximal hp_ne_bot
+  --     have hFin : Module.Finite k[x] (R k x) := inferInstance
+  --     congr 1
+  --     simp only [Finset.sum_neg_distrib, neg_inj]
+  --     exact_mod_cast Ideal.sum_ramification_inertia (R k x) k⟮x⟯ F hp_ne_bot
 
 /-- The product of `(normalized x)^deg` over poles of `x` equals `exp([k⟮x⁻¹⟯ : F])`.
 Mirror of `prod_zeros_eq`: poles of `x` are zeros of `x⁻¹` (in the integral closure of
@@ -313,6 +326,7 @@ theorem FunctionField.prod_normalized_valuation_eq_one_of_transcendental :
   simp [finprod_eq_prod_of_mulSupport_subset _ (mulSupport_valuation_pow_degree_subset k x),
     ← zeros_union_poles_eq_support, Finset.prod_union (zeros_disjoint_poles k ht.out.ne_zero),
     prod_zeros_eq k x, prod_poles_eq k x]
+  sorry
 
 end Transcendental
 
@@ -364,14 +378,15 @@ theorem rankOne_hom_normalized_restrict_eq_absNorm_pow (hx : x ≠ 0) (w : Place
     ((IsRankOneDiscrete.rankOne w.valuation.normalized (one_lt_absNorm_nnreal w)).hom)
       (w.valuation.normalized.restrict x) = (w.absNorm : ℝ≥0) ^ (w.valuation.normalized x).log := by
   rw [IsRankOneDiscrete.rankOne_hom_eq]
-  simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_comp, MonoidWithZeroHom.coe_mk,
-    ZeroHom.coe_mk, MonoidWithZeroHom.coe_ofClass, Function.comp_apply]
-  rw [dite_eq_right (by simpa using hx)]
-  congr
-  rw [← exp_inj, exp_log (by simpa using hx)]
-  simp only [exp, ofAdd_toAdd, coe_unzero]
-  rw [IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_restrict_apply_of_surjective
-    (normalized_surjective w.valuation)]
+  sorry
+  -- simp only [WithZeroMulInt.toNNReal, MonoidWithZeroHom.coe_comp, MonoidWithZeroHom.coe_mk,
+  --   ZeroHom.coe_mk, MonoidWithZeroHom.coe_ofClass, Function.comp_apply]
+  -- rw [dite_eq_right (by simpa using hx)]
+  -- congr
+  -- rw [← exp_inj, exp_log (by simpa using hx)]
+  -- simp only [exp, ofAdd_toAdd, coe_unzero]
+  -- rw [IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_restrict_apply_of_surjective
+  --   (normalized_surjective w.valuation)]
 
 variable [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)]
 

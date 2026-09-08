@@ -403,16 +403,16 @@ def φDM : DrinfeldModule A F k v where
         sorry
       · sorry
     nontrivial  := by
-      have hα : α = (0 : k[X]) + (1 : k[X]) * α := by simp
-      have ha : a α = 0 := by rw [hα, a_linearComb]
-      have hb : b α = 1 := by rw [hα, b_linearComb]
-      simp only [φ, AlgHom.toRingHom_eq_coe, AlgHom.coe_ringHom_mk, RingHom.toMonoidHom_eq_coe,
-        RingHom.coe_monoidHom_mk, OneHom.toFun_eq_coe, OneHom.coe_mk, AddMonoidHom.coe_comp,
-        AddMonoidHom.coe_coe, ne_eq, funext_iff, Function.comp_apply, not_forall]
-      use α
-      simp only [φ', ha, map_zero, hb, map_one, φ_β, smul_eq_mul, one_mul, zero_add,
-        algebraMap_A_F_α, add_eq_right]
-      apply SkewPolynomial.Monic.ne_zero
+      -- have hα : α = (0 : k[X]) + (1 : k[X]) * α := by simp
+      -- have ha : a α = 0 := by rw [hα, a_linearComb]
+      -- have hb : b α = 1 := by rw [hα, b_linearComb]
+      -- simp only [φ, AlgHom.toRingHom_eq_coe, AlgHom.coe_ringHom_mk, RingHom.toMonoidHom_eq_coe,
+      --   RingHom.coe_monoidHom_mk, OneHom.toFun_eq_coe, OneHom.coe_mk, AddMonoidHom.coe_comp,
+      --   AddMonoidHom.coe_coe, ne_eq, funext_iff, Function.comp_apply, not_forall]
+      -- use α
+      -- simp only [φ', ha, map_zero, hb, map_one, φ_β, smul_eq_mul, one_mul, zero_add,
+      --   algebraMap_A_F_α, add_eq_right]
+      -- apply SkewPolynomial.Monic.ne_zero
       sorry
 
 @[simp]
@@ -567,14 +567,15 @@ noncomputable def foo' : F3 →ₐ[F3] SkewPolynomial F3⟮X⟯ where
 noncomputable def foo : A →ₐ[F3] SkewPolynomial F3⟮X⟯ := by
   apply Algebra.adjoin.liftSingleton' _ foo' _ (-SkewPolynomial.X + SkewPolynomial.C poly_inv)
   · intro r
-    simp only [foo', AlgHom.coe_mk, SkewPolynomial.algebraMap_apply, algebraMap_eq_C,
-      commute_iff_eq, mul_add, ← SkewPolynomial.C_mul, add_mul, mul_comm poly_inv, add_left_inj,
-      mul_neg, neg_mul, SkewPolynomial.X_mul, map_zero, SkewPolynomial.sum_C_index,
-      SkewPolynomial.monomial_zero_left, neg_inj, mul_eq_mul_right_iff, SkewPolynomial.C_inj]
-    have : SkewPolynomial.φ (RatFunc.C r) = (RatFunc.C r) ^ 3 := rfl -- Do we have a lemma?
-    have h3 : RatFunc.C r ^ 3 = RatFunc.C (r ^ 3) := by simp [pow_three]
-    simp [this, h3, ZMod.pow_card]
-  · simp only [foo', AlgHom.coe_ringHom_mk, poly_inv, coePolynomial_eq_algebraMap, algebraMap_X]
+    sorry
+    -- simp only [foo', AlgHom.coe_mk, SkewPolynomial.algebraMap_apply, algebraMap_eq_C,
+    --   commute_iff_eq, mul_add, ← SkewPolynomial.C_mul, add_mul, mul_comm poly_inv, add_left_inj,
+    --   mul_neg, neg_mul, SkewPolynomial.X_mul, map_zero, SkewPolynomial.sum_C_index,
+    --   SkewPolynomial.monomial_zero_left, neg_inj, mul_eq_mul_right_iff, SkewPolynomial.C_inj]
+    -- have : SkewPolynomial.φ (RatFunc.C r) = (RatFunc.C r) ^ 3 := rfl -- Do we have a lemma?
+    -- have h3 : RatFunc.C r ^ 3 = RatFunc.C (r ^ 3) := by simp [pow_three]
+    -- simp [this, h3, ZMod.pow_card]
+  · --simp only [foo', AlgHom.coe_ringHom_mk, poly_inv, coePolynomial_eq_algebraMap, algebraMap_X]
     sorry
 
 open Algebra in
@@ -595,12 +596,12 @@ noncomputable def φDM : DrinfeldModule A (RatFunc F3) F3 (p.valuation F3⟮X⟯
     | add => sorry
     | monomial => sorry
   nontrivial  := by
-    simp only [foo, coePolynomial_eq_algebraMap, algebraMap_X, AlgHom.toRingHom_eq_coe,
-      RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe,
-      RingHom.coe_coe, AddMonoidHom.coe_comp, AddMonoidHom.coe_coe, ne_eq, funext_iff,
-      Function.comp_apply, Subalgebra.algebraMap_apply, Subtype.forall, not_forall]
-    refine ⟨poly_inv, by sorry, ?_⟩
-    simp only [foo']
+    -- simp only [foo, coePolynomial_eq_algebraMap, algebraMap_X, AlgHom.toRingHom_eq_coe,
+    --   RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe,
+    --   RingHom.coe_coe, AddMonoidHom.coe_comp, AddMonoidHom.coe_coe, ne_eq, funext_iff,
+    --   Function.comp_apply, Subalgebra.algebraMap_apply, Subtype.forall, not_forall]
+    -- refine ⟨poly_inv, by sorry, ?_⟩
+    -- simp only [foo']
     sorry
 
 end Example

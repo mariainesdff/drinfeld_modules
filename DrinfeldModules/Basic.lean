@@ -12,6 +12,8 @@ import Mathlib.GroupTheory.Divisible
 import Mathlib.RingTheory.Valuation.Extension
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 
+import Mathlib
+
 /-! # Drinfeld modules -/
 
 universe u
@@ -355,19 +357,15 @@ lemma card_torsion_eq_card_torsionBySet [Nontrivial R] [IsReduced R] [IsLeftCanc
 instance [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A) :
     SMul A (torsion ϕ S I) where
   smul a s := by
-    refine ⟨(smul S ϕ).smul a s, ?_⟩
-    let : Module A S := mod' S ϕ
+    let t := (asModuleEquiv S ϕ).symm s
+    have hst : s = asModuleEquiv S ϕ t := rfl
     have hs := s.2
-    simp only [torsion, Subtype.forall, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
-      AddSubsemigroup.mem_mk, mem_ofPred_eq] at hs ⊢
+    refine ⟨asModuleEquiv S ϕ (a • (asModuleEquiv S ϕ).symm s), ?_⟩
+    simp only [hst, ← mem_torsionBySet_asModule_iff, Submodule.mem_torsionBySet_iff,
+      SetLike.coe_sort_coe, Subtype.forall, AddEquiv.symm_apply_apply] at hs ⊢
     intro b hb
-    simp_rw [← smul_smul] at hs ⊢
-    sorry
-    -- rw [SMul.smul_eq_hSMul, ← smul_assoc, smul_eq_mul, mul_comm, ← smul_eq_mul, smul_assoc,
-    --   hs b hb]
-    -- -- exact smul_zero ϕ a -- Now fails
-    -- conv_rhs => rw [← smul_zero ϕ a]
-    -- rfl
+    rw [← smul_assoc, hs]
+    exact Ideal.IsTwoSided.mul_mem_of_left a hb
 
 lemma smul_coe [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S] (I : Ideal A)
     (a : A) (s : torsion ϕ S I) :

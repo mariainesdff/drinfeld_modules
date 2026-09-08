@@ -45,9 +45,12 @@ instance normalized_isRankOneDiscrete : v.normalized.IsRankOneDiscrete := inferI
 
 @[simp]
 lemma normalized_inj {x y : R} : v.normalized x = v.normalized y ↔ v x = v y := by
-  sorry-- simp only [normalized, map_apply, MonoidWithZeroHom.coe_ofClass,
-  --   valueGroup₀_equiv_withZeroMulInt_apply]
-  -- rw [(map'_injective (EquivLike.injective _)).eq_iff, v.restrict_inj]
+  have h : Monotone (ofClass (valueGroup₀_equiv_withZeroMulInt v)) :=
+    OrderMonoidWithZeroHom.ofClass_monotone
+      (OrderHomClass.mono (valueGroup₀_equiv_withZeroMulInt v))
+  simp only [normalized, map_apply _ h v.restrict,
+    MonoidWithZeroHom.coe_ofClass, valueGroup₀_equiv_withZeroMulInt_apply]
+  rw [(map'_injective (EquivLike.injective _)).eq_iff, v.restrict_inj]
 
 @[simp, grind =]
 lemma normalized_eq_zero_iff {x : R} : v.normalized x = 0 ↔ v x = 0 :=
@@ -83,11 +86,14 @@ lemma normalized_exp_neg_one_mem_range (π : v.Uniformizer) :
   simp only [Int.reduceNeg, exp_neg, Set.mem_range]
   use π.val
   have hπ := π.2
+  have h : Monotone (ofClass (valueGroup₀_equiv_withZeroMulInt v)) :=
+    OrderMonoidWithZeroHom.ofClass_monotone
+      (OrderHomClass.mono (valueGroup₀_equiv_withZeroMulInt v))
   rw [IsUniformizer, ← embedding_generator', ← embedding_restrict,
     embedding_strictMono.injective.eq_iff] at hπ
-  sorry-- rw [normalized, map_apply, hπ, exp, ← intEquivOfZPowersEqTop_symm_self
-  --   (g := (generator' v)⁻¹ ) (by simp [Subgroup.zpowers_inv, generator'_zpowers_eq_top v])]
-  -- simp [_root_.map_inv]
+  rw [normalized, map_apply _ h, hπ, exp, ← intEquivOfZPowersEqTop_symm_self
+    (g := (generator' v)⁻¹ ) (by simp [Subgroup.zpowers_inv, generator'_zpowers_eq_top v])]
+  simp [_root_.map_inv]
 
 end Ring
 
@@ -125,7 +131,7 @@ lemma normalized_surjective : Function.Surjective v.normalized := by
   intro z
   obtain ⟨y, hy⟩ := (hv.valueGroup₀_equiv_withZeroMulInt v).surjective z
   obtain ⟨r, hr⟩ := ValueGroup₀.restrict₀_surjective (f := ofClass v) y
-  sorry --exact ⟨r, by simp [← hy, ← hr, normalized, restrict_def]⟩
+  exact ⟨r, by simp [← hy, ← hr, normalized]; congr⟩
 
 /-- The normalization of a rank-one discrete valuation is an invariant of its equivalence
 class. -/

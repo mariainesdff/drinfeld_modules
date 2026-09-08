@@ -162,7 +162,7 @@ lemma sum_zeros_eq [IsDedekindDomain A] :
     simpa [Ne, Ideal.span_singleton_eq_bot] using ha0
   have hmemiff : ∀ P : HeightOneSpectrum A,
       P ∈ (Ideal.finite_factors hI).toFinset ↔ a ∈ P.asIdeal := fun P ↦ by
-    rw [Set.Finite.mem_toFinset, Set.mem_setOf_eq, Ideal.dvd_span_singleton]
+    rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, Ideal.dvd_span_singleton]
   rw [finrank_quotient_eq_sum_degree (F := F) hI, Nat.cast_sum,
     ← Finset.sum_neg_distrib, ← Finset.sum_attach ((Ideal.finite_factors hI).toFinset),
     ← Finset.sum_attach (zeros Fq ha)]

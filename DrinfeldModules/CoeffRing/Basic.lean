@@ -354,8 +354,10 @@ instance fintype_classGroup : Fintype (ClassGroup (coeffRing Fq v)) := by
       replace hab := congr(algebraMap (coeffRing Fq v) F $hab)
       exact FaithfulSMul.algebraMap_injective Fq[π] F
         (by simpa [← IsScalarTower.algebraMap_apply] using hab)
-  sorry -- exact ClassGroup.fintypeOfAdmissibleOfAlgebraic
-  --   (Module.Free.chooseBasis Fq[π] (coeffRing Fq v)) (habv Fq v)
+  have : Module.Free Fq[π] (coeffRing Fq v) :=
+    Module.free_of_finite_type_torsion_free'
+  exact ClassGroup.fintypeOfAdmissibleOfAlgebraic
+    (Module.Free.chooseBasis Fq[π] (coeffRing Fq v)) (habv Fq v)
 
 lemma finite_classGroup (A : Type u) [CommRing A] [IsDomain A]
     [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] :
