@@ -10,8 +10,23 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.Topology.Algebra.Valued.NormedValued
 
-/-! # Equivalent discrete valuations. -/
+/-! # Equivalent discrete valuations.
 
+## Main Definitions and Results
+
+* `Valuation. isEquiv_iff_isUniformizer`: two discrete valuations are equivalent if and only if
+  they have the same uniformizers.
+* `Valuation.isEquiv_iff_of_withZeroMulInt `: two `ℤᵐ⁰`-valued valuations `v`
+  and `w` are equivalent if and only if there exist positive integers `n` and `d` such that
+  `v r ^ d = w r ^ n` for all `r` in the domain.
+
+## Tags
+
+valuation, discrete, equivalent
+
+-/
+
+-- Full file in #44162
 namespace Valuation
 
 open IsRankOneDiscrete MonoidWithZeroHom
@@ -67,21 +82,27 @@ section AbsoluteValue
 variable {K Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [Field K] {v w : Valuation K Γ}
   [hv : IsRankOneDiscrete v] [hw : IsRankOneDiscrete w] {e : NNReal} (he : 1 < e)
 
-/-- Absolute value corresponding to a discrete valuation. -/
+-- In #43659
+/-- Absolute value corresponding to a valuation of rank at most one. -/
 @[simps]
+noncomputable def absoluteValue (v : Valuation K Γ) [hv : RankOne v] : AbsoluteValue K ℝ where
+  toFun    := v.norm
+  map_mul' := by simp [v.norm_def]
+  nonneg'  := by simp [v.norm_def]
+  eq_zero' := by simp [v.norm_def]
+  add_le' x y := by
+    calc
+      v.norm (x + y) ≤ max (v.norm x) (v.norm y) := by
+        simp only [v.norm_def, le_sup_iff, NNReal.coe_le_coe, hv.strictMono'.le_iff_le]
+        exact map_add' v.restrict x y
+      _ ≤ v.norm x + v.norm y :=
+        max_le_add_of_nonneg (by simp [v.norm_def]) (by simp [v.norm_def])
+
+/-- Absolute value corresponding to a discrete valuation. -/
+@[simps!]
 noncomputable def IsRankOneDiscrete.absoluteValue : AbsoluteValue K ℝ :=
   let : v.RankOne := hv.rankOne v he
-  { toFun    := v.norm -- TODO: generalize this to `Ring` in Mathlib.
-    map_mul' := by simp [v.norm_def]
-    nonneg'  := by simp [v.norm_def]
-    eq_zero' := by simp [v.norm_def, v.restrict_def]
-    add_le' x y := by
-      calc
-        v.norm (x + y) ≤ max (v.norm x) (v.norm y) := by
-          simp only [v.norm_def, le_sup_iff, NNReal.coe_le_coe, (RankOne.strictMono v).le_iff_le]
-          exact map_add' v.restrict x y
-        _ ≤ v.norm x + v.norm y :=
-          max_le_add_of_nonneg (by simp [v.norm_def]) (by simp [v.norm_def]) }
+  v.absoluteValue
 
 lemma isEquiv_iff_absoluteValue_isEquiv :
     v.IsEquiv w ↔ (hv.absoluteValue he).IsEquiv (hw.absoluteValue he) := by

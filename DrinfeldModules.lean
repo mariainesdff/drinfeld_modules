@@ -9,9 +9,9 @@ import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
-import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range
+import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range -- In #43675
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
-import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic
+import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic -- In #43678
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
@@ -44,13 +44,13 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
 import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- Partly in #35479
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- Partly in #35503
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- In #43655 and #44162
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- In #44162
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing -- In #43655
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn -- In #43591
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic -- In #43683
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions -- In #43675
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
 -- import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring -- Unused
 import DrinfeldModules.ForMathlib.TorsionLemmas

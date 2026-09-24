@@ -8,9 +8,17 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
 import Mathlib.RingTheory.Valuation.ExtendToLocalization
 import Mathlib.RingTheory.Valuation.Quotient
 
-/-! # Equivalent discrete valuations. -/
+/-! # Valuations on a quotient ring and its fraction field
 
--- PR to import Mathlib.Algebra.GroupWithZero.Range
+Given a ring `R` with a valuative rel `vr`, `vr.supp` is defined as the support of `vr.valuation`.
+
+If `v : Valuation R Γ₀` is any valuation compatible with `vr`, we define `v.onQuotSupp` as the
+valuation that `v` induces on `R / vr.supp`.
+
+If `L` is a fraction field of `R`, `v.onQuotSuppExtend R L` is the extension of `v.onQuotSupp`
+to `L`. -/
+
+-- In #43675
 lemma MonoidWithZeroHom.valueGroup.mk_eq_div {A B : Type*} [MonoidWithZero A]
     [CommGroupWithZero B] (f : A →*₀ B) {r s : A} (hr : f r ≠ 0) (hs : f s ≠ 0) :
     (valueGroup.mk f r s hr hs : Bˣ) = f s / f r := by
@@ -73,7 +81,7 @@ lemma onQuotSupp_isRankOneDiscrete [hv : IsRankOneDiscrete v] : v.onQuotSupp.IsR
 
 variable (v w) in
 lemma onQuotSupp_isEquiv [w.Compatible] : (onQuotSupp v).IsEquiv (onQuotSupp w) := by
-  have h : v.IsEquiv w := v.isEquiv_of_compatible_of_compatible w
+  have h : v.IsEquiv w := ValuativeRel.isEquiv v w
   rw [IsEquiv] at h
   intro x y
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
@@ -96,7 +104,7 @@ noncomputable def onQuotSuppExtend : Valuation L Γ := by
 
 @[simp]
 lemma onQuotSuppExtend_algebraMap [Algebra R L] [IsScalarTower R (R ⧸ vr.supp) L] (r : R) :
-    onQuotSuppExtend R v L (algebraMap R L r) = v r := by
+    v.onQuotSuppExtend R L (algebraMap R L r) = v r := by
   have : (algebraMap R L) r = (algebraMap (R ⧸ vr.supp) L) (algebraMap R (R ⧸ vr.supp) r) :=
     IsScalarTower.algebraMap_apply R (R ⧸ vr.supp) L r
   simp [onQuotSuppExtend, this, onQuotSupp_mk]
@@ -138,7 +146,7 @@ lemma onQuotSuppExtend_isRankOneDiscrete [hv : IsRankOneDiscrete v] :
 variable (v w) in
 lemma onQuotSuppExtend_isEquiv [w.Compatible] :
     (onQuotSuppExtend R v L).IsEquiv (onQuotSuppExtend R w L) := by
-  have h' : v.IsEquiv w := v.isEquiv_of_compatible_of_compatible w
+  have h' : v.IsEquiv w := ValuativeRel.isEquiv v w
   have h : v.onQuotSupp.IsEquiv w.onQuotSupp := onQuotSupp_isEquiv v w
   rw [IsEquiv] at h
   rw [isEquiv_iff_val_le_one]

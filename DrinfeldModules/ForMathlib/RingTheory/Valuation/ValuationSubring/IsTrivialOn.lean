@@ -5,6 +5,8 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.Valuation.ValuationSubring
 
+-- In #43591
+
 /-!
 # The algebra structure of a valuation subring over a base field, via `IsTrivialOn`
 

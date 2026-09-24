@@ -5,6 +5,8 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.Valuation.ValuativeRel.Basic
 
+-- In #43683
+
 /-! # Basic results about `ValuativeRel`s. -/
 
 variable {R Γ Γ' : Type*} [CommRing R] [LinearOrderedCommGroupWithZero Γ]
@@ -28,9 +30,9 @@ theorem compatible_iff_isEquiv :
     Compatible v ↔ v.IsEquiv (valuation R) :=
   ⟨fun _ _ _ ↦ by simp_rw [← Compatible.vle_iff_le], fun h ↦ Compatible.ofIsEquiv v h⟩
 
-lemma isEquiv_of_compatible_of_compatible [hv : v.Compatible] [hw : w.Compatible] :
-    v.IsEquiv w := by
-  rw [compatible_iff_isEquiv] at *
-  exact hv.trans hw.symm
+-- ValuativeRel.isEquiv in Mathlib
+-- lemma isEquiv_of_compatible_of_compatible [hv : v.Compatible] [hw : w.Compatible] :
+--     v.IsEquiv w :=
+--   ValuativeRel.isEquiv v w
 
 end Valuation

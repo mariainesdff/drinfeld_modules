@@ -36,8 +36,6 @@ instance (Fq : Type*) [Field Fq] [Algebra Fq F] [IsTrivialOn Fq w] :
     IsTrivialOn Fq (ofValuation w).valuation :=
   (isEquiv_ofValuation w).isTrivialOn inferInstance
 
--- TODO: continue review from here
-
 open WithZero MonoidWithZeroHom ValueGroup₀
 
 lemma _root_.Valuation.nonempty_valueGroup₀_orderIso_withZeroMulInt_iff {Γ R : Type*}
@@ -90,7 +88,7 @@ instance valuation_isRankOneDiscrete (wr : ValuativeRel F) [hd : wr.IsDiscrete]
     IsRankOneDiscrete wr.valuation := by
   rw [← nonempty_valueGroup₀_orderIso_withZeroMulInt_iff]
   have : Nonempty (ValueGroupWithZero F ≃*o WithZero (Multiplicative ℤ)) := by
-    rw [nonempty_orderIso_withZeroMul_int_iff] --TODO: fix name in Mathlib
+    rw [nonempty_orderIso_withZeroMul_int_iff]
     exact ⟨hd, ht, inferInstance⟩
   exact ⟨(ValueGroupWithZero.orderMonoidIso (valuation F)).symm.trans this.some⟩
 

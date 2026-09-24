@@ -9,13 +9,14 @@ import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 
 /-! # Discrete valuation rings. -/
 
+-- In #43655
+
 variable {F : Type*} [Field F] (A : ValuationSubring F)
 
 section IsRankOneDiscrete
 
--- Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 theorem maximalIdeal_valuation_isEquiv [IsDiscreteValuationRing A] :
-    ((IsDiscreteValuationRing.maximalIdeal A).valuation F ).IsEquiv A.valuation := by
+    ((IsDiscreteValuationRing.maximalIdeal A).valuation F).IsEquiv A.valuation := by
   rw [Valuation.isEquiv_iff_valuationSubring ((IsDiscreteValuationRing.maximalIdeal A).valuation F)
       A.valuation]
   apply ValuationSubring.toSubring_injective

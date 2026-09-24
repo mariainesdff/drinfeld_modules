@@ -5,6 +5,8 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.Algebra.Order.Group.Cyclic
 
+-- In #43678
+
 /-! # Lemmas about `LinearOrderedCommGroup.Subgroup.genLTOne` -/
 
 def Subgroup.topOrderMonoidIso {G : Type*} [Group G] [Preorder G] :
