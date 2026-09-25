@@ -47,11 +47,11 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- In #43655 and #44162
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- In #44162
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing -- In #43655
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- In #44179
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn -- In #43591
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic -- In #43683
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions -- In #43675
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized -- In #44187
 -- import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring -- Unused
 import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Morphism

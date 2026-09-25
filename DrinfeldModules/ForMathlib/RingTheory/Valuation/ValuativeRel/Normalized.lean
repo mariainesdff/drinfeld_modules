@@ -6,7 +6,20 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized
 import Mathlib.RingTheory.Valuation.DiscreteValuativeRel
 
-/-! # Discrete `ValuativeRel`s. -/
+/-! # Discrete `ValuativeRel`s.
+
+# Main results
+
+* `ValuativeRel.valuation_isRankOneDiscrete_iff` : a `ValuativeRel` `wr` is discrete, nontrivial
+  and has rank less than or equal to one if and only if `wr.valuation` is rank one discrete.
+
+## Tags
+
+valuation, discrete, normalized
+
+-/
+
+-- In #44187
 
 variable {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
 

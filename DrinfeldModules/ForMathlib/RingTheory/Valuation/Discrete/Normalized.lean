@@ -5,8 +5,22 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 
+-- In #44179
 
-/-! # Normalized discrete valuations. -/
+/-! # Normalized discrete valuations.
+
+* `Valuation.normalized`: the surjective valuation onto `ℤᵐ⁰` which is equivalent to a
+  given discrete valuation.
+* `Valuation.normalized_eq_self`: a rank-one discrete valuation into `ℤᵐ⁰` attaining `exp (-1)`
+  is its own normalization.
+* `Valuation.IsEquiv.normalized_eq`: the normalization of a rank-one discrete valuation is an
+  invariant of its equivalence class.
+
+## Tags
+
+valuation, discrete, normalized
+
+-/
 
 namespace Valuation
 
