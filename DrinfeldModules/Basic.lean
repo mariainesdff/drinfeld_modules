@@ -7,12 +7,10 @@ import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Equiv
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
-import Mathlib.GroupTheory.Divisible
+import Mathlib.RingTheory.Henselian
+import Mathlib.RingTheory.PicardGroup
+import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.Valuation.Extension
-import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
-
-import Mathlib
 
 /-! # Drinfeld modules -/
 
