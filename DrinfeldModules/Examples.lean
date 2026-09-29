@@ -6,6 +6,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
+import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
 import DrinfeldModules.Rank
 import DrinfeldModules.Tactic.SkewPoly.SkewNF
 
@@ -58,7 +59,7 @@ open Algebra in
 lemma degree_inftyValuation_eq_one [Finite F]
     [∀ y : F⟮X⟯, Module.Finite F[y] (integralClosure F[y] F⟮X⟯)] :
     (inftyValuation F).degree F = 1 := by
-  have hcr : IsCoeffRing F (inftyValuation F) F[X] := polynomial_isCoeffRing F
+  have hcr : IsCoeffRing F (inftyValuation F) F[X] := isCoeffRing_polynomial F
   have htr : Fact (Transcendental F (algebraMap F[X] F⟮X⟯ X)) :=
     ⟨(transcendental_algebraMap_iff (IsFractionRing.injective F[X] F⟮X⟯)).mpr
       (transcendental_X F)⟩
@@ -117,7 +118,7 @@ variable (R Fq : Type u) {p k : ℕ} [CommRing R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
   [Algebra Fq R] [Algebra Fq[X] R] [DecidableEq (RatFunc Fq)]
 
-instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := polynomial_isCoeffRing Fq
+instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := isCoeffRing_polynomial Fq
 
 open Algebra
 
@@ -224,9 +225,11 @@ end RankThree
 
 end Polynomial
 
-section EllipticCurve
+section EllipticCurve -- TODO: namespace
 
 noncomputable section
+
+open _root_.Examples EllipticCurve
 
 -- TODO: move this part to `CoeffRing.Examples`.
 
@@ -520,45 +523,6 @@ instance : RingFrobData F3 3 1 where
 instance : RingFrobData F3⟮X⟯ 3 1 where
 
 instance : Fact (Nat.card F3 = 3 ^ 1) := ⟨by simp⟩
-
---TODO: move
-noncomputable def _root_.AdjoinRoot.lift' {R S : Type*} [CommRing R] {f : Polynomial R} [Ring S]
-    (i : R →+* S) (x : S) (hc : ∀ r, Commute (i r) x)
-    (h : f.eval₂ i x = 0) : AdjoinRoot f →+* S := by
-  apply Ideal.Quotient.lift _ (eval₂RingHom' i x hc)
-  intro g hg
-  rcases Ideal.mem_span_singleton.1 hg with ⟨y, hy⟩
-  simp_all [map_mul]
-
-theorem _root_.AdjoinRoot.lift'_mk {R S : Type*} [CommRing R] {f : Polynomial R} [Ring S]
-    {i : R →+* S} {a : S} (hc : ∀ r, Commute (i r) a) (h : Polynomial.eval₂ i a f = 0)
-    (g : Polynomial R) :
-    (AdjoinRoot.lift' i a hc h) ((AdjoinRoot.mk f) g) = Polynomial.eval₂ i a g := rfl
-
-theorem _root_.AdjoinRoot.lift'_of {R S : Type*} [CommRing R] {f : Polynomial R} [Ring S]
-    {i : R →+* S} {a : S} (hc : ∀ r, Commute (i r) a)
-    (h : f.eval₂ i a = 0) {x : R} : AdjoinRoot.lift' i a hc h x = i x := by
-  rw [← AdjoinRoot.mk_C x, AdjoinRoot.lift'_mk, eval₂_C]
-
-@[simps!]
-noncomputable def _root_.AdjoinRoot.liftAlgHom' {R S T : Type*} [CommRing R] [CommRing S] [Ring T]
-    [Algebra R S] [Algebra R T] (p : Polynomial S) (i : S →ₐ[R] T) (x : T)
-    (hc : ∀ r, Commute (i r) x) (h : p.eval₂ i x = 0) : AdjoinRoot p →ₐ[R] T where
-  __ :=  _root_.AdjoinRoot.lift' i _ hc h
-  commutes' r := by
-    simp only [AdjoinRoot.algebraMap_eq', OneHom.toFun_eq_coe, RingHom.coe_comp]
-    erw [AdjoinRoot.lift'_of hc h] --TODO: remove erw
-    simp
-
--- TODO: move
-open Algebra in
-@[simps!]
-noncomputable def _root_.Algebra.adjoin.liftSingleton' (F : Type*) [Field F] {S T : Type*}
-    [CommRing S] [Ring T] [Algebra F S] [Algebra F T] (i : F →ₐ[F] T) (x : S) (y : T)
-    (hc : ∀ r, Commute (i r) y) (h : eval₂ i y (minpoly F x) = 0) :
-    F[x] →ₐ[F] T :=
-  (AdjoinRoot.liftAlgHom' (minpoly F x) i y hc h).comp
-    (AlgEquiv.adjoinSingletonEquivAdjoinRootMinpoly F x).toAlgHom
 
 noncomputable def foo' : F3 →ₐ[F3] SkewPolynomial F3⟮X⟯ where
   __ := algebraMap F3 (SkewPolynomial F3⟮X⟯)

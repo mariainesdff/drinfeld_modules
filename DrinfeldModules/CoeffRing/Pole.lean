@@ -22,7 +22,7 @@ instance inftyValuation_pole : (inftyValuation k).Pole k[X] where
 
 instance coeffRing_inftyValuation_existsPole :
     (inftyValuation k).Pole (coeffRing k (inftyValuation k)) :=
-  have := polynomial_isCoeffRing k
+  have := isCoeffRing_polynomial k
   IsCoeffRing.poleCoeffRing k (inftyValuation k) k[X]
 
 end Polynomial
@@ -123,7 +123,8 @@ end DrinfeldModule.Example
 
 end AdicValuation
 
-section EllipticCurve
+namespace Examples
+namespace EllipticCurve
 
 variable [DecidableEq k⟮X⟯]
 
@@ -133,7 +134,9 @@ instance v_pole : v.Pole A where
     convert one_lt_v_x'; simp [x'_eq_x]
 
 instance coeffRing_v_existsPole : v.Pole (coeffRing k v) :=
-  have := polynomial_isCoeffRing k
+  have := isCoeffRing_polynomial k
   IsCoeffRing.poleCoeffRing k v A
 
 end EllipticCurve
+
+end Examples

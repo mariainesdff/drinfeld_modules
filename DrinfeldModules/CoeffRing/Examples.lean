@@ -4,15 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.CoeffRing.Defs
+import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValueGroupComapHom
 import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 import Mathlib.Algebra.Polynomial.SpecificDegree
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.FieldTheory.Finite.Valuation
 import Mathlib.NumberTheory.RamificationInertia.Galois
 import Mathlib.NumberTheory.RatFunc.Ostrowski
 import Mathlib.RingTheory.IsAdjoinRoot
 import Mathlib.Tactic.Polynomial.Basic
+
 
 /-! # Examples of coefficient rings -/
 
@@ -26,9 +30,8 @@ open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero RatFunc
 
 variable (k F : Type*) [Field k] [Field F] [DecidableEq (RatFunc k)]
 
-lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B]
-    [Algebra B (RatFunc k)] (hB : ∀ (x : B),
-    algebraMap _ _ x ∈ coeffRing k (inftyValuation k)) :
+lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B (RatFunc k)]
+    (hB : ∀ (x : B), algebraMap _ _ x ∈ coeffRing k (inftyValuation k)) :
     ∀ (x : B), (algebraMap B (RatFunc k) x).denom = 1 := by
   simp only [mem_coeffRing_iff] at hB
   revert hB
@@ -47,8 +50,8 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B]
   refine ⟨?_, ?_⟩
   · exact fun h ↦ adicValuation_not_isEquiv_infty_valuation mp
       ((Valuation.isEquiv_valuation_valuationSubring _).trans h)
-  · rw [Place.ofValuationSubring_valuationSubring, mem_valuationSubring_iff, not_le]
-    rw [← num_div_denom ((algebraMap B (RatFunc k)) b), div_eq_mul_inv]
+  · rw [Place.ofValuationSubring_valuationSubring, mem_valuationSubring_iff, not_le,
+      ← num_div_denom ((algebraMap B (RatFunc k)) b), div_eq_mul_inv]
     have hnum : 1 ≤ mp.valuation _
         ((algebraMap _ (RatFunc k)) ((algebraMap B (RatFunc k)) b).num) := by
       rw [← not_lt, valuation_lt_one_iff_dvd, hmp, Ideal.span_singleton_dvd_span_singleton_iff_dvd]
@@ -60,7 +63,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B]
       Ideal.span_singleton_dvd_span_singleton_iff_dvd]
     exact hp_dvd
 
-theorem polynomial_isCoeffRing : IsCoeffRing k (inftyValuation k) k[X] where
+theorem Valuation.isCoeffRing_polynomial : IsCoeffRing k (inftyValuation k) k[X] where
   reg p S hne := by
     obtain ⟨u, hu, _⟩ := valuation_isEquiv_adic_of_not_isEquiv_infty hne
     rw [← S.valuation_le_one_iff, IsEquiv.le_one_iff_le_one hu]
@@ -70,12 +73,12 @@ theorem polynomial_isCoeffRing : IsCoeffRing k (inftyValuation k) k[X] where
       denom_eq_one_of_mem_coeffRing _ _ hB
     have hnum (x : B) : (algebraMap B (RatFunc k) x).num = (algebraMap B (RatFunc k) x) := by
       conv_rhs => rw [← num_div_denom (algebraMap B (RatFunc k) x)]
-      simp only [hdenom, map_one, div_one, coePolynomial]
+      simp [hdenom]
     set f : B →+* k[X] := {
       toFun x       := (algebraMap B (RatFunc k) x).num
-      map_one'      := by simp only [map_one, num_one]
+      map_one'      := by simp
       map_mul' x y  := by simpa using mul_num_of_denom_eq_one (hdenom x) (hdenom y)
-      map_zero'     := by simp only [map_zero, num_zero]
+      map_zero'     := by simp
       map_add' x y  := by simpa using add_num_of_denom_eq_one (hdenom x) (hdenom y)
     } with hf
     use f
@@ -86,14 +89,15 @@ theorem polynomial_isCoeffRing : IsCoeffRing k (inftyValuation k) k[X] where
 
 end Polynomial
 
-section EllipticCurve
+namespace Examples
+
+namespace EllipticCurve
 
 open NNReal
 
 variable {Γ : Type*}
 
 abbrev k := ZMod 2
-
 abbrev x := Polynomial.X (R := k)
 abbrev y := Polynomial.X (R := k[X])
 abbrev f := y ^ 2 + y + Polynomial.C (x ^ 3 + x + 1)
@@ -111,11 +115,11 @@ lemma degree_f_eq_two : f.degree = 2 := by
   compute_degree <;> simp
 
 lemma f_ne_zero : f ≠ 0 := by
-  have hf : f.degree = 2 := degree_f_eq_two
+  have : f.degree = 2 := degree_f_eq_two
   aesop
 
 lemma f_ne_one : f ≠ 1 := by
-  have hf : f.degree = 2 := degree_f_eq_two
+  have : f.degree = 2 := degree_f_eq_two
   aesop
 
 lemma natDegree_f_eq_two : f.natDegree = 2 := by
@@ -175,7 +179,7 @@ lemma f_irred : Irreducible f := by
     rw [h]
     polynomial
   have hx : x ^ 3 + x + 1 ≠ 0 :=
-    ne_zero_of_natDegree_gt (n := 0) (by simp /-[deg_cubic_eq_three]-/; sorry)
+    ne_zero_of_natDegree_gt (n := 0) (by simp only [deg_cubic_eq_three, Nat.ofNat_pos])
   rcases of_irreducible_mul (hmul ▸ f_C0_irred) with hu | hu
   all_goals
   obtain ⟨c, hc, rfl⟩ := isUnit_iff.mp hu
@@ -424,11 +428,15 @@ lemma _root_.AbsoluteValue.map_add_le_max_of_bounded {f : AbsoluteValue F ℝ}
       · simp only [Real.rpow_natCast, mul_pow, mul_eq_mul_right_iff, pow_eq_zero_iff', ne_eq]
         rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
         simp [hn.ne']
+  have haux : Tendsto (fun (x : ℝ) ↦ (x + 1) ^ (1 / x)) atTop (nhds 1) := by
+    have h1 : Tendsto (fun (x : ℝ) ↦ (x + 1)) atTop atTop :=
+      tendsto_atTop_add_const_right atTop 1 (fun _ a ↦ a)
+    convert (tendsto_rpow_div_mul_add 1 1 (-1) (by simp)).comp h1
+    simp
   have hlim : Tendsto h atTop (nhds (max (f x) (f y))) := by
     simp only [h]
     conv_rhs => rw [← one_mul (max (f x) (f y))]
-    apply Tendsto.mul _ tendsto_const_nhds
-    sorry
+    exact (haux.comp tendsto_natCast_atTop_atTop).mul tendsto_const_nhds
   exact ge_of_tendsto hlim (eventually_atTop.mpr ⟨1, fun _ hn ↦ hle hn⟩)
 
 abbrev vF (v : Valuation k⟮X⟯ ℤᵐ⁰) : Valuation F ℤᵐ⁰ where
@@ -482,77 +490,10 @@ instance : IsFractionRing A F where
     use 1
     simp [(FaithfulSMul.algebraMap_injective A F).eq_iff.mp h]
 
-@[simps]
-def AlgEquiv.id (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A] :
-    A ≃ₐ[R] A where
-  __ := AlgHom.id R A
-  invFun := AlgHom.id R A
-
-omit [DecidableEq k⟮X⟯] in
-lemma card_aut_A : Nat.card Gal(A/k[X]) = 2 := by
-
-  sorry
-
-omit [DecidableEq k⟮X⟯] in
-lemma AlgEquiv.id_zpow (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A] (n : ℤ) :
-    (AlgEquiv.id R A ^ n) = AlgEquiv.id R A := by
-  ext x
-  simp only [id_apply, AlgHom.toRingHom_eq_coe, AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe,
-    RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply]
-
-  sorry
-
 instance : CharP F 2 := by
   refine CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero ?_
   have : (2 : F) = (2 : k⟮X⟯) := rfl
   simp [this, CharTwo.two_eq_zero]
-
-omit [DecidableEq k⟮X⟯] in
-abbrev σ_F : Gal(F/k⟮X⟯) := (IsCyclic.exists_generator (α := Gal(F/k⟮X⟯))).choose
-
-omit [DecidableEq k⟮X⟯] in
-lemma σ_F_spec : ∀ (x : Gal(F/k⟮X⟯)), x ∈ Subgroup.zpowers σ_F :=
-  (IsCyclic.exists_generator (α := Gal(F/k⟮X⟯))).choose_spec
-
-open Classical in
-omit [DecidableEq k⟮X⟯] in
-lemma gal_F_eq : Finset.univ (α := Gal(F/k⟮X⟯)) = {AlgEquiv.id k⟮X⟯ F, σ_F} := by
-  ext x
-  obtain ⟨k, hk⟩ := σ_F_spec x
-  simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff] at hk ⊢
-  rw [← hk]
-  by_cases heven : Even k
-  · left
-
-    sorry
-  · right
-    sorry
-
-omit [DecidableEq k⟮X⟯] in
-@[simp]
-lemma σ_F_β : σ_F β = β + 1 := by
-  have hβ := Algebra.norm_eq_prod_automorphisms k⟮X⟯ β
-  sorry
-
-omit [DecidableEq k⟮X⟯] in
-lemma σ_F_ne_id : σ_F ≠ AlgEquiv.id k⟮X⟯ F := by
-  simp only [ne_eq, AlgEquiv.ext_iff, AlgEquiv.id_apply, AlgHom.toRingHom_eq_coe,
-    AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe, RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe,
-    MonoidHom.toOneHom_coe, MonoidHom.id_apply, not_forall]
-  exact ⟨β, by simp [σ_F_β]⟩
-
-omit [DecidableEq k⟮X⟯] in
-lemma trace_eq (a b : k⟮X⟯) : Algebra.trace k⟮X⟯ F (a + b * β) = b := by
-  classical
-  obtain ⟨σ, hσ⟩ := exists_zpow_surjective Gal(F/k⟮X⟯)
-  rw [← (FaithfulSMul.algebraMap_injective k⟮X⟯ F).eq_iff, trace_eq_sum_automorphisms,
-    Finset.sum_congr gal_F_eq (fun _ _ ↦ by rfl), Finset.sum_insert (by simp [σ_F_ne_id.symm])]
-  simp only [← AdjoinRoot.algebraMap_eq, map_add, AlgEquiv.commutes, map_mul, AlgEquiv.id_apply,
-    AlgHom.toRingHom_eq_coe, AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe,
-    RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply,
-    Finset.sum_singleton, σ_F_β]
-  ring_nf
-  simp [CharTwo.two_eq_zero]
 
 abbrev x' := algebraMap k[X] F Polynomial.X
 abbrev u := x'/β
@@ -576,6 +517,65 @@ lemma β_root : β ^ 2 + β = x' ^ 3 + x' + 1 := by
   simp only [x', ← AdjoinRoot.algebraMap_eq, add_right_inj, add_left_inj]
   rw [IsScalarTower.algebraMap_apply k[X] k⟮X⟯]
   simp
+
+omit [DecidableEq k⟮X⟯] in
+lemma β_add_one_root : eval₂ ((ofAlgHom k⟮X⟯ g)) (β + 1) g = 0 := sorry
+
+omit [DecidableEq k⟮X⟯] in
+private def σ_F' : F →ₐ[k⟮X⟯] F := AdjoinRoot.liftAlgHom g (ofAlgHom k⟮X⟯ g) (β + 1) β_add_one_root
+
+omit [DecidableEq k⟮X⟯] in
+private lemma σ_F'_β : σ_F' β = β + 1 := by simp [σ_F']
+
+omit [DecidableEq k⟮X⟯] in
+private lemma foo : σ_F'.comp σ_F' = AlgHom.id k⟮X⟯ F:= by
+  ext
+  simp [σ_F'_β, add_assoc, one_add_one_eq_two, CharTwo.two_eq_zero]
+
+omit [DecidableEq k⟮X⟯] in
+abbrev σ_F : Gal(F/k⟮X⟯) where
+  __          := AdjoinRoot.liftAlgHom g (ofAlgHom k⟮X⟯ g) (β + 1) β_add_one_root
+  invFun      := AdjoinRoot.liftAlgHom g (ofAlgHom k⟮X⟯ g) (β + 1) β_add_one_root
+  left_inv x  := AlgHom.ext_iff.mp foo x
+  right_inv x := AlgHom.ext_iff.mp foo x
+
+omit [DecidableEq k⟮X⟯] in
+@[simp]
+lemma σ_F_β : σ_F β = β + 1 := by simp
+
+omit [DecidableEq k⟮X⟯] in
+lemma σ_β_eq (σ : Gal(F/k⟮X⟯)) : σ β = β ∨ σ β = β + 1 := sorry
+
+open Classical in
+omit [DecidableEq k⟮X⟯] in
+lemma gal_F_eq : Finset.univ (α := Gal(F/k⟮X⟯)) = {AlgEquiv.id k⟮X⟯ F, σ_F} := by
+  ext σ
+  simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+  rcases σ_β_eq σ with hσ | hσ
+  · left
+    apply AlgEquiv.coe_toAlgHom_injective; ext; simp [hσ]
+  · right
+    apply AlgEquiv.coe_toAlgHom_injective; ext; simp [hσ]
+
+omit [DecidableEq k⟮X⟯] in
+lemma σ_F_ne_id : σ_F ≠ AlgEquiv.id k⟮X⟯ F := by
+  simp only [ne_eq, AlgEquiv.ext_iff, AlgEquiv.id_apply, AlgHom.toRingHom_eq_coe,
+    AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe, RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe,
+    MonoidHom.toOneHom_coe, MonoidHom.id_apply, not_forall]
+  exact ⟨β, by simp [σ_F_β]⟩
+
+omit [DecidableEq k⟮X⟯] in
+lemma trace_eq (a b : k⟮X⟯) : Algebra.trace k⟮X⟯ F (a + b * β) = b := by
+  classical
+  obtain ⟨σ, hσ⟩ := exists_zpow_surjective Gal(F/k⟮X⟯)
+  rw [← (FaithfulSMul.algebraMap_injective k⟮X⟯ F).eq_iff, trace_eq_sum_automorphisms,
+    Finset.sum_congr gal_F_eq (fun _ _ ↦ by rfl), Finset.sum_insert (by simp [σ_F_ne_id.symm])]
+  simp only [← AdjoinRoot.algebraMap_eq, map_add, AlgEquiv.commutes, map_mul, AlgEquiv.id_apply,
+    AlgHom.toRingHom_eq_coe, AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe,
+    RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply,
+    Finset.sum_singleton, σ_F_β]
+  ring_nf
+  simp [CharTwo.two_eq_zero]
 
 omit [DecidableEq k⟮X⟯] in
 lemma β_ne_zero : β ≠ 0 := by
@@ -651,9 +651,8 @@ instance : IsIntegralClosure A k[X] F where
         IsIntegrallyClosed.algebraMap_eq_of_integral hb
       use pa + pb * α
       simp [← of_g_eq_algebraMap, hpa, hpb]
-    · sorry
-    -- · rw [← ha, isIntegral_algebraMap_iff  (FaithfulSMul.algebraMap_injective A _)]
-    --   exact Algebra.IsIntegral.isIntegral a
+    · rw [← ha, isIntegral_algebraMap_iff]
+      exact Algebra.IsIntegral.isIntegral a
 
 instance : IsDedekindDomain A := IsIntegralClosure.isDedekindDomain k[X] k⟮X⟯ F A
 
@@ -712,12 +711,6 @@ lemma x'_le_one_iff {w : Valuation F Γ} :
   simp [x'_eq]
 
 omit [DecidableEq k⟮X⟯] in
-lemma σ_β_eq (σ : Gal(F/k⟮X⟯)) :
-    σ β = β ∨ σ β = β + 1 := by
-
-  sorry
-
-omit [DecidableEq k⟮X⟯] in
 lemma w_σ_β {w : Valuation F Γ} (h : 1 < w x') (σ : Gal(F/k⟮X⟯)) :
     w (σ β) = w β := by
   rcases σ_β_eq σ with h | h
@@ -751,9 +744,7 @@ lemma isEquiv_v_iff {w : Valuation F Γ} :
           _ = ∏ (σ : Gal(F/k⟮X⟯)), w (of g r + of g s * β) := by
             apply Finset.prod_congr rfl
             intro σ _
-            have hσ : w (σ β) = w β := by
-              extract_goal
-              sorry
+            have hσ : w (σ β) = w β := w_σ_β h σ
             simp only [← AdjoinRoot.algebraMap_eq, AlgEquiv.commutes]
             by_cases hlt : w (algebraMap _ _ r) < w ((algebraMap _ _ s) * σ β)
             · rw [w.map_add_eq_of_lt_right hlt, eq_comm, w.map_add_eq_of_lt_right
@@ -793,41 +784,10 @@ open IsDedekindDomain HeightOneSpectrum
 
 open MonoidWithZeroHom
 
-def Valuation.valueGroupComapHom (w : Valuation F Γ) :
-    (ofClass (comap (algebraMap k⟮X⟯ F) w)).valueGroup →* (ofClass w).valueGroup := by
-  apply MonoidHom.codRestrict (Subgroup.subtype _)
-  intro γ
-  obtain ⟨r, s, hr, hs, rfl⟩ := (MonoidWithZeroHom.exists_mk _ γ)
-  simp only [AdjoinRoot.algebraMap_eq, mem_valueGroup_iff_exists_mk_of_comm,
-    MonoidWithZeroHom.coe_ofClass, ne_eq, map_eq_zero]
-  exact ⟨r, s, by simpa using hr, by simpa using hs, rfl⟩
-
 omit [DecidableEq k⟮X⟯] in
-lemma Valuation.valueGroupComapHom_injective {w : Valuation F Γ} :
-    Function.Injective w.valueGroupComapHom := by
-  intro g g' h
-  ext
-  simp only [valueGroupComapHom, MonoidHom.codRestrict_apply, Subtype.ext_iff,
-    Subgroup.subtype_apply] at h
-  rw [h]
+lemma card_aut_A : Nat.card Gal(A/k[X]) = 2 := by
 
-instance Valuation.comap_isRankOneDiscrete {w : Valuation F Γ} [hw : w.IsRankOneDiscrete] :
-    (w.comap (algebraMap k⟮X⟯ F)).IsRankOneDiscrete := by
-  obtain ⟨⟨u, hu_mem⟩, hu⟩ := w.exists_isUniformizer_of_isCyclic_of_nontrivial
-  set wu := w.comap (algebraMap k⟮X⟯ F) (Algebra.norm k⟮X⟯ u)
-  have hwu : IsUnit wu := sorry
-  have hwu_mem : hwu.unit ∈ (ofClass (comap (of g) w)).valueGroup := sorry
-  have : Nontrivial (ofClass (comap (algebraMap k⟮X⟯ F) w)).valueGroup := {
-    exists_pair_ne := by
-      use 1, ⟨hwu.unit, hwu_mem⟩
-      rw [ne_eq, Subtype.ext_iff, ← Units.val_inj]
-      simp only [OneMemClass.coe_one, Units.val_one, IsUnit.unit_spec, comap_apply, wu]
-      rw [Algebra.norm_eq_prod_automorphisms]
-      sorry
-  }
-  have : IsCyclic (ofClass (comap (algebraMap k⟮X⟯ F) w)).valueGroup :=
-    isCyclic_of_injective _ w.valueGroupComapHom_injective
-  exact Valuation.IsRankOneDiscrete.mk' _
+  sorry
 
 instance : IsGaloisGroup (A ≃ₐ[k[X]] A) k[X] A where
   faithful := AlgEquiv.apply_faithfulSMul
@@ -846,7 +806,7 @@ instance : IsGaloisGroup (A ≃ₐ[k[X]] A) k[X] A where
         obtain ⟨k, hk⟩ := hσ y
         rw [← hk, hσ_eq]
         ext x
-        simp only [AlgEquiv.id_zpow _ _ k]
+        simp only [AlgEquiv.zpow_id _ _ k]
       have : Nat.card Gal(A/k[X]) ≤ 1 := Finite.card_le_one_iff_subsingleton.mpr this
       have := card_aut_A
       omega
@@ -860,12 +820,15 @@ omit [DecidableEq k⟮X⟯] in
 lemma valuation_isEquiv_adic_of_valuation_x'_le_one {w : Valuation F Γ} [hw : w.IsRankOneDiscrete]
     (hle : w x' ≤ 1) :
     ∃ (u : HeightOneSpectrum A), w.IsEquiv (u.valuation _) := by
+  have : (w.comap (algebraMap k⟮X⟯ F)).IsRankOneDiscrete := by
+    refine comap_isRankOneDiscrete k⟮X⟯ ?_
+    intro σ x
+    sorry
   rw [x'_le_one_iff] at hle
   obtain ⟨⟨p, hpp, hpb⟩, hp⟩ := valuation_isEquiv_adic_of_valuation_X_le_one hle
   have : (p.primesOver A).ncard * (p.ramificationIdxIn A * p.inertiaDegIn A) = 2 := by
     rw [p.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn A Gal(A/k[X]),
       IsGaloisGroup.card_eq_finrank' _ k[X] A, finrank_A]
-
   sorry
 
 lemma adicValuation_not_isEquiv_infty_valuation (p : HeightOneSpectrum A) :
@@ -899,30 +862,6 @@ theorem valuation_isEquiv_adic_of_not_isEquiv_infty {w : Valuation F Γ} [w.IsRa
     ∃! u : IsDedekindDomain.HeightOneSpectrum A,
       w.IsEquiv (IsDedekindDomain.HeightOneSpectrum.valuation F u) :=
   ostrowski_F.or.resolve_left hni
-
--- theorem polynomial_isCoeffRing : IsCoeffRing k (inftyValuation k) k[X] where
---   reg p S hne := by
---     obtain ⟨u, hu, _⟩ := valuation_isEquiv_adic_of_not_isEquiv_infty hne
---     rw [← S.valuation_le_one_iff, IsEquiv.le_one_iff_le_one hu]
---     exact valuation_le_one u p
---   univ B _ _ hB := by
---     have hdenom : ∀ (x : B), (algebraMap B (RatFunc k) x).denom = 1 :=
---       denom_eq_one_of_mem_coeffRing _ _ hB
---     have hnum (x : B) : (algebraMap B (RatFunc k) x).num = (algebraMap B (RatFunc k) x) := by
---       conv_rhs => rw [← num_div_denom (algebraMap B (RatFunc k) x)]
---       simp only [hdenom, map_one, div_one, coePolynomial]
---     set f : B →+* k[X] := {
---       toFun x       := (algebraMap B (RatFunc k) x).num
---       map_one'      := by simp only [map_one, num_one]
---       map_mul' x y  := by simpa using mul_num_of_denom_eq_one (hdenom x) (hdenom y)
---       map_zero'     := by simp only [map_zero, num_zero]
---       map_add' x y  := by simpa using add_num_of_denom_eq_one (hdenom x) (hdenom y)
---     } with hf
---     use f
---     ext x
---     simp only [hf, RingHom.coe_comp, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
---       Function.comp_apply]
---     rw [← coePolynomial, hnum x]
 
 instance isCoeffRing_A : IsCoeffRing k v A where
   reg a w hw := by
@@ -999,3 +938,5 @@ instance isCoeffRing_A : IsCoeffRing k v A where
     simp [hφ, of_g_eq_algebraMap]
 
 end EllipticCurve
+
+end Examples

@@ -8,6 +8,7 @@ import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
+import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range -- In #43675
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
@@ -35,6 +36,7 @@ import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.DegreeQuotient
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
+import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
@@ -52,6 +54,7 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivia
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic -- In #43683
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions -- In #43675
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized -- In #44187
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValueGroupComapHom
 -- import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring -- Unused
 import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Morphism
