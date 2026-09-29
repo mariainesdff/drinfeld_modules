@@ -30,7 +30,7 @@ variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [Rin
 
 open Algebra
 
-variable [IsDomain R] [v.ExistsPole (coeffRing Fq v)]
+variable [IsDomain R] [v.Pole (coeffRing Fq v)]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]

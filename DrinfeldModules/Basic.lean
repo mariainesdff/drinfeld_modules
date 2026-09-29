@@ -7,6 +7,7 @@ import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Equiv
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
+import Mathlib.FieldTheory.Finite.Valuation
 import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.PicardGroup
 import Mathlib.RingTheory.RegularLocalRing.Defs
@@ -72,11 +73,11 @@ instance : AlgHomClass (DrinfeldModule A R Fq v) Fq A (SkewPolynomial R) where
   map_add  := by simp [← toFun_apply]
   commutes := by simp [← toFun_apply]
 
---variable [Place.ExistsPole v ↥(coeffRing Fq v)]
+--variable [Place.Pole v ↥(coeffRing Fq v)]
 
 -- TODO : optimize
 open RingHom Algebra in
-lemma injective [(v).ExistsPole ↥(coeffRing Fq v)] [NoZeroDivisors R]
+lemma injective [(v).Pole ↥(coeffRing Fq v)] [NoZeroDivisors R]
     [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
     [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
     [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
@@ -176,7 +177,7 @@ theorem deg_tau_valuation'_exists_pole : ∃ a, 1 < deg_tau_valuation' ϕ a := b
 open Algebra
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [v.ExistsPole ↥(coeffRing Fq v)]
+  [v.Pole ↥(coeffRing Fq v)]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
@@ -432,7 +433,7 @@ variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [Rin
 
 open Algebra
 
-variable [v.ExistsPole (coeffRing Fq v)]
+variable [v.Pole (coeffRing Fq v)]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
   [IsDomain R] [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
@@ -563,7 +564,7 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
 open Algebra
 
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
-  [v.ExistsPole ↥(coeffRing Fq v)]
+  [v.Pole ↥(coeffRing Fq v)]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7

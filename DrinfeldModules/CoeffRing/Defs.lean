@@ -3,36 +3,60 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
-import Mathlib.FieldTheory.Finite.Valuation
 import DrinfeldModules.Place.Basic
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 
-/-! # Coefficient rings of Drinfeld modules -/
+/-! # Coefficient rings of Drinfeld modules
+
+We fix a field extension `F/k`, a `LinearOrderedCommGroupWithZero Γ` and a valuation
+`v : Valuation F Γ`.
+
+## Main definitions
+
+* `Valuation.coeffRing`: given a valuation `v` on a field extension `F` of `k`, `v.coeffRing k` is
+  the `k`-subalgebra of `F` consisting of elements `x : F` such that `x ∈ Q.toValuationSubring` for
+  every place `Q` of `F` over `k` whose valuation is not equivalent to `v`.
+* `Valuation.IsCoeffRing`: `v.IsCoeffRing k A` states that the `k`-algebra `A` is a coefficient
+  ring for `v`, i.e., its image in `F` is regular away from `v` and it is universal among the rings
+  with this property.
+* `Valuation.isCoeffRingEquivCoeffRing`: a coefficient ring `A` for `v` is canonically isomorphic
+  to `v.coeffRing k`, via the codomain-restricted structure map `A → F`.
+* `Valuation.Pole`: a pole of `v` in `A` is an element of `A` whose image in `F` has valuation
+  greater than `1`.
+
+## Main results
+
+* `Valuation.coeffRing_toSubring_eq_iInf`: the coefficient ring of `v` is equal to the intersection
+  of the valuation subrings of all places not equivalent to `v`.
+* `Valuation.coeffRing_isCoeffRing`: `v.coeffRing k` is a coefficient ring for `v`.
+
+## Tags
+
+valuation, coeffRing, pole
+
+-/
 
 universe u
 
 open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero
 
--- NOTE: `Type u` is required for universe reasons (see `IsCoeffRing`).
+-- NOTE: `F : Type u` is required (see `IsCoeffRing`).
 variable (k : Type*) [Field k] {F : Type u} [Field F]
 
-open Function Multiplicative Set Valuation
+open Function Multiplicative Set
+
+namespace Valuation
 
 section CoeffRing
 
 variable [Algebra k F] {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] (v : Valuation F Γ)
 
-
--- X : Is `x ∈ Q.toValuationSubring` ok? Or do we want `Q.valuation x ≤ 1`?
-/-- Given a valuation `v` on a field extension `F` of `k`, `coeffRing k v` is the
-`k`-subalgebra of `F` of elements regular away from `v`, that is, consisting of
-elements `x : F` such that `x ∈ Q.toValuationSubring` for every place `Q` of `F` over `k`
-whose valuation is not equivalent to `v`. -/
+/-- Given a valuation `v` on a field extension `F` of `k`, `v.coeffRing k` is the
+  `k`-subalgebra of `F` consisting of elements regular away from `v`, that is, of those `x : F`
+  such that `x ∈ Q.toValuationSubring` for every place `Q` of `F` over `k` whose valuation is not
+  equivalent to `v`. -/
 def coeffRing : Subalgebra k F where
-  carrier               := {x : F | ∀ (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v),
-                            x ∈ Q.toValuationSubring}
+  carrier :=
+    {x : F | ∀ (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v), x ∈ Q.toValuationSubring}
   mul_mem' hx hy Q h    := mul_mem (hx Q h) (hy Q h)
   one_mem' Q _          := one_mem Q.toValuationSubring
   add_mem' ha hb Q h    := add_mem (ha Q h) (hb Q h)
@@ -41,18 +65,24 @@ def coeffRing : Subalgebra k F where
 
 variable {k R} in
 theorem mem_coeffRing_iff {x : F} :
-    x ∈ coeffRing k v ↔ ∀ (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v),
-      x ∈ Q.toValuationSubring :=
+    x ∈ v.coeffRing k ↔
+      ∀ (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v), x ∈ Q.toValuationSubring :=
   Iff.rfl
 
+/-- The coefficient ring of `v` is equal to the intersection of the valuation subrings of all
+  places not equivalent to `v`. -/
 theorem coeffRing_toSubring_eq_iInf :
-    (coeffRing k v).toSubring =
+    (v.coeffRing k).toSubring =
       ⨅ (Q : {Q : Place k F // ¬ Q.valuation.IsEquiv v}), Q.val.toValuationSubring.toSubring := by
   aesop (add norm [Subring.mem_iInf])
 
-/-- `IsCoeffRing k v A` states that the `k`-algebra `A` is a coefficient ring for the place
-associated to `v`: its image in `F` is regular away from `v` (`reg`) and it is universal
-with this property (`univ`). Equivalently, `A` is isomorphic to `coeffRing k v`. -/
+/-- `v.IsCoeffRing k A` states that the `k`-algebra `A` is a coefficient ring for `v`: its image in
+  `F` is regular away from `v` (`reg`) and it is universal among the rings with this property =
+  (`univ`). Equivalently, `A` is isomorphic to `v.coeffRing k` (see `isCoeffRingEquivCoeffRing`).
+
+  NOTE: We need to impose a universe constraint: `F : Type u` and the universal quantifier in the
+  `univ` fields runs over all commutative rings of `Type u`. Without this restriction, Lean would
+  not be able to infer the correct universe levels in declarations using `IsCoeffRing`. -/
 class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F] : Prop where
   /-- Regularity condition: every element of `A` is regular away from `v`. -/
   reg : ∀ (x : A) (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v),
@@ -61,75 +91,88 @@ class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F] : Pr
   univ : ∀ (B : Type u) [CommRing B] [Algebra B F],
     (∀ (x : B) (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v),
       algebraMap B F x ∈ Q.toValuationSubring) →
-      ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
+        ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
-instance coeffRing_isCoeffRing : IsCoeffRing k v (coeffRing k v) where
+instance coeffRing_isCoeffRing : v.IsCoeffRing k (v.coeffRing k) where
   reg x Q h := x.prop Q h
-  univ := fun B _ _ hB ↦ ⟨RingHom.codRestrict (algebraMap B F) (coeffRing k v) hB, rfl⟩
+  univ := fun B _ _ hB ↦ ⟨RingHom.codRestrict (algebraMap B F) (v.coeffRing k) hB, rfl⟩
 
 section IsCoeffRing
 
+-- NOTE: `A : Type u` is required to apply `IsCoeffRing.univ` below.
 variable (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
-  [hA : IsCoeffRing k v A] (a : A)
+  [hA : v.IsCoeffRing k A] (a : A)
 
--- NOTE: `Type u` is required.
-/-- Any coefficient ring `A` for `v` is canonically isomorphic to `coeffRing k v`, via the
+/-- Any coefficient ring `A` for `v` is canonically isomorphic to `v.coeffRing k`, via the
 codomain-restricted structure map `A → F`. -/
 noncomputable def isCoeffRingEquivCoeffRing :
-    A ≃+* (coeffRing k v) := by
-  refine RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (coeffRing k v) hA.1) ?_
-  obtain ⟨f, hf⟩ := (coeffRing_isCoeffRing k v).2 A hA.1
-  obtain ⟨g, hg⟩ := hA.2 _ (coeffRing_isCoeffRing k v).1
-  have hf_eq : f = (RingHom.codRestrict (algebraMap A F) (coeffRing k v) hA.1) := by
-    ext; simp only [hf, RingHom.codRestrict_apply, RingHom.coe_comp, comp_apply]; rfl
-  rw [← hf_eq]
-  refine bijective_iff_has_inverse.mpr ⟨g, ?_, ?_⟩
-  · have : g.comp f = RingHom.id _ := by
-      nth_rewrite 1 [hg, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap A F)] at hf
-      exact ((RingHom.cancel_left (FaithfulSMul.algebraMap_injective ..)).mp
-        hf).symm
-    rw [Function.leftInverse_iff_comp]
-    simp only [RingHom.ext_iff, RingHom.coe_comp, comp_apply, RingHom.id_apply] at this
-    ext x
-    simpa only [comp_apply, id_eq] using this x
-  · have : RingHom.id _ = f.comp g := by
-      nth_rewrite 1 [hf, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap (coeffRing k v) F)] at hg
-      exact ((RingHom.cancel_left (FaithfulSMul.algebraMap_injective ..)).mp hg)
-    rw [Function.rightInverse_iff_comp]
-    simp only [RingHom.ext_iff, RingHom.id_apply, RingHom.coe_comp, comp_apply] at this
-    ext x
-    simpa only [comp_apply, id_eq, SetLike.coe_eq_coe] using (this x).symm
+    A ≃+* (v.coeffRing k) :=
+  RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (v.coeffRing k) hA.reg) (by
+    obtain ⟨f, hf⟩ := (v.coeffRing_isCoeffRing k).univ A hA.reg
+    obtain ⟨g, hg⟩ := hA.univ _ (v.coeffRing_isCoeffRing k).reg
+    have hf_eq : f = (RingHom.codRestrict (algebraMap A F) (v.coeffRing k) hA.reg) := by
+      ext; simp only [hf, RingHom.codRestrict_apply, RingHom.coe_comp, comp_apply]; rfl
+    rw [← hf_eq]
+    refine bijective_iff_has_inverse.mpr ⟨g, ?_, ?_⟩
+    · have : g.comp f = RingHom.id _ := by
+        nth_rewrite 1 [hg, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap A F)] at hf
+        exact ((RingHom.cancel_left (FaithfulSMul.algebraMap_injective ..)).mp
+          hf).symm
+      rw [Function.leftInverse_iff_comp]
+      simp only [RingHom.ext_iff, RingHom.coe_comp, comp_apply, RingHom.id_apply] at this
+      ext x
+      simpa only [comp_apply, id_eq] using this x
+    · have : RingHom.id _ = f.comp g := by
+        nth_rw 1 [hf, RingHom.comp_assoc, ← RingHom.comp_id (algebraMap (v.coeffRing k) F)] at hg
+        exact ((RingHom.cancel_left (FaithfulSMul.algebraMap_injective ..)).mp hg)
+      rw [Function.rightInverse_iff_comp]
+      simp only [RingHom.ext_iff, RingHom.id_apply, RingHom.coe_comp, comp_apply] at this
+      ext x
+      simpa only [comp_apply, id_eq, SetLike.coe_eq_coe] using (this x).symm)
 
 lemma isCoeffRingEquivCoeffRing_apply :
-    isCoeffRingEquivCoeffRing k v A a =
-      RingHom.codRestrict (algebraMap A F) (coeffRing k v) hA.1 a := rfl
+    v.isCoeffRingEquivCoeffRing k A a =
+      RingHom.codRestrict (algebraMap A F) (v.coeffRing k) hA.reg a := rfl
 
 lemma algebraMap_isCoeffRingEquivCoeffRing :
-    algebraMap (coeffRing k v) F (isCoeffRingEquivCoeffRing k v A a) = algebraMap A F a := rfl
+    algebraMap (v.coeffRing k) F (v.isCoeffRingEquivCoeffRing k A a) = algebraMap A F a := rfl
 
-lemma algebraMap_isCoeffRingEquivCoeffRing_symm (c : coeffRing k v) :
-    algebraMap A F ((isCoeffRingEquivCoeffRing k v A).symm c) = algebraMap (coeffRing k v) F c := by
-  have hc : c = isCoeffRingEquivCoeffRing k v A ((isCoeffRingEquivCoeffRing k v A).symm c) := by
+lemma algebraMap_isCoeffRingEquivCoeffRing_symm (c : v.coeffRing k) :
+    algebraMap A F ((v.isCoeffRingEquivCoeffRing k A).symm c) = algebraMap (v.coeffRing k) F c := by
+  have hc : c = v.isCoeffRingEquivCoeffRing k A ((v.isCoeffRingEquivCoeffRing k A).symm c) := by
     simp
   nth_rw 2 [hc]
-  rw [algebraMap_isCoeffRingEquivCoeffRing k v A]
+  rw [v.algebraMap_isCoeffRingEquivCoeffRing k A]
 
--- TODO: Check if needed
+namespace IsCoeffRing
+
 /-- A coefficient ring `A` is canonically a `k`-algebra: it contains `k` for the same reason
-`coeffRing k v` is a `k`-subalgebra of `F`. -/
+`v.coeffRing k` is a `k`-subalgebra of `F`. -/
 @[reducible]
-noncomputable def IsCoeffRing.algebra : Algebra k A :=
-  ((isCoeffRingEquivCoeffRing k v A).symm.toRingHom.comp
-    (algebraMap k (coeffRing k v))).toAlgebra
+noncomputable def algebra : Algebra k A :=
+  ((v.isCoeffRingEquivCoeffRing k A).symm.toRingHom.comp (algebraMap k (v.coeffRing k))).toAlgebra
 
-theorem IsCoeffRing.isScalarTower :
+theorem isScalarTower :
     let := IsCoeffRing.algebra k v A
     IsScalarTower k A F :=
   let := IsCoeffRing.algebra k v A
   IsScalarTower.of_algebraMap_eq fun x ↦ by
     have hx : algebraMap k A x =
-        (isCoeffRingEquivCoeffRing k v A).symm (algebraMap k (coeffRing k v) x) := rfl
+        (v.isCoeffRingEquivCoeffRing k A).symm (algebraMap k (v.coeffRing k) x) := rfl
     rw [hx, algebraMap_isCoeffRingEquivCoeffRing_symm, ← IsScalarTower.algebraMap_apply]
+
+variable {k v A} in
+/-- If `A` is a coefficient ring for a discrete valuation `v` which is trivial on `k` and
+  `P : Place k F` is a place such that `1 < P.valuation (algebraMap A F a)` for some `a : A`,
+  then `P` is the place associated to `v`. -/
+lemma place_eq_ofValuation_of_one_lt_valuation (a : A) [v.IsRankOneDiscrete] [v.IsTrivialOn k]
+    {P : Place k F} (hP : 1 < P.valuation (algebraMap A F a)) :
+    P = Place.ofValuation k v := by
+  apply Place.eq_ofValuation_of_isEquiv (v := v)
+  by_contra hne
+  exact absurd ((P.valuation_le_one_iff _).mpr (IsCoeffRing.reg a P hne)) (not_le.mpr hP)
+
+end IsCoeffRing
 
 end IsCoeffRing
 
@@ -139,24 +182,17 @@ variable (A : Type u) [CommRing A] [Algebra A F]
 
 variable {k} in
 /-- A pole of `v` in `A` is an element of `A` whose image in `F` has valuation greater than `1`. -/
-class Valuation.ExistsPole where
+class Pole where
   /-- The chosen pole: an element of `A`. -/
   pole : A
   /-- The image of the pole in `F` has valuation strictly greater than `1`. -/
   one_lt_valuation_pole : 1 < v (algebraMap A F pole)
 
-@[reducible] noncomputable def IsCoeffRing.existsPole_coeffRing [FaithfulSMul A F]
-    [IsCoeffRing k v A] [p : v.ExistsPole A] : v.ExistsPole (coeffRing k v) where
-  pole := isCoeffRingEquivCoeffRing k v A p.pole
-  one_lt_valuation_pole := by
-    rw [algebraMap_isCoeffRingEquivCoeffRing]
-    exact p.one_lt_valuation_pole
-
 section coeffRing
 
-variable [p : v.ExistsPole (coeffRing k v)]
+variable [p : v.Pole (v.coeffRing k)]
 
-/-- A chosen pole of `v` inside `coeffRing k v`. -/
+/-- A chosen pole of `v` inside `v.coeffRing k`. -/
 noncomputable abbrev coeffRing.pole := p.pole
 
 /-- The pole has valuation `> 1`. -/
@@ -182,50 +218,40 @@ theorem coeffRing.pole_ne_algebraMap [v.IsTrivialOn k] (a : k) :
   rw [h, ← IsScalarTower.algebraMap_apply, Valuation.mem_valuationSubring_iff]
   exact Valuation.IsTrivialOn.valuation_algebraMap_le_one v a
 
--- This seems too specific, I would remove it.
-theorem coeffRing.pole_add_algebraMap_ne_zero [v.IsTrivialOn k] (a : k) :
-    (coeffRing.pole k v) + algebraMap k _ a ≠ 0 := by
-  rw [← sub_neg_eq_add, ne_eq, sub_eq_zero, ← _root_.map_neg]
-  exact coeffRing.pole_ne_algebraMap v _
-
 variable (k)
 
--- X : Why is this not an instance?
-/-- A pole of `v` in `coeffRing k v` transports to a pole in any coefficient ring `A`, via the
-isomorphism `isCoeffRingEquivCoeffRing`. -/
-@[reducible] noncomputable def IsCoeffRing.existsPole [FaithfulSMul A F] [hcr : IsCoeffRing k v A] :
-    v.ExistsPole A where
-  pole := (isCoeffRingEquivCoeffRing k v A).symm p.pole
+/-- A pole of `v` in `v.coeffRing k` transports to a pole in any coefficient ring `A`, via the
+inverse of the isomorphism `isCoeffRingEquivCoeffRing`. -/
+@[reducible] noncomputable def IsCoeffRing.pole [FaithfulSMul A F] [hcr : v.IsCoeffRing k A] :
+    v.Pole A where
+  pole := (v.isCoeffRingEquivCoeffRing k A).symm p.pole
   one_lt_valuation_pole := by
     rw [algebraMap_isCoeffRingEquivCoeffRing_symm]
     exact p.one_lt_valuation_pole
 
-theorem IsCoeffRing.forall_mem_valuationSubring_iff [FaithfulSMul A F] [IsCoeffRing k v A]
+theorem IsCoeffRing.forall_mem_valuationSubring_iff [FaithfulSMul A F] [v.IsCoeffRing k A]
     (Q : Place k F) :
     (∀ a : A, algebraMap A F a ∈ Q.toValuationSubring) ↔ ¬ Q.valuation.IsEquiv v := by
   refine ⟨fun h hQ ↦ ?_, fun hQ a ↦ IsCoeffRing.reg a Q hQ⟩
-  let hpole : v.ExistsPole A := IsCoeffRing.existsPole k v A
+  let hpole : v.Pole A := IsCoeffRing.pole k v A
   exact absurd (hQ.le_one_iff_le_one.mp ((Q.valuation_le_one_iff _).mpr (h hpole.pole)))
     (not_le.mpr hpole.one_lt_valuation_pole)
 
 end coeffRing
 
+/-- A pole of `v` in a coefficient ring `A` transports to a pole in `v.coeffRing k`, via the
+  isomorphism `isCoeffRingEquivCoeffRing`. -/
+@[reducible] noncomputable def IsCoeffRing.poleCoeffRing [FaithfulSMul A F]
+    [v.IsCoeffRing k A] [p : v.Pole A] : v.Pole (v.coeffRing k) where
+  pole := v.isCoeffRingEquivCoeffRing k A p.pole
+  one_lt_valuation_pole := by
+    rw [algebraMap_isCoeffRingEquivCoeffRing]
+    exact p.one_lt_valuation_pole
+
 end pole
 
 end CoeffRing
 
-section Place
 
-variable [Algebra k F] {v : Valuation F ℤᵐ⁰} {A : Type*} [CommRing A] [Algebra A F]
-  [FaithfulSMul A F]
 
-variable {k} in
-/-- Only place with value 1 < is `v`. -/
-lemma Place.eq_ofValuation_of_one_lt_valuation [IsCoeffRing k v A] (a : A)
-    [v.IsRankOneDiscrete] [v.IsTrivialOn k] {P : Place k F}
-    (hP : 1 < P.valuation (algebraMap A F a)) : P = Place.ofValuation k v := by
-  apply Place.eq_ofValuation_of_isEquiv (v := v)
-  by_contra hne
-  exact absurd ((P.valuation_le_one_iff _).mpr (IsCoeffRing.reg a P hne)) (not_le.mpr hP)
-
-end Place
+end Valuation

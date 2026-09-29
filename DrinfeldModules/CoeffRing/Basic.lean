@@ -34,7 +34,7 @@ variable (Fq : Type*) [Field Fq] {F : Type u} [Field F] [Algebra Fq F]
 open Function Multiplicative Set Valuation IntermediateField
 
 namespace Polynomial
-variable [p : v.ExistsPole (coeffRing Fq v)] [v.IsTrivialOn Fq]
+variable [p : v.Pole (coeffRing Fq v)] [v.IsTrivialOn Fq]
 
 open coeffRing
 
@@ -129,7 +129,7 @@ open coeffRing Algebra
 
 local notation "π" => (coeffRing.pole Fq v)
 
-variable [v.ExistsPole (coeffRing Fq v)] (Q : Place Fq F) (hQP : ¬ Q.valuation.IsEquiv v)
+variable [v.Pole (coeffRing Fq v)] (Q : Place Fq F) (hQP : ¬ Q.valuation.IsEquiv v)
 
 include hQP in
 theorem adjoin_pole_le_valuationSubring :

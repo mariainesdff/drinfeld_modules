@@ -5,9 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
-import Mathlib.FieldTheory.AlgebraicClosure
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
-import Mathlib.RingTheory.Valuation.IsTrivialOn
 import Mathlib.Topology.Algebra.Valued.NormedValued
 
 /-! # Places in function fields -/
@@ -108,9 +106,9 @@ section OfValuation
 
 open WithZero
 
-variable {k} {v : Valuation F ℤᵐ⁰} [v.IsRankOneDiscrete] [v.IsTrivialOn k]
+variable {Γ k} [LinearOrderedCommGroupWithZero Γ] {v : Valuation F Γ} [v.IsRankOneDiscrete]
+  [v.IsTrivialOn k]
 
--- TODO: Check if nec.
 lemma eq_ofValuation_of_isEquiv {P : Place k F} (h : P.valuation.IsEquiv v) :
     P = ofValuation k v := by
   apply toValuationSubring_injective

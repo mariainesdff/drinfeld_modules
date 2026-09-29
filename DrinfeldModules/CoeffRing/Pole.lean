@@ -9,21 +9,21 @@ import DrinfeldModules.CoeffRing.Examples
 
 noncomputable section
 
-open RatFunc Polynomial
+open RatFunc Polynomial Valuation
 section Polynomial
 
 variable {k Γ : Type*} [Field k] [DecidableEq k⟮X⟯]
 
-instance inftyValuation_pole : (inftyValuation k).ExistsPole k[X] where
+instance inftyValuation_pole : (inftyValuation k).Pole k[X] where
   pole := X
   one_lt_valuation_pole := by
     simp only [algebraMap_X, inftyValuation.X]
     decide
 
 instance coeffRing_inftyValuation_existsPole :
-    (inftyValuation k).ExistsPole (coeffRing k (inftyValuation k)) :=
+    (inftyValuation k).Pole (coeffRing k (inftyValuation k)) :=
   have := polynomial_isCoeffRing k
-  IsCoeffRing.existsPole_coeffRing k (inftyValuation k) k[X]
+  IsCoeffRing.poleCoeffRing k (inftyValuation k) k[X]
 
 end Polynomial
 
@@ -93,7 +93,7 @@ lemma adicPole_ne_zero (hf : span {f} = P.asIdeal) : adicPole P hf ≠ 0 := by
   simp [adicPole, Subtype.ext_iff, inv_eq_zero, ne_zero_of_span_eq_asIdeal P hf]
 
 noncomputable instance adicValuation_existsPole :
-    (P.valuation (RatFunc k)).ExistsPole (coeffRing k (P.valuation (RatFunc k))) where
+    (P.valuation (RatFunc k)).Pole (coeffRing k (P.valuation (RatFunc k))) where
   pole := adicPole P (span_singleton_generator _)
   one_lt_valuation_pole :=
     one_lt_adicValuation_inv_algebraMap P (span_singleton_generator _)
@@ -116,8 +116,8 @@ instance : IsCoeffRing F3 (p.valuation F3⟮X⟯) A where
   reg a v hv    := by sorry
   univ B _ _ hB := by sorry
 
-instance : (p.valuation F3⟮X⟯).ExistsPole A :=
-  IsCoeffRing.existsPole F3 (p.valuation (RatFunc F3)) A
+instance : (p.valuation F3⟮X⟯).Pole A :=
+  IsCoeffRing.pole F3 (p.valuation (RatFunc F3)) A
 
 end DrinfeldModule.Example
 
@@ -127,13 +127,13 @@ section EllipticCurve
 
 variable [DecidableEq k⟮X⟯]
 
-instance v_pole : v.ExistsPole A where
+instance v_pole : v.Pole A where
   pole := x
   one_lt_valuation_pole := by
     convert one_lt_v_x'; simp [x'_eq_x]
 
-instance coeffRing_v_existsPole : v.ExistsPole (coeffRing k v) :=
+instance coeffRing_v_existsPole : v.Pole (coeffRing k v) :=
   have := polynomial_isCoeffRing k
-  IsCoeffRing.existsPole_coeffRing k v A
+  IsCoeffRing.poleCoeffRing k v A
 
 end EllipticCurve

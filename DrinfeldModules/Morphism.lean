@@ -55,7 +55,7 @@ open Algebra
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [DecidableEq (SkewPolynomial R)] [v.IsRankOneDiscrete]
-  [hpole : v.ExistsPole (coeffRing Fq v)]
+  [hpole : v.Pole (coeffRing Fq v)]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
   [IsScalarTower Fq A F]
 
@@ -78,7 +78,7 @@ lemma rank_eq_of_nonzero_morphism [IsDomain R] {P : Morphism ϕ₁ ϕ₂} (hP : 
     · rw [h2, degree_zero, degree_eq_bot] at h
       exact absurd h h1
     · rw [natDegree_eq_of_degree_eq h]
-  obtain ⟨a, ha⟩ := IsCoeffRing.existsPole Fq v A
+  obtain ⟨a, ha⟩ := IsCoeffRing.pole Fq v A
   rw [← Valuation.normalized_one_lt_iff] at ha
   have ha0 : 0 < v.normalized (algebraMap A F a) := gt_trans ha zero_lt_one
   specialize h₂ a

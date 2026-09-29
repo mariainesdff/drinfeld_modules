@@ -26,7 +26,7 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
 
 section Poles
 
-open Algebra
+open Algebra Valuation IsCoeffRing
 
 variable [v.IsRankOneDiscrete] [IsTrivialOn Fq v] (a : A)
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
@@ -35,7 +35,7 @@ theorem poles_eq_singleton (ha : 1 < v (algebraMap A F a)) :
     poles Fq (algebraMap A F a) = {ofValuation Fq v} := by
   ext P
   rw [Finset.mem_singleton, mem_poles_iff]
-  refine ⟨eq_ofValuation_of_one_lt_valuation a, ?_⟩
+  refine ⟨place_eq_ofValuation_of_one_lt_valuation a, ?_⟩
   rintro rfl
   exact (one_lt_valuation_ofValuation_iff _).mpr ha
 
@@ -44,7 +44,7 @@ lemma poles_eq_empty_of_valuation_le_one (h : v (algebraMap A F a) ≤ 1) :
     poles Fq (algebraMap A F a) = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
   intro w hw
-  rw [mem_poles_iff, eq_ofValuation_of_one_lt_valuation (v := v) a hw,
+  rw [mem_poles_iff, place_eq_ofValuation_of_one_lt_valuation (v := v) a hw,
     one_lt_valuation_ofValuation_iff _] at hw
   grind
 
@@ -91,13 +91,13 @@ lemma sum_poles_eq (ha : algebraMap A F a ≠ 0) :
 
 end Poles
 
-variable [v.ExistsPole (coeffRing Fq v)]
+variable [v.Pole (coeffRing Fq v)]
 
 /-! ### Specializing the product formula to a coefficient ring: the zeros -/
 
 section Zeros
 
-open Algebra
+open Algebra Valuation IsCoeffRing
 
 variable [v.IsRankOneDiscrete] [IsTrivialOn Fq v] [Algebra Fq A] [IsScalarTower Fq A F]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
