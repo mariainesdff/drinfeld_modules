@@ -12,6 +12,7 @@ import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range -- In #43675
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
+import DrinfeldModules.ForMathlib.Algebra.Order.AbsoluteValue.Nonarchimedean
 import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic -- In #43678
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs

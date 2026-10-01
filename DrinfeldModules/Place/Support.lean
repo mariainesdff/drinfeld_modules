@@ -134,7 +134,7 @@ variable (P : Place k F) [hlt : Fact (P.valuation x < 1)]
 
 theorem adjoin_le_valuationSubring : k[x].toSubring ≤ P.toValuationSubring.toSubring := by
   apply adjoin_singleton_le (S := P.toSubalgebra)
-  simp [P.mem_toSubalgebra_iff_mem_valuationSubring, ← valuation_le_one_iff, hlt.out.le]
+  simp [P.mem_toSubalgebra_iff_mem_toValuationSubring, ← valuation_le_one_iff, hlt.out.le]
 
 theorem R_le_valuationSubring : R k x ≤ P.toValuationSubring.toSubring := by
   have : IsIntegrallyClosedIn P.toValuationSubring.toSubring F :=

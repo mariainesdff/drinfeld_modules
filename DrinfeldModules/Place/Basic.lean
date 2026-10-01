@@ -65,7 +65,7 @@ def ofValuation {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀] (v : Valu
 section
 variable {k} (w v : Place k F)
 
-lemma mem_toSubalgebra_iff_mem_valuationSubring (x : F) :
+lemma mem_toSubalgebra_iff_mem_toValuationSubring (x : F) :
     x ∈ w.toSubalgebra ↔ x ∈ w.toValuationSubring :=
   .rfl
 

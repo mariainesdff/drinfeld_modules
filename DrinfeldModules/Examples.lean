@@ -6,7 +6,6 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
-import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
 import DrinfeldModules.Rank
 import DrinfeldModules.Tactic.SkewPoly.SkewNF
 

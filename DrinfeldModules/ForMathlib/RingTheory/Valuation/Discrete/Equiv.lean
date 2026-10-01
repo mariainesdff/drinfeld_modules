@@ -98,6 +98,11 @@ noncomputable def absoluteValue (v : Valuation K Γ) [hv : RankOne v] : Absolute
       _ ≤ v.norm x + v.norm y :=
         max_le_add_of_nonneg (by simp [v.norm_def]) (by simp [v.norm_def])
 
+-- NOTE: not PR'd!
+lemma absoluteValue_le_iff {v : Valuation K Γ} [hv : RankOne v] {x y : K} :
+    v.absoluteValue x ≤ v.absoluteValue y ↔ v x ≤ v y := by
+  simp [norm, (RankOne.strictMono v).le_iff_le]
+
 /-- Absolute value corresponding to a discrete valuation. -/
 @[simps!]
 noncomputable def IsRankOneDiscrete.absoluteValue : AbsoluteValue K ℝ :=

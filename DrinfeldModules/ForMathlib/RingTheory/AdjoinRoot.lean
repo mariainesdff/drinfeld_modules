@@ -5,6 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.Adjoin.Field -- for Algebra.adjoin.liftSingleton'
+import Mathlib.RingTheory.IsAdjoinRoot -- for AdjoinRoot.isAdjoinRootMonic_root_eq_root
 
 /-! # Adjoining roots of polynomials -/
 
@@ -46,6 +47,11 @@ noncomputable def liftAlgHom' {R S T : Type*} [CommRing R] [CommRing S] [Ring T]
     simp only [algebraMap_eq', OneHom.toFun_eq_coe, RingHom.coe_comp]
     erw [lift'_of h hc] --TODO: remove erw
     simp
+
+@[simp]
+theorem isAdjoinRootMonic_root_eq_root (hf : f.Monic) :
+    (AdjoinRoot.isAdjoinRootMonic f hf).root = AdjoinRoot.root f := by
+  simp [AdjoinRoot.isAdjoinRoot, IsAdjoinRoot.root]
 
 end AdjoinRoot
 
