@@ -63,6 +63,7 @@ import DrinfeldModules.Place.Basic
 import DrinfeldModules.Place.Support
 import DrinfeldModules.Rank
 import DrinfeldModules.RingFrobData
+import DrinfeldModules.Tactic.ComputeDegree
 import DrinfeldModules.Tactic.SkewPoly.Attr
 import DrinfeldModules.Tactic.SkewPoly.FractionQF
 import DrinfeldModules.Tactic.SkewPoly.SkewNF
