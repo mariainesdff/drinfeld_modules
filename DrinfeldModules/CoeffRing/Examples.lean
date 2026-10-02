@@ -960,6 +960,8 @@ instance isCoeffRing_A [DecidableEq k⟮X⟯] : IsCoeffRing k v A where
     rw [(hB_eq x).choose_spec.choose_spec]
     simp [hφ, of_g_eq_algebraMap]
 
+#check (Place.toValuationSubring _).valuation
+
 end EllipticCurve
 
 end Examples

@@ -7,6 +7,7 @@ import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
 import DrinfeldModules.Rank
+import DrinfeldModules.Tactic.ComputeDegree
 import DrinfeldModules.Tactic.SkewPoly.SkewNF
 
 /-! # Examples of Drinfeld Modules
@@ -20,7 +21,7 @@ namespace DrinfeldModule
 
 universe u
 
-open Polynomial RatFunc Valuation
+open RatFunc Valuation
 
 section RatFunc
 
@@ -35,6 +36,7 @@ lemma RatFunc.inftyValuation.mem_valuationSubring_iff {f : RatFunc F} :
   · rw [inftyValuation_apply, inftyValuation_of_nonzero F hf, ← WithZero.exp_zero,
       WithZero.exp_le_exp]
 
+open Polynomial in
 @[simp]
 lemma normalized_inftyValuation : (inftyValuation F).normalized = inftyValuation F :=
   normalized_eq_self ⟨(algebraMap F[X] (RatFunc F) X)⁻¹, by simp⟩
@@ -54,7 +56,7 @@ TODO also consider:
 
 -/
 
-open Algebra in
+open Algebra Polynomial in
 lemma degree_inftyValuation_eq_one [Finite F]
     [∀ y : F⟮X⟯, Module.Finite F[y] (integralClosure F[y] F⟮X⟯)] :
     (inftyValuation F).degree F = 1 := by
@@ -75,7 +77,7 @@ end RatFunc
 
 section AdicPlaceRank
 
-open Algebra IsDedekindDomain HeightOneSpectrum WithZero
+open Algebra IsDedekindDomain HeightOneSpectrum Polynomial WithZero
 
 variable {R Fq : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
@@ -112,6 +114,8 @@ lemma natDegree_apply_adicPole_of_span_eq (P : HeightOneSpectrum Fq[X]) {f : Fq[
 end AdicPlaceRank
 
 section Polynomial
+
+open Polynomial
 
 variable (R Fq : Type u) {p k : ℕ} [CommRing R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
@@ -228,120 +232,9 @@ section EllipticCurve -- TODO: namespace
 
 noncomputable section
 
-open _root_.Examples EllipticCurve
+open _root_.Examples EllipticCurve Polynomial
 
--- TODO: move this part to `CoeffRing.Examples`.
-
-lemma _root_.A.ext_iff' (a b c d : k[X]) : a + b * α = c + d * α ↔ a = c ∧ b = d := by
-  refine ⟨fun h ↦ ?_, fun h ↦ by simp_all⟩
-  sorry
-
-def a' (z : A) : k[X] := (exists_linearComb_A z).choose
-def b' (z : A) : k[X] := (exists_linearComb_A z).choose_spec.choose
-lemma hab' (z : A) : z = (a' z) + (b' z) * α := (exists_linearComb_A z).choose_spec.choose_spec
-
-def a : A →ₗ[k] k[X] where
-  toFun z := a' z
-  map_add' z z' := by
-    have h := hab' (z + z')
-    nth_rw 1 [hab' z, hab' z', add_add_add_comm, ← add_mul, ← map_add, ← map_add, A.ext_iff'] at h
-    exact h.1.symm
-  map_smul' c z := by
-    have h := hab' (c • z)
-    nth_rw 1 [hab' z, _root_.smul_add] at h
-    simp only [← AdjoinRoot.algebraMap_eq, Algebra.smul_def, IsScalarTower.algebraMap_apply k k[X],
-      algebraMap_eq] at h ⊢
-    simp only [AdjoinRoot.algebraMap_eq, ← map_mul, ← mul_assoc] at h
-    rw [A.ext_iff'] at h
-    exact h.1.symm
-
-def b : A →ₗ[k] k[X] where
-  toFun z := (exists_linearComb_A z).choose_spec.choose
-  map_add' z z' := by
-    have h := hab' (z + z')
-    nth_rw 1 [hab' z, hab' z', add_add_add_comm, ← add_mul, ← map_add, ← map_add, A.ext_iff'] at h
-    exact h.2.symm
-  map_smul' c z := by
-    have h := hab' (c • z)
-    nth_rw 1 [hab' z, _root_.smul_add] at h
-    simp only [← AdjoinRoot.algebraMap_eq, Algebra.smul_def, IsScalarTower.algebraMap_apply k k[X],
-      algebraMap_eq] at h ⊢
-    simp only [AdjoinRoot.algebraMap_eq, ← map_mul, ← mul_assoc] at h
-    rw [A.ext_iff'] at h
-    exact h.2.symm
-
-lemma hab (z : A) : z = (a z) + (b z) * α := (exists_linearComb_A z).choose_spec.choose_spec
-
-lemma A.ext_iff (z z' : A) : z = z' ↔ a z = a z' ∧ b z = b z' := by
-  nth_rw 1 [hab z, hab z', A.ext_iff']
-
-@[simp]
-lemma a_one : a 1 = 1 := by
-  have h1 : (1 : A) = (1 : k[X]) + (0 : k[X]) * α := by simp
-  have := hab 1
-  nth_rw 1 [h1, A.ext_iff'] at this
-  exact this.1.symm
-
-@[simp]
-lemma b_one : b 1 = 0 := by
-  have h1 : (1 : A) = (1 : k[X]) + (0 : k[X]) * α := by simp
-  have := hab 1
-  nth_rw 1 [h1, A.ext_iff'] at this
-  exact this.2.symm
-
-lemma a_algebraMap (c : k) : a (algebraMap k A c) = Polynomial.C c := by
-  rw [Algebra.algebraMap_eq_smul_one, map_smul, C_eq_algebraMap, Algebra.smul_def, a_one, mul_one]
-
-lemma b_algebraMap (c : k) : b (algebraMap k A c) = 0 := by
-  rw [Algebra.algebraMap_eq_smul_one, map_smul, Algebra.smul_def, b_one, mul_zero]
-
-@[simp]
-lemma a_linearComb (c d : k[X]) : a (c + d * α) = c := by
-  have := hab (c + d * α)
-  rw [A.ext_iff'] at this
-  exact this.1.symm
-
-@[simp]
-lemma a_of (c : k[X]) : a c = c := by
-  have hc : (c : A) = c + (0 : k[X]) * α := by simp
-  nth_rw 1 [hc, a_linearComb]
-
-@[simp]
-lemma b_linearComb (c d : k[X]) : b (c + d * α) = d := by
-  have := hab (c + d * α)
-  rw [A.ext_iff'] at this
-  exact this.2.symm
-
-@[simp]
-lemma b_of (c : k[X]) : b c = 0 := by
-  have hc : (c : A) = c + (0 : k[X]) * α := by simp
-  nth_rw 1 [hc, b_linearComb]
-
-lemma a_mul (z z' : A) : a (z * z') = a z * a z' + b z * b z' * (x ^3 + x + 1) := by
-  nth_rw 1 [hab z, hab z']
-  conv_lhs =>
-    simp only [mul_add, add_mul, add_assoc]
-  set px := x ^ 3 + x + 1
-  have : α * α = α + px := sorry --TODO: lemma
-  rw [mul_assoc _ α, mul_comm α, ← mul_assoc, ← mul_assoc, mul_mul_mul_comm, this, mul_add]
-  simp only [← add_assoc]
-  nth_rw 1 [add_comm, map_add]
-  simp only [add_assoc, ← add_mul _ _ α, ← map_mul, ← map_add, a_linearComb, a_of]
-  rw [add_comm]
-
-lemma b_mul (z z' : A) : b (z * z') = a z * b z' + b z * a z' + b z * b z' := by
-  nth_rw 1 [hab z, hab z']
-  conv_lhs =>
-    simp only [mul_add, add_mul, add_assoc]
-  set px := x ^ 3 + x + 1
-  have : α * α = α + px := sorry --TODO: lemma
-  rw [mul_assoc _ α, mul_comm α, ← mul_assoc, ← mul_assoc, mul_mul_mul_comm, this, mul_add]
-  simp only [← add_assoc]
-  nth_rw 1 [add_comm, map_add]
-  simp only [add_assoc, ← add_mul _ _ α, ← map_mul, ← map_add, b_linearComb, b_of]
-  ring
-
-variable [DecidableEq k⟮X⟯] [RingFrobData F 2 1]
+variable [RingFrobData F 2 1]
 
 instance : Fact (Nat.card k = 2 ^ 1) := ⟨by simp⟩
 
@@ -352,18 +245,23 @@ def φ_x' : SkewPolynomial F := τ ^ 2 + (x' ^ 2 + x') • τ + SkewPolynomial.C
 def φ_β : SkewPolynomial F :=
   τ ^ 3 + (x' ^ 4 + x' ^ 2 + x') • τ ^ 2 + (x' ^ 3 + x' + 1) • τ + SkewPolynomial.C β
 
-omit [DecidableEq k⟮X⟯] in
-lemma φ_β_ne_zero : φ_β ≠ 0 := sorry
+lemma degree_φ_β : SkewPolynomial.degree φ_β = 3  := by
+  simp only [φ_β, τ]
+  compute_skew_degree!
+  · simp [SkewPolynomial.coeff_C, SkewPolynomial.coeff_X]
+  · norm_num
 
-omit [DecidableEq k⟮X⟯] in
+lemma φ_β_ne_zero : φ_β ≠ 0 := by
+  by_contra h
+  have h3 := degree_φ_β
+  aesop
+
 def φ' : k[X] →ₐ[k] SkewPolynomial F :=
   Polynomial.aeval (τ ^ 2 + (x' ^ 2 + x') • τ + SkewPolynomial.C x')
 
-omit [DecidableEq k⟮X⟯] in
 lemma φ'_x : φ' x = (τ ^ 2 + (x' ^ 2 + x') • τ + SkewPolynomial.C x') := by
   simp [φ']
 
-omit [DecidableEq k⟮X⟯] in
 lemma φ'_poly : φ' (x ^ 3 + x + 1) = φ_β ^ 2 + φ_β := by
   simp only [map_add, map_pow, φ'_x, map_one, φ_β]
   skew_poly [β_root]
@@ -371,39 +269,51 @@ lemma φ'_poly : φ' (x ^ 3 + x + 1) = φ_β ^ 2 + φ_β := by
   -- need automation for SkewPolynomial (e.g., analogues of `polynomial`, `monicity`,
   --`compute_degree`, and a tactic to move all `τ` to the right in a product).
 
-omit [DecidableEq k⟮X⟯] in
-lemma φ'_x_commute : Commute (φ' x) φ_β := by
+lemma φ'_coeff_zero (p : k[X]) :
+  (φ' p).coeff 0 = algebraMap A F (AdjoinRoot.of f p) := sorry
+
+lemma commute_φ'_x_φ_β : Commute (φ' x) φ_β := by
   rw [φ'_x, φ_β]
   skew_poly [β_root]
 
-def φ : A →ₐ[k] SkewPolynomial F where
-  toFun z   := φ' (a z) + φ' (b z) • φ_β
-  map_one'  := by simp
-  map_mul' z z' := by
-    set pz := x ^ 3 + x + 1 with hpz
-    simp only [a_mul z z', ← hpz, map_add, map_mul, b_mul z z', smul_eq_mul]
-    rw [hpz, φ'_poly]
-    simp only [mul_add, add_mul, pow_two, add_assoc, add_right_inj]
-    rw [add_comm]
+lemma commute_φ_β (r : k[X]) : Commute (φ' r) φ_β := by
+  induction r using Polynomial.induction_on with
+  | C c =>
+    have : (algebraMap k F) c = (algebraMap k F) c ^ 2 := by simp [← map_pow]
+    simp only [φ', aeval_C, SkewPolynomial.algebraMap_apply, commute_iff_eq, φ_β]
+    skew_poly_nf -- Could we extend `skew_poly` to handle these side goals?
+    grind
+  | add p q hp hq =>
+    simp only [map_add]
+    exact Commute.add_left hp hq
+  | monomial n c h =>
+    simp only [map_mul, map_pow] at h
+    simp only [pow_add, pow_one, map_mul, map_pow, ← mul_assoc]
+    exact Commute.mul_left h commute_φ'_x_φ_β
 
-    sorry
-  map_zero' := by simp
-  map_add' z z'  := by
-    simp only [map_add, _root_.add_smul]
-    rw [add_add_add_comm]
-  commutes' c := by
-    simp [SkewPolynomial.algebraMap_apply, a_algebraMap, b_algebraMap, Polynomial.C_eq_algebraMap]
+def φ : A →ₐ[k] SkewPolynomial F := by
+  apply AdjoinRoot.liftAlgHom' _ φ' φ_β _ commute_φ_β
+  simp only [eval₂_add, eval₂_X_pow, eval₂_X, ← φ'_poly, x, eval₂_C, RingHom.coe_coe, ← map_add]
+  ring_nf
+  simp [CharTwo.two_eq_zero]
 
-def φDM : DrinfeldModule A F k v where
+@[simp]
+lemma φ_α : φ α = φ_β := by simp [φ, AdjoinRoot.liftAlgHom'_root]
+
+@[simp]
+lemma φ_of (p : k[X]) : φ (AdjoinRoot.of f p) = φ' p := by
+  simp [φ, AdjoinRoot.liftAlgHom'_of]
+
+def φDM [DecidableEq k⟮X⟯] : DrinfeldModule A F k v where
     toAlgHom    := φ
     coeff_zero' := by
       ext z
-      conv_rhs => rw [hab z]
-      simp [φ, φ', φ_β, ← AdjoinRoot.algebraMap_eq, ← IsScalarTower.algebraMap_apply]
-      congr
-      · simp [aeval_def, eval₂_eq_sum]
-        sorry
-      · sorry
+      obtain ⟨p, q, rfl⟩ := exists_linearComb_A z
+      simp only [AlgHom.toRingHom_eq_coe, RingHom.toMonoidHom_eq_coe, AlgHom.toRingHom_toMonoidHom,
+        OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe, Function.comp_apply,
+        map_add, φ_of, map_mul, φ_α, SkewPolynomial.coeff_add, SkewPolynomial.mul_coeff_zero,
+        algebraMap_A_F_α, φ'_coeff_zero]
+      simp [φ_β]
     nontrivial  := by
       -- have hα : α = (0 : k[X]) + (1 : k[X]) * α := by simp
       -- have ha : a α = 0 := by rw [hα, a_linearComb]
@@ -417,10 +327,10 @@ def φDM : DrinfeldModule A F k v where
       -- apply SkewPolynomial.Monic.ne_zero
       sorry
 
-@[simp]
-theorem φDM_apply (z : A) : φDM z = φ' (a z) + φ' (b z) • φ_β := rfl
+--@[simp]
+--theorem φDM_apply [DecidableEq k⟮X⟯] (z : A) : φDM z = φ' (a z) + φ' (b z) • φ_β := rfl
 
-lemma φDM_α_natDegree : (φDM α).natDegree = 3 := sorry
+lemma φDM_α_natDegree [DecidableEq k⟮X⟯] : (φDM α).natDegree = 3 := sorry
 
 instance : IsScalarTower k A F := by
   apply IsScalarTower.of_algebraMap_eq (fun c ↦ ?_)
@@ -430,20 +340,19 @@ instance : IsScalarTower k A F := by
 open Algebra WithZero
 
 omit [RingFrobData F 2 1] in
-lemma v_u : v (x'/β) = exp (-1) := by
+lemma v_u [DecidableEq k⟮X⟯] : v (x'/β) = exp (-1) := by
   simp [v_x', v_β]
   field_simp
   simp [← WithZero.exp_add]
 
 omit [RingFrobData F 2 1] in
-instance : v.IsRankOneDiscrete := by
+instance [DecidableEq k⟮X⟯] : v.IsRankOneDiscrete := by
   have : v.IsNontrivial := ⟨β, by simp [v_β]⟩
   infer_instance
 
 omit [RingFrobData F 2 1] in
-lemma v_normalized : v.normalized = v := normalized_eq_self ⟨x'/β, v_u⟩
+lemma v_normalized [DecidableEq k⟮X⟯] : v.normalized = v := normalized_eq_self ⟨x'/β, v_u⟩
 
-omit [DecidableEq k⟮X⟯] in
 lemma span_le_comap : Ideal.span {x ^ 3 + x + 1} ≤
     Ideal.comap (↑(AdjoinRoot.ofAlgHom k f)) (Ideal.span {α}) := by
   intro p hp
@@ -458,37 +367,40 @@ def bar : (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) →ₐ[k] A ⧸ Ideal.span {α} 
   Ideal.quotientMapₐ (Ideal.span {α}) (AdjoinRoot.ofAlgHom k f) span_le_comap
 
 def foo : (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) ≃ₐ[k] (A ⧸ Ideal.span {α}) := by
-  refine AlgEquiv.ofBijective bar ⟨?_, ?_⟩
-  · intro p q hpq
-    simp only [bar] at hpq
-    rwa [Function.Injective.eq_iff] at hpq
-    apply Ideal.quotientMap_injective'
-    · exact span_le_comap
-    · intro p hp
-      simp only [AdjoinRoot.toRingHom_ofAlgHom, Ideal.mem_comap, Ideal.mem_span_singleton,
-        dvd_iff_exists_eq_mul_left] at hp ⊢
-      obtain ⟨c, hc⟩ := hp
-      have hp' : (p : A) = p + (0 : k[X]) * α := by simp
-      rw [hab c] at hc
-      have : α * α = α + (x ^ 3 + x + 1 : k[X]) := sorry
-      rw [add_mul, mul_assoc, this] at hc
-      rw [mul_add, ← add_assoc, ← add_mul, add_comm, hp'] at hc
-      simp only [← map_add, ← map_mul, A.ext_iff'] at hc
-      exact ⟨b c, hc.1⟩
-  · intro s
-    obtain ⟨as, rfl⟩ := Ideal.Quotient.mk_surjective s
-    use a as
-    conv_rhs => rw [hab as]
-    simp [bar]
+  sorry
+  -- refine AlgEquiv.ofBijective bar ⟨?_, ?_⟩
+  -- · intro p q hpq
+  --   simp only [bar] at hpq
+  --   rwa [Function.Injective.eq_iff] at hpq
+  --   apply Ideal.quotientMap_injective'
+  --   · exact span_le_comap
+  --   · intro p hp
+  --     simp only [AdjoinRoot.toRingHom_ofAlgHom, Ideal.mem_comap, Ideal.mem_span_singleton,
+  --       dvd_iff_exists_eq_mul_left] at hp ⊢
+  --     obtain ⟨c, hc⟩ := hp
+  --     have hp' : (p : A) = p + (0 : k[X]) * α := by simp
+  --     rw [hab c] at hc
+  --     have : α * α = α + (x ^ 3 + x + 1 : k[X]) := sorry
+  --     rw [add_mul, mul_assoc, this] at hc
+  --     rw [mul_add, ← add_assoc, ← add_mul, add_comm, hp'] at hc
+  --     simp only [← map_add, ← map_mul, A.ext_iff'] at hc
+  --     exact ⟨b c, hc.1⟩
+  -- · intro s
+  --   obtain ⟨as, rfl⟩ := Ideal.Quotient.mk_surjective s
+  --   use a as
+  --   conv_rhs => rw [hab as]
+  --   simp [bar]
 
-omit [DecidableEq k⟮X⟯] [RingFrobData F 2 1] in
+omit [RingFrobData F 2 1] in
 lemma fooo : Module.finrank k (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) = 3 := by
   simp only [finrank_quotient_span_eq_natDegree, x]
   compute_degree
   exact one_ne_zero
 
 open Algebra in
-lemma v_degree [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] : v.degree k = 1 := by
+omit [RingFrobData F 2 1] in
+lemma v_degree [DecidableEq k⟮X⟯] [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] :
+    v.degree k = 1 := by
   have hα0 : ((algebraMap (AdjoinRoot f) F) α) ≠ 0 := by simp [β_ne_zero]
   have h := IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient (Fq := k) (v := v) hα0
   have hr : Module.finrank k (A⧸ Ideal.span {α}) = 3 := by
@@ -496,26 +408,29 @@ lemma v_degree [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] : v.
     exact LinearEquiv.finrank_eq (foo.symm)
   simpa [v_normalized, algebraMap_A_F_α, v_β, hr] using h
 
-lemma rank_φDM_eq_one [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] :
-    φDM.rank = 1 := by
-  have hdegv : v.degree k = 1 := v_degree
-  have hvα : v.normalized ((algebraMap A F) α) = exp 3 := by
-    rw [algebraMap_A_F_α, v_normalized, v_β ]
-  have hφα : φDM.deg_tau_valuation' α = exp 3 := by
-    rw [φDM.deg_tau_valuation'_apply_of_ne_zero]
-    · simp only [φDM_α_natDegree, Nat.cast_ofNat]
-    · have hα : α = (0 : k[X]) + (1 : k[X]) * α := by simp
-      have ha : a α = 0 := by rw [hα, a_linearComb]
-      have hb : b α = 1 := by rw [hα, b_linearComb]
-      simp [φDM_apply, φ', ha, hb, φ_β_ne_zero]
-  have := deg_tau_valuation_eq_valuation_pow_rank φDM α
-  aesop
+lemma rank_φDM_eq_one [DecidableEq k⟮X⟯]
+    [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] : φDM.rank = 1 := by
+  sorry
+  -- have hdegv : v.degree k = 1 := v_degree
+  -- have hvα : v.normalized ((algebraMap A F) α) = exp 3 := by
+  --   rw [algebraMap_A_F_α, v_normalized, v_β ]
+  -- have hφα : φDM.deg_tau_valuation' α = exp 3 := by
+  --   rw [φDM.deg_tau_valuation'_apply_of_ne_zero]
+  --   · simp only [φDM_α_natDegree, Nat.cast_ofNat]
+  --   · have hα : α = (0 : k[X]) + (1 : k[X]) * α := by simp
+  --     have ha : a α = 0 := by rw [hα, a_linearComb]
+  --     have hb : b α = 1 := by rw [hα, b_linearComb]
+  --     simp [φDM_apply, φ', ha, hb, φ_β_ne_zero]
+  -- have := deg_tau_valuation_eq_valuation_pow_rank φDM α
+  -- aesop
 
 end
 
 end EllipticCurve
 
 namespace Example
+
+open Polynomial
 
 instance : RingFrobData F3 3 1 where
 
@@ -529,7 +444,7 @@ noncomputable def foo' : F3 →ₐ[F3] SkewPolynomial F3⟮X⟯ where
 
 noncomputable def foo : A →ₐ[F3] SkewPolynomial F3⟮X⟯ := by
   apply Algebra.adjoin.liftSingleton' _ foo' _ (-SkewPolynomial.X + SkewPolynomial.C poly_inv)
-  · intro r
+  · --intro r
     sorry
     -- simp only [foo', AlgHom.coe_mk, SkewPolynomial.algebraMap_apply, algebraMap_eq_C,
     --   commute_iff_eq, mul_add, ← SkewPolynomial.C_mul, add_mul, mul_comm poly_inv, add_left_inj,

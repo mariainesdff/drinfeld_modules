@@ -69,6 +69,15 @@ theorem mem_coeffRing_iff {x : F} :
       ∀ (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v), x ∈ Q.toValuationSubring :=
   Iff.rfl
 
+variable {k R v} in
+theorem coeffRing_eq_of_isEquiv {Γ' : Type*} [LinearOrderedCommGroupWithZero Γ']
+    {w : Valuation F Γ'} (h : v.IsEquiv w) :
+    v.coeffRing k = w.coeffRing k := by
+  have heq (Q : Place k F) : Q.valuation.IsEquiv v ↔ Q.valuation.IsEquiv w :=
+    ⟨fun hv ↦ hv.trans h, fun hw ↦ hw.trans h.symm⟩
+  ext x
+  simp [mem_coeffRing_iff, heq]
+
 /-- The coefficient ring of `v` is equal to the intersection of the valuation subrings of all
   places not equivalent to `v`. -/
 theorem coeffRing_toSubring_eq_iInf :

@@ -13,6 +13,8 @@ open Polynomial
 
 namespace AdjoinRoot
 
+section Ring
+
 variable {R S : Type*} [CommRing R] {f : Polynomial R} [Ring S]
 
 /-- Lift a ring homomorphism `i : R →+* S` to `AdjoinRoot f →+* S`.
@@ -33,23 +35,47 @@ theorem lift'_mk (g : Polynomial R) : (lift' i a h hc) (mk f g) = Polynomial.eva
 theorem lift'_of {x : R} : lift' i a h hc x = i x := by
   rw [← mk_C x, lift'_mk, eval₂_C]
 
+@[simp]
+theorem lift'_root : (lift' i a h hc) (root f) = a := by
+  rw [root, lift'_mk, eval₂_X]
+
+end Ring
+
+section Algebra
+
+variable {R S T : Type*} [CommRing R] [CommRing S] [Ring T] [Algebra R S] [Algebra R T]
+    (p : Polynomial S) (i : S →ₐ[R] T) (x : T) (h : p.eval₂ i x = 0) (hc : ∀ r, Commute (i r) x)
+
 /-- Produce an `S`-algebra homomorphism `AdjoinRoot p →ₐ[S] T` sending `root p` to a root of
   `p` in `T`.
   Unlike in `AdjoinRoot.liftAlgHom`, the ring `T` is not assumed to be commutative. Instead,
   we require the weaker assumption that the image `x : T` of the root of `p` commutes with every
   element in `T`. -/
 @[simps!]
-noncomputable def liftAlgHom' {R S T : Type*} [CommRing R] [CommRing S] [Ring T]
-    [Algebra R S] [Algebra R T] (p : Polynomial S) (i : S →ₐ[R] T) (x : T)
-    (hc : ∀ r, Commute (i r) x) (h : p.eval₂ i x = 0) : AdjoinRoot p →ₐ[R] T where
+noncomputable def liftAlgHom' : AdjoinRoot p →ₐ[R] T where
   __ :=  lift' i _ h hc
   commutes' r := by
     simp only [algebraMap_eq', OneHom.toFun_eq_coe, RingHom.coe_comp]
     erw [lift'_of h hc] --TODO: remove erw
     simp
 
+@[simp] lemma toRingHom_liftAlgHom' :
+    (liftAlgHom' p i x h hc : AdjoinRoot p →+* T) = lift' i.toRingHom _ h hc := rfl
+
+lemma coe_liftAlgHom' : ⇑(liftAlgHom' p i x h hc) = lift' i.toRingHom _ h hc :=
+  rfl
+
 @[simp]
-theorem isAdjoinRootMonic_root_eq_root (hf : f.Monic) :
+lemma liftAlgHom'_of (s : S) : liftAlgHom' p i x h hc (of p s) = i s := by
+  simp [liftAlgHom', lift'_of h hc]
+
+@[simp]
+lemma liftAlgHom'_root : liftAlgHom' p i x h hc (root p) = x := by
+  simp [liftAlgHom', lift'_root h hc]
+
+end Algebra
+
+theorem isAdjoinRootMonic_root_eq_root {R : Type*} [CommRing R] {f : Polynomial R} (hf : f.Monic) :
     (AdjoinRoot.isAdjoinRootMonic f hf).root = AdjoinRoot.root f := by
   simp [AdjoinRoot.isAdjoinRoot, IsAdjoinRoot.root]
 
@@ -63,7 +89,7 @@ open Algebra in
 @[simps!]
 noncomputable def Algebra.adjoin.liftSingleton' (F : Type*) [Field F] {S T : Type*}
     [CommRing S] [Ring T] [Algebra F S] [Algebra F T] (i : F →ₐ[F] T) (x : S) (y : T)
-    (hc : ∀ r, Commute (i r) y) (h : eval₂ i y (minpoly F x) = 0) :
+    (h : eval₂ i y (minpoly F x) = 0) (hc : ∀ r, Commute (i r) y) :
     F[x] →ₐ[F] T :=
-  (AdjoinRoot.liftAlgHom' (minpoly F x) i y hc h).comp
+  (AdjoinRoot.liftAlgHom' (minpoly F x) i y h hc).comp
     (AlgEquiv.adjoinSingletonEquivAdjoinRootMinpoly F x).toAlgHom
