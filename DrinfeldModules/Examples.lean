@@ -374,17 +374,35 @@ lemma span_le_comap : Ideal.span {x ^ 3 + x + 1} ≤
     AdjoinRoot.coe_ofAlgHom] at hp ⊢
   obtain ⟨q, rfl⟩ := hp
   use q * (α + 1)
-  have : (α + 1) * α = x ^ 3 + x + 1 := sorry
+  have : (α + 1) * α = x ^ 3 + x + 1 := by simp [← α_root]; ring
   simp [mul_assoc, this]
 
 omit [RingFrobData F 2 1] in
 def bar : (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) →ₐ[k] A ⧸ Ideal.span {α} :=
   Ideal.quotientMapₐ (Ideal.span {α}) (AdjoinRoot.ofAlgHom k f) span_le_comap
 
--- TODO: move
-lemma _root_.A.ext_iff' (a b c d : k[X]) : a + b * α = c + d * α ↔ a = c ∧ b = d := by
+omit [RingFrobData F 2 1] in
+lemma _root_.A.ext_iff (a b c d : k[X]) : a + b * α = c + d * α ↔ a = c ∧ b = d := by
   refine ⟨fun h ↦ ?_, fun h ↦ by simp_all⟩
-  sorry
+  have hli : LinearIndependent k[X] ![1, α] := by
+    have h : LinearIndependent k[X] powerBasis_A.basis := powerBasis_A.basis.linearIndependent
+    simp only [PowerBasis.coe_basis, linearIndependent_iff, Nat.succ_eq_add_one,
+      Nat.reduceAdd] at h ⊢
+    intro l hl
+    simp only [Finsupp.linearCombination_apply] at hl
+    have h0 : (l.sum fun i a ↦ a • powerBasis_A.gen ^ (i : ℕ)) = 0 := by
+      rw [powerBasis_A_gen]
+      convert! hl with n x
+      fin_cases n <;> simp
+    specialize h (l.equivCongrLeft (finCongr powerBasis_A_dim).symm)
+    simp only [finCongr_symm, Finsupp.equivCongrLeft_apply,
+      Finsupp.linearCombination_equivMapDomain] at h
+    specialize h h0
+    simp only [Finsupp.ext_iff, Finsupp.equivMapDomain_apply, finCongr_symm, finCongr_apply,
+      Finsupp.coe_zero, Pi.zero_apply] at h
+    simpa [Finsupp.ext_iff] using
+      ⟨h ((finCongr powerBasis_A_dim).symm 0), h ((finCongr powerBasis_A_dim).symm 1)⟩
+  exact LinearIndependent.pair_iffₛ.mp hli a b c d (by simpa [Algebra.smul_def])
 
 omit [RingFrobData F 2 1] in
 def foo : (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) ≃ₐ[k] (A ⧸ Ideal.span {α}) := by
@@ -400,10 +418,10 @@ def foo : (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) ≃ₐ[k] (A ⧸ Ideal.span {α}
       obtain ⟨c, hc⟩ := hp
       have hp' : (p : A) = p + (0 : k[X]) * α := by simp
       obtain ⟨a, b, rfl⟩ := exists_linearComb_A c
-      have : α * α = α + (x ^ 3 + x + 1 : k[X]) := sorry
-      rw [add_mul, mul_assoc, this] at hc
-      rw [mul_add, ← add_assoc, ← add_mul, add_comm, hp'] at hc
-      simp only [← map_add, ← map_mul, A.ext_iff'] at hc
+      have : α * α = α + (x ^ 3 + x + 1 : k[X]) := by
+        simp [← α_root, pow_two]; ring_nf; simp [CharTwo.two_eq_zero]
+      rw [add_mul, mul_assoc, this, mul_add, ← add_assoc, ← add_mul, add_comm, hp'] at hc
+      simp only [← map_add, ← map_mul, A.ext_iff] at hc
       exact ⟨b, hc.1⟩
   · obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective s
     obtain ⟨a, b, rfl⟩ := exists_linearComb_A a
@@ -428,23 +446,20 @@ lemma v_degree [DecidableEq k⟮X⟯] [∀ (t : F), Module.Finite k[t] (integral
 
 lemma rank_φDM_eq_one [DecidableEq k⟮X⟯]
     [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] : φDM.rank = 1 := by
-  sorry
-  -- have hdegv : v.degree k = 1 := v_degree
-  -- have hvα : v.normalized ((algebraMap A F) α) = exp 3 := by
-  --   rw [algebraMap_A_F_α, v_normalized, v_β ]
-  -- have hφα : φDM.deg_tau_valuation' α = exp 3 := by
-  --   rw [φDM.deg_tau_valuation'_apply_of_ne_zero]
-  --   · simp only [φDM_α_natDegree, Nat.cast_ofNat]
-  --   · have hα : α = (0 : k[X]) + (1 : k[X]) * α := by simp
-  --     have ha : a α = 0 := by rw [hα, a_linearComb]
-  --     have hb : b α = 1 := by rw [hα, b_linearComb]
-  --     simp [φDM_apply, φ', ha, hb, φ_β_ne_zero]
-  -- have := deg_tau_valuation_eq_valuation_pow_rank φDM α
-  -- aesop
+  have hdegv : v.degree k = 1 := v_degree
+  have hvα : v.normalized ((algebraMap A F) α) = exp 3 := by
+    rw [algebraMap_A_F_α, v_normalized, v_β ]
+  have hφα : φDM.deg_tau_valuation' α = exp 3 := by
+    rw [φDM.deg_tau_valuation'_apply_of_ne_zero (by simp [φ_β_ne_zero])]
+    simp [natDegree_φ_β]
+  have := deg_tau_valuation_eq_valuation_pow_rank φDM α
+  aesop
 
 end
 
 end EllipticCurve
+
+#exit
 
 namespace Example
 
