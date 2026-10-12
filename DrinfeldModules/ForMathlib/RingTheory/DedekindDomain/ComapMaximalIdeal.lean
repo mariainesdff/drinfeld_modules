@@ -197,6 +197,16 @@ noncomputable def ofHeightOneSpectrum (p : HeightOneSpectrum R)
     [(p.valuation F).IsTrivialOn k] : Place k F :=
   ofValuation k (p.valuation F)
 
+lemma ofHeightOneSpectrum_mem_toValuationSubring (p : HeightOneSpectrum R)
+    [(p.valuation F).IsTrivialOn k] (x : F) :
+    x ∈ (ofHeightOneSpectrum k p).toValuationSubring ↔ p.valuation F x ≤ 1 := by
+  simp
+
+lemma ofHeightOneSpectrum_valuation_isEquiv (p : HeightOneSpectrum R)
+    [(p.valuation F).IsTrivialOn k] :
+    (ofHeightOneSpectrum k p).valuation.IsEquiv (p.valuation F) := by
+  simp [Valuation.isEquiv_iff_val_le_one]
+
 /-- `p.toPlace k` is the place of `F` over `k` attached to the height-one prime `p`.
 Reducible synonym for `Place.ofHeightOneSpectrum`, which is the simp normal form. -/
 noncomputable abbrev _root_.IsDedekindDomain.HeightOneSpectrum.toPlace

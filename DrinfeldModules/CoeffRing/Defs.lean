@@ -86,21 +86,41 @@ theorem coeffRing_toSubring_eq_iInf :
   aesop (add norm [Subring.mem_iInf])
 
 /-- `v.IsCoeffRing k A` states that the `k`-algebra `A` is a coefficient ring for `v`: its image in
-  `F` is regular away from `v` (`reg`) and it is universal among the rings with this property =
-  (`univ`). Equivalently, `A` is isomorphic to `v.coeffRing k` (see `isCoeffRingEquivCoeffRing`).
+  `F` is regular away from `v` (`reg`) and it is universal among the rings with this property
+  (`univ`). Equivalently, `A` is isomorphic to `v.coeffRing k` (see `isCoeffRing_of_ringEquiv` and
+  `isCoeffRingEquivCoeffRing`).
 
   NOTE: We need to impose a universe constraint: `F : Type u` and the universal quantifier in the
   `univ` fields runs over all commutative rings of `Type u`. Without this restriction, Lean would
   not be able to infer the correct universe levels in declarations using `IsCoeffRing`. -/
 class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F] : Prop where
   /-- Regularity condition: every element of `A` is regular away from `v`. -/
-  reg : ∀ (x : A) (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v),
-    algebraMap A F x ∈ Q.toValuationSubring
+  reg : ∀ (x : A), algebraMap A F x ∈ v.coeffRing k
   /-- Universal condition: any algebra regular away from `v` factors through `A`. -/
-  univ : ∀ (B : Type u) [CommRing B] [Algebra B F],
-    (∀ (x : B) (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v),
-      algebraMap B F x ∈ Q.toValuationSubring) →
-        ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
+  univ : ∀ (B : Type u) [CommRing B] [Algebra B F], (∀ (x : B), algebraMap B F x ∈ v.coeffRing k) →
+    ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
+
+lemma isCoeffRing_of_ringEquiv {A : Type*} [CommRing A] [Algebra A F] [FaithfulSMul A F]
+    (f : A ≃+* v.coeffRing k) (hf : (algebraMap A F).comp f.symm = algebraMap (v.coeffRing k) F) :
+    v.IsCoeffRing k A where
+  reg a P hP := by
+    simp only [RingHom.ext_iff, RingHom.coe_comp, RingHom.coe_coe, comp_apply,
+      Subalgebra.algebraMap_apply, Subtype.forall] at hf
+    rw [← f.symm_apply_apply a, hf (f a)]
+    exact v.mem_coeffRing_iff.mp (f a).2 P hP
+  univ B _ _ hB := by
+    let g : B →+* v.coeffRing k := {
+      toFun b      := ⟨algebraMap B F b, hB b⟩
+      map_one'     := by ext; simp
+      map_mul' b c := by ext; simp
+      map_zero'    := by ext; simp
+      map_add' b c := by ext; simp }
+    have hBx (x : B) : algebraMap B F x ∈ v.coeffRing k := hB x
+    use f.symm.toRingHom.comp g
+    simp only [RingHom.ext_iff, RingHom.coe_comp, RingHom.coe_coe, comp_apply,
+      Subalgebra.algebraMap_apply, Subtype.forall] at hf
+    ext b
+    simp [hf, g]
 
 instance coeffRing_isCoeffRing : v.IsCoeffRing k (v.coeffRing k) where
   reg x Q h := x.prop Q h
@@ -109,13 +129,12 @@ instance coeffRing_isCoeffRing : v.IsCoeffRing k (v.coeffRing k) where
 section IsCoeffRing
 
 -- NOTE: `A : Type u` is required to apply `IsCoeffRing.univ` below.
-variable (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F]
-  [hA : v.IsCoeffRing k A] (a : A)
+variable (A : Type u) [CommRing A] [Algebra A F] [FaithfulSMul A F] [hA : v.IsCoeffRing k A] (a : A)
 
 /-- Any coefficient ring `A` for `v` is canonically isomorphic to `v.coeffRing k`, via the
 codomain-restricted structure map `A → F`. -/
 noncomputable def isCoeffRingEquivCoeffRing :
-    A ≃+* (v.coeffRing k) :=
+    A ≃+* v.coeffRing k :=
   RingEquiv.ofBijective (RingHom.codRestrict (algebraMap A F) (v.coeffRing k) hA.reg) (by
     obtain ⟨f, hf⟩ := (v.coeffRing_isCoeffRing k).univ A hA.reg
     obtain ⟨g, hg⟩ := hA.univ _ (v.coeffRing_isCoeffRing k).reg
@@ -213,10 +232,8 @@ lemma coeffRing.pole_spec : algebraMap _ F (coeffRing.pole k v) ∉ v.valuationS
   rw [Valuation.mem_valuationSubring_iff, not_le]
   exact coeffRing.one_lt_valuation_pole k v
 
-theorem coeffRing.pole_ne_zero : (coeffRing.pole k v) ≠ 0 := by
-  intro h
-  apply coeffRing.pole_spec k v
-  simp [h]
+theorem coeffRing.pole_ne_zero : (coeffRing.pole k v) ≠ 0 :=
+  fun h ↦ coeffRing.pole_spec k v (by simp [h])
 
 variable {k}
 
@@ -260,7 +277,5 @@ end coeffRing
 end pole
 
 end CoeffRing
-
-
 
 end Valuation

@@ -382,29 +382,6 @@ def bar : (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) →ₐ[k] A ⧸ Ideal.span {α} 
   Ideal.quotientMapₐ (Ideal.span {α}) (AdjoinRoot.ofAlgHom k f) span_le_comap
 
 omit [RingFrobData F 2 1] in
-lemma _root_.A.ext_iff (a b c d : k[X]) : a + b * α = c + d * α ↔ a = c ∧ b = d := by
-  refine ⟨fun h ↦ ?_, fun h ↦ by simp_all⟩
-  have hli : LinearIndependent k[X] ![1, α] := by
-    have h : LinearIndependent k[X] powerBasis_A.basis := powerBasis_A.basis.linearIndependent
-    simp only [PowerBasis.coe_basis, linearIndependent_iff, Nat.succ_eq_add_one,
-      Nat.reduceAdd] at h ⊢
-    intro l hl
-    simp only [Finsupp.linearCombination_apply] at hl
-    have h0 : (l.sum fun i a ↦ a • powerBasis_A.gen ^ (i : ℕ)) = 0 := by
-      rw [powerBasis_A_gen]
-      convert! hl with n x
-      fin_cases n <;> simp
-    specialize h (l.equivCongrLeft (finCongr powerBasis_A_dim).symm)
-    simp only [finCongr_symm, Finsupp.equivCongrLeft_apply,
-      Finsupp.linearCombination_equivMapDomain] at h
-    specialize h h0
-    simp only [Finsupp.ext_iff, Finsupp.equivMapDomain_apply, finCongr_symm, finCongr_apply,
-      Finsupp.coe_zero, Pi.zero_apply] at h
-    simpa [Finsupp.ext_iff] using
-      ⟨h ((finCongr powerBasis_A_dim).symm 0), h ((finCongr powerBasis_A_dim).symm 1)⟩
-  exact LinearIndependent.pair_iffₛ.mp hli a b c d (by simpa [Algebra.smul_def])
-
-omit [RingFrobData F 2 1] in
 def foo : (k[X] ⧸ Ideal.span {x ^ 3 + x + 1}) ≃ₐ[k] (A ⧸ Ideal.span {α}) := by
   refine AlgEquiv.ofBijective bar ⟨?_, fun s ↦ ?_⟩
   · intro p q hpq
