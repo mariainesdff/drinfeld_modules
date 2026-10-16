@@ -93,7 +93,7 @@ namespace Examples
 namespace EllipticCurve
 
 /-! # Example over an elliptic curve
-  In this section, we take `F` to be the function field of the elliptic curve over `𝔽_2`
+  In this section, we take `F` to be the function field of the elliptic curve over `𝔽₂`
   defined by the Weierstrass equation `y ^ 2 + y = x ^ 3 + x + 1` and study the
   coefficient ring associated to the unique place at infinity of `F`.
   -/

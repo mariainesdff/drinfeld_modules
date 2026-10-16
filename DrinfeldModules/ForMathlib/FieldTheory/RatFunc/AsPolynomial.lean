@@ -4,14 +4,53 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.RingTheory.EuclideanDomain
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.RingTheory.Polynomial.Content
+import Mathlib.RingTheory.LocalRing.Basic
+import Mathlib.RingTheory.Valuation.Basic
 
--- TODO: delete?
-/-! # TODO: seems unused (?)-/
+/-! # Numerators and denominators of rational functions -/
+
+namespace RatFunc
+
+open Polynomial Valuation
+
+variable {k : Type*} [Field k]
+
+lemma num_mk {p q : k[X]} (hpq : IsCoprime p q) (hq : q.Monic) :
+    num (.mk p q) = p := by
+  classical
+  rw [← gcd_isUnit_iff, Polynomial.isUnit_iff] at hpq
+  obtain ⟨c, hc, hceq⟩ := hpq
+  rw [mk_eq_div, num_div, ← hceq, div_C, div_C, mul_comm p, ← mul_assoc, ← map_mul]
+  suffices h1 : (q * Polynomial.C c⁻¹).leadingCoeff⁻¹ * c⁻¹  = 1 by
+    rw [h1, map_one, one_mul]
+  simp [mul_comm, mul_inv_cancel₀ hc.ne_zero, hq]
+
+lemma denom_mk {p q : k[X]} (hpq : IsCoprime p q) (hq : q.Monic) :
+    denom (.mk p q) = q := by
+  classical
+  rw [← gcd_isUnit_iff, Polynomial.isUnit_iff] at hpq
+  obtain ⟨c, hc, hceq⟩ := hpq
+  rw [mk_eq_div, denom_div _ hq.ne_zero, ← hceq, div_C, mul_comm q, ← mul_assoc, ← map_mul]
+  suffices hlc : (Polynomial.C c⁻¹ * q).leadingCoeff = c⁻¹ by
+    simp [hlc, mul_inv_cancel₀ hc.ne_zero]
+  simp [hq]
+
+@[simp]
+lemma denom_neg (x : k⟮X⟯) : (-x).denom = x.denom := by
+  have heq : -x = .mk (-x.num) x.denom := by simp [neg_div]
+  rw [heq, ← x.num_div_denom, ← mk_eq_div, denom_mk x.isCoprime_num_denom x.monic_denom,
+    denom_mk (IsCoprime.neg_left (by simp [x.isCoprime_num_denom])) x.monic_denom]
+
+@[simp]
+lemma num_neg (x : k⟮X⟯) : (-x).num = -x.num := by
+  have := num_denom_neg x
+  simpa only [denom_neg, mul_eq_mul_right_iff, x.denom_ne_zero, or_false]
+
+end RatFunc
+
 section Polynomial
+
+-- TODO: this section seems unused (?)
 
 variable (R : Type*) [CommRing R]
 

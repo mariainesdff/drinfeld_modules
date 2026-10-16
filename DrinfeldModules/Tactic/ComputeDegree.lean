@@ -365,10 +365,10 @@ def dispatchLemma
           π ``natDegree_natCast_le ``degree_natCast_le ``coeff_natCast_ite
         | .inr ``NatCast.natCast =>
           π ``natDegree_natCast_le ``degree_natCast_le ``coeff_natCast_ite
-        --| .inr ``Int.cast =>
-        --  π ``natDegree_intCast_le ``degree_intCast_le ``coeff_intCast_ite
-        --| .inr ``IntCast.intCast =>
-        --  π ``natDegree_intCast_le ``degree_intCast_le ``coeff_intCast_ite
+        | .inr ``Int.cast =>
+          π ``natDegree_intCast_le ``degree_intCast_le ``coeff_intCast_ite
+        | .inr ``IntCast.intCast =>
+          π ``natDegree_intCast_le ``degree_intCast_le ``coeff_intCast_ite
         | .inr ``SkewPolynomial.monomial =>
           π ``natDegree_monomial_le ``degree_monomial_le ``coeff_monomial
         | .inr ``SkewPolynomial.C =>
