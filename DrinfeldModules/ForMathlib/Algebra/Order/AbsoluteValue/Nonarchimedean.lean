@@ -57,5 +57,3 @@ lemma AbsoluteValue.map_add_le_max_of_bounded {f : AbsoluteValue F ℝ}
     conv_rhs => rw [← one_mul (max (f x) (f y))]
     exact (haux.comp tendsto_natCast_atTop_atTop).mul tendsto_const_nhds
   exact ge_of_tendsto hlim (eventually_atTop.mpr ⟨1, fun _ hn ↦ hle hn⟩)
-
-#min_imports

@@ -235,7 +235,7 @@ lemma φβ_ne_zero : φβ ≠ 0 := by
 lemma degree_φβ : SkewPolynomial.degree φβ = 3  := by
   simp [SkewPolynomial.degree_eq_natDegree φβ_ne_zero, natDegree_φβ]
 
-/-- The auxiliary `k`-algebra map from `k[X]` to `F{τ}` sending `X` to `φ_x'`.-/
+/-- The auxiliary `k`-algebra map from `k[X]` to `F{τ}` sending `X` to `φ_x'`. -/
 def φ' : k[X] →ₐ[k] SkewPolynomial F := Polynomial.aeval φx'
 
 lemma φ'_x : φ' x = (τ ^ 2 + (x' ^ 2 + x') • τ + SkewPolynomial.C x') := by
