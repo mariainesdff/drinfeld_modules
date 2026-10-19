@@ -5,7 +5,18 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.CoeffRing.Examples
 
-/-! # Examples of poles -/
+/-! # Examples of poles
+
+In this file we provide examples of poles for several coefficient rings of Drinfeld modules.
+
+## Main results
+
+* `inftyValuationPole` : `X` is a pole for the valuation at infinity on `k⟮X⟯`.
+* `adicValuationPole` : if `P` is the place of `k⟮X⟯` induced by the irreducible polynomial `f`,
+  then `f⁻¹` is a pole for the `P`-adic valuation. TODO: concrete example is sorried.
+* `Examples.EllipticCurve.pole` : a pole for the valuation at infinity on the function field of
+  the elliptic curve `y ^ 2 + y = x ^ 3 + x + 1` over `𝔽₂`.
+-/
 
 noncomputable section
 
@@ -14,13 +25,14 @@ section Polynomial
 
 variable {k Γ : Type*} [Field k] [DecidableEq k⟮X⟯]
 
-instance inftyValuation_pole : (inftyValuation k).Pole k[X] where
+/-- `X` is a pole for the valuation at infinity on `k⟮X⟯`. -/
+instance inftyValuationPole : (inftyValuation k).Pole k[X] where
   pole := X
   one_lt_valuation_pole := by
     simp only [algebraMap_X, inftyValuation.X]
     decide
 
-instance coeffRing_inftyValuation_existsPole :
+instance coeffRingInftyValuationPole :
     (inftyValuation k).Pole (coeffRing k (inftyValuation k)) :=
   have := isCoeffRing_polynomial k
   IsCoeffRing.poleCoeffRing k (inftyValuation k) k[X]
@@ -31,28 +43,13 @@ section AdicValuation
 
 open IsDedekindDomain HeightOneSpectrum Polynomial RatFunc Valuation WithZero Ideal
 
-/-
-Question X:
-Here I model the height one prime with
-`(P : HeightOneSpectrum k[X]) {f : k[X]} (hf : span {f} = P.asIdeal)`.
-
-Alternatively, we could make a def
-`HeightOneSpectrum.ofIrr (f : k[X]) (hf : Irreducible f) : HeightOneSpectrum k[X]`,
-carry the hypotheses `(f : k[X]) (hf : Irreducible f)` around and
-use `HeightOneSpectrum.ofIrr f hf` instead of `P`.
--/
-
 variable {k : Type*} [Field k] (P : HeightOneSpectrum k[X]) {f : k[X]}
-
--- def IsDedekindDomain.HeightOneSpectrum.ofIrreducible {f : k[X]} (hf : Irreducible f) :
---     HeightOneSpectrum k[X] :=
---   ofPrime (prime_span_singleton_iff.mpr hf.prime)
 
 lemma ne_zero_of_span_eq_asIdeal (hf : span {f} = P.asIdeal) : f ≠ 0 :=
   fun h ↦ P.ne_bot (by simp_all)
 
 lemma inv_algebraMap_mem_coeffRing_adicValuation (hf : span {f} = P.asIdeal) :
-    (algebraMap k[X] (RatFunc k) f)⁻¹ ∈ coeffRing k (P.valuation (RatFunc k)) := by
+    (algebraMap k[X] k⟮X⟯ f)⁻¹ ∈ coeffRing k (P.valuation k⟮X⟯) := by
   classical
   have hf0 : f ≠ 0 := ne_zero_of_span_eq_asIdeal P hf
   intro Q hQP
@@ -61,63 +58,68 @@ lemma inv_algebraMap_mem_coeffRing_adicValuation (hf : span {f} = P.asIdeal) :
   · rw [hQ.le_one_iff_le_one]
     simp [inftyValuation_apply, RatFunc.inftyValuation.polynomial k hf0, ← exp_zero]
   · obtain ⟨u, hu, -⟩ := valuation_isEquiv_adic_of_not_isEquiv_infty hQ
-    have hval : u.valuation (RatFunc k) (algebraMap k[X] (RatFunc k) f) = 1 := by
+    have hval : u.valuation k⟮X⟯ (algebraMap k[X] k⟮X⟯ f) = 1 := by
       rw [valuation_of_algebraMap, intValuation_eq_one_iff_mem_primeCompl]
       exact fun hmem ↦ hQP ((HeightOneSpectrum.ext (P.isMaximal.eq_of_le u.isPrime.ne_top
         (hf ▸ (u.asIdeal.span_singleton_le_iff_mem).mpr hmem))).symm ▸ hu)
     rw [hu.le_one_iff_le_one, map_inv₀, hval, inv_one]
 
 lemma adicValuation_inv_algebraMap (hf : span {f} = P.asIdeal) :
-    P.valuation (RatFunc k) (algebraMap k[X] (RatFunc k) f)⁻¹ = exp 1 := by
+    P.valuation k⟮X⟯ (algebraMap k[X] k⟮X⟯ f)⁻¹ = exp 1 := by
   simp [valuation_of_algebraMap, P.intValuation_singleton (ne_zero_of_span_eq_asIdeal P hf) hf.symm]
 
 lemma one_lt_adicValuation_inv_algebraMap (hf : span {f} = P.asIdeal) :
-    1 < P.valuation (RatFunc k) (algebraMap k[X] (RatFunc k) f)⁻¹ := by
+    1 < P.valuation k⟮X⟯ (algebraMap k[X] k⟮X⟯ f)⁻¹ := by
   simp [adicValuation_inv_algebraMap P hf, ← exp_zero]
 
+/-- `X` is a pole for the valuation at infinity on `k⟮X⟯`. -/
 noncomputable def adicPole (hf : span {f} = P.asIdeal) :
-    coeffRing k (P.valuation (RatFunc k)) :=
-  ⟨(algebraMap k[X] (RatFunc k) f)⁻¹, inv_algebraMap_mem_coeffRing_adicValuation P hf⟩
+    coeffRing k (P.valuation k⟮X⟯) :=
+  ⟨(algebraMap k[X] k⟮X⟯ f)⁻¹, inv_algebraMap_mem_coeffRing_adicValuation P hf⟩
 
 @[simp]
 lemma algebraMap_adicPole (hf : span {f} = P.asIdeal) :
-    algebraMap _ (RatFunc k) (adicPole P hf) = (algebraMap k[X] (RatFunc k) f)⁻¹ :=
+    algebraMap _ k⟮X⟯ (adicPole P hf) = (algebraMap k[X] k⟮X⟯ f)⁻¹ :=
 rfl
 
 @[simp]
 lemma coe_adicPole (hf : span {f} = P.asIdeal) :
-    adicPole P hf = (algebraMap k[X] (RatFunc k) f)⁻¹ :=
+    adicPole P hf = (algebraMap k[X] k⟮X⟯ f)⁻¹ :=
 rfl
 
 lemma adicPole_ne_zero (hf : span {f} = P.asIdeal) : adicPole P hf ≠ 0 := by
   simp [adicPole, Subtype.ext_iff, inv_eq_zero, ne_zero_of_span_eq_asIdeal P hf]
 
-noncomputable instance adicValuation_existsPole :
-    (P.valuation (RatFunc k)).Pole (coeffRing k (P.valuation (RatFunc k))) where
+/-- If `P` is the place of `k⟮X⟯` induced by the irreducible polynomial `f`, then `f⁻¹` is a
+pole for the `P`-adic valuation. -/
+noncomputable instance adicValuationPole :
+    (P.valuation k⟮X⟯).Pole (coeffRing k (P.valuation k⟮X⟯)) where
   pole := adicPole P (span_singleton_generator _)
   one_lt_valuation_pole :=
     one_lt_adicValuation_inv_algebraMap P (span_singleton_generator _)
 
 namespace DrinfeldModule.Example
 
+-- TODO: missing documentation
+
 abbrev F3 := ZMod 3
 
 def poly : F3[X] := Polynomial.X ^ 2 + 1
 
-abbrev poly_inv : RatFunc F3 := ((X : F3[X]) ^ 2 + 1 : RatFunc F3)⁻¹
+abbrev polyInv : F3⟮X⟯ := ((X : F3[X]) ^ 2 + 1 : F3⟮X⟯)⁻¹
 
 lemma irred_poly : Irreducible poly := sorry
 
 def p := (ofPrime (prime_span_singleton_iff.mpr irred_poly.prime))
 
-def A := Algebra.adjoin F3 {((X : F3[X]) ^ 2 + 1 : RatFunc F3)⁻¹}
+def A := Algebra.adjoin F3 {((X : F3[X]) ^ 2 + 1 : F3⟮X⟯)⁻¹}
 
 instance : IsCoeffRing F3 (p.valuation F3⟮X⟯) A where
   reg a v hv    := by sorry
   univ B _ _ hB := by sorry
 
 instance : (p.valuation F3⟮X⟯).Pole A :=
-  IsCoeffRing.pole F3 (p.valuation (RatFunc F3)) A
+  IsCoeffRing.pole F3 (p.valuation (F3⟮X⟯)) A
 
 end DrinfeldModule.Example
 
@@ -128,12 +130,16 @@ namespace EllipticCurve
 
 variable [DecidableEq k⟮X⟯]
 
-instance v_pole : v.Pole A where
+/-- A pole for the valuation at infinity on the function field of the elliptic curve
+`y ^ 2 + y = x ^ 3 + x + 1` over `𝔽₂`. -/
+instance pole : v.Pole A where
   pole := x
   one_lt_valuation_pole := by
     convert one_lt_v_x'; simp [x'_eq_x]
 
-instance coeffRing_v_existsPole : v.Pole (coeffRing k v) :=
+/-- A pole for the valuation at infinity on the function field of the elliptic curve
+`y ^ 2 + y = x ^ 3 + x + 1` over `𝔽₂`, as an element of `coeffRing k v`. -/
+instance coeffRingPole : v.Pole (coeffRing k v) :=
   have := isCoeffRing_polynomial k
   IsCoeffRing.poleCoeffRing k v A
 

@@ -65,8 +65,7 @@ def coeffRing : Subalgebra k F where
 
 variable {k R} in
 theorem mem_coeffRing_iff {x : F} :
-    x ∈ v.coeffRing k ↔
-      ∀ (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v), x ∈ Q.toValuationSubring :=
+    x ∈ v.coeffRing k ↔ ∀ (Q : Place k F) (_ : ¬ Q.valuation.IsEquiv v), x ∈ Q.toValuationSubring :=
   Iff.rfl
 
 variable {k R v} in

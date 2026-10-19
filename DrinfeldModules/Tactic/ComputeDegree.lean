@@ -353,10 +353,10 @@ def dispatchLemma
           π ``natDegree_add_le_of_le ``degree_add_le_of_le ``coeff_add_of_eq
         | .inr ``HSub.hSub =>
           π ``natDegree_sub_le_of_le ``degree_sub_le_of_le ``coeff_sub_of_eq
-        --| .inr ``HMul.hMul =>
-        --  π ``natDegree_mul_le_of_le ``degree_mul_le_of_le ``coeff_mul_add_of_le_natDegree_of_eq_ite
-        --| .inr ``HPow.hPow =>
-        --  π ``natDegree_pow_le_of_le ``degree_pow_le_of_le ``coeff_pow_of_natDegree_le_of_eq_ite'
+      --| .inr ``HMul.hMul =>
+      --  π ``natDegree_mul_le_of_le ``degree_mul_le_of_le ``coeff_mul_add_of_le_natDegree_of_eq_ite
+      --| .inr ``HPow.hPow =>
+      --  π ``natDegree_pow_le_of_le ``degree_pow_le_of_le ``coeff_pow_of_natDegree_le_of_eq_ite'
         | .inr ``Neg.neg =>
           π ``natDegree_neg_le_of_le ``degree_neg_le_of_le ``coeff_neg
         | .inr ``SkewPolynomial.X =>
