@@ -92,13 +92,11 @@ theorem IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer_not_mem_squa
 -- of a uniformizer. (Like this def.)
 -- I don't think this is needed: you can either use the existential, or provide a specific
 -- uniformizer (e.g. p for p-adic val)
-set_option backward.isDefEq.respectTransparency false in
 /-- A uniformizer for `P.intValuation`. -/
 noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
     P.intValuation.Uniformizer :=
   have := P.intValuation_exists_uniformizer
-  ⟨⟨this.choose, by simp only [Int.reduceNeg, WithZero.exp_neg, Valuation.mem_integer_iff,
-      this.choose_spec]; decide⟩, by
+  ⟨⟨this.choose, by rw [Valuation.mem_integer_iff, this.choose_spec]; decide⟩, by
     simp [Valuation.IsUniformizer.iff, this.choose_spec,
     Valuation.IsRankOneDiscrete.generator_eq_exp_neg_one_of_mem_range this]⟩
 
