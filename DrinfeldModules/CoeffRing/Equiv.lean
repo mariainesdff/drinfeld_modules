@@ -58,30 +58,3 @@ lemma mem_coeffRing_iff_valuativeRel :
       exact fun h ↦ hvw ((ValuativeRel.isEquiv_ofValuation w).trans h.symm)
     specialize hx (ValuativeRel.ofValuation w) hw
     rwa [(w.compatible_iff_isEquiv.mp hcomp).le_one_iff_le_one]
-
--- These are not used here anymore, but I still think are nice to have:
-
-open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
-
--- TODO: move
---Mathlib.RingTheory.DedekindDomain.AdicValuation
-noncomputable instance IsLocalRing.instUniqueHeightOneSpectrum {R : Type*} [CommRing R]
-    [IsDomain R] [IsDiscreteValuationRing R] :
-    Unique (HeightOneSpectrum R) := by
-  set m := (IsLocalRing.maximal_ideal_unique R).choose with hm_def -- TODO: fix name in Mathlib
-  have hm : m.IsMaximal := (IsLocalRing.maximal_ideal_unique R).choose_spec.1
-  have h : Inhabited (HeightOneSpectrum R) :=
-    ⟨ofPrime (m.prime_of_isPrime (eq_maximalIdeal hm ▸ IsDiscreteValuationRing.not_a_field R)
-      (hm.isPrime' m))⟩
-  apply Unique.mk h
-  intro p
-  rw [HeightOneSpectrum.ext_iff, eq_maximalIdeal p.isMaximal, ← eq_maximalIdeal (isMaximal _)]
-
--- TODO: move
--- DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
-lemma Valuation.isTrivialOn_iff_mem_valuationSubring {Γ₀ B : Type*}
-    [LinearOrderedCommGroupWithZero Γ₀] (A : Type*) [Field A] [Field B] [Algebra A B]
-    (v : Valuation B Γ₀) :
-    IsTrivialOn A v ↔ ∀ a : A, algebraMap A B a ∈ v.valuationSubring :=
-  ⟨fun h a ↦ by simp [← ValuationSubring.valuation_le_one_iff],
-    fun h ↦ ⟨fun a ha ↦ le_antisymm (h a) (by simpa [ha, inv_le_one_iff₀] using h a⁻¹)⟩⟩

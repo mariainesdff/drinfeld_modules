@@ -12,7 +12,7 @@ import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range -- In #43675
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
-import DrinfeldModules.ForMathlib.Algebra.Order.AbsoluteValue.Nonarchimedean
+import DrinfeldModules.ForMathlib.Algebra.Order.AbsoluteValue.Nonarchimedean -- Not used in project
 import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic -- In #43678
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
@@ -40,6 +40,7 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation -- Not used in project
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum

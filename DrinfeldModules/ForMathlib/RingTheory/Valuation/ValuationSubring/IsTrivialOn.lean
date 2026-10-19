@@ -5,7 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.Valuation.ValuationSubring
 
--- In #43591
+-- In #43591, except for last lemma
 
 /-!
 # The algebra structure of a valuation subring over a base field, via `IsTrivialOn`
@@ -45,5 +45,12 @@ instance Valuation.isTrivialOn_valuationSubring_valuation {Γ₀ B : Type*}
     [LinearOrderedCommGroupWithZero Γ₀] (A : Type*) [CommSemiring A] [Field B] [Algebra A B]
     (v : Valuation B Γ₀) [IsTrivialOn A v] : IsTrivialOn A v.valuationSubring.valuation :=
   (Valuation.isEquiv_valuation_valuationSubring v).isTrivialOn inferInstance
+
+lemma Valuation.isTrivialOn_iff_mem_valuationSubring {Γ₀ B : Type*}
+    [LinearOrderedCommGroupWithZero Γ₀] (A : Type*) [Field A] [Field B] [Algebra A B]
+    (v : Valuation B Γ₀) :
+    IsTrivialOn A v ↔ ∀ a : A, algebraMap A B a ∈ v.valuationSubring :=
+  ⟨fun h a ↦ by simp [← ValuationSubring.valuation_le_one_iff],
+    fun h ↦ ⟨fun a ha ↦ le_antisymm (h a) (by simpa [ha, inv_le_one_iff₀] using h a⁻¹)⟩⟩
 
 end Valuation
