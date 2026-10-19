@@ -49,8 +49,6 @@ lemma eq_zero_iff {P : Morphism ϕ₁ ϕ₂} : P = 0 ↔ P.poly = 0 := by
 lemma ne_zero_iff {P : Morphism ϕ₁ ϕ₂} : P ≠ 0 ↔ P.poly ≠ 0 := by
   rw [ne_eq, Morphism.ext_iff, poly_zero]
 
-set_option backward.isDefEq.respectTransparency false
-
 open Algebra
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]

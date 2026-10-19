@@ -427,8 +427,6 @@ end Torsion
 
 section Roots
 
-set_option backward.isDefEq.respectTransparency false
-
 variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p k]
 
 open Algebra
