@@ -88,7 +88,7 @@ lemma exists_nat_rank' :
   have : FaithfulSMul R M := FaithfulSMul.trans _ (FractionRing R) _
   let : RingFrobData M p k := {}
   obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank_normalized ϕ
-  set hA := IsCoeffRing.classNumber Fq v A
+  set hA := classNumber A
   have hA0 : hA ≠ 0 := IsCoeffRing.classNumber_ne_zero Fq v A
   let charR := RingHom.ker (algebraMap A R)
   obtain ⟨P, hP⟩ := exists_asIdeal_ne charR
