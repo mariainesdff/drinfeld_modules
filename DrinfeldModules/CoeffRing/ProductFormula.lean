@@ -100,6 +100,7 @@ section Zeros
 open Algebra Valuation IsCoeffRing
 
 variable [v.IsRankOneDiscrete] [IsTrivialOn Fq v] [Algebra Fq A] [IsScalarTower Fq A F]
+  [Module.Finite Fq[coeffRing.pole Fq v] (integralClosure (Fq[coeffRing.pole Fq v]) F)]
   [h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 variable (v) in
@@ -156,7 +157,10 @@ lemma sum_zeros_eq [IsDedekindDomain A] :
     ∑ w ∈ zeros Fq ha, w.degree • log (w.valuation.normalized (algebraMap A F a)) =
       - (finrank Fq (A ⧸ Ideal.span {a}) : ℤ) := by
   classical
-  have : IsFractionRing A F := isFractionRing Fq v A
+  have : Module.Finite Fq[coeffRing.pole Fq v] (integralClosure Fq[coeffRing.pole Fq v] F) :=
+    Module.Finite.integralClosure_adjoin (coeffRing.pole Fq v)
+    --TODO: keep consistent with `CoeffRing.Basic`
+  have : IsFractionRing A F := Valuation.IsCoeffRing.isFractionRing Fq v A
   have ha0 : a ≠ 0 := fun h ↦ ha (by simp [h])
   have hI : Ideal.span {a} ≠ (0 : Ideal A) := by
     simpa [Ne, Ideal.span_singleton_eq_bot] using ha0

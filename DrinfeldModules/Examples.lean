@@ -66,6 +66,8 @@ instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := isCoeffRing_polynomial Fq
 
 open Algebra
 
+variable [Module.Finite Fq[coeffRing.pole Fq (inftyValuation Fq)]
+  (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯)] in--TODO: keep consistent
 /-- The rank of a Drinfeld module `ϕ` over `Fq[X]` is the `τ`-degree of `ϕ_X`
   [Papikian, Remark 3.2.4]. -/ -- TODO: update reference
 lemma rank_eq_natDegree [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
@@ -107,6 +109,8 @@ lemma carlitz_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
     (carlitz R Fq f).natDegree = f.natDegree := by
   simp
 
+variable [Module.Finite Fq[coeffRing.pole Fq (inftyValuation Fq)]
+  (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯)] in--TODO: keep consistent
 /-- The Carlitz module has rank one. -/
 lemma rank_carlitz_eq_one [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R] :
@@ -148,6 +152,8 @@ lemma rankThreeEx_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
     (rankThreeEx R Fq f).natDegree = 3 * f.natDegree := by
   simp [natDegree_ex, mul_comm 3]
 
+variable [Module.Finite Fq[coeffRing.pole Fq (inftyValuation Fq)]
+  (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯)] in--TODO: keep consistent
 /-- The Drinfeld module `rankThreeEx` has rank three. -/
 lemma rank_rankThreeEx_eq_three [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R] :
@@ -169,7 +175,10 @@ variable {R Fq : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k]
   [Algebra Fq R] [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
   [DecidableEq (SkewPolynomial R)] [IsDomain R]
 
-lemma natDegree_apply_adicPole (P : HeightOneSpectrum Fq[X]) {f : Fq[X]}
+lemma natDegree_apply_adicPole (P : HeightOneSpectrum Fq[X])
+    [Module.Finite ↥Fq[coeffRing.pole Fq (valuation Fq⟮X⟯ P)]
+      ↥(integralClosure (↥Fq[coeffRing.pole Fq (valuation Fq⟮X⟯ P)]) Fq⟮X⟯)] --TODO: keep consistent
+    {f : Fq[X]}
     (hf : Ideal.span {f} = P.asIdeal) [Algebra (coeffRing Fq (P.valuation Fq⟮X⟯)) R]
     (ϕ : DrinfeldModule (coeffRing Fq (P.valuation Fq⟮X⟯)) R Fq (P.valuation Fq⟮X⟯)) :
     (ϕ (adicPole P hf)).natDegree = ϕ.rank * (P.valuation Fq⟮X⟯).degree Fq := by
@@ -184,8 +193,10 @@ coefficient ring with respect to the valuation associated to `f` as infinity sat
 `(ϕ (1 / f)).natDegree = ϕ.rank * f.natDegree`.
 
 Note: Compare with `rank_eq_natDegree` -/
-lemma natDegree_apply_adicPole_of_span_eq (P : HeightOneSpectrum Fq[X]) {f : Fq[X]}
-    (hf : Ideal.span {f} = P.asIdeal) [Algebra (coeffRing Fq (P.valuation Fq⟮X⟯)) R]
+lemma natDegree_apply_adicPole_of_span_eq (P : HeightOneSpectrum Fq[X])
+   [Module.Finite ↥Fq[coeffRing.pole Fq (valuation Fq⟮X⟯ P)]
+      ↥(integralClosure (↥Fq[coeffRing.pole Fq (valuation Fq⟮X⟯ P)]) Fq⟮X⟯)] --TODO: keep consistent
+    {f : Fq[X]} (hf : Ideal.span {f} = P.asIdeal) [Algebra (coeffRing Fq (P.valuation Fq⟮X⟯)) R]
     (ϕ : DrinfeldModule (coeffRing Fq (P.valuation Fq⟮X⟯)) R Fq (P.valuation Fq⟮X⟯)) :
     (ϕ (adicPole P hf)).natDegree = ϕ.rank * f.natDegree := by
   rw [natDegree_apply_adicPole P hf, (finrank_quotient_eq_degree P).symm, ← hf,
@@ -394,7 +405,10 @@ lemma v_degree [DecidableEq k⟮X⟯] [∀ (t : F), Module.Finite k[t] (integral
 
 /-- The Drinfeld module `φDM` has rank one. -/
 lemma rank_φDM_eq_one [DecidableEq k⟮X⟯] [RingFrobData F 2 1]
-    [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] : φDM.rank = 1 := by
+    [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)]
+    [Module.Finite ↥k[coeffRing.pole k v] ↥(integralClosure (↥k[coeffRing.pole k v]) F)] :
+    --TODO: keep consistent
+    φDM.rank = 1 := by
   have hdegv : v.degree k = 1 := v_degree
   have hvα : v.normalized ((algebraMap A F) α) = exp 3 := by
     rw [algebraMap_A_F_α, v_normalized, v_β]
