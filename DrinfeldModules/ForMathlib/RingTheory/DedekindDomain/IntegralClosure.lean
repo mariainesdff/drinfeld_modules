@@ -45,15 +45,15 @@ open Algebra
 
 theorem Module.Finite.integralClosure_adjoin {A B C : Type*} [CommRing A] [CommRing B]
     [CommRing C] [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C] (b : B)
-    [Module.Finite A[(algebraMap B C) b] (integralClosure A[(algebraMap B C) b] C)] :
+    [Module.Finite A[algebraMap B C b] (integralClosure A[algebraMap B C b] C)] :
     Module.Finite A[b] (integralClosure A[b] C) := by
   have hsurj := RingHom.adjoinAlgebraMap_surjective (A := A) b (C := C)
-  have h1 : Module.Finite A[b] A[(algebraMap B C) b] :=
+  have h1 : Module.Finite A[b] A[algebraMap B C b] :=
     .of_surjective (Algebra.linearMap _ _) hsurj
-  have h2 : Module.Finite A[b] (integralClosure A[(algebraMap B C) b] C) :=
-    Module.Finite.trans A[(algebraMap B C) b] _
+  have h2 : Module.Finite A[b] (integralClosure A[algebraMap B C b] C) :=
+    Module.Finite.trans A[algebraMap B C b] _
   have h3 : integralClosure A[b] C =
-      (integralClosure A[(algebraMap B C) b] C).restrictScalars A[b] := by
+      (integralClosure A[algebraMap B C b] C).restrictScalars A[b] := by
     ext y
     simp only [Subalgebra.mem_restrictScalars, mem_integralClosure_iff]
     exact ⟨fun hy ↦ hy.tower_top, (isIntegral_trans _ ·)⟩
