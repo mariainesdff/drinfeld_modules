@@ -97,62 +97,18 @@ def algEquiv_adjoinPole : Fq[X] ≃ₐ[Fq] Fq[π] :=
 open RatFunc
 
 @[simps]
-instance : SMul Fq[π] (RatFunc Fq) where
-  smul c x := (algEquiv_adjoinPole Fq v).symm c • x
-
-instance : Algebra Fq[π] (RatFunc Fq) where
-  algebraMap := (algebraMap _ _).comp (algEquiv_adjoinPole Fq v).symm.toRingHom
-  commutes' _ _ := by rw [mul_comm]
-  smul_def' c x := by simp [Algebra.smul_def]
-
-instance : SMul Fq[π] Fq⟮algebraMap _ F π⟯ where
-  smul c x := RingHom.adjoinAlgebraMapOfAlgebra (pole Fq v) c * x
-
-instance instAlgebraPole : Algebra Fq[π] Fq⟮algebraMap _ F π⟯ where
-  algebraMap := RingHom.adjoinAlgebraMapOfAlgebra (pole Fq v)
-  commutes' _ _ := by rw [mul_comm]
-  smul_def' c x := by rfl
-
-omit [IsTrivialOn Fq v] in
-lemma instAlgebraPole_def (f : Fq[π]) :
-    algebraMap _ Fq⟮algebraMap _ F π⟯ f = RingHom.adjoinAlgebraMapOfAlgebra (pole Fq v) f := rfl
-
-instance : SMul Fq[algebraMap _ F π] Fq⟮algebraMap _ F π⟯ where
-  smul c x := (Subalgebra.inclusion (algebra_adjoin_le_adjoin _ {algebraMap _ _ _})) c * x
-
-instance instAlgebraPole' : Algebra Fq[algebraMap _ F π] Fq⟮algebraMap _ F π⟯ where
-  algebraMap :=
-    (Subalgebra.inclusion <| algebra_adjoin_le_adjoin _ {algebraMap _ _ _}).toRingHom
-  commutes' _ _ := by rw [mul_comm]
-  smul_def' c x := by rfl
-
-omit [IsTrivialOn Fq v] in
-lemma instAlgebraPole_def' (f : Fq[algebraMap _ F π]) :
-    algebraMap _ Fq⟮algebraMap _ F π⟯ f =
-      (Subalgebra.inclusion <| algebra_adjoin_le_adjoin _ {algebraMap _ _ _}) f := rfl
-
 instance : SMul Fq[X] Fq⟮algebraMap _ F π⟯ where
   smul c x := algEquiv_adjoinPole Fq v c • x
 
--- TODO: rename
-lemma smul_def' (c : Fq[X]) (x : ↥Fq⟮(algebraMap (↥(coeffRing Fq v)) F) (pole Fq v)⟯) :
-    c • x = (algEquiv_adjoinPole Fq v) c • x := rfl
-
-instance instAlgebraPoly : Algebra Fq[X] Fq⟮algebraMap _ F π⟯ where
+instance : Algebra Fq[X] Fq⟮algebraMap _ F π⟯ where
   algebraMap := (algebraMap _ _).comp (algEquiv_adjoinPole Fq v).toRingHom
   commutes' _ _ := by rw [mul_comm]
   smul_def' c x := by
-    rw [smul_def', Algebra.smul_def, instAlgebraPole_def]
-    rfl
+    rw [smul_def, Algebra.smul_def, RingHom.comp_apply]
+    simp
 
-lemma instAlgebraPoly_def (f : Fq[X]) :
+lemma algebraMap_poly_eq (f : Fq[X]) :
     algebraMap _ Fq⟮algebraMap _ F π⟯ f = algebraMap _ _ (algEquiv_adjoinPole Fq v f) := rfl
-
---TODO: update Mathlib to get:
-@[simp]
-theorem _root_.Algebra.adjoin_aeval_self (R : Type*) {A : Type*} [CommSemiring R] [Semiring A]
-    [Algebra R A] {p : Polynomial R} (x : A) : (aeval x p : R[x]) = aeval (x : R[x]) p := by
-  ext; simp
 
 def algEquiv_adjoinPole' :  Fq⟮X⟯ ≃ₐ[Fq[X]] Fq⟮algebraMap _ F π⟯ where
   __ := (RatFunc.algEquivOfTranscendental _ (transcendental_algebraMap_pole Fq v))
@@ -162,11 +118,11 @@ def algEquiv_adjoinPole' :  Fq⟮X⟯ ≃ₐ[Fq[X]] Fq⟮algebraMap _ F π⟯ wh
       EquivLike.coe_coe, SetLike.coe_eq_coe]
     rw [RatFunc.algEquivOfTranscendental_algebraMap (pole Fq v : F)
       (transcendental_algebraMap_pole Fq v)]
-    rw [instAlgebraPoly_def Fq v]
-    simp only [AdjoinSimple.coe_aeval_gen_apply, Subalgebra.aeval_coe, Subalgebra.algebraMap_apply,
+    rw [algebraMap_poly_eq Fq v]
+    simp only [AdjoinSimple.coe_aeval_gen_apply, Subalgebra.aeval_coe,
       algEquiv_adjoinPole, algEquivOfTranscendental_apply]
-    rw [← Algebra.adjoin_aeval_self]
-    rfl
+    rw [← aeval_adjoin_gen_eq]
+    rfl -- TODO: missing API?
 
 instance : IsFractionRing Fq[π] Fq⟮algebraMap _ F π⟯ := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv _
