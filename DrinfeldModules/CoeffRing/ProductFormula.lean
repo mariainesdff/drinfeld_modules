@@ -7,7 +7,22 @@ import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.DegreeQuotient
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 
-/-! # The product formula specialized to a coefficient ring. -/
+/-! # The product formula specialized to a coefficient ring.
+
+Let `F` be a field extension of a finite field `Fq`, let `v` be a valuation on `F` which is
+trivial on `F`, and let `A` be a coefficient ring for `v`.
+
+## Main result
+
+* `Valuation.IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient `: for every `a : A`, we have
+  the equality `log v a * v.degree = deg a`, where `deg a` is defined as the dimension of `A/(a)`
+  over `Fq`.
+
+## References
+
+* M. Rosen (2002), *Number Theory in Function Fields*.
+
+-/
 
 universe u
 
@@ -15,7 +30,7 @@ noncomputable section
 
 open IsDedekindDomain HeightOneSpectrum Multiplicative Place Valuation WithZero
 
-namespace IsCoeffRing
+namespace Valuation.IsCoeffRing
 
 open IntermediateField
 
@@ -39,7 +54,6 @@ theorem poles_eq_singleton (ha : 1 < v (algebraMap A F a)) :
   rintro rfl
   exact (one_lt_valuation_ofValuation_iff _).mpr ha
 
--- Technically only ` = 1` is needed but this is easier to work with.
 lemma poles_eq_empty_of_valuation_le_one (h : v (algebraMap A F a) ≤ 1) :
     poles Fq (algebraMap A F a) = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
@@ -58,9 +72,8 @@ lemma one_le_valuation_algebraMap (ha : algebraMap A F a ≠ 0) : 1 ≤ v (algeb
   rw [poles_eq_empty_of_valuation_le_one (v := v) a hlt.le, Finset.sum_empty, add_zero] at h
   have hzero : ofValuation Fq v ∈ zeros Fq ha := by
     simpa [mem_zeros_iff] using (v.isEquiv_valuation_valuationSubring).lt_one_iff_lt_one.mp hlt
-  have hneg : ∀ w ∈ zeros Fq ha,
+  have hneg (w : Place Fq F) (hw : w ∈ zeros Fq ha) :
       w.degree • log (w.valuation.normalized (algebraMap A F a)) < 0 := by
-    intro w hw
     have hlt : w.valuation.normalized (algebraMap A F a) < 1 := by grind
     have hne : w.valuation.normalized (algebraMap A F a) ≠ 0 :=
       w.valuation.normalized.ne_zero_iff.mpr ha
@@ -77,8 +90,7 @@ lemma not_isEquiv_of_valuation_lt_one (ha : algebraMap A F a ≠ 0)
     (not_lt.mpr (one_le_valuation_algebraMap Fq (v := v) ha))
 
 lemma sum_poles_eq (ha : algebraMap A F a ≠ 0) :
-    ∑ w ∈ poles Fq (algebraMap A F a),
-        w.degree • log (w.valuation.normalized (algebraMap A F a)) =
+    ∑ w ∈ poles Fq (algebraMap A F a), w.degree • log (w.valuation.normalized (algebraMap A F a)) =
       ((v.normalized (algebraMap A F a)).log.toNat * v.degree Fq : ℤ) := by
   rcases (one_le_valuation_algebraMap Fq (v := v) ha).eq_or_lt with heq | hlt
   · simp [poles_eq_empty_of_valuation_le_one (v := v) a heq.ge,
@@ -112,8 +124,7 @@ def zerosEquivPrimes [IsDedekindDomain A] {a : A} (ha : algebraMap A F a ≠ 0) 
   (Equiv.subtypeEquivRight fun w ↦
     ⟨fun hw ↦
       have hlt := (mem_zeros_iff (k := Fq) ha).mp hw
-      ⟨(forall_mem_valuationSubring_iff Fq v A w).mpr (not_isEquiv_of_valuation_lt_one ha hlt),
-        hlt⟩,
+      ⟨(forall_mem_valuationSubring_iff v A w).mpr (not_isEquiv_of_valuation_lt_one ha hlt), hlt⟩,
     fun h ↦ (mem_zeros_iff (k := Fq) ha).mpr h.2⟩).trans (equivHeightOneSpectrumLtOne Fq a)
 
 lemma zerosEquivPrimes_symm_apply_coe [IsDedekindDomain A] {a : A} (ha : algebraMap A F a ≠ 0)
@@ -122,23 +133,10 @@ lemma zerosEquivPrimes_symm_apply_coe [IsDedekindDomain A] {a : A} (ha : algebra
     (((zerosEquivPrimes v ha).symm ⟨P, hP⟩ : {w : Place Fq F // w ∈ zeros Fq ha}) : Place Fq F) =
       P.toPlace Fq := rfl
 
-/-
-Note:
-
-The preceding `simp` lemma should technically be enough, however it cannot always be used
-when, e.g., it is used inside `ValuationSubring.valuation A K`. Indeed this expression's type
-depends on the value of `A` so it can't always be rewritten away.
-
-Note that this has to do with how `simp` handles rewrites; the preceding lemma can be used
-without problem if the goal is prepared with only `rw`.
-
-The following `simp` lemma is a work around. The normalized valuation drops the type dep.
--/
-
 lemma zerosEquivPrimes_symm_apply_valuation_normalized (x : F) [IsDedekindDomain A] {a : A}
     (ha : algebraMap A F a ≠ 0) (P : HeightOneSpectrum A) (hP : a ∈ P.asIdeal) :
     have : IsFractionRing A F := isFractionRing Fq v A
-    (((zerosEquivPrimes (Fq := Fq) v ha).symm ⟨P, hP⟩ : Place Fq F)).valuation.normalized x =
+    ((zerosEquivPrimes (Fq := Fq) v ha).symm ⟨P, hP⟩ : Place Fq F).valuation.normalized x =
       ((P.toPlace Fq).valuation).normalized x := rfl
 
 end Zeros
@@ -176,11 +174,12 @@ lemma sum_zeros_eq [IsDedekindDomain A] :
     valuation_of_algebraMap, intValuation_if_neg _ ha0]
   ring!
 
-/-- First part of Rosen 13.8. `deg a = - v_add a * v.degree` .
+/-- For every `a : A`, we have the equality `log v a * v.degree = deg a`, where `deg a` is
+defined as the dimension of `A/(a)` over `Fq`.
 
-Note:
-We use multiplicative notation so `v a = x ^ - v_add a`. Taking logs we get
-`log v a = - v_add a → log v a * v.degree = - v_add a * v.degree`. -/
+See [Rosen02, Theorem 13.8]. Note that Rosen uses additive language for valuations, stating the
+formula as `- v_add a * v.degree = deg a`, where `v_add` denotes the additive valuation
+corresponding to `v`, so that `v a = x ^ - v_add a` and `log v a = - v.add a`. -/
 lemma log_normalized_mul_degree_eq_finrank_quotient [IsDedekindDomain A]
     (ha : algebraMap A F a ≠ 0) :
     (v.normalized (algebraMap A F a)).log.toNat * v.degree Fq =
@@ -191,4 +190,4 @@ lemma log_normalized_mul_degree_eq_finrank_quotient [IsDedekindDomain A]
 
 end DegreeIdentity
 
-end IsCoeffRing
+end Valuation.IsCoeffRing

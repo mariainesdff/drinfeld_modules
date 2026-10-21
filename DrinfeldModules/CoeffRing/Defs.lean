@@ -254,6 +254,7 @@ inverse of the isomorphism `isCoeffRingEquivCoeffRing`. -/
     rw [algebraMap_isCoeffRingEquivCoeffRing_symm]
     exact p.one_lt_valuation_pole
 
+variable {k} in
 theorem IsCoeffRing.forall_mem_valuationSubring_iff [FaithfulSMul A F] [v.IsCoeffRing k A]
     (Q : Place k F) :
     (∀ a : A, algebraMap A F a ∈ Q.toValuationSubring) ↔ ¬ Q.valuation.IsEquiv v := by
