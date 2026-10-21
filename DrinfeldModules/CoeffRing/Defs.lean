@@ -243,8 +243,7 @@ theorem coeffRing.pole_ne_algebraMap [v.IsTrivialOn k] (a : k) :
   rw [h, ← IsScalarTower.algebraMap_apply, Valuation.mem_valuationSubring_iff]
   exact Valuation.IsTrivialOn.valuation_algebraMap_le_one v a
 
-variable (k)
-
+variable (k) in
 /-- A pole of `v` in `v.coeffRing k` transports to a pole in any coefficient ring `A`, via the
 inverse of the isomorphism `isCoeffRingEquivCoeffRing`. -/
 @[reducible] noncomputable def IsCoeffRing.pole [FaithfulSMul A F] [hcr : v.IsCoeffRing k A] :
@@ -254,7 +253,6 @@ inverse of the isomorphism `isCoeffRingEquivCoeffRing`. -/
     rw [algebraMap_isCoeffRingEquivCoeffRing_symm]
     exact p.one_lt_valuation_pole
 
-variable {k} in
 theorem IsCoeffRing.forall_mem_valuationSubring_iff [FaithfulSMul A F] [v.IsCoeffRing k A]
     (Q : Place k F) :
     (∀ a : A, algebraMap A F a ∈ Q.toValuationSubring) ↔ ¬ Q.valuation.IsEquiv v := by
