@@ -17,7 +17,23 @@ import Mathlib.NumberTheory.RatFunc.Ostrowski
 import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.Tactic.Polynomial.Basic
 
-/-! # Examples of coefficient rings -/
+/-! # Examples of coefficient rings
+
+In this file we construct several examples of coefficient rings for valuations on function fields.
+
+## Main results
+
+* `Valuation.isCoeffRing_polynomial` : the polynomial ring `k[X]` is a coefficient ring for
+  the valuation at infinity on `k⟮X⟯`.
+
+* `Examples.EllipticCurve.isCoeffRing_A` : let `C` be the elliptic curve over `𝔽₂` defined by
+  the Weierstrass equation `y ^ 2 + y = x ^ 3 + x + 1`. Let `F` be the function field of `C`, that
+  is, the field obtained by adjoining a root of this equation to `𝔽₂⟮X⟯`, and let `v` be the unique
+  valuation at infinity on `F`. Then the ring `A := 𝔽₂[x][y]/(y ^ 2 + y - x ^ 3 - x - 1)` is a
+  coefficient ring for `v`.
+
+-- TODO: add adic example
+-/
 
 noncomputable section
 
@@ -27,19 +43,17 @@ section Polynomial
 
 open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero RatFunc
 
-variable (k F : Type*) [Field k] [Field F] [DecidableEq (RatFunc k)]
+variable (k F : Type*) [Field k] [Field F] [DecidableEq k⟮X⟯]
 
-lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B (RatFunc k)]
+lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B k⟮X⟯]
     (hB : ∀ (x : B), algebraMap _ _ x ∈ coeffRing k (inftyValuation k)) :
-    ∀ (x : B), (algebraMap B (RatFunc k) x).denom = 1 := by
+    ∀ (x : B), (algebraMap B k⟮X⟯ x).denom = 1 := by
   simp only [mem_coeffRing_iff] at hB
   revert hB
   contrapose!
   rintro ⟨b, hb1⟩
-  have hb0 : ((algebraMap B (RatFunc k)) b).denom ≠ 0 :=
-    denom_ne_zero ((algebraMap B (RatFunc k)) b)
-  obtain ⟨p, hp_irred, hp_dvd⟩ :
-      ∃ p, Irreducible p ∧ p ∣ ((algebraMap B (RatFunc k)) b).denom := by
+  have hb0 : (algebraMap B k⟮X⟯ b).denom ≠ 0 := denom_ne_zero (algebraMap B k⟮X⟯ b)
+  obtain ⟨p, hp_irred, hp_dvd⟩ : ∃ p, Irreducible p ∧ p ∣ (algebraMap B k⟮X⟯ b).denom := by
     apply WfDvdMonoid.exists_irreducible_factor _ hb0
     rwa [(monic_denom _).isUnit_iff]
   set mp : IsDedekindDomain.HeightOneSpectrum k[X] :=
@@ -50,9 +64,8 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
   · exact fun h ↦ adicValuation_not_isEquiv_infty_valuation mp
       ((Valuation.isEquiv_valuation_valuationSubring _).trans h)
   · rw [Place.ofValuationSubring_valuationSubring, mem_valuationSubring_iff, not_le,
-      ← num_div_denom ((algebraMap B (RatFunc k)) b), div_eq_mul_inv]
-    have hnum : 1 ≤ mp.valuation _
-        ((algebraMap _ (RatFunc k)) ((algebraMap B (RatFunc k)) b).num) := by
+      ← num_div_denom (algebraMap B k⟮X⟯ b), div_eq_mul_inv]
+    have hnum : 1 ≤ mp.valuation _ (algebraMap _ k⟮X⟯ (algebraMap B k⟮X⟯ b).num) := by
       rw [← not_lt, valuation_lt_one_iff_dvd, hmp, Ideal.span_singleton_dvd_span_singleton_iff_dvd]
       exact fun this ↦ Irreducible.not_isUnit hp_irred
         (IsCoprime.isUnit_of_dvd' (isCoprime_num_denom _) this hp_dvd)
@@ -68,13 +81,13 @@ theorem Valuation.isCoeffRing_polynomial : IsCoeffRing k (inftyValuation k) k[X]
     rw [← S.valuation_le_one_iff, IsEquiv.le_one_iff_le_one hu]
     exact valuation_le_one u p
   univ B _ _ hB := by
-    have hdenom : ∀ (x : B), (algebraMap B (RatFunc k) x).denom = 1 :=
+    have hdenom : ∀ (x : B), (algebraMap B k⟮X⟯ x).denom = 1 :=
       denom_eq_one_of_mem_coeffRing _ _ hB
-    have hnum (x : B) : (algebraMap B (RatFunc k) x).num = (algebraMap B (RatFunc k) x) := by
-      conv_rhs => rw [← num_div_denom (algebraMap B (RatFunc k) x)]
+    have hnum (x : B) : (algebraMap B k⟮X⟯ x).num = algebraMap B k⟮X⟯ x := by
+      conv_rhs => rw [← num_div_denom (algebraMap B k⟮X⟯ x)]
       simp [hdenom]
     set f : B →+* k[X] := {
-      toFun x       := (algebraMap B (RatFunc k) x).num
+      toFun x       := (algebraMap B k⟮X⟯ x).num
       map_one'      := by simp
       map_mul' x y  := by simpa using mul_num_of_denom_eq_one (hdenom x) (hdenom y)
       map_zero'     := by simp
@@ -93,10 +106,10 @@ namespace Examples
 namespace EllipticCurve
 
 /-! # Example over an elliptic curve
+
   In this section, we take `F` to be the function field of the elliptic curve over `𝔽₂`
   defined by the Weierstrass equation `y ^ 2 + y = x ^ 3 + x + 1` and study the
-  coefficient ring associated to the unique place at infinity of `F`.
-  -/
+  coefficient ring associated to the unique place at infinity of `F`. -/
 
 open NNReal
 
@@ -284,7 +297,7 @@ abbrev F := AdjoinRoot g
 /-- The image of `x` in `F`. -/
 abbrev x' := algebraMap k[X] F Polynomial.X
 
-lemma x'_eq : x' = (algebraMap k⟮X⟯ F) RatFunc.X := by
+lemma x'_eq : x' = algebraMap k⟮X⟯ F X := by
   rw [x', IsScalarTower.algebraMap_apply k[X] k⟮X⟯, algebraMap_X]
 
 lemma β_ne_zero : β ≠ 0 := by
@@ -423,10 +436,10 @@ lemma β_root : β ^ 2 + β = x' ^ 3 + x' + 1 := by
   rw [IsScalarTower.algebraMap_apply k[X] k⟮X⟯]
   simp
 
-lemma β_add_one_root : eval₂ ((ofAlgHom k⟮X⟯ g)) (β + 1) g = 0 := by
+lemma β_add_one_root : eval₂ (ofAlgHom k⟮X⟯ g) (β + 1) g = 0 := by
   set poly := x ^ 3 + x + 1
   have hg : g = Polynomial.X ^ 2 + Polynomial.X +
-    (Polynomial.map (algebraMap k[X] k⟮X⟯) (Polynomial.C (poly))) := by simp [poly]
+    (Polynomial.map (algebraMap k[X] k⟮X⟯) (Polynomial.C poly)) := by simp [poly]
   have :  eval₂ (of g) β g = 0 := eval₂_root g
   simp only [hg, map_C, eval₂_add, eval₂_X_pow, eval₂_X, eval₂_C, toRingHom_ofAlgHom] at *
   rw [← this]
@@ -478,16 +491,16 @@ instance : Algebra A F := algHomAF.toRingHom.toAlgebra
 instance : FaithfulSMul A F := Algebra.IsAlgebraic.faithfulSMul_tower_top k[X] A F
 
 lemma of_g_eq_algebraMap {p : k[X]} :
-    (of g) ((algebraMap k[X] k⟮X⟯) p) = algebraMap _ _ (of f p) := by
+    (of g) (algebraMap k[X] k⟮X⟯ p) = algebraMap _ _ (of f p) := by
   simp [g, ← AdjoinRoot.algebraMap_eq, ← IsScalarTower.algebraMap_apply]
 
-lemma algebraMap_A_F_apply (f : A) : (algebraMap A F) f = algHomAF f := rfl
+lemma algebraMap_A_F_apply (f : A) : algebraMap A F f = algHomAF f := rfl
 
 @[simp]
 lemma algebraMap_A_F_α : algebraMap A F α = β := by
   simp [algebraMap_A_F_apply, algHomAF, ← powerBasisA_gen]
 
-lemma x'_eq_x : x' = (algebraMap A F) x := by
+lemma x'_eq_x : x' = algebraMap A F x := by
   rw [x', IsScalarTower.algebraMap_apply k[X] A, ← IsScalarTower.algebraMap_apply,
     ← AdjoinRoot.algebraMap_eq, x, ← IsScalarTower.algebraMap_apply]
 
@@ -503,9 +516,9 @@ instance : IsFractionRing A F where
         simp [h, of_g_eq_algebraMap, hq0, hs0]
       · use ⟨r * α, ⟨s, by simp [hs0]⟩⟩
         simp only [h, IsFractionRing.mk'_eq_div, map_div₀, of_g_eq_algebraMap, hq0, map_zero,
-          div_zero, zero_add, mul_comm _ ((algebraMap A F) ((of f) ↑s)), ← mul_assoc, map_mul,
+          div_zero, zero_add, mul_comm _ (algebraMap A F (of f s)), ← mul_assoc, map_mul,
           algebraMap_A_F_α, mul_eq_mul_right_iff]
-        exact Or.inl <| mul_div_cancel₀ ((algebraMap A F) ((of f) r)) (by simp [hs0])
+        exact Or.inl <| mul_div_cancel₀ (algebraMap A F (of f r)) (by simp [hs0])
     · by_cases hs0 : (of f) ↑s = 0
       · use ⟨p, ⟨q, by simp [hq0]⟩⟩
         simp [h, of_g_eq_algebraMap, hq0, hs0]
@@ -559,8 +572,9 @@ lemma g_aroots : g.aroots F = {β, β + 1} := by
     rcases hx with hx | hx
     · simp only [hx, mem_aroots]
       exact ⟨g_ne_zero, by rw [aeval_def, AdjoinRoot.algebraMap_eq,  AdjoinRoot.eval₂_root]⟩
-    · simp only [hx, mem_aroots] -- TODO: remove erw
-      exact ⟨g_ne_zero, by erw [aeval_def, AdjoinRoot.algebraMap_eq, β_add_one_root]⟩
+    · simp only [hx, mem_aroots]
+      exact ⟨g_ne_zero, by
+        rw [aeval_def, AdjoinRoot.algebraMap_eq, ← toRingHom_ofAlgHom (S := k⟮X⟯), β_add_one_root]⟩
   · simp only [Multiset.insert_eq_cons, Multiset.card_cons, Multiset.card_singleton, Nat.reduceAdd]
     conv_rhs => rw [← natDegree_g_eq_two]
     exact g.card_roots_map_le_natDegree
@@ -571,8 +585,9 @@ lemma g_rootSet : g.rootSet F = {β, β + 1} := by
     rcases hx with hx | hx
     · simp only [hx, mem_rootSet]
       exact ⟨g_ne_zero, by rw [aeval_def, AdjoinRoot.algebraMap_eq,  AdjoinRoot.eval₂_root]⟩
-    · rw [hx, mem_rootSet] -- TODO: remove erw
-      exact ⟨g_ne_zero, by erw [aeval_def, AdjoinRoot.algebraMap_eq, β_add_one_root]⟩
+    · rw [hx, mem_rootSet]
+      exact ⟨g_ne_zero, by
+        rw [aeval_def, AdjoinRoot.algebraMap_eq, ← toRingHom_ofAlgHom (S := k⟮X⟯), β_add_one_root]⟩
   · simp only [Set.mem_singleton_iff, left_eq_add, one_ne_zero, not_false_eq_true,
       Set.finite_singleton, Set.ncard_insert_of_notMem, Set.ncard_singleton, Nat.reduceAdd]
     simp only [rootSet_def, Set.ncard_coe_finset]
@@ -583,9 +598,9 @@ lemma σ_β_eq (σ : Gal(F/k⟮X⟯)) : σ β = β ∨ σ β = β + 1 := by
   have hmem : σ β ∈ g.rootSet F := by
     set poly := x ^ 3 + x + 1
     have hg : g = Polynomial.X ^ 2 + Polynomial.X +
-    (Polynomial.map (algebraMap k[X] k⟮X⟯) (Polynomial.C (poly))) := by simp [poly]
+    (Polynomial.map (algebraMap k[X] k⟮X⟯) (Polynomial.C poly)) := by simp [poly]
     have hgβ : aeval β g = 0 := by rw [aeval_def]; apply AdjoinRoot.eval₂_root g
-    have heq : σ ((of g) ((algebraMap k[X] k⟮X⟯) poly)) = (of g) ((algebraMap k[X] k⟮X⟯) poly) := by
+    have heq : σ ((of g) (algebraMap k[X] k⟮X⟯ poly)) = (of g) (algebraMap k[X] k⟮X⟯ poly) := by
       simp [← AdjoinRoot.algebraMap_eq]
     simp only [mem_rootSet]
     use g_ne_zero
@@ -627,9 +642,8 @@ lemma trace_eq (a b : k⟮X⟯) : Algebra.trace k⟮X⟯ F (a + b * β) = b := b
   simp [CharTwo.two_eq_zero]
 
 private lemma norm_eq' (a b : k⟮X⟯) :
-    Algebra.norm k⟮X⟯ (a + b * β) =
-      ((algebraMap k⟮X⟯ F) a + (algebraMap k⟮X⟯ F) b * β) *
-        ((algebraMap k⟮X⟯ F) a + (algebraMap k⟮X⟯ F) b * (β + 1)) := by
+    Algebra.norm k⟮X⟯ (a + b * β) = (algebraMap k⟮X⟯ F a + algebraMap k⟮X⟯ F b * β) *
+      (algebraMap k⟮X⟯ F a + algebraMap k⟮X⟯ F b * (β + 1)) := by
   classical
   obtain ⟨σ, hσ⟩ := exists_zpow_surjective Gal(F/k⟮X⟯)
   rw [← AdjoinRoot.algebraMap_eq, Algebra.norm_eq_prod_automorphisms,
@@ -649,9 +663,9 @@ lemma norm_eq (a b : k⟮X⟯) :
     AlgEquiv.id_apply, AlgHom.toRingHom_eq_coe, AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe,
     RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply,
     Finset.prod_singleton, σF_β]
-  have : (algebraMap k⟮X⟯ F) (a ^ 2 + a * b + b ^ 2 * (↑x ^ 3 + ↑x + 1)) =
-      (algebraMap k⟮X⟯ F) (a ^ 2) + (algebraMap k⟮X⟯ F) (a * b) + (algebraMap k⟮X⟯ F (b ^ 2)) *
-      (x' ^ 3 + x' + 1) := by
+  have : algebraMap k⟮X⟯ F (a ^ 2 + a * b + b ^ 2 * (x ^ 3 + x + 1)) =
+      algebraMap k⟮X⟯ F (a ^ 2) + algebraMap k⟮X⟯ F (a * b) + algebraMap k⟮X⟯ F (b ^ 2) *
+        (x' ^ 3 + x' + 1) := by
     simp [x'_eq]
   rw [this, ← β_root]
   ring_nf
@@ -682,7 +696,7 @@ instance : IsIntegralClosure A k[X] F where
         simp only [IsIntegrallyClosed.isIntegral_iff] at this hb ⊢
         obtain ⟨pb, rfl⟩ := hb
         obtain ⟨p, hp⟩ := this
-        rw [← RatFunc.num_div_denom a] at hp
+        rw [← num_div_denom a] at hp
         have hdvd : a.denom ∣ a.num ^ 2 := by
           field_simp at hp
           rw [eq_div_iff_mul_eq (by simp [a.denom_ne_zero]), pow_two, ← mul_assoc,
@@ -698,7 +712,7 @@ instance : IsIntegralClosure A k[X] F where
           simp [Polynomial.isUnit_iff] at h
           exact h.symm
         use a.num
-        nth_rw 2 [← RatFunc.num_div_denom a]
+        nth_rw 2 [← num_div_denom a]
         simp [hd1]
       obtain ⟨pa, hpa⟩ : ∃ (pa : k[X]), algebraMap _ _ pa = a :=
         IsIntegrallyClosed.algebraMap_eq_of_integral ha
@@ -731,7 +745,7 @@ variable [DecidableEq k⟮X⟯]
 
 attribute [-instance] valuedRatFunc
 
-instance : Valued k⟮X⟯ ℤᵐ⁰ := Valued.mk' (RatFunc.inftyValuation k)
+instance : Valued k⟮X⟯ ℤᵐ⁰ := Valued.mk' (inftyValuation k)
 
 instance : (Valued.v (R := k⟮X⟯) (Γ₀ := ℤᵐ⁰)).IsRankOneDiscrete :=
   IsRankOneDiscrete.mk' (inftyValuation k)
@@ -742,7 +756,7 @@ instance : (Valued.v (R := k⟮X⟯) (Γ₀ := ℤᵐ⁰)).RankOne :=
 instance : NormedField k⟮X⟯ := Valued.toNormedField k⟮X⟯ ℤᵐ⁰
 
 lemma map_β {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
-    (hext : ∀ (x : k⟮X⟯), n ((algebraMap k⟮X⟯ F) x) = ‖x‖) (hnonarch : IsNonarchimedean n) :
+    (hext : ∀ (x : k⟮X⟯), n (algebraMap k⟮X⟯ F x) = ‖x‖) (hnonarch : IsNonarchimedean n) :
     n β = sqrt (toNNReal two_ne_zero (exp 3)) := by
   have h3 : n (x' ^ 3 + x' + 1) = ↑(toNNReal two_ne_zero (exp 3)) := by
     have h3 : inftyValuation k (RatFunc.X ^ 3 + RatFunc.X + 1) = exp 3 := by
@@ -773,7 +787,7 @@ lemma map_β {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
     _ = ↑(toNNReal two_ne_zero (exp 3)) := h3
 
 lemma one_lt_map_β {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
-    (hext : ∀ (x : k⟮X⟯), n ((algebraMap k⟮X⟯ F) x) = ‖x‖) (hnonarch : IsNonarchimedean n) :
+    (hext : ∀ (x : k⟮X⟯), n (algebraMap k⟮X⟯ F x) = ‖x‖) (hnonarch : IsNonarchimedean n) :
     1 < n β := by
   rw [map_β hpm hext hnonarch, ← NNReal.coe_one, NNReal.coe_lt_coe,
     ← pow_lt_pow_iff_left₀ zero_le_one zero_le two_ne_zero, one_pow, sq_sqrt,
@@ -781,7 +795,7 @@ lemma one_lt_map_β {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
   simp
 
 lemma map_ne {a b : k⟮X⟯} (hb : b ≠ 0) {n : AlgebraNorm k⟮X⟯ F}
-    (hpm : IsPowMul n) (hext : ∀ (x : k⟮X⟯), n ((algebraMap k⟮X⟯ F) x) = ‖x‖)
+    (hpm : IsPowMul n) (hext : ∀ (x : k⟮X⟯), n (algebraMap k⟮X⟯ F x) = ‖x‖)
     (hnonarch : IsNonarchimedean n) : n a ≠ n (b * β) := by
   simp only [← AdjoinRoot.algebraMap_eq, hext, ← Algebra.smul_def, map_smul_eq_mul,
     map_β hpm hext hnonarch]
@@ -796,7 +810,7 @@ lemma map_ne {a b : k⟮X⟯} (hb : b ≠ 0) {n : AlgebraNorm k⟮X⟯ F}
   grind [log_pow, log_exp]
 
 lemma map_σF {f : F} {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
-    (hext : ∀ (x : k⟮X⟯), n ((algebraMap k⟮X⟯ F) x) = ‖x‖) (hnonarch : IsNonarchimedean n)
+    (hext : ∀ (x : k⟮X⟯), n (algebraMap k⟮X⟯ F x) = ‖x‖) (hnonarch : IsNonarchimedean n)
     {σ : Gal(F/k⟮X⟯)} : n (σ f) = n f := by
   obtain ⟨a, b, hab⟩ := exists_linearComb_F f
   have heq : σF f = f + b := by simp [hab, mul_add, add_assoc]
@@ -827,7 +841,7 @@ lemma map_σF {f : F} {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
     simp [← AdjoinRoot.algebraMap_eq, ← Algebra.smul_def, map_smul_eq_mul, hext, (le_of_lt hmul)]
 
 lemma map_norm {f : F} {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
-    (hext : ∀ (x : k⟮X⟯), n ((algebraMap k⟮X⟯ F) x) = ‖x‖) (hnonarch : IsNonarchimedean n) :
+    (hext : ∀ (x : k⟮X⟯), n (algebraMap k⟮X⟯ F x) = ‖x‖) (hnonarch : IsNonarchimedean n) :
     (∏ (σ : Gal(F/k⟮X⟯)), n (σ f)) = n (∏ (σ : Gal(F/k⟮X⟯)), σ f) := by
   classical
   simp only [gal_F_eq, Finset.prod_pair id_ne_σF]
@@ -872,10 +886,10 @@ lemma map_norm {f : F} {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
       (by simp) (by simp [hb0])
 
 /-- The `ℝ≥0`-valued absolute value on `F` sending `f : F` to
-`WithZeroMulInt.toNNReal two_ne_zero (RatFunc.inftyValuation k (Algebra.norm k⟮X⟯ f))`.
+`WithZeroMulInt.toNNReal two_ne_zero (inftyValuation k (Algebra.norm k⟮X⟯ f))`.
 Note that the choice of two as the base for the exponent is irrelevant; any real number greater
 than one could be used. -/
-def abs (f : F) : ℝ≥0 := toNNReal two_ne_zero (RatFunc.inftyValuation k (Algebra.norm k⟮X⟯ f))
+def abs (f : F) : ℝ≥0 := toNNReal two_ne_zero (inftyValuation k (Algebra.norm k⟮X⟯ f))
 
 lemma abs_eq_sq_spectralNorm (f : F) : abs f = (spectralNorm k⟮X⟯ F f) ^ 2 := by
   have hfin : FiniteDimensional k⟮X⟯ F := inferInstance
@@ -899,7 +913,7 @@ lemma abs_eq_sq_spectralNorm (f : F) : abs f = (spectralNorm k⟮X⟯ F f) ^ 2 :
 whose restriction to `k⟮X⟯` is equivalent to the valuation at infinity.
 Given `f : F`, we have `v f = inftyValuation k (Algebra.norm k⟮X⟯ f)`. -/
 abbrev v : Valuation F ℤᵐ⁰ where
-  toFun f   := RatFunc.inftyValuation k (Algebra.norm k⟮X⟯ f)
+  toFun f   := inftyValuation k (Algebra.norm k⟮X⟯ f)
   map_zero' := by simp
   map_one'  := by simp
   map_mul'  := by simp
@@ -913,12 +927,12 @@ abbrev v : Valuation F ℤᵐ⁰ where
     simpa [abs, (toNNReal_strictMono one_lt_two).le_iff_le] using this
 
 lemma v_algebraMap_le_one_iff (x : k⟮X⟯) :
-    v (algebraMap _ _ x) ≤ 1 ↔ RatFunc.inftyValuation k x ≤ 1 := by
+    v (algebraMap _ _ x) ≤ 1 ↔ inftyValuation k x ≤ 1 := by
   simp only [v, Valuation.coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
   rw [Algebra.norm_algebraMap, map_pow, pow_le_one_iff (by simp [finrank_F])]
 
 lemma v_x' : v x' = exp 2 := by
-  have hX : (algebraMap k[X] F) Polynomial.X = (algebraMap k⟮X⟯ F) RatFunc.X := by
+  have hX : algebraMap k[X] F X = algebraMap k⟮X⟯ F X := by
     rw [IsScalarTower.algebraMap_apply _ k⟮X⟯, algebraMap_X]
   simp only [v, x', hX, Valuation.coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk,
     Algebra.norm_algebraMap, map_pow, inftyValuation.X, ← exp_nsmul, Int.nsmul_eq_mul, mul_one,
@@ -940,17 +954,16 @@ section CoeffRing
 variable [LinearOrderedCommGroupWithZero Γ]
 
 lemma one_lt_x'_iff {w : Valuation F Γ} :
-    1 < w x' ↔ 1 < w.comap (algebraMap k⟮X⟯ F) RatFunc.X := by
+    1 < w x' ↔ 1 < w.comap (algebraMap k⟮X⟯ F) X := by
   simp [x'_eq]
 
 lemma x'_le_one_iff {w : Valuation F Γ} :
-    w x' ≤ 1 ↔ w.comap (algebraMap k⟮X⟯ F) RatFunc.X ≤ 1 := by
+    w x' ≤ 1 ↔ w.comap (algebraMap k⟮X⟯ F) X ≤ 1 := by
   simp [x'_eq]
 
 lemma one_lt_w_β {w : Valuation F Γ} (h : 1 < w x') :
     1 < w β := by
-  have : 1 < w β ^ 2 := by
-    rwa [valuation_β h, one_lt_pow_iff_of_nonneg zero_le three_ne_zero]
+  have : 1 < w β ^ 2 := by rwa [valuation_β h, one_lt_pow_iff_of_nonneg zero_le three_ne_zero]
   rwa [one_lt_pow_iff_of_nonneg zero_le two_ne_zero] at this
 
 lemma w_σ_β {w : Valuation F Γ} (h : 1 < w x') (σ : Gal(F/k⟮X⟯)) :
@@ -975,7 +988,7 @@ lemma isEquiv_v_iff [DecidableEq k⟮X⟯] {w : Valuation F Γ} :
   · rw [Valuation.isEquiv_iff_val_le_one]
     intro f
     obtain ⟨r, s, rfl⟩ := exists_linearComb_F f
-    have hequiv : (w.comap (algebraMap k⟮X⟯ F)).IsEquiv (RatFunc.inftyValuation k) :=
+    have hequiv : (w.comap (algebraMap k⟮X⟯ F)).IsEquiv (inftyValuation k) :=
       valuation_isEquiv_inftyValuation_of_one_lt_valuation_X h
     have : w ((of g) r + (of g) s * β) ≤ 1 ↔
         w (algebraMap _ _ ((Algebra.norm k⟮X⟯) ((of g) r + (of g) s * β))) ≤ 1 := by
@@ -988,7 +1001,7 @@ lemma isEquiv_v_iff [DecidableEq k⟮X⟯] {w : Valuation F Γ} :
             intro σ _
             have hσ : w (σ β) = w β := w_σ_β h σ
             simp only [← AdjoinRoot.algebraMap_eq, AlgEquiv.commutes]
-            by_cases hlt : w (algebraMap _ _ r) < w ((algebraMap _ _ s) * σ β)
+            by_cases hlt : w (algebraMap _ _ r) < w (algebraMap _ _ s * σ β)
             · rw [w.map_add_eq_of_lt_right hlt, eq_comm, w.map_add_eq_of_lt_right
                 (by simpa [map_mul, hσ] using hlt), map_mul _ _ (σ _), hσ, map_mul]
             · simp only [AdjoinRoot.algebraMap_eq, map_mul, not_lt] at hlt
@@ -1025,14 +1038,14 @@ lemma isEquiv_v_iff [DecidableEq k⟮X⟯] {w : Valuation F Γ} :
 open IsDedekindDomain HeightOneSpectrum MonoidWithZeroHom
 
 theorem valuation_le_one_of_valuation_X_le_one (v : Valuation k⟮X⟯ Γ) [hv : v.IsTrivialOn k]
-   (hle : v RatFunc.X ≤ 1) (p : k[X]) : v p ≤ 1 := by
-  rw [as_sum_range p, RatFunc.coePolynomial, map_sum]
+    (hle : v X ≤ 1) (p : k[X]) : v p ≤ 1 := by
+  rw [as_sum_range p, coePolynomial, map_sum]
   apply map_sum_le v
   intro i
   by_cases h0 : p.coeff i = 0
   · simp_all
-  · rw [← RatFunc.coePolynomial]
-    simp_all [pow_le_one', ← RatFunc.algebraMap_eq_C, hv.eq_one _ h0]
+  · rw [← coePolynomial]
+    simp_all [pow_le_one', ← algebraMap_eq_C, hv.eq_one _ h0]
 
 lemma valuation_le_one_of_valuation_x'_le_one {w : Valuation F Γ} [hw : w.IsTrivialOn k]
     (hx : w x' ≤ 1) (p : k[X]) : w (of g p) ≤ 1 := by
@@ -1059,14 +1072,13 @@ lemma valuation_β_le_one_of_valuation_x'_le_one {w : Valuation F Γ} (hx : w x'
 
 open ValuationSubring in
 lemma not_isEquiv_v_iff_forall_mem_toValuationSubring [DecidableEq k⟮X⟯] (P : Place k F) :
-    ¬ P.valuation.IsEquiv v ↔
-      ∀ (r : A), (algebraMap A F) r ∈ P.toValuationSubring := by
+    ¬ P.valuation.IsEquiv v ↔ ∀ (r : A), algebraMap A F r ∈ P.toValuationSubring := by
   simp only [isEquiv_v_iff, not_lt, ValuationSubring.valuation_le_one_iff,
     x'_eq_x]
   refine ⟨fun h ↦ ?_, fun h ↦ h _⟩
   intro a
   obtain ⟨p, q, rfl⟩ := exists_linearComb_A a
-  have hpoly (p : k[X]) : of g p = ((algebraMap A F) ((of f) p)) := by
+  have hpoly (p : k[X]) : of g p = algebraMap A F (of f p) := by
     simp only [← AdjoinRoot.algebraMap_eq, coePolynomial_eq_algebraMap,
       ← IsScalarTower.algebraMap_apply]
   rw [← ValuationSubring.valuation_le_one_iff] at h ⊢
@@ -1084,7 +1096,7 @@ lemma valuation_isEquiv_adic_of_valuation_x'_le_one {w : Valuation F Γ} [hw : w
   classical
   let P := Place.ofValuation k w
   have hw : w.IsEquiv P.valuation := by exact isEquiv_valuation_valuationSubring w
-  have hP : ∀ (r : A), (algebraMap A F) r ∈ P.toValuationSubring := by
+  have hP : ∀ (r : A), algebraMap A F r ∈ P.toValuationSubring := by
     rwa [← not_isEquiv_v_iff_forall_mem_toValuationSubring, isEquiv_v_iff, not_lt,
       ← hw.le_one_iff_le_one]
   use Place.equivHeightOneSpectrum k (R := A) (F := F) ⟨P, hP⟩
@@ -1166,10 +1178,12 @@ def AEquivCoeffRing [DecidableEq k⟮X⟯] : A ≃+* ↥(coeffRing k v) := by
 
 lemma AEquivCoeffRing_spec [DecidableEq k⟮X⟯] :
     (algebraMap A F).comp AEquivCoeffRing.symm = algebraMap (↥(coeffRing k v)) F := by
-  suffices h : (algebraMap A F) = (algebraMap (↥(coeffRing k v)) F).comp AEquivCoeffRing by
+  suffices h : algebraMap A F = (algebraMap (coeffRing k v) F).comp AEquivCoeffRing by
     ext x; simp [h]
   simp [AEquivCoeffRing, ARingHomCoeffRing, RingHom.comp]
-
+/- The ring `A := 𝔽₂[x][y]/(y ^ 2 + y - x ^ 3 - x - 1)` is a coefficient ring for the unique
+  valuation at infinity on the function field of the elliptic curve over `𝔽₂` given by the
+  Weierstrass equation `y ^ 2 + y = x ^ 3 + x + 1`. -/
 instance isCoeffRing_A [DecidableEq k⟮X⟯] : IsCoeffRing k v A :=
   isCoeffRing_of_ringEquiv k v AEquivCoeffRing AEquivCoeffRing_spec
 
