@@ -50,7 +50,7 @@ variable [v.Pole (coeffRing k v)]
 
 local notation "π" => coeffRing.pole k v
 
-namespace Valuation.coeffRing -- TODO: discuss
+namespace Valuation.coeffRing
 
 section AdjoinPole
 
@@ -58,7 +58,6 @@ open coeffRing Polynomial
 
 variable [v.IsTrivialOn k]
 
--- TODO: move to Polynomial namespace?
 lemma aeval_pole_injective : Injective (aeval (R := k) π) := by
   set x := π with hx_def
   rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
@@ -297,13 +296,6 @@ instance : Algebra k[π] (integralClosure k[π] F) := Subalgebra.algebra _
 
 instance : Module k[π] (integralClosure k[π] F) := Algebra.toModule
 
--- instance [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)] :
---      Module.Finite k[π] (integralClosure k[π] F) :=
---   Module.Finite.integralClosure_adjoin π
-
---variable [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)]
-
--- TODO: discuss (replaced by weaker hypothesis)
 variable [Module.Finite k[pole k v] (integralClosure (k[pole k v]) F)]
 
 instance isDedekindDomain_integralClosure :

@@ -1158,7 +1158,7 @@ def ARingHomCoeffRing [DecidableEq k⟮X⟯] : A →+* ↥(coeffRing k v) where
   map_add' x y := by ext; simp
 
 lemma eq_num_of_mem_coeffRing [DecidableEq k⟮X⟯] {r s : k⟮X⟯}
-    (hrs : (of g) r + (of g) s * β ∈ coeffRing k v) :
+    (hrs : of g r + of g s * β ∈ coeffRing k v) :
     r = r.num ∧ s = s.num := by
   sorry
 
@@ -1177,7 +1177,7 @@ def AEquivCoeffRing [DecidableEq k⟮X⟯] : A ≃+* ↥(coeffRing k v) := by
   simp [← AdjoinRoot.algebraMap_eq, ← IsScalarTower.algebraMap_apply]
 
 lemma AEquivCoeffRing_spec [DecidableEq k⟮X⟯] :
-    (algebraMap A F).comp AEquivCoeffRing.symm = algebraMap (↥(coeffRing k v)) F := by
+    (algebraMap A F).comp AEquivCoeffRing.symm = algebraMap (coeffRing k v) F := by
   suffices h : algebraMap A F = (algebraMap (coeffRing k v) F).comp AEquivCoeffRing by
     ext x; simp [h]
   simp [AEquivCoeffRing, ARingHomCoeffRing, RingHom.comp]

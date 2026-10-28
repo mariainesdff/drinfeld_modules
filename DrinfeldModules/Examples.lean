@@ -216,7 +216,6 @@ noncomputable section
 
 open Examples EllipticCurve _root_.Polynomial
 
-
 instance : Fact (Nat.card k = 2 ^ 1) := ⟨by simp⟩
 
 /-- Notation for the variable of the skew polynomial ring over `R`. -/
@@ -280,8 +279,7 @@ lemma commute_φβ (p : k[X]) : Commute (φ' p) φβ := by
   | C c =>
     have : (algebraMap k F) c = (algebraMap k F) c ^ 2 := by simp [← map_pow]
     simp only [φ', aeval_C, SkewPolynomial.algebraMap_apply, commute_iff_eq, φβ]
-    skew_poly_nf -- Could we extend `skew_poly` to handle these side goals?
-    grind
+    skew_poly
   | add p q hp hq =>
     simp only [map_add]
     exact Commute.add_left hp hq
@@ -421,63 +419,5 @@ lemma rank_φDM_eq_one [DecidableEq k⟮X⟯] [RingFrobData F 2 1]
 end
 
 end EllipticCurve
-
-#exit
-
-namespace Example
-
-open Polynomial
-
-instance : RingFrobData F3 3 1 where
-
-instance : RingFrobData F3⟮X⟯ 3 1 where
-
-instance : Fact (Nat.card F3 = 3 ^ 1) := ⟨by simp⟩
-
-noncomputable def foo' : F3 →ₐ[F3] SkewPolynomial F3⟮X⟯ where
-  __ := algebraMap F3 (SkewPolynomial F3⟮X⟯)
-  commutes' r := by simp
-
-noncomputable def foo : A →ₐ[F3] SkewPolynomial F3⟮X⟯ := by
-  apply Algebra.adjoin.liftSingleton' _ foo' _ (-SkewPolynomial.X + SkewPolynomial.C poly_inv)
-  · --intro r
-    sorry
-    -- simp only [foo', AlgHom.coe_mk, SkewPolynomial.algebraMap_apply, algebraMap_eq_C,
-    --   commute_iff_eq, mul_add, ← SkewPolynomial.C_mul, add_mul, mul_comm poly_inv, add_left_inj,
-    --   mul_neg, neg_mul, SkewPolynomial.X_mul, map_zero, SkewPolynomial.sum_C_index,
-    --   SkewPolynomial.monomial_zero_left, neg_inj, mul_eq_mul_right_iff, SkewPolynomial.C_inj]
-    -- have : SkewPolynomial.φ (RatFunc.C r) = (RatFunc.C r) ^ 3 := rfl -- Do we have a lemma?
-    -- have h3 : RatFunc.C r ^ 3 = RatFunc.C (r ^ 3) := by simp [pow_three]
-    -- simp [this, h3, ZMod.pow_card]
-  · --simp only [foo', AlgHom.coe_ringHom_mk, poly_inv, coePolynomial_eq_algebraMap, algebraMap_X]
-    sorry
-
-open Algebra in
-noncomputable def φDM : DrinfeldModule A (RatFunc F3) F3 (p.valuation F3⟮X⟯) where
-  toAlgHom    := foo
-  coeff_zero' := by
-    ext a
-    obtain ⟨p, hp⟩ := Algebra.adjoin_eq_exists_aeval F3 poly_inv a
-    have ha : a = ⟨(aeval poly_inv) p, Polynomial.aeval_mem_adjoin_singleton F3 _⟩ := by simp [hp]
-    simp only [AlgHom.toRingHom_eq_coe, RingHom.toMonoidHom_eq_coe, AlgHom.toRingHom_toMonoidHom,
-      OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe, ha, Function.comp_apply,
-      Subalgebra.algebraMap_apply]
-    induction p using Polynomial.induction_on with
-    | C =>
-      simp only [aeval_C, algebraMap_eq_C]
-      simp [foo, foo', adjoin.liftSingleton']
-      sorry
-    | add => sorry
-    | monomial => sorry
-  nontrivial  := by
-    -- simp only [foo, coePolynomial_eq_algebraMap, algebraMap_X, AlgHom.toRingHom_eq_coe,
-    --   RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe,
-    --   RingHom.coe_coe, AddMonoidHom.coe_comp, AddMonoidHom.coe_coe, ne_eq, funext_iff,
-    --   Function.comp_apply, Subalgebra.algebraMap_apply, Subtype.forall, not_forall]
-    -- refine ⟨poly_inv, by sorry, ?_⟩
-    -- simp only [foo']
-    sorry
-
-end Example
 
 end DrinfeldModule
