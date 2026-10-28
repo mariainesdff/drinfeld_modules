@@ -164,46 +164,6 @@ end RankThree
 
 end Polynomial
 
-/-! ## Drinfeld modules over the coefficient ring of an adic place of `Fq⟮X⟯`. -/
-
-section AdicPlace
-
-open Algebra IsDedekindDomain HeightOneSpectrum _root_.Polynomial WithZero
-
-variable {R Fq : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k]
-  [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
-  [Algebra Fq R] [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
-  [DecidableEq (SkewPolynomial R)] [IsDomain R]
-
-lemma natDegree_apply_adicPole (P : HeightOneSpectrum Fq[X])
-    [Module.Finite ↥Fq[coeffRing.pole Fq (valuation Fq⟮X⟯ P)]
-      ↥(integralClosure (↥Fq[coeffRing.pole Fq (valuation Fq⟮X⟯ P)]) Fq⟮X⟯)] --TODO: keep consistent
-    {f : Fq[X]}
-    (hf : Ideal.span {f} = P.asIdeal) [Algebra (coeffRing Fq (P.valuation Fq⟮X⟯)) R]
-    (ϕ : DrinfeldModule (coeffRing Fq (P.valuation Fq⟮X⟯)) R Fq (P.valuation Fq⟮X⟯)) :
-    (ϕ (adicPole P hf)).natDegree = ϕ.rank * (P.valuation Fq⟮X⟯).degree Fq := by
-  have h := ϕ.deg_tau_valuation_eq_valuation_pow_rank (adicPole P hf)
-  have hne : ϕ (adicPole P hf) ≠ 0 :=
-    fun h0 ↦ adicPole_ne_zero P hf (ϕ.injective (by rw [h0, map_zero]))
-  simp_all [adicValuation_inv_algebraMap P hf]
-  norm_cast at h
-
-/-- Let `f` be an irreducible polynomial in `Fq[X]`. The rank of a Drinfeld module over the
-coefficient ring with respect to the valuation associated to `f` as infinity satisfies
-`(ϕ (1 / f)).natDegree = ϕ.rank * f.natDegree`.
-
-Note: Compare with `rank_eq_natDegree` -/
-lemma natDegree_apply_adicPole_of_span_eq (P : HeightOneSpectrum Fq[X])
-   [Module.Finite ↥Fq[coeffRing.pole Fq (valuation Fq⟮X⟯ P)]
-      ↥(integralClosure (↥Fq[coeffRing.pole Fq (valuation Fq⟮X⟯ P)]) Fq⟮X⟯)] --TODO: keep consistent
-    {f : Fq[X]} (hf : Ideal.span {f} = P.asIdeal) [Algebra (coeffRing Fq (P.valuation Fq⟮X⟯)) R]
-    (ϕ : DrinfeldModule (coeffRing Fq (P.valuation Fq⟮X⟯)) R Fq (P.valuation Fq⟮X⟯)) :
-    (ϕ (adicPole P hf)).natDegree = ϕ.rank * f.natDegree := by
-  rw [natDegree_apply_adicPole P hf, (finrank_quotient_eq_degree P).symm, ← hf,
-    finrank_quotient_span_eq_natDegree]
-
-end AdicPlace
-
 /-! ## A Drinfeld module over an elliptic curve
 In this section we construct a Drinfeld module over the affine coordinate ring `A` of the
 elliptic curve `C` over `𝔽₂` given by the equation `y + 2 + y = x^3 + x + 1`.

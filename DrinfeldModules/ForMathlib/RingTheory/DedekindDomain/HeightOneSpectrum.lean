@@ -50,4 +50,9 @@ theorem IsDedekindDomain.HeightOneSpectrum.normalized_valuation (p : HeightOneSp
     (p.valuation F).normalized = p.valuation F :=
   Valuation.normalized_eq_self (p.valuation_exists_uniformizer F)
 
+theorem IsDedekindDomain.HeightOneSpectrum.intValuation_eq_one_of_ne {P Q : HeightOneSpectrum R}
+    {f : R} (hf : Ideal.span {f} = P.asIdeal) (hQ : Q ≠ P) : Q.intValuation f = 1 := by
+  rw [intValuation_eq_one_iff, ← Ideal.span_singleton_le_iff_mem, hf]
+  exact fun h ↦ hQ (HeightOneSpectrum.ext (P.isMaximal.eq_of_le Q.isPrime.ne_top h).symm)
+
 end IsDedekindDomain.HeightOneSpectrum

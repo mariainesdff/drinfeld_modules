@@ -34,6 +34,10 @@ attribute [grind =] exp_inj exp_le_exp exp_lt_exp exp_eq_one exp_le_one one_le_e
   one_lt_exp
 attribute [grind .] exp_ne_zero exp_pos
 
+/-! ### `log`/`exp` Galois connection: the halves that need no `x ≠ 0` -/
+
+attribute [grind ←] le_exp_of_log_le lt_exp_of_log_lt le_log_of_exp_le lt_log_of_exp_lt
+
 /-! ### Combination: `exp _ ⋆ exp _ ⇝ exp (_ ⋆ _)` -/
 
 attribute [grind =_] exp_add exp_nsmul exp_sub exp_neg exp_zsmul

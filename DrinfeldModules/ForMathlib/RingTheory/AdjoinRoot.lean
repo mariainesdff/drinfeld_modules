@@ -3,6 +3,7 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.Adjoin.Field -- for Algebra.adjoin.liftSingleton'
 import Mathlib.RingTheory.IsAdjoinRoot -- for AdjoinRoot.isAdjoinRootMonic_root_eq_root
@@ -78,6 +79,21 @@ end Algebra
 theorem isAdjoinRootMonic_root_eq_root {R : Type*} [CommRing R] {f : Polynomial R} (hf : f.Monic) :
     (AdjoinRoot.isAdjoinRootMonic f hf).root = AdjoinRoot.root f := by
   simp [AdjoinRoot.isAdjoinRoot, IsAdjoinRoot.root]
+
+section CharP
+
+variable {R : Type*} [CommRing R] {f : R[X]}
+
+/-- `AdjoinRoot f` has the characteristic of `R` when `f.degree ≠ 0`. -/
+theorem charP_of_degree_ne_zero [IsDomain R] (hf : f.degree ≠ 0) (q : ℕ) [CharP R q] :
+    CharP (AdjoinRoot f) q :=
+  charP_of_injective_algebraMap (of.injective_of_degree_ne_zero hf) q
+
+instance {K : Type*} [Field K] {g : K[X]} [hg : Fact (Irreducible g)] {q : ℕ} [CharP K q] :
+    CharP (AdjoinRoot g) q :=
+  charP_of_degree_ne_zero (degree_ne_of_natDegree_ne hg.out.natDegree_pos.ne') q
+
+end CharP
 
 end AdjoinRoot
 

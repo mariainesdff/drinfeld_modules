@@ -1,5 +1,6 @@
 import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.Basic
+import DrinfeldModules.CoeffRing.AdicPlace
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Equiv
@@ -8,6 +9,9 @@ import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
+import DrinfeldModules.Examples.DegreeTwoPrime
+import DrinfeldModules.Examples.DegreeTwoPrime.F2
+import DrinfeldModules.Examples.DegreeTwoPrime.F3
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range -- In #43675
@@ -44,6 +48,7 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation -- Not
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
+import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum.Polynomial
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
 import DrinfeldModules.ForMathlib.RingTheory.Ideal.Norm.AbsNorm
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
@@ -60,9 +65,11 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValueGroupComapHom
 -- import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring -- Unused
 import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Morphism
+import DrinfeldModules.Notation
 import DrinfeldModules.Place.Basic
 import DrinfeldModules.Place.Support
 import DrinfeldModules.Rank
+import DrinfeldModules.Rank.AdicPole
 import DrinfeldModules.RingFrobData
 import DrinfeldModules.Tactic.ComputeDegree
 import DrinfeldModules.Tactic.SkewPoly.Attr
