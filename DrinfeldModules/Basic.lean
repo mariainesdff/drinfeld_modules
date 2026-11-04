@@ -6,10 +6,10 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Equiv
+import DrinfeldModules.ForMathlib.Algebra.Polynomial.Roots
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import Mathlib.FieldTheory.Finite.Valuation
 import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.PicardGroup
 import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.Valuation.Extension
 
@@ -475,17 +475,6 @@ theorem k_neZero : NeZero k := by
   refine { out := ?_ }
   by_cases k = 0 <;> aesop
 
--- TODO move
-theorem _root_.Polynomial.rootSet_algebraMap {R S : Type*} (R' : Type*) [CommRing R] [CommRing R']
-    [CommRing S] [IsDomain R] [IsDomain R'] [IsDomain S] [Algebra R S] [FaithfulSMul R S]
-    [Algebra R' S] [FaithfulSMul R' S] [Algebra R R'] [FaithfulSMul R R'] [IsScalarTower R R' S]
-    {p : Polynomial R} : p.rootSet S = (p.map (algebraMap R R')).rootSet S := by
-  by_cases hp : p = 0
-  · aesop
-  · have hfp : p.map (algebraMap R R') ≠ 0 := by
-      simp [Polynomial.map_eq_zero_iff (FaithfulSMul.algebraMap_injective R R') (p := p), hp]
-    aesop (add norm Polynomial.mem_rootSet_of_ne)
-
 theorem card_torsion_principal (b : A) (hb : b ∉ RingHom.ker (algebraMap A R)) :
     Nat.card (torsion ϕ M (Ideal.span {b})) = (p ^ k) ^ (ϕ b).natDegree := by
   let := k_neZero p k Fq
@@ -595,3 +584,5 @@ end Rank
 end DrinfeldModule
 
 end DrinfeldModule
+
+--#lint
