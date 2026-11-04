@@ -13,18 +13,18 @@ import Mathlib.NumberTheory.ClassNumber.Finite
 /-! # Coefficient rings of Drinfeld modules
 
 We show that the coefficient ring of a Drinfeld module is a Dedekind domain with finite class
-number. Let `k, F` be fields, let `v` be a valuation on `F` and let `π : coeffRing k v`
+number. Let `k, F` be fields, let `v` be a valuation on `F` and let `π : v.coeffRing k`
 denote a pole for `v`.
 
 ## Main definitions
 * `Valuation.coeffRing.polynomialAlgEquivAdjoinPole`: the `k`-algebra isomotphism between `k[X]`
   and `k[π]`sendinf `X` to `π`.
 * `ratFuncAlgEquivFieldAdjoinPole`: the `k`-algebra isomorphism between `k⟮X⟯` and
-  `k⟮algebraMap (coeffRing k v) F π⟯` sending `X` to `π`.
+  `k⟮algebraMap (v.coeffRing k) F π⟯` sending `X` to `π`.
 
 ## Main results
 * `Valuation.coeffRing.transcendental_pole`: `π` is transcendental over `k`.
-* `Valuation.coeffRing.instIsDedekindDomain`:`coeffRing k v` is a Dedekind domain.
+* `Valuation.coeffRing.instIsDedekindDomain`:`v.coeffRing k` is a Dedekind domain.
 * `Valuation.coeffRing.instIsFractionRing`: `F` is a fraction ring of the coefficient ring.
 * `Valuation.coeffRing.fintypeClassGroup`: the class group of the coefficient ring
   is finite.
@@ -46,7 +46,7 @@ variable (k : Type*) [Field k] {F : Type u} [Field F] [Algebra k F]
 
 /- We assume that the coefficient ring has a pole, although this is actually a consequence of the
   Riemann-Roch theorem. See also the file `CoeffRing/Pole.lean` for explicit examples of poles. -/
-variable [v.Pole (coeffRing k v)]
+variable [v.Pole (v.coeffRing k)]
 
 local notation "π" => coeffRing.pole k v
 
@@ -159,7 +159,7 @@ instance : Algebra k[X] k⟮algebraMap _ F π⟯ where
 lemma algebraMap_poly_eq (f : k[X]) :
     algebraMap _ k⟮algebraMap _ F π⟯ f = algebraMap _ _ (polynomialAlgEquivAdjoinPole k v f) := rfl
 
-/-- `k⟮X⟯` is `k⟮algebraMap (coeffRing k v) F π⟯` as a `k`-algebra, via the map induced (on
+/-- `k⟮X⟯` is `k⟮algebraMap (v.coeffRing k) F π⟯` as a `k`-algebra, via the map induced (on
   fraction fields) by the isomorphism `k[X] ≃ k[π]`. -/
 def ratFuncAlgEquivFieldAdjoinPole :  k⟮X⟯ ≃ₐ[k[X]] k⟮algebraMap _ F π⟯ where
   __ := (RatFunc.algEquivOfTranscendental _ (transcendental_algebraMap_pole k v))
@@ -208,7 +208,7 @@ theorem integralClosure_adjoinPole_le_valuationSubring (hQv : ¬ Q.valuation.IsE
 theorem pole_mem_integralClosure : (π).val ∈ (integralClosure k[π] F) := by
   simp only [mem_integralClosure_iff]
   change IsIntegral k[π]
-    (algebraMap _ F (algebraMap _ (coeffRing k v) (⟨π, self_mem_adjoin_singleton k π⟩ : k[π])))
+    (algebraMap _ F (algebraMap _ (v.coeffRing k) (⟨π, self_mem_adjoin_singleton k π⟩ : k[π])))
   exact isIntegral_algebraMap
 
 theorem not_isEquiv_iff_forall_mem_valuationSubring :
@@ -236,7 +236,7 @@ variable [Finite k] [IsTrivialOn k v]
 local instance : Fintype k := Fintype.ofFinite k
 
 /-- The absolute value on `k[π]` sending `f : k[π]` to `q ^ degree f`, where `q` denotes
-  the size of `k` and `degree f` is the degree of `f` as a polynomial in `π. -/
+  the size of `k` and `degree f` is the degree of `f` as a polynomial in `π`. -/
 def absoluteValue : AbsoluteValue k[π] ℤ where
   toFun r  := cardPowDegree ((polynomialAlgEquivAdjoinPole k v).symm r)
   map_mul' := by simp
@@ -334,10 +334,10 @@ def placeEquivHeightOneSpectrum :
   (Equiv.subtypeEquivRight fun _ ↦ not_isEquiv_iff_forall_mem_valuationSubring k).trans
     (Place.equivHeightOneSpectrum k)
 
-/-- The integral closure `integralClosure k[π] F` and the coefficient ring `coeffRing k v`
+/-- The integral closure `integralClosure k[π] F` and the coefficient ring `v.coeffRing k`
 have the same underlying subring of `F`. -/
 theorem coeffRing_toSubring_eq_integralClosure :
-    (coeffRing k v).toSubring = (integralClosure k[π] F).toSubring := by
+    (v.coeffRing k).toSubring = (integralClosure k[π] F).toSubring := by
   have heq : (⨅ v' : IsDedekindDomain.HeightOneSpectrum (integralClosure k[π] F),
         (Localization.subalgebra.ofField F _  v'.asIdeal.primeCompl_le_nonZeroDivisors).toSubring) =
       (⊥ : Subalgebra (integralClosure k[π] F) F).toSubring := by
@@ -353,34 +353,34 @@ theorem coeffRing_toSubring_eq_integralClosure :
     ← valuationSubringAtPrime_toSubring, localization_at_𝔮_eq_valuationSubring k hQv]
 
 theorem coeffRing_eq_integralClosure :
-    coeffRing k v = (integralClosure k[π] F).restrictScalars k :=
+    v.coeffRing k = (integralClosure k[π] F).restrictScalars k :=
   Subalgebra.toSubring_injective (coeffRing_toSubring_eq_integralClosure k v)
 
-instance : IsIntegralClosure (coeffRing k v) k[π] F := by
-  change IsIntegralClosure (coeffRing k v).toSubring k[π].toSubring F
+instance : IsIntegralClosure (v.coeffRing k) k[π] F := by
+  change IsIntegralClosure (v.coeffRing k).toSubring k[π].toSubring F
   rw [coeffRing_toSubring_eq_integralClosure k v]
   apply integralClosure.isIntegralClosure
 
-instance : Module.Finite k[π] (coeffRing k v) :=
-  let e : integralClosure k[π] F ≃+* coeffRing k v :=
+instance : Module.Finite k[π] (v.coeffRing k) :=
+  let e : integralClosure k[π] F ≃+* v.coeffRing k :=
     RingEquiv.subringCongr (coeffRing_toSubring_eq_integralClosure k v).symm
   Module.Finite.equiv (AlgEquiv.ofRingEquiv (R := k[π]) (f := e) (fun _ ↦ rfl)).toLinearEquiv
 
-instance instIsDedekindDomain : IsDedekindDomain (coeffRing k v) :=
-  IsDedekindDomain.of_finite k[π] k⟮algebraMap _ F π⟯ F (coeffRing k v)
+instance instIsDedekindDomain : IsDedekindDomain (v.coeffRing k) :=
+  IsDedekindDomain.of_finite k[π] k⟮algebraMap _ F π⟯ F (v.coeffRing k)
 
-instance instIsFractionRing : IsFractionRing (coeffRing k v) F :=
+instance instIsFractionRing : IsFractionRing (v.coeffRing k) F :=
   IsIntegralClosure.isFractionRing_of_finite_extension
-    k[π] k⟮algebraMap _ F π⟯ F (coeffRing k v)
+    k[π] k⟮algebraMap _ F π⟯ F (v.coeffRing k)
 
-instance : Algebra.IsIntegral k[π] (coeffRing k v) :=
+instance : Algebra.IsIntegral k[π] (v.coeffRing k) :=
   Algebra.isIntegral_def.mpr fun x ↦ IsIntegralClosure.isIntegral _ F x
 
-instance : Algebra.IsAlgebraic k[π] (coeffRing k v) :=
+instance : Algebra.IsAlgebraic k[π] (v.coeffRing k) :=
   Algebra.IsIntegral.isAlgebraic
 
-instance : Nontrivial (IsDedekindDomain.HeightOneSpectrum (coeffRing k v)) :=
-  Algebra.IsIntegral.nontrivial_heightOneSpectrum k[π] (coeffRing k v)
+instance : Nontrivial (IsDedekindDomain.HeightOneSpectrum (v.coeffRing k)) :=
+  Algebra.IsIntegral.nontrivial_heightOneSpectrum k[π] (v.coeffRing k)
 
 section ClassGroup
 
@@ -388,19 +388,19 @@ open Polynomial
 
 variable [Finite k]
 
--- Here since we have `Module.Finite k[π] (coeffRing k v)` we can use
--- `Module.free_of_finite_type_torsion_free'`
-instance fintypeClassGroup : Fintype (ClassGroup (coeffRing k v)) := by
+instance fintypeClassGroup : Fintype (ClassGroup (v.coeffRing k)) := by
   classical
-  have : Module.IsTorsionFree k[π] (coeffRing k v) :=
+  have : Module.IsTorsionFree k[π] (v.coeffRing k) :=
     Module.isTorsionFree_iff_algebraMap_injective.mpr fun a b hab ↦ by
-      replace hab := congr(algebraMap (coeffRing k v) F $hab)
+      replace hab := congr(algebraMap (v.coeffRing k) F $hab)
       exact FaithfulSMul.algebraMap_injective k[π] F
         (by simpa [← IsScalarTower.algebraMap_apply] using hab)
-  have : Module.Free k[π] (coeffRing k v) :=
+  /- Here since we have `Module.Finite k[π] (v.coeffRing k)` we can use
+    `Module.free_of_finite_type_torsion_free'`-/
+  have : Module.Free k[π] (v.coeffRing k) :=
     Module.free_of_finite_type_torsion_free'
   exact ClassGroup.fintypeOfAdmissibleOfAlgebraic
-    (Module.Free.chooseBasis k[π] (coeffRing k v)) (absoluteValueIsAdmissible k v)
+    (Module.Free.chooseBasis k[π] (v.coeffRing k)) (absoluteValueIsAdmissible k v)
 
 end ClassGroup
 
