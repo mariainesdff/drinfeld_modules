@@ -10,7 +10,8 @@ import Lean.Meta.Tactic.Simp
 # The `skew_twist` simp set
 
 The simp set driving twist normalization inside the `skew_poly_nf`/`skew_coeffs`/`skew_poly`
-tactics (see `DrinfeldModules.Tactic.SkewPoly.SkewNF`). It has two layers, ordered by priority:
+tactics (see `DrinfeldModules.Infrastructure.SkewPoly.SkewNF`). It has two layers, ordered by
+priority:
 
 * structural rules (high priority): first do semiring hom axioms.
   (distribute with `+`, `*`, `^`, `0`, `1`)

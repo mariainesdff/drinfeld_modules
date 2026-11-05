@@ -7,7 +7,7 @@ import DrinfeldModules.CoeffRing.Equiv
 import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Valuation
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
-import DrinfeldModules.Tactic.ValuationGrind
+import DrinfeldModules.Infrastructure.ValuationGrind
 
 /-!
 # The coefficient ring of a finite place of `k(X)`

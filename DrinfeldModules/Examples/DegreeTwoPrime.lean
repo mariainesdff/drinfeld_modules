@@ -10,7 +10,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum.Polynomial
-import DrinfeldModules.Notation
+import DrinfeldModules.Infrastructure.Notation
 import DrinfeldModules.Rank.AdicPole
 
 /-!

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.Examples.DegreeTwoPrime
-import DrinfeldModules.Tactic.SkewPoly.SkewNF
+import DrinfeldModules.Infrastructure.SkewPoly.SkewNF
 
 /-!
 # A Drinfeld module for the place `X² + X + 1` of `𝔽₂(X)`

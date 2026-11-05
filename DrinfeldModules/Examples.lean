@@ -7,9 +7,9 @@ import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Valuation
+import DrinfeldModules.Infrastructure.ComputeDegree
+import DrinfeldModules.Infrastructure.SkewPoly.SkewNF
 import DrinfeldModules.Rank
-import DrinfeldModules.Tactic.ComputeDegree
-import DrinfeldModules.Tactic.SkewPoly.SkewNF
 
 /-! # Examples of Drinfeld Modules
 

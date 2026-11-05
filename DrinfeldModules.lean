@@ -65,18 +65,18 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized -
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValueGroupComapHom
 -- import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring -- Unused
 import DrinfeldModules.ForMathlib.TorsionLemmas
+import DrinfeldModules.Infrastructure.ComputeDegree
+import DrinfeldModules.Infrastructure.Notation
+import DrinfeldModules.Infrastructure.SkewPoly.Attr
+import DrinfeldModules.Infrastructure.SkewPoly.FractionQF
+import DrinfeldModules.Infrastructure.SkewPoly.SkewNF
+import DrinfeldModules.Infrastructure.Test.SkewPoly
+import DrinfeldModules.Infrastructure.Test.ValuationGrind
+import DrinfeldModules.Infrastructure.ValuationGrind
 import DrinfeldModules.Morphism
-import DrinfeldModules.Notation
 import DrinfeldModules.Place.Basic
 import DrinfeldModules.Place.Support
 import DrinfeldModules.Rank
 import DrinfeldModules.Rank.AdicPole
 import DrinfeldModules.RingFrobData
-import DrinfeldModules.Tactic.ComputeDegree
-import DrinfeldModules.Tactic.SkewPoly.Attr
-import DrinfeldModules.Tactic.SkewPoly.FractionQF
-import DrinfeldModules.Tactic.SkewPoly.SkewNF
-import DrinfeldModules.Tactic.Test.SkewPoly
-import DrinfeldModules.Tactic.Test.ValuationGrind
-import DrinfeldModules.Tactic.ValuationGrind
 import DrinfeldModules.AdditivePolynomial

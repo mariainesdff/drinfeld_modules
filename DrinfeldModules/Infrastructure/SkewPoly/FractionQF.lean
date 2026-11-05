@@ -16,7 +16,7 @@ lemmas), the tactic represents each coefficient expression `e` as a triple
 `(N, D, pf : e * D = N)`. Rewrite conditionnal on nonzeroness only appears in `qf_div`, `qf_inv`,
 as well as in `qf_cancel`.
 
-The parser applying these lemmas lives in `DrinfeldModules.Tactic.SkewPoly.SkewNF`.
+The parser applying these lemmas lives in `DrinfeldModules.Infrastructure.SkewPoly.SkewNF`.
 -/
 
 namespace SkewNF
