@@ -31,9 +31,6 @@ variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [Rin
 open Algebra
 
 variable [IsDomain R] [v.Pole (coeffRing Fq v)]
-  [Module.Finite Fq[coeffRing.pole Fq v] (integralClosure (Fq[coeffRing.pole Fq v]) F)]
-  --[h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
-  --TODO: keep consistent with `CoeffRing.Basic`
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F]
     [IsScalarTower Fq (RatFunc Fq) F]
@@ -46,6 +43,7 @@ section TorsionCount
 
 variable {M : Type u} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p k]
   [IsAlgClosed M]
+  [Module.Finite Fq[coeffRing.pole Fq v] (integralClosure (Fq[coeffRing.pole Fq v]) F)]
 
 lemma card_torsion_prime_pow [IsDedekindDomain A] (P : HeightOneSpectrum A) (m : ℕ) :
     Nat.card (torsion ϕ M (P.asIdeal ^ m)) = Nat.card (torsion ϕ M P.asIdeal) ^ m := by
@@ -79,6 +77,9 @@ end TorsionCount
 
 variable [IsScalarTower Fq A F] [DecidableEq (SkewPolynomial R)] [v.IsRankOneDiscrete]
 variable [∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)] --TODO: dedup
+
+local instance : Module.Finite Fq[coeffRing.pole Fq v] (integralClosure Fq[coeffRing.pole Fq v] F) :=
+   Module.Finite.integralClosure_adjoin _
 
 -- Goss, Proposition 4.5.3. See also the proof of Theorem 13.1 in Rosen.
 lemma exists_nat_rank' :

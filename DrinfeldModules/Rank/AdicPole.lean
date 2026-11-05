@@ -28,7 +28,7 @@ variable [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X�
 
 variable (P : HeightOneSpectrum Fq[X]) [Algebra (coeffRing Fq (P.valuation Fq⟮X⟯)) R]
   [Module.Finite Fq[coeffRing.pole Fq (P.valuation Fq⟮X⟯)]
-    (integralClosure Fq[coeffRing.pole Fq (P.valuation Fq⟮X⟯)] Fq⟮X⟯)] -- TODO: keep consistent
+    (integralClosure Fq[coeffRing.pole Fq (P.valuation Fq⟮X⟯)] Fq⟮X⟯)]
   (ϕ : DrinfeldModule (coeffRing Fq (P.valuation Fq⟮X⟯)) R Fq (P.valuation Fq⟮X⟯))
 
 /-- Let `P = (f)` be a finite place of `Fq(X)`. A Drinfeld module `ϕ` on `coeffRing Fq v_P`

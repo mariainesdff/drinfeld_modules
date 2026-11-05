@@ -403,7 +403,7 @@ def drinfeldModule : DrinfeldModule (coeffRing k p.valuation) K k p.valuation wh
 variable [∀ t : k⟮X⟯,
     Module.Finite (adjoin k {t}) (integralClosure (adjoin k {t}) k⟮X⟯)]
   [Module.Finite (adjoin k {coeffRing.pole k p.valuation})
-    (integralClosure (adjoin k {coeffRing.pole k p.valuation}) k⟮X⟯)] -- TODO: keep consistent
+    (integralClosure (adjoin k {coeffRing.pole k p.valuation}) k⟮X⟯)]
   [DecidableEq K]
 
 /-- The τ-degree of `Φt`, the image of the pole, is `2 · rank`. -/

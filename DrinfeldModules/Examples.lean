@@ -66,8 +66,67 @@ instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := isCoeffRing_polynomial Fq
 
 open Algebra
 
-variable [Module.Finite Fq[coeffRing.pole Fq (inftyValuation Fq)]
-  (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯)] in--TODO: keep consistent
+theorem RingEquiv.comp_symm_eq {R S α : Type*} [Semiring R] [Semiring S] [Semiring α] (e : R ≃+* S)
+    (f : S →+* α) (g : R →+* α) :
+    g.comp e.symm = f ↔ g = f.comp e := by
+  simp only [RingHom.comp, RingHom.coe_coe, DFunLike.ext_iff, RingHom.coe_mk, MonoidHom.coe_mk,
+    OneHom.coe_mk]
+  exact ⟨fun h x ↦ by simp [← h (e x)], fun h x ↦ by simp [h (e.symm x)]⟩
+
+omit [Finite Fq] in
+theorem coeffRing.algebraMap_polynomialAlgEquivAdjoinPole :
+    (algebraMap Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯).comp
+        (coeffRing.polynomialAlgEquivAdjoinPole Fq (inftyValuation Fq)) =
+      algebraMap Fq[X] Fq⟮X⟯ := by
+  ext f <;>
+  simp [coeffRing.polynomialAlgEquivAdjoinPole, RingHom.comp] <;>
+  rfl
+
+omit [Finite Fq] in
+theorem coeffRing.algebraMap_polynomialAlgEquivAdjoinPole_symm :
+    ((algebraMap Fq[X] Fq⟮X⟯).comp (coeffRing.polynomialAlgEquivAdjoinPole Fq (inftyValuation Fq)).symm)  =
+      (algebraMap Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯) := by
+  erw [RingEquiv.comp_symm_eq, coeffRing.algebraMap_polynomialAlgEquivAdjoinPole]
+
+lemma integralClosure_eq : (integralClosure Fq[X] Fq⟮X⟯).toSubring =
+    (integralClosure (↥Fq[coeffRing.pole Fq (inftyValuation Fq)]) Fq⟮X⟯).toSubring := by
+  let e1 : Fq[X] ≃+* Fq[coeffRing.pole Fq (inftyValuation Fq)] :=
+    (coeffRing.polynomialAlgEquivAdjoinPole Fq (inftyValuation Fq)).toRingEquiv
+  ext f
+  simp only [Subring.mem_mk,
+    Subalgebra.mem_toSubsemiring, mem_integralClosure_iff]
+  simp only [IsIntegral, RingHom.IsIntegralElem]
+  refine ⟨fun ⟨p, hpm, hp0⟩ ↦ ⟨p.map e1, ?_, ?_⟩, fun ⟨p, hpm, hp0⟩ ↦ ⟨p.map e1.symm, ?_, ?_⟩⟩
+  · exact hpm.map e1.toRingHom
+  · rw [Polynomial.eval₂_map]
+    convert hp0
+    simp only [e1]
+    exact coeffRing.algebraMap_polynomialAlgEquivAdjoinPole Fq
+  · exact hpm.map e1.symm.toRingHom
+  · rw [Polynomial.eval₂_map]
+    convert hp0
+    exact coeffRing.algebraMap_polynomialAlgEquivAdjoinPole_symm Fq
+
+instance : Module.Finite Fq[coeffRing.pole Fq (inftyValuation Fq)]
+    (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯) := by
+  have : Module.Finite Fq[X] (integralClosure Fq[X] Fq⟮X⟯) :=
+    Module.Finite.equiv
+      (IsIntegralClosure.equiv Fq[X] Fq[X] Fq⟮X⟯ (integralClosure Fq[X] Fq⟮X⟯)).toLinearEquiv
+  let e1 : Fq[X] ≃+* Fq[coeffRing.pole Fq (inftyValuation Fq)] :=
+    (coeffRing.polynomialAlgEquivAdjoinPole Fq (inftyValuation Fq)).toRingEquiv
+  let e2 : (integralClosure Fq[X] Fq⟮X⟯) ≃+*
+      (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯) :=
+    RingEquiv.subringCongr (integralClosure_eq Fq)
+  apply Module.Finite.of_equiv_equiv e1 e2
+  ext f <;>
+  simp only [AlgEquiv.toRingEquiv_toRingHom, RingHom.comp_apply, C_eq_algebraMap, algebraMap_eq,
+    RingHom.coe_coe, AlgEquiv.commutes, SubalgebraClass.coe_algebraMap, e1, e2]
+  · rw [← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
+    rfl
+  · simp only [coeffRing.polynomialAlgEquivAdjoinPole, Polynomial.algEquivOfTranscendental_apply,
+      aeval_X, Subalgebra.algebraMap_mk, Subalgebra.algebraMap_apply]
+    rfl
+
 /-- The rank of a Drinfeld module `ϕ` over `Fq[X]` is the `τ`-degree of `ϕ_X`
   [Papikian, Remark 3.2.4]. -/ -- TODO: update reference
 lemma rank_eq_natDegree [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
@@ -109,8 +168,6 @@ lemma carlitz_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
     (carlitz R Fq f).natDegree = f.natDegree := by
   simp
 
-variable [Module.Finite Fq[coeffRing.pole Fq (inftyValuation Fq)]
-  (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯)] in--TODO: keep consistent
 /-- The Carlitz module has rank one. -/
 lemma rank_carlitz_eq_one [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R] :
@@ -152,8 +209,6 @@ lemma rankThreeEx_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
     (rankThreeEx R Fq f).natDegree = 3 * f.natDegree := by
   simp [natDegree_ex, mul_comm 3]
 
-variable [Module.Finite Fq[coeffRing.pole Fq (inftyValuation Fq)]
-  (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯)] in--TODO: keep consistent
 /-- The Drinfeld module `rankThreeEx` has rank three. -/
 lemma rank_rankThreeEx_eq_three [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R] :
@@ -363,9 +418,7 @@ lemma v_degree [DecidableEq k⟮X⟯] [∀ (t : F), Module.Finite k[t] (integral
 
 /-- The Drinfeld module `φDM` has rank one. -/
 lemma rank_φDM_eq_one [DecidableEq k⟮X⟯] [RingFrobData F 2 1]
-    [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)]
-    [Module.Finite ↥k[coeffRing.pole k v] ↥(integralClosure (↥k[coeffRing.pole k v]) F)] :
-    --TODO: keep consistent
+    [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] :
     φDM.rank = 1 := by
   have hdegv : v.degree k = 1 := v_degree
   have hvα : v.normalized ((algebraMap A F) α) = exp 3 := by

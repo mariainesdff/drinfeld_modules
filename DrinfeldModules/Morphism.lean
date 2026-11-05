@@ -59,10 +59,6 @@ variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFun
 
 open SkewPolynomial
 
--- TODO: keep consistent with `CoeffRing.Basic`
-local instance : Module.Finite Fq[coeffRing.pole Fq v] (integralClosure Fq[coeffRing.pole Fq v] F) :=
-   Module.Finite.integralClosure_adjoin _
-
 -- Goss, Remarks. 4.5.5 - 3
 lemma rank_eq_of_nonzero_morphism [IsDomain R] {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
     ϕ₁.rank = ϕ₂.rank  := by

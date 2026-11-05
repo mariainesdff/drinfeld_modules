@@ -73,15 +73,11 @@ instance : AlgHomClass (DrinfeldModule A R Fq v) Fq A (SkewPolynomial R) where
   map_add  := by simp [← toFun_apply]
   commutes := by simp [← toFun_apply]
 
---variable [Place.Pole v ↥(coeffRing Fq v)]
-
 -- TODO : optimize
 open RingHom Algebra in
-lemma injective [(v).Pole ↥(coeffRing Fq v)] [NoZeroDivisors R]
-    [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
+lemma injective [v.Pole (coeffRing Fq v)] [NoZeroDivisors R] [InjectiveSMul (Multiplicative ℕ) R]
+    [Nontrivial R]
     [Module.Finite Fq[coeffRing.pole Fq v] (integralClosure (Fq[coeffRing.pole Fq v]) F)]
-  --[h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
-  --TODO: keep consistent with `CoeffRing.Basic
     [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
     Injective ϕ := by
   by_contra!
@@ -181,8 +177,6 @@ open Algebra
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
   [v.Pole ↥(coeffRing Fq v)]
   [Module.Finite Fq[coeffRing.pole Fq v] (integralClosure (Fq[coeffRing.pole Fq v]) F)]
-  --[h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
-  --TODO: keep consistent with `CoeffRing.Basic`
 
 lemma nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.deg_tau_valuation'.supp.primeCompl := by
@@ -437,8 +431,6 @@ open Algebra
 
 variable [v.Pole (coeffRing Fq v)]
   [Module.Finite Fq[coeffRing.pole Fq v] (integralClosure (Fq[coeffRing.pole Fq v]) F)]
-  --[h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
-  --TODO: keep consistent with `CoeffRing.Basic
   [IsDomain R] [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 -- TODO: use k ≠ 0
@@ -559,8 +551,6 @@ open Algebra
 variable [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
   [v.Pole ↥(coeffRing Fq v)]
   [Module.Finite Fq[coeffRing.pole Fq v] (integralClosure (Fq[coeffRing.pole Fq v]) F)]
-  --[h : ∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
-  --TODO: keep consistent with `CoeffRing.Basic
 
 -- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
 lemma exists_nonzero_rank :
