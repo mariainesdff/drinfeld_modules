@@ -71,12 +71,12 @@ lemma ω_sq : ω ^ 2 = ω + 1 := by
   grind [congrArg (Cᵣ : 𝔽₄ → 𝔽₄⟮X⟯) h₀, two_eq_zero]
 
 /-- The image of `t = 1/f` in `𝔽₄(X)`. -/
-@[simp] lemma algebraMap_tA : algebraMap (coeffRing 𝔽₂ place.valuation) 𝔽₄⟮X⟯ place.tA =
+@[simp] lemma algebraMap_tA : algebraMap (AdjoinRoot place.conic) 𝔽₄⟮X⟯ place.tA =
     (X ^ 2 + X + 1)⁻¹ := by
   simp
 
 /-- The image of `w = X/f` in `𝔽₄(X)`. -/
-@[simp] lemma algebraMap_wA : algebraMap (coeffRing 𝔽₂ place.valuation) 𝔽₄⟮X⟯ place.wA =
+@[simp] lemma algebraMap_wA : algebraMap (AdjoinRoot place.conic) 𝔽₄⟮X⟯ place.wA =
     X / (X ^ 2 + X + 1) := by
   simp
 
@@ -102,11 +102,11 @@ lemma b₂_eq : b₂ = ω ^ 2 * a₂ := by grind [a₂, b₂]
 
 /-- `Φt = a₂ τ² + a₁ τ + t`, the image of the pole `t = 1/f`. -/
 def Φt : SkewPolynomial 𝔽₄⟮X⟯ :=
-  Cₛ a₂ * τ ^ 2 + Cₛ a₁ * τ + Cₛ (algebraMap (coeffRing 𝔽₂ place.valuation) _ place.tA)
+  Cₛ a₂ * τ ^ 2 + Cₛ a₁ * τ + Cₛ (algebraMap (AdjoinRoot place.conic) _ place.tA)
 
 /-- `Φw = b₂ τ² + b₁ τ + w`, the image of `w = X/f`. -/
 def Φw : SkewPolynomial 𝔽₄⟮X⟯ :=
-  Cₛ b₂ * τ ^ 2 + Cₛ b₁ * τ + Cₛ (algebraMap (coeffRing 𝔽₂ place.valuation) _ place.wA)
+  Cₛ b₂ * τ ^ 2 + Cₛ b₁ * τ + Cₛ (algebraMap (AdjoinRoot place.conic) _ place.wA)
 
 lemma commute_Φt_Φw : Commute Φt Φw := by
   simp only [Φt, Φw, algebraMap_tA, algebraMap_wA]
@@ -136,7 +136,7 @@ def skewPair : place.SkewPair 𝔽₄⟮X⟯ where
   natDegree_pos := by rw [Φt, SkewPolynomial.natDegree_quadratic a₂_ne_zero]; exact two_pos
 
 /-- The explicit rank-one Drinfeld module for the place `X² + X + 1` of `𝔽₂(X)`. -/
-def φDM : DrinfeldModule (coeffRing 𝔽₂ place.valuation) 𝔽₄⟮X⟯ 𝔽₂ place.valuation :=
+def φDM : DrinfeldModule (AdjoinRoot place.conic) 𝔽₄⟮X⟯ 𝔽₂ place.valuation :=
   skewPair.drinfeldModule
 
 -- The module sends the generators `t = 1/f` and `w = X/f` of the coefficient ring to `Φt`, `Φw`.
