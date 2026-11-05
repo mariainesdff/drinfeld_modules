@@ -62,8 +62,7 @@ end membership
 lemma intDegree_nonpos_of_mem_coeffRing {z : k⟮X⟯} (hz : z ∈ coeffRing k (P.valuation k⟮X⟯)) :
     z.intDegree ≤ 0 := by
   classical
-  exact inftyValuation.mem_valuationSubring_iff.mp
-    (mem_coeffRing_adicValuation_iff.mp hz).1
+  exact inftyValuation.mem_valuationSubring_iff.mp (mem_coeffRing_adicValuation_iff.mp hz).1
 
 variable [DecidableEq k]
 
@@ -91,7 +90,7 @@ lemma mul_pow_mem_coeffRing_inftyValuation [DecidableEq k⟮X⟯] {z : k⟮X⟯}
     calc Q.valuation k⟮X⟯ z * Q.valuation k⟮X⟯ (algebraMap k[X] k⟮X⟯ Q.monicGenerator) ^ n
             ≤ exp (n : ℤ) * exp (-1) ^ n := by
               rw [adicValuation_algebraMap_monicGenerator]; gcongr
-          _ = 1 := by simp [← exp_add]
+          _ = 1 := by grind
   · exact mul_le_one' ((mem_coeffRing_adicValuation_iff.mp hz).2 Q hQ)
       (pow_le_one₀ zero_le (Q.valuation_le_one _))
 

@@ -3,14 +3,14 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.Examples.DegreeTwoPrime
+import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime
 import DrinfeldModules.Infrastructure.SkewPoly.SkewNF
 
 /-!
 # A Drinfeld module for the place `X² + X + 1` of `𝔽₂(X)`
 
 Fix a place with monic generator `f = X² + X + 1` on `𝔽₂(X)`. Building on the characterization
-in `Examples.DegreeTwoPrime` we obtain that its coefficient ring can be written as
+in `Examples.CoeffRing.DegreeTwoPrime` we obtain that its coefficient ring can be written as
 `A = 𝔽₂[t, w] / (w² + tw + t² - t)`, with `t = 1/f` and `w = X/f`.
 A Drinfeld `A`-module is a pair of commuting skew polynomials `Φt, Φw` satisfying the conic
 relation. We give an explicit rank-one module over `𝔽₄(X)`, where `𝔽₄ = 𝔽₂(ω)` with
@@ -21,7 +21,8 @@ relation. We give an explicit rank-one module over `𝔽₄(X)`, where `𝔽₄ 
 
 We show that this does indeed define a Drinfeld module and show that it has rank 1.
 
-See also `DrinfeldModules.Examples.DegreeTwoPrime.F3` for a similar example over `𝔽₃`.
+See also `DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime.F3` for a similar example
+over `𝔽₃`.
 -/
 
 open Polynomial RatFunc AdjoinRoot CharP Valuation

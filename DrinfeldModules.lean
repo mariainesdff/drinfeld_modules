@@ -1,6 +1,5 @@
 import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.Basic
-import DrinfeldModules.CoeffRing.AdicPlace
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Equiv
@@ -9,9 +8,12 @@ import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples
-import DrinfeldModules.Examples.DegreeTwoPrime
-import DrinfeldModules.Examples.DegreeTwoPrime.F2
-import DrinfeldModules.Examples.DegreeTwoPrime.F3
+import DrinfeldModules.Examples.CoeffRing.AdicPlace
+import DrinfeldModules.Examples.CoeffRing.DegreeTwoPrime
+import DrinfeldModules.Examples.DrinfeldModules.AdicPole
+import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime
+import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime.F2
+import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime.F3
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range -- In #43675
@@ -39,11 +41,12 @@ import DrinfeldModules.ForMathlib.Data.NNReal.Basic
 import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
+import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Valuation
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.DegreeQuotient
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
-import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
+import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation -- Not used in project
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
@@ -77,6 +80,4 @@ import DrinfeldModules.Morphism
 import DrinfeldModules.Place.Basic
 import DrinfeldModules.Place.Support
 import DrinfeldModules.Rank
-import DrinfeldModules.Rank.AdicPole
 import DrinfeldModules.RingFrobData
-import DrinfeldModules.AdditivePolynomial
