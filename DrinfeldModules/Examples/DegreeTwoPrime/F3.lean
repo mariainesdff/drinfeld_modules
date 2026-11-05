@@ -54,8 +54,6 @@ instance : Fact (Nat.card 𝔽₃ = 3 ^ 1) := ⟨by simp⟩
 
 /-! ### The root `i` and the generators `t`, `w` inside `𝔽₉(X)` -/
 
-local notation "X" => (Xᵣ : 𝔽₉⟮X⟯)
-
 /-- The square root `i` of `-1`, inside `𝔽₉(X)`. -/
 abbrev i : 𝔽₉⟮X⟯ := Cᵣ (root place.f)
 
@@ -67,31 +65,31 @@ lemma i_sq : i ^ 2 = -1 := by
 
 /-- The image of `t = 1/f` in `𝔽₉(X)`. -/
 @[simp] lemma algebraMap_tA : algebraMap (AdjoinRoot place.conic) 𝔽₉⟮X⟯ place.tA =
-    (X ^ 2 + 1)⁻¹ := by
+    (Xᵣ ^ 2 + 1)⁻¹ := by
   simp
 
 /-- The image of `w = X/f` in `𝔽₉(X)`. -/
 @[simp] lemma algebraMap_wA : algebraMap (AdjoinRoot place.conic) 𝔽₉⟮X⟯ place.wA =
-    X / (X ^ 2 + 1) := by
+    Xᵣ / (Xᵣ ^ 2 + 1) := by
   simp
 
-lemma f_ne_zero : X ^ 2 + 1 ≠ 0 := by
+lemma f_ne_zero : (Xᵣ ^ 2 + 1 : 𝔽₉⟮X⟯) ≠ 0 := by
   have h := (map_ne_zero_iff _ (algebraMap 𝔽₃⟮X⟯ 𝔽₉⟮X⟯).injective).mpr place.algebraMap_f_ne_zero
   simpa using h
 
 /-! ### The Drinfeld module -/
 
 /-- `a₁ = 2X(X + i)`, the `τ`-coefficient of `Φt`. -/
-def a₁ : 𝔽₉⟮X⟯ := 2 * X * (X + i)
+def a₁ : 𝔽₉⟮X⟯ := 2 * Xᵣ * (Xᵣ + i)
 
 /-- `a₂ = (X - i)⁹(X + i)³`, the leading coefficient of `Φt`. -/
-def a₂ : 𝔽₉⟮X⟯ := (X - i) ^ 9 * (X + i) ^ 3
+def a₂ : 𝔽₉⟮X⟯ := (Xᵣ - i) ^ 9 * (Xᵣ + i) ^ 3
 
 /-- `b₁ = 2(X + i)(X² - 1)`, the `τ`-coefficient of `Φw`. -/
-def b₁ : 𝔽₉⟮X⟯ := 2 * (X + i) * (X ^ 2 - 1)
+def b₁ : 𝔽₉⟮X⟯ := 2 * (Xᵣ + i) * (Xᵣ ^ 2 - 1)
 
 /-- `b₂ = 2i(X - i)⁹(X + i)³ = 2i a₂`, the leading coefficient of `Φw`. -/
-def b₂ : 𝔽₉⟮X⟯ := 2 * i * (X - i) ^ 9 * (X + i) ^ 3
+def b₂ : 𝔽₉⟮X⟯ := 2 * i * (Xᵣ - i) ^ 9 * (Xᵣ + i) ^ 3
 
 lemma b₂_eq : b₂ = 2 * i * a₂ := by grind [a₂, b₂]
 

@@ -58,8 +58,6 @@ lemma two_eq_zero : (2 : 𝔽₄⟮X⟯) = 0 := ofNat_eq_zero 𝔽₄⟮X⟯ 2
 
 /-! ### The root `ω` and the generators `t`, `w` inside `𝔽₄(X)` -/
 
-local notation "X" => (Xᵣ : 𝔽₄⟮X⟯)
-
 /-- The root `ω` of `X² + X + 1`, inside `𝔽₄(X)` (an `abbrev`, so that lemmas about `Cᵣ`
 apply to it). -/
 abbrev ω : 𝔽₄⟮X⟯ := Cᵣ (root place.f)
@@ -72,31 +70,31 @@ lemma ω_sq : ω ^ 2 = ω + 1 := by
 
 /-- The image of `t = 1/f` in `𝔽₄(X)`. -/
 @[simp] lemma algebraMap_tA : algebraMap (AdjoinRoot place.conic) 𝔽₄⟮X⟯ place.tA =
-    (X ^ 2 + X + 1)⁻¹ := by
+    (Xᵣ ^ 2 + Xᵣ + 1)⁻¹ := by
   simp
 
 /-- The image of `w = X/f` in `𝔽₄(X)`. -/
 @[simp] lemma algebraMap_wA : algebraMap (AdjoinRoot place.conic) 𝔽₄⟮X⟯ place.wA =
-    X / (X ^ 2 + X + 1) := by
+    Xᵣ / (Xᵣ ^ 2 + Xᵣ + 1) := by
   simp
 
-lemma f_ne_zero : X ^ 2 + X + 1 ≠ 0 := by
+lemma f_ne_zero : (Xᵣ ^ 2 + Xᵣ + 1 : 𝔽₄⟮X⟯) ≠ 0 := by
   have h := (map_ne_zero_iff _ (algebraMap 𝔽₂⟮X⟯ 𝔽₄⟮X⟯).injective).mpr place.algebraMap_f_ne_zero
   simpa using h
 
 /-! ### The Drinfeld module -/
 
 /-- `a₁ = X + ω²`, the `τ`-coefficient of `Φt`. -/
-def a₁ : 𝔽₄⟮X⟯ := X + ω ^ 2
+def a₁ : 𝔽₄⟮X⟯ := Xᵣ + ω ^ 2
 
 /-- `a₂ = (X + ω²)²(X + ω)⁴`, the leading coefficient of `Φt`. -/
-def a₂ : 𝔽₄⟮X⟯ := (X + ω ^ 2) ^ 2 * (X + ω) ^ 4
+def a₂ : 𝔽₄⟮X⟯ := (Xᵣ + ω ^ 2) ^ 2 * (Xᵣ + ω) ^ 4
 
 /-- `b₁ = (X + 1)(X + ω²)`, the `τ`-coefficient of `Φw`. -/
-def b₁ : 𝔽₄⟮X⟯ := (X + 1) * (X + ω ^ 2)
+def b₁ : 𝔽₄⟮X⟯ := (Xᵣ + 1) * (Xᵣ + ω ^ 2)
 
 /-- `b₂ = ω²(X + ω²)²(X + ω)⁴ = ω² a₂`, the leading coefficient of `Φw`. -/
-def b₂ : 𝔽₄⟮X⟯ := ω ^ 2 * (X + ω ^ 2) ^ 2 * (X + ω) ^ 4
+def b₂ : 𝔽₄⟮X⟯ := ω ^ 2 * (Xᵣ + ω ^ 2) ^ 2 * (Xᵣ + ω) ^ 4
 
 lemma b₂_eq : b₂ = ω ^ 2 * a₂ := by grind [a₂, b₂]
 
@@ -117,9 +115,9 @@ lemma conic_Φ : Φw ^ 2 + Φt * Φw + Φt ^ 2 = Φt := by
   simp only [Φt, Φw, algebraMap_tA, algebraMap_wA]
   skew_poly [ω_sq, b₂_eq, f_ne_zero]
 
-lemma X_add_ω_ne_zero : X + ω ≠ 0 := X_add_C_ne_zero (root place.f)
+lemma X_add_ω_ne_zero : Xᵣ + ω ≠ 0 := X_add_C_ne_zero (root place.f)
 
-lemma X_add_ω_sq_ne_zero : X + ω ^ 2 ≠ 0 := by
+lemma X_add_ω_sq_ne_zero : Xᵣ + ω ^ 2 ≠ 0 := by
   grind [RatFunc.X_add_C_ne_zero (root place.f ^ 2)]
 
 lemma a₂_ne_zero : a₂ ≠ 0 := by
