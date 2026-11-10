@@ -3,10 +3,10 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Equiv
 import DrinfeldModules.ForMathlib.Algebra.Polynomial.Roots
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import Mathlib.FieldTheory.Finite.Valuation
 import Mathlib.RingTheory.Henselian

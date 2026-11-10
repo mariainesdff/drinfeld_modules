@@ -3,11 +3,11 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive.RingFrobData
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.Infrastructure.SkewPoly.Attr
 import DrinfeldModules.Infrastructure.SkewPoly.FractionQF
-import DrinfeldModules.RingFrobData
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ext
 import Mathlib.Util.AtomM.Recurse

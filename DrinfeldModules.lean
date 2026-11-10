@@ -1,4 +1,3 @@
-import DrinfeldModules.AdditivePolynomial
 import DrinfeldModules.Basic
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
@@ -23,6 +22,8 @@ import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic -- In #43678
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Polynomial.Roots
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive.Basic
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive.RingFrobData
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
@@ -80,4 +81,3 @@ import DrinfeldModules.Morphism
 import DrinfeldModules.Place.Basic
 import DrinfeldModules.Place.Support
 import DrinfeldModules.Rank
-import DrinfeldModules.RingFrobData
