@@ -130,19 +130,21 @@ end Containing
 
 section LE
 
-variable (P : Place k F) [hlt : Fact (P.valuation x < 1)]
+variable {P : Place k F}
 
-theorem adjoin_le_valuationSubring : k[x].toSubring ≤ P.toValuationSubring.toSubring := by
+theorem adjoin_le_valuationSubring (hx : P.valuation x ≤ 1) :
+    k[x].toSubring ≤ P.toValuationSubring.toSubring := by
   apply adjoin_singleton_le (S := P.toSubalgebra)
-  simp [P.mem_toSubalgebra_iff_mem_toValuationSubring, ← valuation_le_one_iff, hlt.out.le]
+  simp [P.mem_toSubalgebra_iff_mem_toValuationSubring, ← valuation_le_one_iff, hx]
 
-theorem R_le_valuationSubring : R k x ≤ P.toValuationSubring.toSubring := by
+theorem R_le_valuationSubring (hx : P.valuation x ≤ 1) :
+    R k x ≤ P.toValuationSubring.toSubring := by
   have : IsIntegrallyClosedIn P.toValuationSubring.toSubring F :=
     IsIntegralClosure.of_isIntegrallyClosed P P F
   rw [Subring.integralClosure_le_iff]
   intro y
   simp only [Subalgebra.algebraMap_apply, mem_toSubring]
-  exact adjoin_le_valuationSubring k x P (by aesop)
+  exact adjoin_le_valuationSubring k x hx (by aesop)
 
 end LE
 
@@ -164,10 +166,8 @@ def primesOverFinsetEquivPlaceLtOne :
       {P : Place k F | P.valuation x < 1} :=
   (primesOverFinsetEquivContaining k x).trans <|
   (Place.equivHeightOneSpectrumLtOne k (x : R k x)).symm.trans <|
-  .subtypeEquivRight fun P ↦
-    ⟨fun h ↦ h.2, fun h ↦
-      have : Fact (P.valuation x < 1) := ⟨h⟩
-      ⟨fun s ↦ R_le_valuationSubring k x P s.2, h⟩⟩
+  .subtypeEquivRight fun _ ↦
+    ⟨fun h ↦ h.2, fun h ↦ ⟨fun s ↦ R_le_valuationSubring k x h.le s.2, h⟩⟩
 
 @[simp]
 lemma primesOverFinsetEquivPlaceLtOne_apply_coe
@@ -178,11 +178,10 @@ lemma primesOverFinsetEquivPlaceLtOne_apply_coe
 @[simp]
 lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place k F)
     (hP : P.valuation x < 1) :
-    have : Fact (P.valuation x < 1) := ⟨hP⟩
     (((primesOverFinsetEquivPlaceLtOne k x).symm ⟨P, hP⟩ :
         IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) : Ideal (R k x)) =
       (P.toValuationSubring.comapMaximalIdeal
-        (fun s ↦ R_le_valuationSubring k x P s.2)).asIdeal := rfl
+        (fun s ↦ R_le_valuationSubring k x hP.le s.2)).asIdeal := rfl
 
 end Equiv
 
