@@ -7,11 +7,12 @@ import DrinfeldModules.Examples.Pole
 import DrinfeldModules.Rank
 
 /-!
-# The rank at the pole of a finite place of `k(X)`
+# The rank of a Drinfeld module over the coefficient ring associated to an adic place of `k(X)`
 
-Let `P = (m)` be a height-one prime of `Fq[X]`, let `A` be a coefficient ring for `v_P` and let
-`ϕ` be a Drinfeld `A`-module. If `a : A` is the pole `1 / m`, then the `τ`-degree of `ϕ a` is
-`rank ϕ · deg m`. For `A = coeffRing Fq v_P` this element `a` is `P.adicPole`.
+Let `P = (m)` be a height-one prime of `Fq[X]`, let `A` be a coefficient ring for the `P`-adic
+valuation `v_P` and let `ϕ` be a Drinfeld `A`-module. If `a : A` is the pole `1 / m`, then the
+`τ`-degree of `ϕ a` is `rank ϕ · deg m`.
+For `A = coeffRing Fq v_P` this element `a` is `P.adicPole`.
 -/
 
 universe u

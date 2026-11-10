@@ -1020,6 +1020,7 @@ lemma not_isEquiv_v_iff_forall_mem_toValuationSubring [DecidableEq k⟮X⟯] (P 
     mul_le_one' (valuation_le_one_of_valuation_x'_le_one h _)
       (valuation_β_le_one_of_valuation_x'_le_one h)⟩
 
+open ValuationSubring in
 lemma valuation_isEquiv_adic_of_valuation_x'_le_one {w : Valuation F Γ} [hw : w.IsRankOneDiscrete]
      [w.IsTrivialOn k] (hle : w x' ≤ 1) :
     ∃ (u : HeightOneSpectrum A), w.IsEquiv (u.valuation _) := by
@@ -1032,7 +1033,7 @@ lemma valuation_isEquiv_adic_of_valuation_x'_le_one {w : Valuation F Γ} [hw : w
   use Place.equivHeightOneSpectrum k (R := A) (F := F) ⟨P, hP⟩
   apply hw.trans
   rw [Place.equivHeightOneSpectrum_apply, isEquiv_iff_valuationSubring,
-    valuationSubring_valuation_comapMaximalIdealOfLE, ValuationSubring.valuationSubring_valuation]
+    valuationSubring_valuation_comapMaximalIdeal, valuationSubring_valuation]
 
 lemma adicValuation_not_isEquiv_infty_valuation [DecidableEq k⟮X⟯] (p : HeightOneSpectrum A) :
     ¬ (p.valuation F).IsEquiv v := by
