@@ -24,8 +24,7 @@ import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic -- In #43678
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Polynomial.Roots
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive.Basic
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive.RingFrobData
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
@@ -38,6 +37,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.RingFrobData
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
 -- import DrinfeldModules.ForMathlib.Data.Nat.Prime.Defs -- Unused
 import DrinfeldModules.ForMathlib.Data.NNReal.Basic

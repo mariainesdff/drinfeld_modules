@@ -6,7 +6,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Equiv
 import DrinfeldModules.ForMathlib.Algebra.Polynomial.Roots
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive.Basic
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import Mathlib.FieldTheory.Finite.Valuation
 import Mathlib.RingTheory.Henselian
