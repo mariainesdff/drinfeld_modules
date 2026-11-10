@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.Examples.CoeffRing.DegreeTwoPrime
-import DrinfeldModules.Examples.DrinfeldModules.AdicPole
+import DrinfeldModules.Examples.DrinfeldModules.AdicPlace
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 

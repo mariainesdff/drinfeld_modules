@@ -82,5 +82,3 @@ theorem Valuation.isCoeffRing_polynomial : IsCoeffRing k (inftyValuation k) k[X]
     rw [← coePolynomial, hnum x]
 
 end Polynomial
-
-#min_imports

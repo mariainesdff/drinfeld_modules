@@ -8,7 +8,7 @@ import DrinfeldModules.Examples.CoeffRing.AdicPlace
 import DrinfeldModules.Examples.CoeffRing.DegreeTwoPrime
 import DrinfeldModules.Examples.CoeffRing.EllipticCurve
 import DrinfeldModules.Examples.CoeffRing.Polynomial
-import DrinfeldModules.Examples.DrinfeldModules.AdicPole
+import DrinfeldModules.Examples.DrinfeldModules.AdicPlace
 import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime
 import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime.F2
 import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime.F3
