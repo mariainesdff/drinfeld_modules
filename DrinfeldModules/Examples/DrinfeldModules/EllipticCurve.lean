@@ -3,48 +3,33 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.CoeffRing.Pole
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval
-import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Valuation
-import DrinfeldModules.Infrastructure.ComputeDegree
+import DrinfeldModules.Examples.Pole
+import DrinfeldModules.Infrastructure.ComputeSkewDegree
 import DrinfeldModules.Infrastructure.SkewPoly.SkewNF
 import DrinfeldModules.Rank
 
-/-! # Examples of Drinfeld Modules
+/-! # A Drinfeld module over the function field of an elliptic curve
 
-We implement several examples of Drinfeld modules. A `k[X]`-Drinfeld module is determined
-by the image `φ_X` of `X` in the skew polynomial ring `k{τ}`. Moreover, we show in
-`rank_eq_natDegree` that the rank of the Drinfeld module is equal to the degree of `φ_X`.
-
-For instance:
-
-- The Carlitz module is the `k[X]`-Drinfeld module sending `X` to the polynomial `τ + X`,
-where `τ` denotes the variable in the skew polynomial ring `k{τ}`.
-
-- The `k`-algebra map from `k[X]` to `k{τ}` sending `X` to `τ ^ 3 + 2 * τ + X` gives
-rise to a Drinfeld module of rank `3`.
-
-However, the construction of Drinfeld modules over a general coefficient ring `A` is
+The construction of Drinfeld modules over a general coefficient ring `A` is
 nontrivial, since `A` will usually be determined by several generators and relations, and
 the algebraic relations among the generators need to be preserved under the algebra map to
-the noncommutative ring `k{τ}`. We formalize two such examples:
+the noncommutative ring `k{τ}`.
 
-- First, we let `F` be the function field of the elliptic curve `C` over `𝔽₂` given by
+In this file we formalize an example of a rank `1` Drinfeld module over the coefficient ring
+associated to the valuation at infinity of an elliptic curve.
+
+Let `F` be the function field of the elliptic curve `C` over `𝔽₂` given by
 `y ^ 2 + y = x ^ 3 + x + 1` and let `v` be the valuation at infinity on `F`, whose
 corresponding coefficient ring is isomorphic to the affine coordinate ring `A` of `C`, which is
 generated over `k` by two generators `x, y` related by the equation `y ^ 2 + y = x ^ 3 + x + 1`.
 Then we show that the `k`-algebra map from `A` to `k{τ}` sending `x` to
 `τ ^ 2 + (x ^ 2 + x) * τ + x` and `y` to
 `τ ^ 3 + (x ^ 4 + x ^ 2 + x) * τ ^ 2 + (x ^ 3 + x + 1) * τ + y` is an `A`-Drinfeld module of
-rank `1`.
-
--TODO: add adic example.
+rank `1`. This is [Hayes, Section 2.1, Example 1].
 
 ## References
 
-- TODO: add references
-
+- * D. Hayes (1991), *On the Reduction of Rank-One Drinfeld Modules*.
 -/
 
 namespace DrinfeldModule
@@ -53,174 +38,9 @@ universe u
 
 open RatFunc Valuation
 
-/-! ## `Fq[X]`-Drinfeld modules  -/
-namespace Polynomial
-
-open _root_.Polynomial
-
-variable (R Fq : Type u) {p k : ℕ} [CommRing R] [RingFrobData R p k]
-  [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
-  [Algebra Fq R] [Algebra Fq[X] R] [DecidableEq Fq⟮X⟯]
-
-instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := isCoeffRing_polynomial Fq
-
-open Algebra
-
-theorem RingEquiv.comp_symm_eq {R S α : Type*} [Semiring R] [Semiring S] [Semiring α] (e : R ≃+* S)
-    (f : S →+* α) (g : R →+* α) :
-    g.comp e.symm = f ↔ g = f.comp e := by
-  simp only [RingHom.comp, RingHom.coe_coe, DFunLike.ext_iff, RingHom.coe_mk, MonoidHom.coe_mk,
-    OneHom.coe_mk]
-  exact ⟨fun h x ↦ by simp [← h (e x)], fun h x ↦ by simp [h (e.symm x)]⟩
-
-omit [Finite Fq] in
-theorem coeffRing.algebraMap_polynomialAlgEquivAdjoinPole :
-    (algebraMap Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯).comp
-        (coeffRing.polynomialAlgEquivAdjoinPole Fq (inftyValuation Fq)) =
-      algebraMap Fq[X] Fq⟮X⟯ := by
-  ext f <;>
-  simp [coeffRing.polynomialAlgEquivAdjoinPole, RingHom.comp] <;>
-  rfl
-
-omit [Finite Fq] in
-theorem coeffRing.algebraMap_polynomialAlgEquivAdjoinPole_symm :
-    ((algebraMap Fq[X] Fq⟮X⟯).comp (coeffRing.polynomialAlgEquivAdjoinPole Fq (inftyValuation Fq)).symm)  =
-      (algebraMap Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯) := by
-  erw [RingEquiv.comp_symm_eq, coeffRing.algebraMap_polynomialAlgEquivAdjoinPole]
-
-lemma integralClosure_eq : (integralClosure Fq[X] Fq⟮X⟯).toSubring =
-    (integralClosure (↥Fq[coeffRing.pole Fq (inftyValuation Fq)]) Fq⟮X⟯).toSubring := by
-  let e1 : Fq[X] ≃+* Fq[coeffRing.pole Fq (inftyValuation Fq)] :=
-    (coeffRing.polynomialAlgEquivAdjoinPole Fq (inftyValuation Fq)).toRingEquiv
-  ext f
-  simp only [Subring.mem_mk,
-    Subalgebra.mem_toSubsemiring, mem_integralClosure_iff]
-  simp only [IsIntegral, RingHom.IsIntegralElem]
-  refine ⟨fun ⟨p, hpm, hp0⟩ ↦ ⟨p.map e1, ?_, ?_⟩, fun ⟨p, hpm, hp0⟩ ↦ ⟨p.map e1.symm, ?_, ?_⟩⟩
-  · exact hpm.map e1.toRingHom
-  · rw [Polynomial.eval₂_map]
-    convert hp0
-    simp only [e1]
-    exact coeffRing.algebraMap_polynomialAlgEquivAdjoinPole Fq
-  · exact hpm.map e1.symm.toRingHom
-  · rw [Polynomial.eval₂_map]
-    convert hp0
-    exact coeffRing.algebraMap_polynomialAlgEquivAdjoinPole_symm Fq
-
-instance : Module.Finite Fq[coeffRing.pole Fq (inftyValuation Fq)]
-    (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯) := by
-  have : Module.Finite Fq[X] (integralClosure Fq[X] Fq⟮X⟯) :=
-    Module.Finite.equiv
-      (IsIntegralClosure.equiv Fq[X] Fq[X] Fq⟮X⟯ (integralClosure Fq[X] Fq⟮X⟯)).toLinearEquiv
-  let e1 : Fq[X] ≃+* Fq[coeffRing.pole Fq (inftyValuation Fq)] :=
-    (coeffRing.polynomialAlgEquivAdjoinPole Fq (inftyValuation Fq)).toRingEquiv
-  let e2 : (integralClosure Fq[X] Fq⟮X⟯) ≃+*
-      (integralClosure Fq[coeffRing.pole Fq (inftyValuation Fq)] Fq⟮X⟯) :=
-    RingEquiv.subringCongr (integralClosure_eq Fq)
-  apply Module.Finite.of_equiv_equiv e1 e2
-  ext f <;>
-  simp only [AlgEquiv.toRingEquiv_toRingHom, RingHom.comp_apply, C_eq_algebraMap, algebraMap_eq,
-    RingHom.coe_coe, AlgEquiv.commutes, SubalgebraClass.coe_algebraMap, e1, e2]
-  · rw [← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
-    rfl
-  · simp only [coeffRing.polynomialAlgEquivAdjoinPole, Polynomial.algEquivOfTranscendental_apply,
-      aeval_X, Subalgebra.algebraMap_mk, Subalgebra.algebraMap_apply]
-    rfl
-
-/-- The rank of a Drinfeld module `ϕ` over `Fq[X]` is the `τ`-degree of `ϕ_X`
-  [Papikian, Remark 3.2.4]. -/ -- TODO: update reference
-lemma rank_eq_natDegree [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
-    [DecidableEq (SkewPolynomial R)] [IsDomain R]
-    (ϕ : DrinfeldModule Fq[X] R Fq (inftyValuation Fq)) :
-    ϕ.rank = (ϕ X).natDegree := by
-  have h := ϕ.deg_tau_valuation_eq_valuation_pow_rank X
-  have hX : ϕ X ≠ 0 := fun h0 ↦ Polynomial.X_ne_zero (ϕ.injective (by rw [h0, map_zero]))
-  simp_all [degree_inftyValuation_eq_one]
-
-variable [IsScalarTower Fq Fq[X] R]
-
-/-- Notation for the variable of the skew polynomial ring over `R`. -/
-noncomputable abbrev τ := SkewPolynomial.X (R := R)
-/-- Notation for the image of `X : Fq[X]` in `R{τ}`. -/
-noncomputable abbrev x := SkewPolynomial.C (algebraMap Fq[X] R Polynomial.X)
-
-section Carlitz
-
-/-- The Carlitz module is the `Fq[x]`-Drinfeld module sending `x` to `τ + x`. -/
-noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyValuation Fq) where
-  toAlgHom := Polynomial.aeval (τ R + x R Fq)
-  coeff_zero' := by
-    ext p
-    induction p using Polynomial.induction_on with
-    | C => simp_all [C_eq_algebraMap, ← IsScalarTower.algebraMap_apply]
-    | add p q hp hq => simp [← hp, ← hq]
-    | monomial n a h => simp_all [pow_succ, ← mul_assoc]
-  nontrivial  := by
-    have hX : ¬ (aeval (τ R + x R Fq)) (X : Fq[X]) = x R Fq := by simp [SkewPolynomial.X_ne_zero]
-    rw [Ne, funext_iff]
-    contrapose! hX
-    aesop
-
-@[simp]
-theorem carlitz_apply [Nontrivial R] (f : Fq[X]) : carlitz R Fq f = f.aeval (τ R + x R Fq) := rfl
-
-lemma carlitz_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
-    (carlitz R Fq f).natDegree = f.natDegree := by
-  simp
-
-/-- The Carlitz module has rank one. -/
-lemma rank_carlitz_eq_one [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
-    [DecidableEq (SkewPolynomial R)] [IsDomain R] :
-    (carlitz R Fq).rank = 1 := by
-  rw [rank_eq_natDegree, carlitz_natDegree, natDegree_X]
-
-end Carlitz
-
-section RankThree
-
-private lemma natDegree_ex [Nontrivial R] : (τ R ^ 3 + 2 * τ R).natDegree = 3 := by
-  compute_skew_degree!
-  · simp [SkewPolynomial.coeff_X]
-  · simp [le_trans SkewPolynomial.natDegree_mul_le]
-
-/-- A Drinfeld `Fq[X]`-module sending `X` to the skew polynomial `τ ^ 3 + 2 * τ + X` -/
-noncomputable def rankThreeEx [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyValuation Fq) where
-  toAlgHom := Polynomial.aeval (τ R ^ 3 + 2 * τ R + x R Fq)
-  coeff_zero' := by
-    ext p
-    induction p using Polynomial.induction_on with
-    | C => simp_all [C_eq_algebraMap, ← IsScalarTower.algebraMap_apply]
-    | add p q hp hq => simp [← hp, ← hq]
-    | monomial n a h => simp_all [pow_succ, ← mul_assoc]
-  nontrivial  := by
-    have hX : ¬ (aeval (τ R ^ 3 + 2 * τ R + x R Fq)) (X : Fq[X]) =  x R Fq := by
-      have h3 := natDegree_ex R
-      simp only [aeval_X, add_eq_right]
-      exact SkewPolynomial.ne_zero_of_natDegree_gt (n := 0) (by omega)
-    rw [Ne, funext_iff]
-    contrapose! hX
-    aesop
-
-@[simp]
-theorem rankThreeEx_apply [Nontrivial R] (f : Fq[X]) :
-    rankThreeEx R Fq f = f.aeval (τ R ^ 3 + 2 * τ R + x R Fq) := rfl
-
-lemma rankThreeEx_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
-    (rankThreeEx R Fq f).natDegree = 3 * f.natDegree := by
-  simp [natDegree_ex, mul_comm 3]
-
-/-- The Drinfeld module `rankThreeEx` has rank three. -/
-lemma rank_rankThreeEx_eq_three [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
-    [DecidableEq (SkewPolynomial R)] [IsDomain R] :
-    (rankThreeEx R Fq).rank = 3 := by
-  rw [rank_eq_natDegree, rankThreeEx_natDegree, natDegree_X]
-
-end RankThree
-
-end Polynomial
-
 /-! ## A Drinfeld module over an elliptic curve
-In this section we construct a Drinfeld module over the affine coordinate ring `A` of the
+
+We construct a Drinfeld module over the affine coordinate ring `A` of the
 elliptic curve `C` over `𝔽₂` given by the equation `y + 2 + y = x^3 + x + 1`.
 See `Examples.EllipticCurve.isCoeffRing_A` for a proof that `A` is a coefficient ring for the
 unique place at infinity of the function field of `C`. -/
@@ -317,7 +137,7 @@ lemma φ_α : φ α = φβ := by simp [φ, AdjoinRoot.liftAlgHom'_root]
 lemma φ_of (p : k[X]) : φ (AdjoinRoot.of f p) = φ' p := by
   simp [φ, AdjoinRoot.liftAlgHom'_of]
 
-/-- The Drinfeld `A`-module with underlying map `φ`. -/
+/-- The Drinfeld `A`-module with underlying map `φ`. See [Hayes, Section 2.1, Example 1]. -/
 def φDM [DecidableEq k⟮X⟯] : DrinfeldModule A F k v where
     toAlgHom    := φ
     coeff_zero' := by

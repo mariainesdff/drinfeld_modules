@@ -78,8 +78,8 @@ end TorsionCount
 variable [IsScalarTower Fq A F] [DecidableEq (SkewPolynomial R)] [v.IsRankOneDiscrete]
 variable [∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)] --TODO: dedup
 
-local instance : Module.Finite Fq[coeffRing.pole Fq v] (integralClosure Fq[coeffRing.pole Fq v] F) :=
-   Module.Finite.integralClosure_adjoin _
+instance : Module.Finite Fq[coeffRing.pole Fq v] (integralClosure Fq[coeffRing.pole Fq v] F) :=
+  Module.Finite.integralClosure_adjoin _
 
 -- Goss, Proposition 4.5.3. See also the proof of Theorem 13.1 in Rosen.
 lemma exists_nat_rank' :

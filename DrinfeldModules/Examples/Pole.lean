@@ -3,7 +3,8 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.CoeffRing.Examples
+import DrinfeldModules.Examples.CoeffRing.EllipticCurve
+import DrinfeldModules.Examples.CoeffRing.Polynomial
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum.Polynomial
 
 /-! # Examples of poles

@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2023 Damiano Testa. All rights reserved.
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Damiano Testa
+Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Lemmas
 

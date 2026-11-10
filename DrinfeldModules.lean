@@ -2,17 +2,19 @@ import DrinfeldModules.Basic
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Equiv
-import DrinfeldModules.CoeffRing.Examples
-import DrinfeldModules.CoeffRing.Pole
 import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
-import DrinfeldModules.Examples
 import DrinfeldModules.Examples.CoeffRing.AdicPlace
 import DrinfeldModules.Examples.CoeffRing.DegreeTwoPrime
+import DrinfeldModules.Examples.CoeffRing.EllipticCurve
+import DrinfeldModules.Examples.CoeffRing.Polynomial
 import DrinfeldModules.Examples.DrinfeldModules.AdicPole
 import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime
 import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime.F2
 import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime.F3
+import DrinfeldModules.Examples.DrinfeldModules.EllipticCurve
+import DrinfeldModules.Examples.DrinfeldModules.Polynomial
+import DrinfeldModules.Examples.Pole
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range -- In #43675
@@ -69,7 +71,7 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized -
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValueGroupComapHom
 -- import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring -- Unused
 import DrinfeldModules.ForMathlib.TorsionLemmas
-import DrinfeldModules.Infrastructure.ComputeDegree
+import DrinfeldModules.Infrastructure.ComputeSkewDegree
 import DrinfeldModules.Infrastructure.Notation
 import DrinfeldModules.Infrastructure.SkewPoly.Attr
 import DrinfeldModules.Infrastructure.SkewPoly.FractionQF
