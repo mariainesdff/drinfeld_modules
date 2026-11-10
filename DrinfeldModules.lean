@@ -76,6 +76,7 @@ import DrinfeldModules.Infrastructure.Notation
 import DrinfeldModules.Infrastructure.SkewPoly.Attr
 import DrinfeldModules.Infrastructure.SkewPoly.FractionQF
 import DrinfeldModules.Infrastructure.SkewPoly.SkewNF
+import DrinfeldModules.Infrastructure.Test.ComputeSkewDegree
 import DrinfeldModules.Infrastructure.Test.SkewPoly
 import DrinfeldModules.Infrastructure.Test.ValuationGrind
 import DrinfeldModules.Infrastructure.ValuationGrind

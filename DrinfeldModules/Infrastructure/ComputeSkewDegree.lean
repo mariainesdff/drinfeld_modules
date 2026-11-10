@@ -21,6 +21,9 @@ Using `compute_skew_degree` when the goal is of one of the seven forms
 tries to solve the goal.
 It may leave side-goals, in case it is not entirely successful.
 
+Note that `compute_skew_degree` is less powerful than the analogue tactic `compute_degree` for
+`Polynomial`, since `SkewPolynomial`, being noncommutative, has worse multiplicative properties.
+
 Using `skew_monicity` when the goal is of the form `Monic f` tries to solve the goal.
 It may leave side-goals, in case it is not entirely successful.
 
@@ -83,7 +86,7 @@ public meta section
 
 open SkewPolynomial
 
-namespace Mathlib.Tactic.ComputeSkewDegree
+namespace Mathlib.Tactic.SkewComputeDegree
 
 section recursion_lemmas
 /-!
@@ -109,34 +112,6 @@ theorem natDegree_one_le : natDegree (1 : SkewPolynomial R) ≤ 0 := natDegree_o
 theorem coeff_add_of_eq {n : ℕ} {a b : R} {f g : SkewPolynomial R}
     (h_add_left : f.coeff n = a) (h_add_right : g.coeff n = b) :
     (f + g).coeff n = a + b := by subst ‹_› ‹_›; apply coeff_add
-
--- theorem coeff_mul_add_of_le_natDegree_of_eq_ite [MulSemiringAction (Multiplicative ℕ) R]
---     {d df dg : ℕ} {a b : R} {f g : SkewPolynomial R}
---     (h_mul_left : natDegree f ≤ df) (h_mul_right : natDegree g ≤ dg)
---     (h_mul_left : f.coeff df = a) (h_mul_right : g.coeff dg = b) (ddf : df + dg ≤ d) :
---     (f * g).coeff d = if d = df + dg then a * b else 0 := by
---   sorry
---   -- split_ifs with h
---   -- · subst h_mul_left h_mul_right h
---   --   exact coeff_mul_add_eq_of_natDegree_le ‹_› ‹_›
---   -- · apply coeff_eq_zero_of_natDegree_lt
---   --   apply lt_of_le_of_lt ?_ (lt_of_le_of_ne ddf ?_)
---   --   · exact natDegree_mul_le_of_le ‹_› ‹_›
---   --   · exact ne_comm.mp h
-
--- theorem coeff_pow_of_natDegree_le_of_eq_ite' [MulSemiringAction (Multiplicative ℕ) R]
---      {m n o : ℕ} {a : R} {p : SkewPolynomial R}
---     (h_pow : natDegree p ≤ n) (h_exp : m * n ≤ o) (h_pow_bas : coeff p n = a) :
---     coeff (p ^ m) o = if o = m * n then a ^ m else 0 := by
---   sorry
---   -- split_ifs with h
---   -- · subst h h_pow_bas
---   --   exact coeff_pow_of_natDegree_le ‹_›
---   -- · apply coeff_eq_zero_of_natDegree_lt
---   --   apply lt_of_le_of_lt ?_ (lt_of_le_of_ne ‹_› ?_)
---   --   · exact natDegree_pow_le_of_le m ‹_›
---   --   · exact Iff.mp ne_comm h
-
 section SMul
 
 variable {S : Type*} [SMulZeroClass S R] {n : ℕ} {a : S} {f : SkewPolynomial R}
@@ -198,14 +173,18 @@ section ring
 variable [Ring R]
 
 theorem natDegree_intCast_le [MulSemiringAction (Multiplicative ℕ) R] (n : ℤ) :
-  natDegree (n : SkewPolynomial R) ≤ 0 := (natDegree_intCast _).le
+    natDegree (n : SkewPolynomial R) ≤ 0 := (natDegree_intCast _).le
 
 theorem coeff_sub_of_eq {n : ℕ} {a b : R} {f g : SkewPolynomial R} (hf : f.coeff n = a)
-    (hg : g.coeff n = b) : (f - g).coeff n = a - b := by subst hf hg; apply coeff_sub
+    (hg : g.coeff n = b) :
+    (f - g).coeff n = a - b := by subst hf hg; apply coeff_sub
+
+theorem coeff_neg_of_eq {n : ℕ} {a : R} {f : SkewPolynomial R} (hf : f.coeff n = a) :
+    (-f).coeff n = -a := by subst hf; apply coeff_neg
 
 theorem coeff_intCast_ite [MulSemiringAction (Multiplicative ℕ) R] {n : ℕ} {a : ℤ} :
     (Int.cast a : SkewPolynomial R).coeff n = ite (n = 0) a 0 := by
-  simp only [← SkewPolynomial.C_eq_intCast, coeff_C, Int.cast_ite, Int.cast_zero]
+  simp only [← C_eq_intCast, coeff_C, Int.cast_ite, Int.cast_zero]
 
 end ring
 
@@ -244,15 +223,11 @@ def twoHeadsArgs (e : Expr) : Name × Name × (Name ⊕ Name) × List Bool := Id
     | (na@``LT.lt, #[_, _, lhs, rhs]) => pure (na, lhs, rhs)
     | _ => return (.anonymous, .anonymous, .inl .anonymous, [])
   let (ndeg_or_deg_or_coeff, pol, and?) ← match lhs.getAppFnArgs with
-    | (na@``SkewPolynomial.natDegree, #[_, _, pol])     => (na, pol, [rhs.isMVar])
-    | (na@``SkewPolynomial.degree,    #[_, _, pol])     => (na, pol, [rhs.isMVar])
-    -- Since `SkewPolynomial.coeff` returns a `Finsupp`, `coeff p n` is the `DFunLike.coe` of the
-    -- `Finsupp` `coeff p` applied to `n`.
-    | (``DFunLike.coe, #[_, _, _, _, cf, c]) =>
-      match cf.getAppFnArgs with
-        | (``SkewPolynomial.coeff, #[_, _, pol]) =>
-            (``SkewPolynomial.coeff, pol, [rhs.isMVar, c.isMVar])
-        | _ => return (.anonymous, eq_or_le, .inl .anonymous, [])
+    | (na@``natDegree, #[_, _, pol])     => (na, pol, [rhs.isMVar])
+    | (na@``degree,    #[_, _, pol])     => (na, pol, [rhs.isMVar])
+    /- NOTE: This differs from the `compute_degree` tactic, since `coeff` is not defined in the
+    same way for `Polynomial` and `SkewPolynomial`. -/
+    | (na@``coeff, #[_, _, pol, _])         => (na, pol, [rhs.isMVar])
     | _ => return (.anonymous, eq_or_le, .inl .anonymous, [])
   let head := match pol.numeral? with
     -- can I avoid the tri-splitting `n = 0`, `n = 1`, and generic `n`?
@@ -262,7 +237,7 @@ def twoHeadsArgs (e : Expr) : Name × Name × (Name ⊕ Name) × List Bool := Id
     | none => match pol.getAppFnArgs with
       | (``DFunLike.coe, #[_, _, _, _, polFun, _]) =>
         let na := polFun.getAppFn.constName
-        if na ∈ [``SkewPolynomial.monomial, ``SkewPolynomial.C] then
+        if na ∈ [``monomial, ``C] then
           .inr na
         else
           .inl .anonymous
@@ -285,8 +260,8 @@ The end goals are of the form
 * `coeff f m ≠ s` with `m, s` not necessarily metavariables;
 * several equalities/inequalities between expressions and assignments for metavariables.
 
-`getCongrLemma` gets called at the very beginning of `compute_skew_degree` and whenever
-an intermediate goal does not have the right metavariables.
+`getCongrLemma` gets called at the very beginning of `compute_skew_degree` and whenever an
+intermediate goal does not have the right metavariables.
 Note that the side-goals of the congruence lemma are neither of the form `natDegree f = d` nor
 of the form `degree f = d`.
 
@@ -353,13 +328,9 @@ def dispatchLemma
           π ``natDegree_add_le_of_le ``degree_add_le_of_le ``coeff_add_of_eq
         | .inr ``HSub.hSub =>
           π ``natDegree_sub_le_of_le ``degree_sub_le_of_le ``coeff_sub_of_eq
-      --| .inr ``HMul.hMul =>
-      --  π ``natDegree_mul_le_of_le ``degree_mul_le_of_le ``coeff_mul_add_of_le_natDegree_of_eq_ite
-      --| .inr ``HPow.hPow =>
-      --  π ``natDegree_pow_le_of_le ``degree_pow_le_of_le ``coeff_pow_of_natDegree_le_of_eq_ite'
         | .inr ``Neg.neg =>
-          π ``natDegree_neg_le_of_le ``degree_neg_le_of_le ``coeff_neg
-        | .inr ``SkewPolynomial.X =>
+          π ``natDegree_neg_le_of_le ``degree_neg_le_of_le ``coeff_neg_of_eq
+        | .inr ``X =>
           π ``natDegree_X_le ``degree_X_le ``coeff_X
         | .inr ``Nat.cast =>
           π ``natDegree_natCast_le ``degree_natCast_le ``coeff_natCast_ite
@@ -369,9 +340,9 @@ def dispatchLemma
           π ``natDegree_intCast_le ``degree_intCast_le ``coeff_intCast_ite
         | .inr ``IntCast.intCast =>
           π ``natDegree_intCast_le ``degree_intCast_le ``coeff_intCast_ite
-        | .inr ``SkewPolynomial.monomial =>
+        | .inr ``monomial =>
           π ``natDegree_monomial_le ``degree_monomial_le ``coeff_monomial
-        | .inr ``SkewPolynomial.C =>
+        | .inr ``C =>
           π ``natDegree_C_le ``degree_C_le ``coeff_C
         | .inr ``HSMul.hSMul =>
           π ``natDegree_smul_le_of_le ``degree_smul_le_of_le ``coeff_smul
@@ -422,7 +393,7 @@ def splitApply (mvs static : List MVarId) : MetaM ((List MVarId) × (List MVarId
     return dispatchLemma (twoHeadsArgs (← mv.getType'')) != ``id
   let progress ← can_progress.mapM fun mv => do
     let lem := dispatchLemma <| twoHeadsArgs (← mv.getType'')
-    mv.applyConst <| lem
+    mv.applyConst lem
   return (progress.flatten, static ++ curr_static)
 
 /-- `miscomputedDegree? deg false_goals` takes as input
@@ -524,23 +495,23 @@ elab_rules : tactic | `(tactic| compute_skew_degree $[!%$bang]?) => focus <| wit
             throwError Lean.MessageData.joinSep
               (m!"The given degree is '{deg}'.  However,\n" :: errors) "\n"
 
-/-- `skew_monicity` tries to solve a goal of the form `Monic f`.
+/-- `monicity` tries to solve a goal of the form `Monic f`.
 It converts the goal into a goal of the form `natDegree f ≤ n` and one of the form `f.coeff n = 1`
 and calls `compute_skew_degree` on those two goals.
 
-The variant `skew_monicity!` starts like `skew_monicity`, but calls `compute_skew_degree!` on the
-two side-goals.
+The variant `monicity!` starts like `monicity`, but calls `compute_skew_degree!` on the two
+side-goals.
 -/
-macro (name := skew_monicityMacro) "skew_monicity" : tactic =>
+macro (name := monicityMacro) "monicity" : tactic =>
   `(tactic| (apply monic_of_natDegree_le_of_coeff_eq_one <;> compute_skew_degree))
 
-@[tactic_alt skew_monicityMacro]
-macro "skew_monicity!" : tactic =>
+@[tactic_alt monicityMacro]
+macro "monicity!" : tactic =>
   `(tactic| (apply monic_of_natDegree_le_of_coeff_eq_one <;> compute_skew_degree!))
 
 end Tactic
 
-end Mathlib.Tactic.ComputeSkewDegree
+end Mathlib.Tactic.SkewComputeDegree
 
 /-!
 We register `compute_skew_degree` with the `hint` tactic.
