@@ -215,8 +215,6 @@ private lemma zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ zeros k ht.out
         ((𝔭 k x (zerosEquivFactors k x ⟨w, hw⟩)).valuation F).valuationSubring) := by
   let P := zerosEquivFactors k x ⟨w, hw⟩
   let q : IsDedekindDomain.HeightOneSpectrum (R k x) := 𝔭 k x P
-  have : Fact (w.valuation x < 1) :=
-    ⟨(mem_zeros_iff k ht.out.ne_zero (w := w)).mp hw⟩
   -- The Place's normalized valuation agrees with `q.valuation F` at `x`.
   have hval : w.valuation.normalized x = q.valuation F x := by
     have : w.valuation.normalized.IsRankOneDiscrete :=
