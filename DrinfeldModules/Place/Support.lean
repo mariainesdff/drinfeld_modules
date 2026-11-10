@@ -181,7 +181,7 @@ lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place k F)
     have : Fact (P.valuation x < 1) := ⟨hP⟩
     (((primesOverFinsetEquivPlaceLtOne k x).symm ⟨P, hP⟩ :
         IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) : Ideal (R k x)) =
-      (comapMaximalIdealOfLE P.toValuationSubring
+      (P.toValuationSubring.comapMaximalIdeal
         (fun s ↦ R_le_valuationSubring k x P s.2)).asIdeal := rfl
 
 end Equiv

@@ -193,7 +193,7 @@ def zerosEquivFactors :
 @[simp]
 lemma 𝔭_zerosEquivFactors_valuationSubring (w : Place k F) (hw : w ∈ zeros k ht.out.ne_zero) :
     ((𝔭 k x (zerosEquivFactors k x ⟨w, hw⟩)).valuation F).valuationSubring = w.toValuationSubring :=
-  HeightOneSpectrum.valuationSubring_valuation_comapMaximalIdealOfLE _
+  valuationSubring_valuation_comapMaximalIdeal _
 
 theorem mulSupport_valuation_pow_degree_subset :
     (Function.mulSupport fun w : Place k F ↦ w.valuation.normalized x ^ w.degree) ⊆

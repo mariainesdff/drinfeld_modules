@@ -317,14 +317,14 @@ variable {v} in
 /-- The height-one prime of `integralClosure k[π] F` corresponding to a place `Q` whose
 valuation is not equivalent to `v`: the centre of `Q` in `integralClosure k[π] F`. -/
 abbrev 𝔮 : IsDedekindDomain.HeightOneSpectrum (integralClosure k[π] F) :=
-  comapMaximalIdealOfLE Q.toValuationSubring
+  Q.toValuationSubring.comapMaximalIdeal
     (fun r ↦ integralClosure_adjoinPole_le_valuationSubring k hQv r.2)
 
 variable {v} in
 theorem localization_at_𝔮_eq_valuationSubring :
     valuationSubringAtPrime F (𝔮 k hQv) = Q.toValuationSubring := by
   rw [valuationSubringAtPrime_eq_valuationSubring]
-  exact valuationSubring_valuation_comapMaximalIdealOfLE _
+  exact ValuationSubring.valuationSubring_valuation_comapMaximalIdeal _
 
 /-- Places of `F` over `k` that differ from `R` correspond to the height-one primes of the
 integral closure `integralClosure k[π] F`. -/
