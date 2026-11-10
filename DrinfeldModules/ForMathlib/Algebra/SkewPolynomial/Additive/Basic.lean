@@ -11,8 +11,8 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
 # Additive Polynomials
 
 Let `R` be a commutative semiring endowed with `RingFrobData p n`. Denote by `R{τ}` the semiring
-`SkewPolynomial R`, where multiplication is determined by `RingFrobData.mulSemiringAction`,
-induced by the `p^n`-th Frobenius map.
+`SkewR[X]`, where multiplication is determined by `RingFrobData.mulSemiringAction`,
+induced by the `p ^ n`-th Frobenius map.
 
 To a skew polynomial `f = ∑ a_m τ ^ m`, we can associate the polynomial
 `F = ∑ a_m X ^ ((p ^ n) ^ m)`. If `R` has prime characteristic `p`, then `F` is an additive
@@ -32,22 +32,20 @@ polynomial `∑ a_m X ^ ((p ^ n) ^ m)`.
 
 noncomputable section
 
-open Multiplicative
-
 variable {R : Type*} {p n : ℕ} [CommSemiring R] (f g : SkewPolynomial R)
 
 namespace SkewPolynomial
 
+open Polynomial in
 /-- Given a skew polynomial `f = ∑ a_m τ ^ m` with coefficients on a commutative semiring `R`
 endowed with `RingFrobData R p n`, `f.toPolynomial` is the polynomial `∑ a_m X ^ ((p ^ n) ^ m)`. -/
 @[nolint unusedArguments]
-def toPolynomial [RingFrobData R p n] (f : SkewPolynomial R) : Polynomial R :=
-  f.sum fun e a => (.C a) * ((.X : Polynomial R) ^ ((p ^ n) ^ e))
+def toPolynomial [RingFrobData R p n] (f : SkewPolynomial R) : R[X] :=
+  f.sum fun e a => .C a * .X ^ (p ^ n) ^ e
 
 variable [RingFrobData R p n]
 
-theorem toPolynomial_def :
-    f.toPolynomial = f.sum fun e c => (.C c) * ((.X : Polynomial R) ^ ((p ^ n) ^ e)) := rfl
+theorem toPolynomial_def : f.toPolynomial = f.sum fun e c => .C c * .X ^ (p ^ n) ^ e := rfl
 
 @[simp]
 theorem toPolynomial_monomial (a : R) (m : ℕ) :
@@ -125,6 +123,7 @@ theorem toPolynomial_derivative [CharP R p] (hp : 2 ≤ p) (hn : n ≠ 0) :
 
 variable [Fact (Nat.Prime p)]
 
+open Multiplicative in
 lemma eval₂_eq_toPolynomial {S : Type*} [CommSemiring S] (h : R →+* S) [CharP S p]
     [RingFrobData S p n] (x : S) : eval₂ h x f = f.toPolynomial.eval₂ h x := by
   simp only [eval₂, sum_def, toPolynomial, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul,
@@ -140,11 +139,11 @@ lemma eval_eq_toPolynomial [CharP R p] (x : R) :
 theorem toPolynomial_eval₂_add' {S : Type*} [CommSemiring S] (h : R →+* S) [CharP S p]
     [RingFrobData S p n] (x y : S) :
     f.toPolynomial.eval₂ h (x + y) = f.toPolynomial.eval₂ h x+ f.toPolynomial.eval₂ h y := by
-  simp only [← f.eval₂_eq_toPolynomial h, eval₂_add']
+  simp [← f.eval₂_eq_toPolynomial h]
 
 @[simp]
 theorem toPolynomial_eval_add' [CharP R p] (r s : R) :
     f.toPolynomial.eval (r + s) = f.toPolynomial.eval r + f.toPolynomial.eval s := by
-  simp only [← eval_eq_toPolynomial, eval_add']
+  simp [← eval_eq_toPolynomial]
 
 end SkewPolynomial
