@@ -3,7 +3,6 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 
 /-!
@@ -30,8 +29,8 @@ namespace WithZero
 
 /-! ### Comparison: push `Mᵐ⁰` (in)equalities down to `M` -/
 
-attribute [grind =] exp_inj exp_le_exp exp_lt_exp exp_eq_one exp_le_one one_le_exp exp_lt_one
-  one_lt_exp
+attribute [grind =] exp_inj exp_le_exp exp_lt_exp exp_eq_one exp_le_one_iff one_le_exp_iff
+  exp_lt_one_iff one_lt_exp_iff
 attribute [grind .] exp_ne_zero exp_pos
 
 /-! ### `log`/`exp` Galois connection: the halves that need no `x ≠ 0` -/
