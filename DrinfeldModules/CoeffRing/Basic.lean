@@ -45,7 +45,7 @@ variable (k : Type*) [Field k] {F : Type u} [Field F] [Algebra k F]
   {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] (v : Valuation F Γ)
 
 /- We assume that the coefficient ring has a pole, although this is actually a consequence of the
-  Riemann-Roch theorem. See also the file `CoeffRing/Pole.lean` for explicit examples of poles. -/
+  Riemann-Roch theorem. See also the file `Examples/Pole.lean.` for explicit examples of poles. -/
 variable [v.Pole (v.coeffRing k)]
 
 local notation "π" => coeffRing.pole k v
