@@ -58,8 +58,7 @@ lemma natDegree_apply_of_pow_eq_span [IsDedekindDomain A] [IsFractionRing A F]
     {m : ℕ} (hm : m ≠ 0) (ha : P.asIdeal ^ m = Ideal.span {a})
     (hker : a ∉ RingHom.ker (algebraMap A R)) :
     (ϕ a).natDegree =
-      m * Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal)
-        * (P.valuation F).degree Fq := by
+      m * Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal) * (P.valuation F).degree Fq := by
   let : Field (A ⧸ P.asIdeal) := Ideal.Quotient.field P.asIdeal
   have hmem : a ∈ P.asIdeal := Ideal.pow_le_self hm (by simp [ha])
   have : Finite (torsion ϕ M P.asIdeal) := torsion_finite (M := M) ϕ P.asIdeal hmem hker
@@ -84,7 +83,7 @@ instance : Module.Finite Fq[coeffRing.pole Fq v] (integralClosure Fq[coeffRing.p
 -- Goss, Proposition 4.5.3. See also the proof of Theorem 13.1 in Rosen.
 lemma exists_nat_rank' :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (f : F), deg_tau_valuation ϕ f = v.normalized f ^ (r * v.degree Fq) := by
+      ∀ (f : F), valuation ϕ f = v.normalized f ^ (r * v.degree Fq) := by
   have : IsDedekindDomain A := IsCoeffRing.isDedekindDomain Fq v A
   have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A --TODO: unify arguments and order
   have : Nontrivial (HeightOneSpectrum A) := IsCoeffRing.nontrivial_heightOneSpectrum Fq v A
@@ -140,9 +139,9 @@ lemma exists_nat_rank' :
 -- TODO: think whether we should just use the version above everywhere.
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧
-      ∀ (a : A), deg_tau_valuation' ϕ a = v.normalized (algebraMap A F a) ^ (r * v.degree Fq) := by
+      ∀ (a : A), valuation' ϕ a = v.normalized (algebraMap A F a) ^ (r * v.degree Fq) := by
   obtain ⟨r, hr, h⟩ := exists_nat_rank' ϕ
-  exact ⟨r, hr, fun _ ↦ by rw [← h, deg_tau_valuation_apply_algebraMap]⟩
+  exact ⟨r, hr, fun _ ↦ by rw [← h, valuation_apply_algebraMap]⟩
 
 /-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
   in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a) * d_∞`, where `addv` denotes the additive
@@ -151,8 +150,8 @@ def rank : ℕ := (exists_nat_rank ϕ).choose
 
 lemma rank_pos : 0 < rank ϕ := (exists_nat_rank ϕ).choose_spec.1
 
-lemma deg_tau_valuation_eq_valuation_pow_rank :
-    ∀ (a : A), deg_tau_valuation' ϕ a = v.normalized (algebraMap A F a) ^ (rank ϕ * v.degree Fq) :=
+lemma valuation_eq_valuation_pow_rank :
+    ∀ (a : A), valuation' ϕ a = v.normalized (algebraMap A F a) ^ (rank ϕ * v.degree Fq) :=
   (exists_nat_rank ϕ).choose_spec.2
 
 end Rank

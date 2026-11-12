@@ -243,10 +243,10 @@ lemma rank_φDM_eq_one [DecidableEq k⟮X⟯] [RingFrobData F 2 1]
   have hdegv : v.degree k = 1 := v_degree
   have hvα : v.normalized ((algebraMap A F) α) = exp 3 := by
     rw [algebraMap_A_F_α, v_normalized, v_β]
-  have hφα : φDM.deg_tau_valuation' α = exp 3 := by
-    rw [φDM.deg_tau_valuation'_apply_of_ne_zero (by simp [φβ_ne_zero])]
+  have hφα : φDM.valuation' α = exp 3 := by
+    rw [φDM.valuation'_apply_of_ne_zero (by simp [φβ_ne_zero])]
     simp [natDegree_φβ]
-  have := deg_tau_valuation_eq_valuation_pow_rank φDM α
+  have := valuation_eq_valuation_pow_rank φDM α
   aesop
 
 end

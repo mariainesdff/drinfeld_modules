@@ -41,7 +41,7 @@ Analogous to `rank_eq_natDegree` for `v_∞`. -/
 lemma DrinfeldModule.natDegree_apply_eq_rank_mul_degree
     (ha : algebraMap A Fq⟮X⟯ a = (algebraMap Fq[X] Fq⟮X⟯ P.monicGenerator)⁻¹) :
     (ϕ a).natDegree = ϕ.rank * (P.valuation Fq⟮X⟯).degree Fq := by
-  have h := ϕ.deg_tau_valuation_eq_valuation_pow_rank a
+  have h := ϕ.valuation_eq_valuation_pow_rank a
   have hne : ϕ a ≠ 0 := (map_ne_zero_iff _ ϕ.injective).mpr (fun ha0 ↦ by
       simpa [ha0, P.monicGenerator_ne_zero] using ha.symm)
   simp_all
