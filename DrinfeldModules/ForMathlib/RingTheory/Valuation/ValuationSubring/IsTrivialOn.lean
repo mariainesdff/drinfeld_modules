@@ -5,8 +5,6 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.Valuation.ValuationSubring
 
--- In #43591, except for last lemma
-
 /-!
 # The algebra structure of a valuation subring over a base field, via `IsTrivialOn`
 
@@ -33,6 +31,12 @@ instance algebraOfIsTrivialOn [A.valuation.IsTrivialOn k] : Algebra k A :=
 
 instance isScalarTowerOfIsTrivialOn [A.valuation.IsTrivialOn k] : IsScalarTower k A F :=
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+
+@[simp, norm_cast]
+lemma coe_smul_of_isTrivialOn [A.valuation.IsTrivialOn k] (c : k) (u : A) :
+    ((c • u : A) : F) = c • (u : F) := by
+  rw [Algebra.smul_def, Algebra.smul_def]
+  rfl
 
 end Algebra
 

@@ -5,7 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.Algebra.Order.GroupWithZero.Canonical
 
-/-! # Lemmas about `log` -/
+/-! # Lemmas about `exp` and `log` -/
 
 namespace WithZero
 
@@ -24,5 +24,9 @@ lemma log_eq_zero_iff : log x = 0 ↔ x = 0 ∨ x = 1 := by
   · exact Or.inl hx
   · rw [← WithZero.exp_inj, WithZero.exp_log hx, WithZero.exp_zero] at h
     exact Or.inr h
+
+-- [Mathlib.Algebra.Order.GroupWithZero.Canonical]
+lemma lt_exp_add_one_iff {x : ℤᵐ⁰} {n : ℤ} : x < exp (n + 1) ↔ x ≤ exp n := by
+  rw [exp_add, lt_mul_exp_iff_le exp_ne_zero]
 
 end WithZero

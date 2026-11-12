@@ -2,6 +2,7 @@ import DrinfeldModules.Basic
 import DrinfeldModules.CoeffRing.Basic
 import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.CoeffRing.Equiv
+import DrinfeldModules.CoeffRing.ExistsPole
 import DrinfeldModules.CoeffRing.ProductFormula
 import DrinfeldModules.Discussion.PolynomialAsSkewPolynomial
 import DrinfeldModules.Examples.CoeffRing.AdicPlace
@@ -46,8 +47,11 @@ import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Basic
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.Valuation
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.DegreeQuotient
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.Divisor
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ExistsPole
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
+import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.RiemannRochSpace
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
 import DrinfeldModules.ForMathlib.RingTheory.ClassGroup

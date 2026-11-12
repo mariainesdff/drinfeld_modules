@@ -15,13 +15,15 @@ The rules are oriented towards a single normal form:
 > a value in `Mᵐ⁰` is `exp e` for one expression `e` of the additive monoid `M`, and every
 > comparison lives in `M`.
 
-Concretely, the two layers are:
+Concretely, the layers are:
 
 * **combination** (`exp _ ⋆ exp _ ⇝ exp (_ ⋆ _)`): `exp_add`, `exp_sub`, `exp_neg`, `exp_nsmul`
   and `exp_zsmul`, all tagged `grind =_` (Note: **right-side** patern.)  The goal
   is to end up with one `exp _` expression.
 * **comparison** (`exp _ ∼ exp _ ⇝ _ ∼ _`): `exp_inj`, `exp_le_exp`, `exp_lt_exp` and the four
   `_ ∼ 1` variants below, which handle `1 = exp 0`.
+* **round trip** (`x ⇝ exp (log x)`): `exp_log`, instantiated whenever `log x` appears, so that
+  a nonzero value whose `log` is mentioned is put in the form `exp _`.
 
 -/
 
@@ -36,6 +38,10 @@ attribute [grind .] exp_ne_zero exp_pos
 /-! ### `log`/`exp` Galois connection: the halves that need no `x ≠ 0` -/
 
 attribute [grind ←] le_exp_of_log_le lt_exp_of_log_lt le_log_of_exp_le lt_log_of_exp_lt
+
+/-! ### `log`/`exp` round trip: a nonzero `x` whose `log` appears is `exp (log x)` -/
+
+grind_pattern exp_log => log x
 
 /-! ### Combination: `exp _ ⋆ exp _ ⇝ exp (_ ⋆ _)` -/
 

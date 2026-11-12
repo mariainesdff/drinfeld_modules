@@ -109,6 +109,9 @@ open WithZero
 variable {Γ k} [LinearOrderedCommGroupWithZero Γ] {v : Valuation F Γ} [v.IsRankOneDiscrete]
   [v.IsTrivialOn k]
 
+lemma isEquiv_valuation_ofValuation : (ofValuation k v).valuation.IsEquiv v :=
+  (Valuation.isEquiv_valuation_valuationSubring v).symm
+
 lemma eq_ofValuation_of_isEquiv {P : Place k F} (h : P.valuation.IsEquiv v) :
     P = ofValuation k v := by
   apply toValuationSubring_injective

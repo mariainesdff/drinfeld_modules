@@ -5,8 +5,6 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv
 
--- In #44179
-
 /-! # Normalized discrete valuations.
 
 * `Valuation.normalized`: the surjective valuation onto `ℤᵐ⁰` which is equivalent to a
@@ -56,6 +54,10 @@ instance : v.normalized.IsNontrivial := by
   infer_instance
 
 instance normalized_isRankOneDiscrete : v.normalized.IsRankOneDiscrete := inferInstance
+
+instance {k : Type*} [CommSemiring k] [Algebra k R] [v.IsTrivialOn k] :
+    v.normalized.IsTrivialOn k :=
+  v.normalized_isEquiv.isTrivialOn inferInstance
 
 @[simp]
 lemma normalized_inj {x y : R} : v.normalized x = v.normalized y ↔ v x = v y := by
