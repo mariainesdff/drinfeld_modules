@@ -11,7 +11,7 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.RingFrobData
 # Additive Polynomials
 
 Let `R` be a commutative semiring endowed with `RingFrobData p n`. Denote by `R{τ}` the semiring
-`SkewR[X]`, where multiplication is determined by `RingFrobData.mulSemiringAction`,
+`SkewPolynomial R`, where multiplication is determined by `RingFrobData.mulSemiringAction`,
 induced by the `p ^ n`-th Frobenius map.
 
 To a skew polynomial `f = ∑ a_m τ ^ m`, we can associate the polynomial
@@ -66,8 +66,7 @@ theorem toPolynomial_coeff (hp : 2 ≤ p) (hn : n ≠ 0) (m : ℕ) :
     simp_all only [mem_support_iff, ne_eq, not_not, toPolynomial_add, toPolynomial_monomial,
       Polynomial.coeff_add, Polynomial.coeff_monomial, coeff_add, coeff_monomial]
     by_cases h : m' = m
-    · have : (p ^ n) ^ m' = (p ^ n) ^ m := by rw [h]
-      rw [ite_eq_left h, ite_eq_left this]
+    · rw [ite_eq_left h, ite_eq_left (by rw [h])]
     · have : (p ^ n) ^ m' ≠ (p ^ n) ^ m := by
         rw [ne_eq, pow_right_inj₀ (Nat.pow_pos (by omega))]
         · exact h
