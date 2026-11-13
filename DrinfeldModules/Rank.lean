@@ -47,8 +47,7 @@ variable {M : Type u} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [Ri
 
 lemma card_torsion_prime_pow [IsDedekindDomain A] (P : HeightOneSpectrum A) (m : ℕ) :
     Nat.card (torsion ϕ M (P.asIdeal ^ m)) = Nat.card (torsion ϕ M P.asIdeal) ^ m := by
-  rw [card_torsion_eq_card_torsionBySet, Submodule.card_torsionBySet_prime_pow_eq P m,
-    ← card_torsion_eq_card_torsionBySet]
+  simp only [torsion, Submodule.card_torsionBySet_prime_pow_eq P m]
 
 variable [IsScalarTower Fq A F] [Algebra (FractionRing R) M]
   [IsScalarTower R (FractionRing R) M]
