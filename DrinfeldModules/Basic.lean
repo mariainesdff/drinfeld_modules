@@ -283,8 +283,6 @@ structure of a `k`-linear representation of `G`. -/
 @[nolint unusedArguments]
 def asModule (_ : DrinfeldModule A R Fq v) := S
 
-instance : CoeOut (asModule S ϕ) S := ⟨id⟩
-
 instance : AddCommGroup (asModule S ϕ) := inferInstanceAs (AddCommGroup S)
 
 section FaithfulSMul
@@ -299,11 +297,37 @@ but it is helpful for typechecking and keeping track of instances. Mirrors
 `Representation.asModuleEquiv`. -/
 def asModuleEquiv (ϕ : DrinfeldModule A R Fq v) : asModule S ϕ ≃+ S := AddEquiv.refl _
 
+@[simp]
 lemma asModuleEquiv_smul (a : A) (s : asModule S ϕ) :
-    asModuleEquiv S ϕ (a • s) = eval₂ (algebraMap R S) (asModuleEquiv S ϕ s) (ϕ a) := rfl
+    asModuleEquiv S ϕ (a • s) = eval₂ (algebraMap R S) (asModuleEquiv S ϕ s) (ϕ a) :=
+  rfl
 
-lemma asModuleEquiv_smul_def (a : A) (s : asModule S ϕ) :
-    (a • s) = (asModuleEquiv S ϕ).symm (eval₂ (algebraMap R S) (asModuleEquiv S ϕ s) (ϕ a)) := rfl
+@[simp]
+lemma smul_asModuleEquiv_symm (a : A) (x : S) :
+    a • (asModuleEquiv S ϕ).symm x = (asModuleEquiv S ϕ).symm (eval₂ (algebraMap R S) x (ϕ a)) :=
+  rfl
+
+@[coe]
+def asModule.toSet {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)] (T : σ) :
+    Set S :=
+  (asModuleEquiv S ϕ).symm ⁻¹' (T : Set (asModule S ϕ))
+
+/-- Any set-like object over `ϕ.asModule S` coerces to a set in `S`.
+
+This instance is scoped in the `DrinfeldModule` namespace. -/
+scoped instance {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)] :
+    CoeHead σ (Set S) := ⟨asModule.toSet⟩
+
+omit [Algebra R S] [CharP S p] [RingFrobData S p n] [Nontrivial R] [IsReduced R]
+  [IsLeftCancelMulZero S] [FaithfulSMul R S] in
+@[simp]
+lemma asModule.mem_coe {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)]
+    {T : σ} {x : S} : x ∈ (T : Set S) ↔ (asModuleEquiv S ϕ).symm x ∈ T := Iff.rfl
+
+/-- A set-like object over `ϕ.asModule S` is in bijection with its underlying set in `S`. -/
+def asModule.equivCoe {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)]
+    (T : σ) : T ≃ (T : Set S) :=
+  (asModuleEquiv S ϕ).toEquiv.subtypeEquiv fun _ ↦ Iff.rfl
 
 variable (S) in
 /-- Given an ideal `I` of `A`, the `I`-torsion points of the Drinfeld module `ϕ` in an `R`-algebra
@@ -336,20 +360,12 @@ variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [Rin
   [IsDomain R] [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
 
 theorem torsion_principal_eq_rootSet_toPolynomial (hn : n ≠ 0) (b : A) (h0 : b ≠ 0) :
-    (asModuleEquiv M ϕ) '' (torsion ϕ M (Ideal.span {b})) = (ϕ b).toPolynomial.rootSet M := by
-  unfold torsion
-  have : ϕ b ≠ 0 := by
-    contrapose! h0
-    apply DrinfeldModule.injective ϕ
-    simp [h0]
+    torsion ϕ M (Ideal.span {b}) = (ϕ b).toPolynomial.rootSet M := by
+  have : ϕ b ≠ 0 := (map_ne_zero_iff ϕ ϕ.injective).mpr h0
   have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
   ext x
-  erw [Set.mem_image_equiv] -- TODO: remove?
-  simp only [Submodule.torsionBySet_ideal_span_singleton_eq, Submodule.coe_torsionBy,
-    AddEquiv.toEquiv_eq_coe, AddEquiv.coe_toEquiv_symm, mem_preimage, DistribSMul.toLinearMap_apply,
-    mem_singleton_iff]
-  rw [Polynomial.mem_rootSet, ne_eq, SkewPolynomial.toPolynomial_eq_zero_iff _ hp hn]
-  simp_all [Polynomial.aeval_def, asModuleEquiv_smul_def, SkewPolynomial.eval₂_eq_toPolynomial]
+  simp [torsion, SkewPolynomial.eval₂_eq_toPolynomial, Polynomial.mem_rootSet,
+    SkewPolynomial.toPolynomial_eq_zero_iff _ hp hn, Polynomial.aeval_def, and_iff_right this]
 
 private lemma n_ne_zero (p n : ℕ) (Fq : Type*) [Field Fq] [Finite Fq]
     [h_card : Fact (Nat.card Fq = p ^ n)] : n ≠ 0 := by
@@ -379,9 +395,7 @@ theorem asModule_smul_surjective (a : A) (ha : a ≠ 0) :
     ((ϕ a).toPolynomial.map (algebraMap R M) - Polynomial.C (asModuleEquiv M ϕ y))
     (by rw [Polynomial.degree_sub_C hdeg]; exact hdeg.ne')
   refine ⟨(asModuleEquiv M ϕ).symm x, (asModuleEquiv M ϕ).injective ?_⟩
-  simp only [asModuleEquiv_smul_def, AddEquiv.apply_symm_apply,
-    SkewPolynomial.eval₂_eq_toPolynomial, Polynomial.eval₂_eq_eval_map]
-  simpa [Polynomial.IsRoot, sub_eq_zero] using hx
+  simpa [SkewPolynomial.eval₂_eq_toPolynomial, Polynomial.eval₂_eq_eval_map, sub_eq_zero] using hx
 
 noncomputable instance : DivisibleBy (asModule M ϕ) A :=
   divisibleByOfSMulRightSurj _ _ fun ha ↦ asModule_smul_surjective ϕ _ ha
@@ -397,11 +411,7 @@ theorem card_torsion_principal (b : A) (hb : b ∉ RingHom.ker (algebraMap A R))
     simp [h0]
   have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
   have hk : n ≠ 0 := n_ne_zero p n Fq
-  have hcard : Nat.card (ϕ.torsion M (Ideal.span {b})) =
-      Nat.card (asModuleEquiv M ϕ '' (ϕ.torsion M (Ideal.span {b}))) := by
-    erw [Nat.card_image_equiv] --TODO: remove erw
-    simp
-  rw [hcard, torsion_principal_eq_rootSet_toPolynomial _ hk _ h0,
+  rw [Nat.card_congr (asModule.equivCoe _), torsion_principal_eq_rootSet_toPolynomial _ hk _ h0,
     ← SkewPolynomial.toPolynomial_degree hp hk this, Polynomial.rootSet_algebraMap (FractionRing R)]
   have hdeg : ((ϕ b).toPolynomial.map (algebraMap R (FractionRing R))).natDegree =
       ((ϕ b).toPolynomial).natDegree := by aesop
