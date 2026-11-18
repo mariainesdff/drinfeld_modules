@@ -11,13 +11,49 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Units
 import Mathlib.FieldTheory.Finite.Valuation
 import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.RegularLocalRing.Defs
-import Mathlib.RingTheory.Valuation.Extension
 
 /-! # Drinfeld modules
 
+In this file we introduce Drinfeld modules, the module structure they induce and their torsion
+submodules.
+
+Let `Fq` be a finite field with `p ^ n` elements, let `R` be a commutative ring of
+characteristic `p`, let `A` be a coefficient ring for a valuation `v` on a field extension `F`
+of `Fq`, and let `γ : A →+* R` be a ring homomorphism.
+
 ## Main definitions
 
+* `DrinfeldModule`: a Drinfeld `A`-module over `R` is an `Fq`-algebra morphism `ϕ` from `A` to
+  `SkewPolynomial R` different from the map `C.comp γ` and such that `(ϕ a).coeff 0 = γ a` for
+  all `a : A`.
+* `DrinfeldModule.valuation`: the valuation on `F` given by sending `r/s : F`, where `r, s : A`
+  to the quotient of `exp ((ϕ r).natDegree : ℤ)` by `exp ((ϕ s).natDegree : ℤ)`.
+* `DrinfeldModule.asModule`: given `S : Type*` and `ϕ : DrinfeldModule A R Fq v`, `ϕ.asModule S`
+  is a type synonym for `S`, which we equip with the module instance induced by `ϕ`
+  (see `DrinfeldModule.module`).
+* `DrinfeldModule.smul`: the action of `A` on an `R`-algebra `S` induced by the Drinfeld module `ϕ`,
+  given by `a • s = (ϕ a) (s)` for `a : A, s : S`.
+* `DrinfeldModule.module` : the module structure on an `R`-algebra `S` with scalar multiplication
+  given by `DrinfeldModule.smul`.
+* `DrinfeldModule.torsion` : given an ideal `I` of `A`, the `I`-torsion points of the Drinfeld
+   module `ϕ` in an `R`-algebra `S` are all the `s : S` such that `(ϕ a) s = 0` for all `a : S`.
+  They form an `A`-submodule of `ϕ.asModule S`.
+
 ## Main results
+
+* `DrinfeldModule.injective`: the underlying map of a Drinfeld module is injective.
+* `DrinfeldModule.valuation_isRankOneDiscrete` : the valuation induced by a Drinfeld module is
+  discrete.
+* `DrinfeldModule.v_isEquiv_valuation`: the valuation `v` is equivalent to the valuation
+  induced by an `A`-Drinfeld module.
+* `DrinfeldModule.torsion_principal_eq_rootSet_toPolynomial`: given a nonzero `a : A`, the
+  `(a)`-torsion points of `ϕ` on an `R`-algebra `M` are the `M`-roots of the additive polynomial
+  induced by `ϕ a`.
+* `DrinfeldModule.card_torsion_principal`: given a nonzero `a : A`, there are
+  `(p ^ n) ^ (ϕ a).natDegree` `(a)`-torsion points of `ϕ` on an algebraically closed `R`-algebra.
+* `DrinfeldModule.torsion_finite`: given an ideal `I` of `A` which contains an element away from
+  `RingHom.ker (algebraMap A R)`, the `I`-torsion submodule of `ϕ : DrinfeldModule A R Fq v` is
+  finite.
 
 ## References
 
@@ -47,7 +83,7 @@ variable (A R : Type u) {p n : ℕ} [CommRing A] [CommRing R] [Algebra A R]
 /-- Let `Fq` be a finite field with `p ^ n` elements, let `R` be a commutative ring of
   characteristic `p`, let `A` be a coefficient ring for a valuation `v` on an `Fq`-algebra `F`,
   and let `γ : A →+* R` be a ring homomorphism.
-  A Drinfeld `A`-module over `R` is an `Fq`-algebra morphism from `A` to `SkewPolynomial R`
+  A Drinfeld `A`-module over `R` is an `Fq`-algebra morphism `ϕ` from `A` to `SkewPolynomial R`
   different from the map `C.comp γ` and such that `(ϕ a).coeff 0 = γ a` for all `a : A`. -/
 @[ext]
 structure DrinfeldModule [IsCoeffRing Fq v A] extends
@@ -81,9 +117,12 @@ instance : AlgHomClass (DrinfeldModule A R Fq v) Fq A (SkewPolynomial R) where
   map_add  := by simp [← toFun_apply]
   commutes := by simp [← toFun_apply]
 
+open RatFunc
+
+/-- The underlying map of a Drinfeld module is injective. -/
 lemma injective [v.Pole (coeffRing Fq v)] [NoZeroDivisors R] [InjectiveSMul (Multiplicative ℕ) R]
     [Nontrivial R] [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
-    [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F] :
+    [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F] :
     Injective ϕ := by
   by_contra! hϕ
   /- If `ϕ` is not injective, then for every `a : A` such that `ϕ a ≠ 0`, we
@@ -117,13 +156,9 @@ section Valuation
 variable [NoZeroDivisors R] [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
   [DecidableEq (SkewPolynomial R)]
 
-/- MI : I am removing the aesop from this proof because it is very slow.
-  The simp_all is quite slow too, it might be worth it to also remove it. -/
-
---set_option trace.profiler true in
 /-- The valuation on `A` associated to the Drinfeld module `ϕ`, defined by sending `a : A` to
   `exp ((ϕ a).natDegree : ℤ)`. -/
-def valuation' : Valuation A ℤᵐ⁰ where
+def valuationIsCoeffRing : Valuation A ℤᵐ⁰ where
   toFun a      := if ϕ a = 0 then 0 else exp ((ϕ a).natDegree : ℤ)
   map_zero'    := by simp
   map_one'     := by simp
@@ -135,7 +170,7 @@ def valuation' : Valuation A ℤᵐ⁰ where
       rw [← leadingCoeff_eq_zero, ← hinj.eq_iff, iterate_map_zero φ (ϕ a).natDegree, hb]
     split_ifs <;> simp_all;
   map_add_le_max' a b := by
-    --aesop (add norm [natDegree_add_le_or]) --takes about 0.6 seconds longer
+   -- aesop (add norm [natDegree_add_le_or]) --takes about 0.6 seconds longer
     split_ifs with hab _ _ _ ha hb hb
     all_goals try exact zero_le
     · simp [map_add, ha, hb] at hab
@@ -144,14 +179,14 @@ def valuation' : Valuation A ℤᵐ⁰ where
     · simp [natDegree_add_le_or]
 
 @[simp]
-theorem valuation'_apply_of_ne_zero {a : A} (ha : ϕ a ≠ 0) :
-    valuation' ϕ a = exp ((ϕ a).natDegree : ℤ) := by
-  simp [valuation', ha]
+theorem valuationIsCoeffRing_apply_of_ne_zero {a : A} (ha : ϕ a ≠ 0) :
+    valuationIsCoeffRing ϕ a = exp ((ϕ a).natDegree : ℤ) := by
+  simp [valuationIsCoeffRing, ha]
 
-theorem valuation'_exists_pole : ∃ a, 1 < valuation' ϕ a := by
-  simp only [valuation', Valuation.coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
+theorem exists_one_lt_valuationIsCoeffRing : ∃ a, 1 < valuationIsCoeffRing ϕ a := by
+  simp only [valuationIsCoeffRing, Valuation.coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
   by_contra! hle
-  have heq (a : A) : ϕ a = (C ∘ (algebraMap A R)) a := by
+  have heq (a : A) : ϕ a = (SkewPolynomial.C ∘ (algebraMap A R)) a := by
     ext n
     by_cases h0 : ϕ a = 0
     · by_cases hn : n = 0
@@ -162,13 +197,13 @@ theorem valuation'_exists_pole : ∃ a, 1 < valuation' ϕ a := by
       rw [SkewPolynomial.eq_C_of_natDegree_eq_zero hle, coeff_zero, comp_apply]
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [v.Pole (coeffRing Fq v)] [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
+variable [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F] [v.Pole (coeffRing Fq v)]
+  [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
-    nonZeroDivisors A ≤ ϕ.valuation'.supp.primeCompl := by
+    nonZeroDivisors A ≤ ϕ.valuationIsCoeffRing.supp.primeCompl := by
   intro x hx
-  simp only [valuation', Ideal.mem_primeCompl_iff, mem_supp_iff, Valuation.coe_mk,
+  simp only [valuationIsCoeffRing, Ideal.mem_primeCompl_iff, mem_supp_iff, Valuation.coe_mk,
     MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ite_eq_left_iff, exp_ne_zero, imp_false,
     Decidable.not_not]
   suffices ¬ϕ x = ϕ 0 by simp_all
@@ -178,46 +213,91 @@ lemma nonZeroDivisors_le_supp_primeCompl :
     exact fun a => this (congrArg (⇑(algebraMap A F)) a)
   exact Injective.ne (DrinfeldModule.injective ..) (nonZeroDivisors.ne_zero hx)
 
-/-- The `DrinfeldModule.valuation` of `x = r/s ∈ K` is the `DrinfeldModule.valuation'` of `r`
-  divided by the `DrinfeldModule.valuation'` of `s`. -/
+/-- The `DrinfeldModule.valuation` of `x = r/s : F` is the quotient of `exp ((ϕ r).natDegree : ℤ)`
+  by `exp ((ϕ s).natDegree : ℤ)`. -/
 def valuation : Valuation F ℤᵐ⁰ :=
   have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
-  (valuation' ϕ).extendToLocalization (nonZeroDivisors_le_supp_primeCompl ϕ) F
+  (valuationIsCoeffRing ϕ).extendToLocalization (nonZeroDivisors_le_supp_primeCompl ϕ) F
 
 @[simp]
 theorem valuation_apply_algebraMap (a : A) :
-    valuation ϕ (algebraMap _ F a) = valuation' ϕ a := by
+    ϕ.valuation (algebraMap _ F a) = valuationIsCoeffRing ϕ a := by
   simp [valuation]
 
-theorem valuation_exists_pole :
-    ∃ a : A, 1 < valuation ϕ (algebraMap _ F a) := by
-  obtain ⟨a, ha⟩ := valuation'_exists_pole ϕ
+/-- There exists an element in the coefficient ring `A` whose `ϕ.valuation` is greater than one. -/
+theorem exists_one_lt_valuation :
+    ∃ a : A, 1 < ϕ.valuation (algebraMap _ F a) := by
+  obtain ⟨a, ha⟩ := exists_one_lt_valuationIsCoeffRing ϕ
   exact ⟨a, by simp [ha]⟩
 
 lemma valuation_valueGroup_nontrivial :
-    Nontrivial (valueGroup (ofClass (valuation ϕ))) := by
-  obtain ⟨x, hx⟩ := valuation_exists_pole ϕ
-  use 1, ⟨(Units.mk0 ((valuation ϕ) (algebraMap A F x)) (by aesop)),
+    Nontrivial (valueGroup (ofClass ϕ.valuation)) := by
+  obtain ⟨x, hx⟩ := exists_one_lt_valuation ϕ
+  use 1, ⟨(Units.mk0 (ϕ.valuation (algebraMap A F x)) (by aesop)),
     mem_valueGroup _ (by simp [- valuation_apply_algebraMap])⟩
   simpa [Subtype.ext_iff, ← Units.val_inj] using hx.ne
 
+/-- The valuation induced by a Drinfeld module is discrete. -/
 instance valuation_isRankOneDiscrete :
-    (valuation ϕ).IsRankOneDiscrete :=
-  have : Nontrivial (valueGroup (ofClass (valuation ϕ))) := valuation_valueGroup_nontrivial _
-  IsRankOneDiscrete.mk' (valuation ϕ)
+    ϕ.valuation.IsRankOneDiscrete :=
+  have : Nontrivial (valueGroup (ofClass ϕ.valuation)) := valuation_valueGroup_nontrivial _
+  IsRankOneDiscrete.mk' ϕ.valuation
 
-/-- Goss, Lemma 4.5.1 / Rosen, Proposition 13.7: the valuation `v` and the degree-of-τ
-  valuation of `ϕ` are equivalent. -/
-lemma valuation_isEquiv_valuation :
-    v.IsEquiv (valuation ϕ) := by
+/-- The valuation `v` is equivalent to `ϕ.valuation`.
+  [Goss, Lemma 4.5.1], [Rosen, Proposition 13.7]. -/
+lemma v_isEquiv_valuation : v.IsEquiv ϕ.valuation := by
   refine IsEquiv.symm ?_
   by_contra hne
-  obtain ⟨a, ha⟩ := valuation_exists_pole ϕ
+  obtain ⟨a, ha⟩ := exists_one_lt_valuation ϕ
   have hmem : algebraMap A F a ∈ coeffRing Fq v := (mem_coeffRing_iff v).mpr (IsCoeffRing.reg a)
   rw [mem_coeffRing_iff_valuation] at hmem
-  exact absurd (hmem (valuation ϕ) hne) (not_le.mpr ha)
+  exact absurd (hmem ϕ.valuation hne) (not_le.mpr ha)
 
 end Valuation
+
+section asModule
+
+/-- If `ϕ : DrinfeldModule A R Fq v`, then `ϕ.asModule S` is a type synonym for `S`, which we
+equip below with the `Module A (ϕ.asModule S)` instance given by the Drinfeld action
+`DrinfeldModule.module S ϕ` (i.e. `a • s = (ϕ a) (s)`, evaluated via `eval₂`).
+
+This mirrors `Representation.asModule`, the type synonym carrying the `MonoidAlgebra k G`-module
+structure of a `k`-linear representation of `G`. -/
+@[nolint unusedArguments]
+def asModule (S : Type*) (_ : DrinfeldModule A R Fq v) := S
+
+variable (S : Type*) [Ring S]
+
+instance : AddCommGroup (asModule S ϕ) := inferInstanceAs (AddCommGroup S)
+
+/-- The additive equivalence from `ϕ.asModule S` to the underlying `S`. This is just the identity,
+  but it is helpful for typechecking and keeping track of instances. Mirrors
+  `Representation.asModuleEquiv`. -/
+def asModuleEquiv (ϕ : DrinfeldModule A R Fq v) : asModule S ϕ ≃+ S := AddEquiv.refl _
+
+variable {S}
+
+/-- The underlying set of a set-like object over `ϕ.asModule S`, returned as a `Set S` via
+  `(asModuleEquiv S ϕ).symm`. -/
+def asModule.toSet {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)] (T : σ) :
+    Set S :=
+  (asModuleEquiv S ϕ).symm ⁻¹' (T : Set (asModule S ϕ))
+
+/-- Any set-like object over `ϕ.asModule S` coerces to a set in `S`.
+  This instance is scoped in the `DrinfeldModule` namespace. -/
+scoped instance {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)] :
+    CoeHead σ (Set S) := ⟨asModule.toSet⟩
+
+@[simp]
+lemma asModule.mem_coe {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)]
+    {T : σ} {x : S} : x ∈ (T : Set S) ↔ (asModuleEquiv S ϕ).symm x ∈ T := Iff.rfl
+
+/-- A set-like object over `ϕ.asModule S` is in bijection with its underlying set in `S`. -/
+def asModule.equivCoe {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)]
+    (T : σ) : T ≃ (T : Set S) :=
+  (asModuleEquiv S ϕ).toEquiv.subtypeEquiv fun _ ↦ Iff.rfl
+
+end asModule
 
 section Torsion
 
@@ -243,8 +323,16 @@ lemma zero_smul (ϕ : DrinfeldModule A R Fq v) (s : S) :
 lemma smul_zero (ϕ : DrinfeldModule A R Fq v) (a : A) :
     (smul S ϕ).smul a 0 = 0 := by simp [smul_def, eval₂_def]
 
-theorem mul_smul [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
-    (ϕ : DrinfeldModule A R Fq v) (a b : A) (s : S) :
+theorem smul_add (ϕ : DrinfeldModule A R Fq v) (a : A) (s t : S) :
+    (smul S ϕ).smul a (s + t) = (smul S ϕ).smul a s + (smul S ϕ).smul a t := by simp [smul_def]
+
+theorem add_smul (ϕ : DrinfeldModule A R Fq v) (a b : A) (s : S) :
+    (smul S ϕ).smul (a + b) s = (smul S ϕ).smul a s + (smul S ϕ).smul b s := by simp [smul_def]
+section FaithfulSMul
+
+variable [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
+
+theorem mul_smul (ϕ : DrinfeldModule A R Fq v) (a b : A) (s : S) :
     (smul S ϕ).smul (a * b) s = (smul S ϕ).smul a ((smul S ϕ).smul b s) := by
   simp only [smul_def, map_mul]
   rw [eval₂_mul]
@@ -253,17 +341,10 @@ theorem mul_smul [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulS
     simp [RingFrobData.smul_def, iterateFrobenius, powMonoidHom]
   · exact (iterateFrobenius_inj R p n)
 
-theorem smul_add (ϕ : DrinfeldModule A R Fq v) (a : A) (s t : S) :
-    (smul S ϕ).smul a (s + t) = (smul S ϕ).smul a s + (smul S ϕ).smul a t := by simp [smul_def]
-
-theorem add_smul (ϕ : DrinfeldModule A R Fq v) (a b : A) (s : S) :
-    (smul S ϕ).smul (a + b) s = (smul S ϕ).smul a s + (smul S ϕ).smul b s := by simp [smul_def]
-
 variable (S) in
 /-- The `A`-module structure on an `R`-algebra `S` induced by the Drinfeld module `ϕ`. -/
 @[implicit_reducible]
-def module [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
-    (ϕ : DrinfeldModule A R Fq v) : Module A S where
+def module (ϕ : DrinfeldModule A R Fq v) : Module A S where
   smul a s  := (smul S ϕ).smul a s
   one_smul  := one_smul ϕ
   mul_smul  := mul_smul ϕ
@@ -272,30 +353,7 @@ def module [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R 
   add_smul  := add_smul ϕ
   zero_smul := zero_smul ϕ
 
--- WIP : Will something like this work?
-variable (S) in
-/-- If `ϕ : DrinfeldModule A R Fq v`, then `ϕ.asModule S` is a type synonym for `S`, which we
-equip with the canonical instance `Module A (ϕ.asModule S)` given by the Drinfeld action
-`module S ϕ` (i.e. `a • s = ϕ_a s`, evaluated via `eval₂`).
-
-This mirrors `Representation.asModule`, the type synonym carrying the `MonoidAlgebra k G`-module
-structure of a `k`-linear representation of `G`. -/
-@[nolint unusedArguments]
-def asModule (_ : DrinfeldModule A R Fq v) := S
-
-instance : AddCommGroup (asModule S ϕ) := inferInstanceAs (AddCommGroup S)
-
-section FaithfulSMul
-
-variable [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
-
 instance : Module A (asModule S ϕ) := module S ϕ
-
-variable (S) in
-/-- The additive equivalence from `ϕ.asModule S` to the underlying `S`. This is just the identity,
-but it is helpful for typechecking and keeping track of instances. Mirrors
-`Representation.asModuleEquiv`. -/
-def asModuleEquiv (ϕ : DrinfeldModule A R Fq v) : asModule S ϕ ≃+ S := AddEquiv.refl _
 
 @[simp]
 lemma asModuleEquiv_smul (a : A) (s : asModule S ϕ) :
@@ -307,65 +365,38 @@ lemma smul_asModuleEquiv_symm (a : A) (x : S) :
     a • (asModuleEquiv S ϕ).symm x = (asModuleEquiv S ϕ).symm (eval₂ (algebraMap R S) x (ϕ a)) :=
   rfl
 
-@[coe]
-def asModule.toSet {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)] (T : σ) :
-    Set S :=
-  (asModuleEquiv S ϕ).symm ⁻¹' (T : Set (asModule S ϕ))
-
-/-- Any set-like object over `ϕ.asModule S` coerces to a set in `S`.
-
-This instance is scoped in the `DrinfeldModule` namespace. -/
-scoped instance {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)] :
-    CoeHead σ (Set S) := ⟨asModule.toSet⟩
-
-omit [Algebra R S] [CharP S p] [RingFrobData S p n] [Nontrivial R] [IsReduced R]
-  [IsLeftCancelMulZero S] [FaithfulSMul R S] in
-@[simp]
-lemma asModule.mem_coe {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)]
-    {T : σ} {x : S} : x ∈ (T : Set S) ↔ (asModuleEquiv S ϕ).symm x ∈ T := Iff.rfl
-
-/-- A set-like object over `ϕ.asModule S` is in bijection with its underlying set in `S`. -/
-def asModule.equivCoe {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)]
-    (T : σ) : T ≃ (T : Set S) :=
-  (asModuleEquiv S ϕ).toEquiv.subtypeEquiv fun _ ↦ Iff.rfl
-
 variable (S) in
 /-- Given an ideal `I` of `A`, the `I`-torsion points of the Drinfeld module `ϕ` in an `R`-algebra
   `S` are all the `s : S` such that `(ϕ a) s = 0` for all `a : S`.
   They form an `A`-submodule of `S` when `S` is endowed with the `A`-action induced by `ϕ`. -/
 def torsion (I : Ideal A) : Submodule A (asModule S ϕ) := Submodule.torsionBySet A (asModule S ϕ) I
 
-lemma torsion_smul_def (I : Ideal A) (a : A) (s : torsion ϕ S I) :
-    (a • s : torsion ϕ S I) =
+variable {ϕ} in
+lemma torsion_smul_def (I : Ideal A) (a : A) (s : ϕ.torsion S I) :
+    (a • s : ϕ.torsion S I) =
       (asModuleEquiv S ϕ).symm (eval₂ (algebraMap R S) (asModuleEquiv S ϕ s) (ϕ a)) := rfl
 
-lemma isTorsionBySet (I : Ideal A) : Module.IsTorsionBySet A (torsion ϕ S I) I :=
+lemma isTorsionBySet (I : Ideal A) : Module.IsTorsionBySet A (ϕ.torsion S I) I :=
   Submodule.torsionBySet_isTorsionBySet _
 
 /-- The `I`-torsion of `ϕ` is a module over `A ⧸ I`, since it is killed by `I`. -/
-instance (I : Ideal A) : Module (A ⧸ I) (torsion ϕ S I) :=
+instance (I : Ideal A) : Module (A ⧸ I) (ϕ.torsion S I) :=
   Module.IsTorsionBySet.module (isTorsionBySet ϕ I)
 
-theorem torsion_le_torsion_principal (P : Ideal A) (b : A) (hmem : b ∈ P) :
-    ϕ.torsion S P ≤ ϕ.torsion S (Ideal.span {b}) := by
+variable {ϕ}
+
+theorem torsion_le_torsion_principal {I : Ideal A} {a : A} (ha : a ∈ I) :
+    ϕ.torsion S I ≤ ϕ.torsion S (Ideal.span {a}) := by
   intro x
   simp only [torsion, Submodule.mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall,
     Submodule.torsionBySet_ideal_span_singleton_eq, Submodule.mem_torsionBy_iff]
-  exact fun hx ↦ hx b hmem
+  exact fun hx ↦ hx _ ha
 
 end FaithfulSMul
 
 variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p n]
   [v.Pole (coeffRing Fq v)] [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
-  [IsDomain R] [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-
-theorem torsion_principal_eq_rootSet_toPolynomial (hn : n ≠ 0) (b : A) (h0 : b ≠ 0) :
-    torsion ϕ M (Ideal.span {b}) = (ϕ b).toPolynomial.rootSet M := by
-  have : ϕ b ≠ 0 := (map_ne_zero_iff ϕ ϕ.injective).mpr h0
-  have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
-  ext x
-  simp [torsion, SkewPolynomial.eval₂_eq_toPolynomial, Polynomial.mem_rootSet,
-    SkewPolynomial.toPolynomial_eq_zero_iff _ hp hn, Polynomial.aeval_def, and_iff_right this]
+  [IsDomain R] [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F] {ϕ}
 
 private lemma n_ne_zero (p n : ℕ) (Fq : Type*) [Field Fq] [Finite Fq]
     [h_card : Fact (Nat.card Fq = p ^ n)] : n ≠ 0 := by
@@ -376,9 +407,35 @@ private lemma n_ne_zero (p n : ℕ) (Fq : Type*) [Field Fq] [Finite Fq]
     exact IsPrimePow.two_le (FiniteField.isPrimePow_card Fq)
   aesop
 
+/-- Given a nonzero `a : A`, the `(a)`-torsion points of `ϕ` on an `R`-algebra `M` are the
+ `M`-roots of the additive polynomial induced by `ϕ a`. -/
+theorem torsion_principal_eq_rootSet_toPolynomial {a : A} (ha : a ≠ 0) :
+    ϕ.torsion M (Ideal.span {a}) = (ϕ a).toPolynomial.rootSet M := by
+  have hn : n ≠ 0 := n_ne_zero p n Fq
+  have : ϕ a ≠ 0 := (map_ne_zero_iff ϕ ϕ.injective).mpr ha
+  have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
+  ext x
+  simp [torsion, SkewPolynomial.eval₂_eq_toPolynomial, Polynomial.mem_rootSet,
+    SkewPolynomial.toPolynomial_eq_zero_iff _ hp hn, Polynomial.aeval_def, and_iff_right this]
+
+theorem torsion_principal_finite {a : A} (ha : a ≠ 0) :
+    Finite (ϕ.torsion M (Ideal.span {a})) := by
+  have := (ϕ a).toPolynomial.rootSet_finite M
+  rwa [← torsion_principal_eq_rootSet_toPolynomial ha] at this
+
+/-- Given an ideal `I` of `A` which contains an element `b` away from
+  `RingHom.ker (algebraMap A R)`, `ϕ.torsion M I` is finite, since it embeds in the finite
+  `(b)`-torsion. -/
+theorem torsion_finite (I : Ideal A) {a : A} (haI : a ∈ I) (ha0 : a ≠ 0) :
+    Finite (ϕ.torsion M I) :=
+  have : Finite (ϕ.torsion M (Ideal.span {a})) := torsion_principal_finite ha0
+  .of_injective (β := ϕ.torsion M (Ideal.span {a}))
+    (Submodule.inclusion (M := (asModule M ϕ)) (torsion_le_torsion_principal haI))
+    (Submodule.inclusion_injective _)
+
 variable [IsAlgClosed M]
 
-theorem asModule_smul_surjective (a : A) (ha : a ≠ 0) :
+theorem asModule_smul_surjective {a : A} (ha : a ≠ 0) :
     Function.Surjective (a • · : asModule M ϕ → asModule M ϕ) := by
   have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
   have hϕa : ϕ a ≠ 0 := by
@@ -398,79 +455,35 @@ theorem asModule_smul_surjective (a : A) (ha : a ≠ 0) :
   simpa [SkewPolynomial.eval₂_eq_toPolynomial, Polynomial.eval₂_eq_eval_map, sub_eq_zero] using hx
 
 noncomputable instance : DivisibleBy (asModule M ϕ) A :=
-  divisibleByOfSMulRightSurj _ _ fun ha ↦ asModule_smul_surjective ϕ _ ha
+  divisibleByOfSMulRightSurj _ _ fun ha ↦ asModule_smul_surjective ha
 
 variable [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M]
 
-theorem card_torsion_principal (b : A) (hb : b ∉ RingHom.ker (algebraMap A R)) :
-    Nat.card (torsion ϕ M (Ideal.span {b})) = (p ^ n) ^ (ϕ b).natDegree := by
-  have h0 : b ≠ 0 := by contrapose! hb; simp [hb]
-  have : ϕ b ≠ 0 := by
+theorem card_torsion_principal {a : A} (ha : a ∉ RingHom.ker (algebraMap A R)) :
+    Nat.card (ϕ.torsion M (Ideal.span {a})) = (p ^ n) ^ (ϕ a).natDegree := by
+  have h0 : a ≠ 0 := by contrapose! ha; simp [ha]
+  have : ϕ a ≠ 0 := by
     contrapose! h0
-    apply DrinfeldModule.injective ϕ
-    simp [h0]
+    exact DrinfeldModule.injective ϕ (by simp [h0])
   have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
-  have hk : n ≠ 0 := n_ne_zero p n Fq
-  rw [Nat.card_congr (asModule.equivCoe _), torsion_principal_eq_rootSet_toPolynomial _ hk _ h0,
-    ← SkewPolynomial.toPolynomial_degree hp hk this, Polynomial.rootSet_algebraMap (FractionRing R)]
-  have hdeg : ((ϕ b).toPolynomial.map (algebraMap R (FractionRing R))).natDegree =
-      ((ϕ b).toPolynomial).natDegree := by aesop
+  have hn : n ≠ 0 := n_ne_zero p n Fq
+  rw [Nat.card_congr (asModule.equivCoe _), torsion_principal_eq_rootSet_toPolynomial h0,
+    ← SkewPolynomial.toPolynomial_degree hp hn this, Polynomial.rootSet_algebraMap (FractionRing R)]
+  have hdeg : ((ϕ a).toPolynomial.map (algebraMap R (FractionRing R))).natDegree =
+      ((ϕ a).toPolynomial).natDegree := by aesop
   simp only [Nat.card_eq_fintype_card, ← hdeg]
   apply Polynomial.card_rootSet_eq_natDegree
-  · use 0, Polynomial.C (algebraMap R (FractionRing R) ((algebraMap A R) b))⁻¹
+  · use 0, Polynomial.C (algebraMap R (FractionRing R) (algebraMap A R a))⁻¹
     simp only [zero_mul, Polynomial.derivative_map,
-      SkewPolynomial.toPolynomial_derivative (ϕ b) hp hk, coeff_zero, Polynomial.map_C,
+      SkewPolynomial.toPolynomial_derivative (ϕ a) hp hn, coeff_zero, Polynomial.map_C,
       zero_add]
     rw [← Polynomial.C_mul, inv_mul_cancel₀ (by simp_all), map_one]
-  · exact
-    IsAlgClosed.splits
+  · exact IsAlgClosed.splits
       (Polynomial.map (algebraMap (FractionRing R) M)
-        (Polynomial.map (algebraMap R (FractionRing R)) (ϕ b).toPolynomial))
-
-theorem torsion_principal_finite (b : A) (hb : b ∉ RingHom.ker (algebraMap A R)) :
-    Finite (torsion ϕ M (Ideal.span {b})) := by
-  apply Nat.finite_of_card_ne_zero
-  rw [card_torsion_principal _ _ hb]
-  simp only [ne_eq, Nat.pow_eq_zero, not_and, Decidable.not_not, and_imp]
-  exact fun h ↦ absurd h (Nat.Prime.ne_zero Fact.out)
-
-/-- The `I`-torsion is finite as soon as `I` contains an element away from the characteristic:
-it embeds in the finite `(b)`-torsion. -/
-theorem torsion_finite (I : Ideal A) {b : A} (hmem : b ∈ I)
-    (hb : b ∉ RingHom.ker (algebraMap A R)) : Finite (torsion ϕ M I) :=
-  have : Finite (torsion ϕ M (Ideal.span {b})) := torsion_principal_finite ϕ b hb
-  .of_injective (β := torsion ϕ M (Ideal.span {b}))
-    (Submodule.inclusion (M := (asModule M ϕ)) (torsion_le_torsion_principal ϕ I b hmem))
-    (Submodule.inclusion_injective _)
+        (Polynomial.map (algebraMap R (FractionRing R)) (ϕ a).toPolynomial))
 
 end Torsion
 
-section Rank
-
-variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]
-  [v.IsRankOneDiscrete] [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
-  [v.Pole (coeffRing Fq v)] [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
-
--- Goss, Lemma 4.5.1. / Rosen Proposition 13.7
-lemma exists_nonzero_rank :
-    ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
-      ∀ (a : F), (valuation ϕ a) ^ d = v a ^ (n * (v.degree Fq)) := by
-  have : (0 : ℤ) < v.degree Fq := Int.natCast_pos.mpr (v.degree_pos Fq)
-  obtain ⟨n, d, hn, hd, h⟩ := isEquiv_iff_of_withZeroMulInt.mp (valuation_isEquiv_valuation ϕ).symm
-  exact ⟨n, d * (v.degree Fq), hn, by positivity, by simp [zpow_mul, h]⟩
-
-lemma exists_nonzero_rank_normalized :
-    ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
-      ∀ (a : F), (valuation ϕ a) ^ d = v.normalized a ^ (n * (v.degree Fq)) := by
-  have : (0 : ℤ) < v.degree Fq := Int.natCast_pos.mpr (v.degree_pos Fq)
-  obtain ⟨n, d, hn, hd, h⟩ := isEquiv_iff_of_withZeroMulInt.mp
-    ((valuation_isEquiv_valuation ϕ).symm.trans v.normalized_isEquiv)
-  exact ⟨n, d * (v.degree Fq), hn, by positivity, by simp [zpow_mul, h]⟩
-
-end Rank
-
 end DrinfeldModule
 
 end DrinfeldModule
-
---#lint

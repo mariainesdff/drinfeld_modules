@@ -81,11 +81,11 @@ lemma rank_eq_of_nonzero_morphism [IsDomain R] {P : Morphism ϕ₁ ϕ₂} (hP : 
     ϕ₁.rank = ϕ₂.rank  := by
   have h₁ := valuation_eq_valuation_pow_rank ϕ₁
   have h₂ := valuation_eq_valuation_pow_rank ϕ₂
-  have heq (a : A) : valuation' ϕ₁ a = valuation' ϕ₂ a := by
+  have heq (a : A) : valuationIsCoeffRing ϕ₁ a = valuationIsCoeffRing ϕ₂ a := by
     have h : (P.poly * ϕ₁ a).degree = (ϕ₂ a * P.poly).degree := by rw [P.comm a]
     rw [degree_mul, degree_mul, add_comm, WithBot.add_right_inj
       (by simp [(Morphism.ne_zero_iff _ _).mp hP])] at h
-    simp only [valuation', coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
+    simp only [valuationIsCoeffRing, coe_mk, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
     split_ifs with h1 h2 h2
     · rfl
     · rw [h1, degree_zero, eq_comm, degree_eq_bot] at h
