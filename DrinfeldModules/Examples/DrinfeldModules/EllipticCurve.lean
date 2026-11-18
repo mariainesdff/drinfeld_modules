@@ -246,7 +246,7 @@ lemma rank_φDM_eq_one [DecidableEq k⟮X⟯] [RingFrobData F 2 1]
   have hφα : φDM.valuationIsCoeffRing α = exp 3 := by
     rw [φDM.valuationIsCoeffRing_apply_of_ne_zero (by simp [φβ_ne_zero])]
     simp [natDegree_φβ]
-  have := valuation_eq_valuation_pow_rank φDM α
+  have := valuationIsCoeffRing_eq_v_pow_rank φDM α
   aesop
 
 end

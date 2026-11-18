@@ -61,7 +61,7 @@ of `Fq`, and let `γ : A →+* R` be a ring homomorphism.
 * M. Rosen (2002), *Number Theory in Function Fields*.
 
 ## Tags
-Drinfeld module, module, torsion, rank.
+Drinfeld module, module, torsion.
 -/
 
 universe u
@@ -74,9 +74,9 @@ section DrinfeldModule
 
 open SkewPolynomial
 
-variable (A R : Type u) {p n : ℕ} [CommRing A] [CommRing R] [Algebra A R]
+variable (A : Type u) (R : Type*) {p n : ℕ} [CommRing A] [CommRing R] [Algebra A R]
   [RingFrobData R p n] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type u) [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ n)] [Algebra Fq R]
+  (Fq : Type*) [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ n)] [Algebra Fq R]
   {F : Type u} [Field F] [Algebra Fq F] [Algebra Fq A] [Algebra A F] [FaithfulSMul A F]
   (v : Valuation F ℤᵐ⁰)
 
@@ -220,7 +220,7 @@ def valuation : Valuation F ℤᵐ⁰ :=
   (valuationIsCoeffRing ϕ).extendToLocalization (nonZeroDivisors_le_supp_primeCompl ϕ) F
 
 @[simp]
-theorem valuation_apply_algebraMap (a : A) :
+theorem valuation_algebraMap (a : A) :
     ϕ.valuation (algebraMap _ F a) = valuationIsCoeffRing ϕ a := by
   simp [valuation]
 
@@ -234,7 +234,7 @@ lemma valuation_valueGroup_nontrivial :
     Nontrivial (valueGroup (ofClass ϕ.valuation)) := by
   obtain ⟨x, hx⟩ := exists_one_lt_valuation ϕ
   use 1, ⟨(Units.mk0 (ϕ.valuation (algebraMap A F x)) (by aesop)),
-    mem_valueGroup _ (by simp [- valuation_apply_algebraMap])⟩
+    mem_valueGroup _ (by simp [- valuation_algebraMap])⟩
   simpa [Subtype.ext_iff, ← Units.val_inj] using hx.ne
 
 /-- The valuation induced by a Drinfeld module is discrete. -/

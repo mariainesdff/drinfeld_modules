@@ -53,7 +53,7 @@ lemma rank_eq_natDegree [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure
     [DecidableEq (SkewPolynomial R)] [IsDomain R]
     (ϕ : DrinfeldModule Fq[X] R Fq (inftyValuation Fq)) :
     ϕ.rank = (ϕ X).natDegree := by
-  have h := ϕ.valuation_eq_valuation_pow_rank X
+  have h := ϕ.valuationIsCoeffRing_eq_v_pow_rank X
   have hX : ϕ X ≠ 0 := fun h0 ↦ Polynomial.X_ne_zero (ϕ.injective (by rw [h0, map_zero]))
   simp_all [degree_inftyValuation_eq_one]
 

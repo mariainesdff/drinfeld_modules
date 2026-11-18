@@ -34,7 +34,7 @@ namespace Valuation.IsCoeffRing
 
 open IntermediateField
 
-variable {A Fq F : Type u} [CommRing A] [Field Fq] [Field F] [Algebra Fq F]
+variable {A : Type u} {Fq : Type*} {F : Type u} [CommRing A] [Field Fq] [Field F] [Algebra Fq F]
   {v : Valuation F ℤᵐ⁰} [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A]
 
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]

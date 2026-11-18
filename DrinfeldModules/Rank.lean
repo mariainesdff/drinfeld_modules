@@ -9,40 +9,52 @@ import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
 import DrinfeldModules.ForMathlib.TorsionLemmas
 
-/-! # The rank of a Drinfeld module -/
+/-! # The rank of a Drinfeld module
+
+## Main definitions
+
+* `DrinfeldModule.rank`: the rank of a Drinfeld module `ϕ` is the positive natural number `r` such
+  that, for all `a` in the coefficient ring `A`, `deg_τ (ϕ a) = r * addv(a) * d_∞`, where `addv`
+  denotes the normalized additive valuation associated to `v`.
+
+## Main results
+
+* `DrinfeldModule.exists_nat_rank` : the result proving the existence of the tank of a
+  Drinfeld module, as a positive natural number.
+* `DrinfeldModule.rank_pos`: the rank of a Drinfeld module is positive.
+
+## References
+
+* D. Goss (1998), *Basic Structures of Function Field Arithmetic*.
+* M. Rosen (2002), *Number Theory in Function Fields*.
+
+## Tags
+Drinfeld module, rank.
+-/
 
 universe u
 
 noncomputable section
 
-open IsDedekindDomain Multiplicative Valuation WithZero HeightOneSpectrum
+open Algebra IsDedekindDomain HeightOneSpectrum RatFunc Valuation coeffRing WithZero
 
 namespace DrinfeldModule
 
 section Rank
 
-open Algebra RatFunc Valuation coeffRing
+variable {A : Type u} {R : Type*} {p n : ℕ} [CommRing A] [CommRing R] [Algebra A R]
+  [RingFrobData R p n] [CharP R p] [Fact (Nat.Prime p)]
+  {Fq : Type*} [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ n)] [Algebra Fq R]
+  {F : Type u} [Field F] [Algebra Fq F] [Algebra Fq A] [Algebra A F] [FaithfulSMul A F]
+  [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F]
+  {v : Valuation F ℤᵐ⁰} [IsCoeffRing Fq v A] [v.Pole (coeffRing Fq v)]
+  (ϕ : DrinfeldModule A R Fq v)
 
-variable {A : Type u} {R : Type u} {p n : ℕ} [CommRing A] [CommRing R] [Algebra A R]
-  [RingFrobData R p n] [CharP R p]
-  [Fact (Nat.Prime p)] {Fq : Type u} [Field Fq] [hF : Finite Fq]
-   [h_card : Fact (Nat.card Fq = p ^ n)] [Algebra Fq R]
-  {F : Type u} [Field F] [Algebra Fq F] [Algebra Fq A] [Algebra A F]
-   [FaithfulSMul A F] {v : Valuation F ℤᵐ⁰}
-  [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R Fq v)
+section NoZeroDivisors
 
-variable [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F]
-  [v.IsRankOneDiscrete] [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
-  [v.Pole (coeffRing Fq v)] [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
+variable [v.IsRankOneDiscrete] [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
+  [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
 
-/-- There exists a positive rational number `r` such that `ϕ.valuation = v ^ r * (v.degree Fq)`.
-  This number `r` is known as the rank of
-  Since taking rational powers of elements in `ℤᵐ⁰` is not possible, we implement this by
-  showing that there exist two positive integers `n, d` such that
-  `ϕ.valuation ^ d = v ^ (n * (v.degree Fq))`.
-
-  [Goss, Lemma 4.5.1], [Rosen, Proposition 13.7].
--/
 lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
       ∀ (a : F), (ϕ.valuation a) ^ d = v a ^ (n * (v.degree Fq)) := by
@@ -50,6 +62,14 @@ lemma exists_nonzero_rank :
   obtain ⟨n, d, hn, hd, h⟩ := isEquiv_iff_of_withZeroMulInt.mp (v_isEquiv_valuation ϕ).symm
   exact ⟨n, d * (v.degree Fq), hn, by positivity, by simp [zpow_mul, h]⟩
 
+/-- There exists a positive rational number `r`, known as the rank of `ϕ`, such that
+  `ϕ.valuation = v.normalized ^ r * (v.degree Fq)`.
+  Since taking rational powers of elements in `ℤᵐ⁰` is not possible, we implement this by
+  showing that there exist two positive integers `n, d` such that
+  `ϕ.valuation ^ d = v.normalized ^ (n * (v.degree Fq))`.
+  [Goss, Lemma 4.5.1], [Rosen, Proposition 13.7].
+  See also `DrinfeldModule.exists_nat_rank`, which shows that the rank is actually a positive
+  natural number. -/
 lemma exists_nonzero_rank_normalized :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
       ∀ (a : F), (ϕ.valuation a) ^ d = v.normalized a ^ (n * (v.degree Fq)) := by
@@ -58,40 +78,21 @@ lemma exists_nonzero_rank_normalized :
     ((v_isEquiv_valuation ϕ).symm.trans v.normalized_isEquiv)
   exact ⟨n, d * (v.degree Fq), hn, by positivity, by simp [zpow_mul, h]⟩
 
-end Rank
+end NoZeroDivisors
 
-
-section Rank
-
-variable {A R : Type u} {p k : ℕ} [CommRing A] [CommRing R] [Algebra A R] [RingFrobData R p k]
-  [CharP R p] [Fact (Nat.Prime p)]
-  {Fq : Type u} [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)] [Algebra Fq R]
-  {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰} [Algebra A F]
-  -- These should be deduced (from `Finite Fq` and `[IsCoeffRing Fq v A]`) - not assumed.
-  [FaithfulSMul A F] [Algebra Fq A]
-
-open Algebra RatFunc
-
-variable [IsDomain R] [v.Pole (coeffRing Fq v)]
-
-variable [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F]
-
-variable [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R Fq v)
-
-open IntermediateField
+variable [IsDomain R]
 
 section TorsionCount
 
-variable {M : Type u} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p k]
+variable [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
+  {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p n]
   [IsAlgClosed M]
-  [Module.Finite Fq[coeffRing.pole Fq v] (integralClosure (Fq[coeffRing.pole Fq v]) F)]
 
 lemma card_torsion_prime_pow [IsDedekindDomain A] (P : HeightOneSpectrum A) (m : ℕ) :
     Nat.card (torsion ϕ M (P.asIdeal ^ m)) = Nat.card (torsion ϕ M P.asIdeal) ^ m := by
   simp only [torsion, Submodule.card_torsionBySet_prime_pow_eq P m]
 
-variable [IsScalarTower Fq A F] [Algebra (FractionRing R) M]
-  [IsScalarTower R (FractionRing R) M]
+variable [IsScalarTower Fq A F] [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M]
 
 lemma natDegree_apply_of_pow_eq_span [IsDedekindDomain A] [IsFractionRing A F]
     (P : HeightOneSpectrum A) {a : A}
@@ -103,9 +104,9 @@ lemma natDegree_apply_of_pow_eq_span [IsDedekindDomain A] [IsFractionRing A F]
   have hmem : a ∈ P.asIdeal := Ideal.pow_le_self hm (by simp [ha])
   have ha0 : a ≠ 0 := by contrapose! hker; simp [hker]
   have : Finite (torsion ϕ M P.asIdeal) := torsion_finite (M := M) P.asIdeal hmem ha0
-  have hq : 1 < p ^ k := by simp [← h_card.out, Finite.one_lt_card]
-  have hcount : (p ^ k) ^ (ϕ a).natDegree =
-      (p ^ k) ^ (m * Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal)
+  have hq : 1 < p ^ n := by simp [← h_card.out, Finite.one_lt_card]
+  have hcount : (p ^ n) ^ (ϕ a).natDegree =
+      (p ^ n) ^ (m * Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal)
         * (P.valuation F).degree Fq) := by
     rw [← card_torsion_principal (M := M) hker, ← ha, card_torsion_prime_pow ϕ P m,
       Module.natCard_eq_pow_finrank (K := A ⧸ P.asIdeal),
@@ -121,16 +122,21 @@ variable [∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)] --TODO: dedu
 instance : Module.Finite Fq[coeffRing.pole Fq v] (integralClosure Fq[coeffRing.pole Fq v] F) :=
   Module.Finite.integralClosure_adjoin _
 
--- Goss, Proposition 4.5.3. See also the proof of Theorem 13.1 in Rosen.
-lemma exists_nat_rank' :
-    ∃ (r : ℕ), 0 < r ∧
-      ∀ (f : F), valuation ϕ f = v.normalized f ^ (r * v.degree Fq) := by
+/-- There exists a positive natural number `r` such that
+  `ϕ.valuation = v.normalized ^ r * (v.degree Fq)`.
+  This number `r` is known as the rank of
+  Since taking rational powers of elements in `ℤᵐ⁰` is not possible, we implement this by
+  showing that there exist two positive integers `n, d` such that
+  `ϕ.valuation ^ d = v ^ (n * (v.degree Fq))`.
+  [Goss, Proposition 4.5.3], [Rosen, Theorem 13.1]. -/
+lemma exists_nat_rank :
+    ∃ (r : ℕ), 0 < r ∧  ∀ (f : F), valuation ϕ f = v.normalized f ^ (r * v.degree Fq) := by
   have : IsDedekindDomain A := IsCoeffRing.isDedekindDomain Fq v A
   have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A --TODO: unify arguments and order
   have : Nontrivial (HeightOneSpectrum A) := IsCoeffRing.nontrivial_heightOneSpectrum Fq v A
   let M := AlgebraicClosure (FractionRing R)
   have : FaithfulSMul R M := FaithfulSMul.trans _ (FractionRing R) _
-  let : RingFrobData M p k := {}
+  let : RingFrobData M p n := {}
   obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank_normalized ϕ
   set hA := classNumber A
   have hA0 : hA ≠ 0 := IsCoeffRing.classNumber_ne_zero Fq v A
@@ -176,25 +182,30 @@ lemma exists_nat_rank' :
   specialize hndA f
   rwa [zpow_left_inj₀ (by simp) (by simp) (by grind)] at hndA
 
--- Goss, Proposition 4.5.3/ Theorem 13.1 in Rosen (textbook formulation)
--- TODO: think whether we should just use the version above everywhere.
-lemma exists_nat_rank :
+/-- Variant of `DrinfeldModule.exists_nat_rank` where we only consider elements in the
+  coefficient ring `A`. We include it here for completeness, since it is the usual textbook
+  formulation used in the definition of the rank. -/
+lemma exists_nat_rank' :
     ∃ (r : ℕ), 0 < r ∧
       ∀ (a : A), valuationIsCoeffRing ϕ a =
         v.normalized (algebraMap A F a) ^ (r * v.degree Fq) := by
-  obtain ⟨r, hr, h⟩ := exists_nat_rank' ϕ
-  exact ⟨r, hr, fun _ ↦ by rw [← h, valuation_apply_algebraMap]⟩
+  obtain ⟨r, hr, h⟩ := exists_nat_rank ϕ
+  exact ⟨r, hr, fun _ ↦ by rw [← h, valuation_algebraMap]⟩
 
 /-- The rank of a Drinfeld module `ϕ` is the positive natural number `r` such that, for all `a`
-  in the coefficient ring `A`, `deg_τ (ϕₐ) = r * addv(a) * d_∞`, where `addv` denotes the additive
-  valuation associated to `v`. -/
+  in the coefficient ring `A`, `deg_τ (ϕ a) = r * addv(a) * d_∞`, where `addv` denotes the
+  normalized additive valuation associated to `v`. -/
 def rank : ℕ := (exists_nat_rank ϕ).choose
 
 lemma rank_pos : 0 < rank ϕ := (exists_nat_rank ϕ).choose_spec.1
 
-lemma valuation_eq_valuation_pow_rank (a : A) :
-     valuationIsCoeffRing ϕ a = v.normalized (algebraMap A F a) ^ (rank ϕ * v.degree Fq) :=
+lemma valuation_eq_v_pow_rank (f : F) :
+     valuation ϕ f = v.normalized f ^ (rank ϕ * v.degree Fq) :=
   (exists_nat_rank ϕ).choose_spec.2 _
+
+lemma valuationIsCoeffRing_eq_v_pow_rank (a : A) :
+     valuationIsCoeffRing ϕ a = v.normalized (algebraMap A F a) ^ (rank ϕ * v.degree Fq) := by
+  rw [← valuation_eq_v_pow_rank, valuation_algebraMap]
 
 end Rank
 
