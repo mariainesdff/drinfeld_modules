@@ -43,7 +43,7 @@ variable (R Fq : Type u) {p k : ℕ} [CommRing R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
   [Algebra Fq R] [Algebra Fq[X] R] [DecidableEq Fq⟮X⟯]
 
-instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := isCoeffRing_polynomial Fq
+instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := isCoeffRing_inftyValuation_polynomial Fq
 
 open Algebra
 

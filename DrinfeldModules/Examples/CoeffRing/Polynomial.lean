@@ -12,8 +12,8 @@ import Mathlib.NumberTheory.RatFunc.Ostrowski
 
 ## Main results
 
-* `Valuation.isCoeffRing_polynomial` : the polynomial ring `k[X]` is a coefficient ring for
-  the valuation at infinity on `k⟮X⟯`.
+* `Valuation.isCoeffRing_inftyValuation_polynomial` : the polynomial ring `k[X]` is a coefficient
+  ring for the valuation at infinity on `k⟮X⟯`.
 
 -/
 
@@ -57,7 +57,8 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
       Ideal.span_singleton_dvd_span_singleton_iff_dvd]
     exact hp_dvd
 
-theorem Valuation.isCoeffRing_polynomial : IsCoeffRing k (inftyValuation k) k[X] where
+theorem Valuation.isCoeffRing_inftyValuation_polynomial :
+    IsCoeffRing k (inftyValuation k) k[X] where
   reg p S hne := by
     obtain ⟨u, hu, _⟩ := valuation_isEquiv_adic_of_not_isEquiv_infty hne
     rw [← S.valuation_le_one_iff, IsEquiv.le_one_iff_le_one hu]

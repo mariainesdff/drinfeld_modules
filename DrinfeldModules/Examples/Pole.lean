@@ -35,7 +35,7 @@ instance inftyValuationPole : (inftyValuation k).Pole k[X] where
 
 instance coeffRingInftyValuationPole :
     (inftyValuation k).Pole (coeffRing k (inftyValuation k)) :=
-  have := isCoeffRing_polynomial k
+  have := isCoeffRing_inftyValuation_polynomial k
   IsCoeffRing.poleCoeffRing k (inftyValuation k) k[X]
 
 end Polynomial
@@ -117,7 +117,7 @@ instance pole : v.Pole A where
 /-- A pole for the valuation at infinity on the function field of the elliptic curve
 `y ^ 2 + y = x ^ 3 + x + 1` over `𝔽₂`, as an element of `coeffRing k v`. -/
 instance coeffRingPole : v.Pole (coeffRing k v) :=
-  have := isCoeffRing_polynomial k
+  have := isCoeffRing_inftyValuation_polynomial k
   IsCoeffRing.poleCoeffRing k v A
 
 end EllipticCurve
