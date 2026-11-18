@@ -89,7 +89,7 @@ variable [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
   [IsAlgClosed M]
 
 lemma card_torsion_prime_pow [IsDedekindDomain A] (P : HeightOneSpectrum A) (m : ℕ) :
-    Nat.card (torsion ϕ M (P.asIdeal ^ m)) = Nat.card (torsion ϕ M P.asIdeal) ^ m := by
+    Nat.card (ϕ.torsion M (P.asIdeal ^ m)) = Nat.card (ϕ.torsion M P.asIdeal) ^ m := by
   simp only [torsion, Submodule.card_torsionBySet_prime_pow_eq P m]
 
 variable [IsScalarTower Fq A F] [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M]
@@ -99,14 +99,14 @@ lemma natDegree_apply_of_pow_eq_span [IsDedekindDomain A] [IsFractionRing A F]
     {m : ℕ} (hm : m ≠ 0) (ha : P.asIdeal ^ m = Ideal.span {a})
     (hker : a ∉ RingHom.ker (algebraMap A R)) :
     (ϕ a).natDegree =
-      m * Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal) * (P.valuation F).degree Fq := by
+      m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion M P.asIdeal) * (P.valuation F).degree Fq := by
   let : Field (A ⧸ P.asIdeal) := Ideal.Quotient.field P.asIdeal
   have hmem : a ∈ P.asIdeal := Ideal.pow_le_self hm (by simp [ha])
   have ha0 : a ≠ 0 := by contrapose! hker; simp [hker]
-  have : Finite (torsion ϕ M P.asIdeal) := torsion_finite (M := M) P.asIdeal hmem ha0
+  have : Finite (ϕ.torsion M P.asIdeal) := torsion_finite (M := M) P.asIdeal hmem ha0
   have hq : 1 < p ^ n := by simp [← h_card.out, Finite.one_lt_card]
   have hcount : (p ^ n) ^ (ϕ a).natDegree =
-      (p ^ n) ^ (m * Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal)
+      (p ^ n) ^ (m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion M P.asIdeal)
         * (P.valuation F).degree Fq) := by
     rw [← card_torsion_principal (M := M) hker, ← ha, card_torsion_prime_pow ϕ P m,
       Module.natCard_eq_pow_finrank (K := A ⧸ P.asIdeal),
@@ -127,7 +127,7 @@ variable [IsScalarTower Fq A F] [DecidableEq (SkewPolynomial R)] [v.IsRankOneDis
   `ϕ.valuation ^ d = v ^ (n * (v.degree Fq))`.
   [Goss, Proposition 4.5.3], [Rosen, Theorem 13.1]. -/
 lemma exists_nat_rank :
-    ∃ (r : ℕ), 0 < r ∧  ∀ (f : F), valuation ϕ f = v.normalized f ^ (r * v.degree Fq) := by
+    ∃ (r : ℕ), 0 < r ∧  ∀ (f : F), ϕ.valuation f = v.normalized f ^ (r * v.degree Fq) := by
   have : IsDedekindDomain A := IsCoeffRing.isDedekindDomain Fq v A
   have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A --TODO: unify arguments and order
   have : Nontrivial (HeightOneSpectrum A) := IsCoeffRing.nontrivial_heightOneSpectrum Fq v A
@@ -147,7 +147,7 @@ lemma exists_nat_rank :
   have ha0 : a ≠ 0 := fun h0 ↦ haker (h0 ▸ charR.zero_mem)
   have haϕ0 : ϕ a ≠ 0 := fun h0 ↦ ha0 (injective ϕ (by simp [h0]))
   have hamem : a ∈ P.asIdeal := Ideal.pow_le_self hA0 (by simp [ha])
-  set e := Module.finrank (A ⧸ P.asIdeal) (torsion ϕ M P.asIdeal)
+  set e := Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion M P.asIdeal)
   have hdeg : (ϕ a).natDegree = hA * e * (P.valuation F).degree Fq :=
     natDegree_apply_of_pow_eq_span ϕ P hA0 ha haker
   have hrank : d * ((ϕ a).natDegree : ℤ) =
@@ -197,7 +197,7 @@ def rank : ℕ := (exists_nat_rank ϕ).choose
 lemma rank_pos : 0 < rank ϕ := (exists_nat_rank ϕ).choose_spec.1
 
 lemma valuation_eq_v_pow_rank (f : F) :
-     valuation ϕ f = v.normalized f ^ (rank ϕ * v.degree Fq) :=
+     ϕ.valuation f = v.normalized f ^ (rank ϕ * v.degree Fq) :=
   (exists_nat_rank ϕ).choose_spec.2 _
 
 lemma valuationIsCoeffRing_eq_v_pow_rank (a : A) :
