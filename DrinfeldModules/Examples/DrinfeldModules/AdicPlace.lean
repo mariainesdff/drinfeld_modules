@@ -24,14 +24,9 @@ section AdicPlaceRank
 variable {R Fq : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k]
   [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
   [Algebra Fq R] [DecidableEq R] [IsDomain R] [DecidableEq Fq]
-
-variable [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
-
-variable (P : HeightOneSpectrum Fq[X])
-  [Module.Finite Fq[coeffRing.pole Fq (P.valuation Fq⟮X⟯)]
-    (integralClosure Fq[coeffRing.pole Fq (P.valuation Fq⟮X⟯)] Fq⟮X⟯)] -- TODO: keep consistent
-
-variable {A : Type u} [CommRing A] [Algebra A R] [Algebra Fq A] [Algebra A Fq⟮X⟯]
+  [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
+  (P : HeightOneSpectrum Fq[X])
+  {A : Type u} [CommRing A] [Algebra A R] [Algebra Fq A] [Algebra A Fq⟮X⟯]
   [FaithfulSMul A Fq⟮X⟯] [IsScalarTower Fq A Fq⟮X⟯] [IsCoeffRing Fq (P.valuation Fq⟮X⟯) A]
   (ϕ : DrinfeldModule A R Fq (P.valuation Fq⟮X⟯)) {a : A}
 

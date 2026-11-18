@@ -117,10 +117,7 @@ lemma natDegree_apply_of_pow_eq_span [IsDedekindDomain A] [IsFractionRing A F]
 end TorsionCount
 
 variable [IsScalarTower Fq A F] [DecidableEq (SkewPolynomial R)] [v.IsRankOneDiscrete]
-variable [∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)] --TODO: dedup
-
-instance : Module.Finite Fq[coeffRing.pole Fq v] (integralClosure Fq[coeffRing.pole Fq v] F) :=
-  Module.Finite.integralClosure_adjoin _
+  [∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
 /-- There exists a positive natural number `r` such that
   `ϕ.valuation = v.normalized ^ r * (v.degree Fq)`.
