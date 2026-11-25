@@ -367,7 +367,7 @@ lemma smul_asModuleEquiv_symm (a : A) (x : S) :
 
 variable (S) in
 /-- Given an ideal `I` of `A`, the `I`-torsion points of the Drinfeld module `ϕ` in an `R`-algebra
-  `S` are all the `s : S` such that `(ϕ a) s = 0` for all `a : S`.
+  `S` are all the `s : S` such that `(ϕ a) s = 0` for all `a : I`.
   They form an `A`-submodule of `S` when `S` is endowed with the `A`-action induced by `ϕ`. -/
 def torsion (I : Ideal A) : Submodule A (asModule S ϕ) := Submodule.torsionBySet A (asModule S ϕ) I
 
@@ -380,8 +380,7 @@ lemma isTorsionBySet (I : Ideal A) : Module.IsTorsionBySet A (ϕ.torsion S I) I 
   Submodule.torsionBySet_isTorsionBySet _
 
 /-- The `I`-torsion of `ϕ` is a module over `A ⧸ I`, since it is killed by `I`. -/
-instance (I : Ideal A) : Module (A ⧸ I) (ϕ.torsion S I) :=
-  Module.IsTorsionBySet.module (isTorsionBySet ϕ I)
+instance (I : Ideal A) : Module (A ⧸ I) (ϕ.torsion S I) := (isTorsionBySet ϕ I).module
 
 variable {ϕ}
 
