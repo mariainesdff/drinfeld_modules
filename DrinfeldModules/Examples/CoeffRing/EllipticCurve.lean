@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.CoeffRing.Defs
+import DrinfeldModules.Examples.CoeffRing.Polynomial
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
@@ -15,6 +16,12 @@ import Mathlib.FieldTheory.Galois.IsGaloisGroup
 import Mathlib.NumberTheory.RatFunc.Ostrowski
 import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.Tactic.Polynomial.Basic
+
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.NumberTheory.RamificationInertia.Valuation
+import Mathlib.RingTheory.RamificationInertia.Basic
+--TODO: replace previous after Mathlib update
+--import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
 
 /-! # The coefficient ring of the valuation at infinity on the function field of an elliptic curve
 
@@ -1088,18 +1095,90 @@ def ARingHomCoeffRing [DecidableEq k⟮X⟯] : A →+* ↥(coeffRing k v) where
   map_zero'    := by ext; simp
   map_add' x y := by ext; simp
 
+/-- If `s : k⟮X⟯` belongs to `coeffRing k v`, then it is a polynomial. -/
+lemma eq_num_of_mem_coeffRing' [DecidableEq k⟮X⟯] {s : k⟮X⟯} (hs : of g s ∈ coeffRing k v) :
+    s = s.num := by
+  have hs' : s ∈ coeffRing k (inftyValuation k) := by
+    simp only [mem_coeffRing_iff] at *
+    intro P hP
+    obtain ⟨p, hp, _⟩ := RatFunc.valuation_isEquiv_adic_of_not_isEquiv_infty hP
+    obtain ⟨q, hq, hqp⟩ := Ideal.exists_isPrime_liesOver_of_faithfullyFlat p.asIdeal (B := A)
+    set q' : HeightOneSpectrum A := {
+      asIdeal := q
+      isPrime := hq
+      ne_bot := Ideal.ne_bot_of_liesOver_of_ne_bot p.ne_bot q }
+    set Q : Place k F := Place.ofHeightOneSpectrum k q'
+    have hpow_le (s : k⟮X⟯) : valuation k⟮X⟯ p s ≤ 1 ↔
+        (valuation k⟮X⟯ p s) ^ p.asIdeal.ramificationIdx' q'.asIdeal ≤ 1 := by
+      rw [pow_le_one_iff]
+      rw [Ideal.ramificationIdx'_eq_ramificationIdx  _ _ p.ne_bot]
+      exact ne_of_gt (Ideal.ramificationIdx_pos _ _)
+    have h_le (s : k⟮X⟯) : valuation k⟮X⟯ p s ≤ 1 ↔ valuation F q' s ≤ 1 := by
+      simp [hpow_le, ← AdjoinRoot.algebraMap_eq,
+        ← IsDedekindDomain.HeightOneSpectrum.valuation_liesOver (K := k⟮X⟯) F p q']
+    specialize hs Q (by
+      contrapose hP with hQ
+      refine valuation_isEquiv_inftyValuation_of_one_lt_valuation_X ?_
+      rw [← not_le, Valuation.isEquiv_iff_val_le_one.mp hp, h_le, not_le,
+        ((isEquiv_valuation_valuationSubring _).trans hQ).one_lt_iff_one_lt,
+        ← AdjoinRoot.algebraMap_eq, ← x'_eq, v_x']
+      aesop)
+    rwa [← ValuationSubring.valuation_le_one_iff, hp.le_one_iff_le_one, h_le]
+  exact denom_eq_one_iff.mp (RatFunc.denom_eq_one_of_mem_coeffRing (B := k⟮X⟯) hs')
+
+/-- Given `r s : k⟮X⟯` such that `of g r + of g s * β ∈ coeffRing k v`, we conclude that
+both `r` and `s` are polynomials. -/
 lemma eq_num_of_mem_coeffRing [DecidableEq k⟮X⟯] {r s : k⟮X⟯}
     (hrs : of g r + of g s * β ∈ coeffRing k v) :
     r = r.num ∧ s = s.num := by
-  sorry
+  have hconj : σF (of g r + of g s * β) ∈ coeffRing k v := by
+    simp only [mem_coeffRing_iff] at hrs ⊢
+    intro Q hQ
+    let vQ' : Valuation F Q.ValueGroup := Q.valuation.comap σF
+    have : vQ'.IsRankOneDiscrete := by
+      obtain ⟨γ, hγ, hγ1⟩ : Q.valuation.IsRankOneDiscrete := inferInstance
+      simp only [vQ']
+      refine ⟨γ, ?_, hγ1⟩
+      rw [hγ]
+      ext x
+      simp only [mem_valueGroup_iff_exists_mk_of_comm]
+      have (s : F) : (σF : F →+* F) (σF s) = s := (AlgEquiv.eq_symm_apply σF).mp rfl
+      refine ⟨fun ⟨r, s, hr, hs, h⟩ ↦ ⟨σF r, σF s, by simpa using hr, by simpa using hs, ?_⟩,
+        fun ⟨r, s, hr, hs, h⟩ ↦ ⟨σF r, σF s, by simpa using hr, by simpa using hs, ?_⟩⟩
+      all_goals
+        simp only [h]
+        ext
+        simp only [valueGroup.mk_eq_div, MonoidWithZeroHom.coe_ofClass, Valuation.comap_apply,
+          this, RingHom.coe_coe]
+    set Q' : Place k F := Place.ofValuation k vQ'
+    specialize hrs Q' (by simpa [isEquiv_v_iff, Q', vQ', x'_eq] using hQ)
+    simpa [Q', vQ'] using hrs
+  have htrace : (of g r + of g s * β) + (σF (of g r + of g s * β)) ∈ coeffRing k v :=
+    Subalgebra.add_mem (coeffRing k v) hrs hconj
+  simp only [← AdjoinRoot.algebraMap_eq, map_add, AlgEquiv.commutes, map_mul, σF_β, mul_add,
+    mul_one] at htrace
+  ring_nf at htrace
+  simp only [AdjoinRoot.algebraMap_eq, CharTwo.two_eq_zero, mul_zero, zero_add, add_zero] at htrace
+  have hr : of g r ∈ coeffRing k v := by
+    have : of g r  = of g r + of g s * β  - of g s * β := by simp
+    rw [this]
+    apply Subalgebra.sub_mem _ hrs _
+    apply Subalgebra.mul_mem _ htrace
+    rw [mem_coeffRing_iff]
+    intro Q hQ
+    rw [← ValuationSubring.valuation_le_one_iff]
+    apply valuation_β_le_one_of_valuation_x'_le_one
+    simpa [isEquiv_v_iff] using hQ
+  nth_rw 1 [eq_num_of_mem_coeffRing' htrace, eq_num_of_mem_coeffRing' hr]
+  simp
 
 /-- The ring isomorphism between `A` and `coeffRing k v` induced by `algebraMap A F`. -/
-def AEquivCoeffRing [DecidableEq k⟮X⟯] : A ≃+* ↥(coeffRing k v) := by
+def AEquivCoeffRing [DecidableEq k⟮X⟯] : A ≃+* coeffRing k v := by
   apply RingEquiv.ofBijective (ARingHomCoeffRing) ⟨(fun _ _ ↦ by simp [ARingHomCoeffRing]), ?_⟩
   rintro ⟨x, hx⟩
   obtain ⟨r, s, rfl⟩ := exists_linearComb_F x
   let a := r.num + s.num * α
-  use (r.num + s.num * α)
+  use r.num + s.num * α
   have h : r = algebraMap _ _ r.num ∧ s = algebraMap _ _ s.num := eq_num_of_mem_coeffRing hx
   ext
   simp only [ARingHomCoeffRing, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk, map_add, map_mul,

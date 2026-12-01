@@ -17,26 +17,44 @@ namespace RatFunc
 
 variable {K : Type*} [Field K] {x y : RatFunc K}
 
-theorem mul_denom_eq_one (hx : x.denom = 1) (hy : y.denom = 1) :
+theorem denom_mul_eq_one (hx : x.denom = 1) (hy : y.denom = 1) :
     (x * y).denom = 1 := by
   apply Polynomial.Monic.eq_one_of_isUnit (monic_denom _) (isUnit_of_dvd_one _)
   convert denom_mul_dvd x y
   simp [hx, hy]
 
-theorem mul_num_of_denom_eq_one (hx : x.denom = 1) (hy : y.denom = 1) :
+theorem num_mul_of_denom_eq_one (hx : x.denom = 1) (hy : y.denom = 1) :
     (x * y).num = x.num * y.num := by
-  simpa [mul_one, hx, hy, mul_denom_eq_one hx hy] using num_denom_mul x y
+  simpa [mul_one, hx, hy, denom_mul_eq_one hx hy] using num_denom_mul x y
 
-theorem add_denom_eq_one (hx : x.denom = 1) (hy : y.denom = 1) :
+theorem denom_add_eq_one (hx : x.denom = 1) (hy : y.denom = 1) :
     (x + y).denom = 1 := by
   apply Polynomial.Monic.eq_one_of_isUnit (monic_denom _) (isUnit_of_dvd_one _)
   convert denom_add_dvd x y
   simp [hx, hy]
 
-theorem add_num_of_denom_eq_one (hx : x.denom = 1) (hy : y.denom = 1) :
+theorem num_add_of_denom_eq_one (hx : x.denom = 1) (hy : y.denom = 1) :
     (x + y).num = x.num + y.num := by
-  simpa [mul_one, hx, hy, add_denom_eq_one hx hy] using num_denom_add x y
+  simpa [mul_one, hx, hy, denom_add_eq_one hx hy] using num_denom_add x y
 
+theorem denom_eq_one_iff : x.denom = 1 ↔ x = x.num := by
+  nth_rw 2 [← x.num_div_denom]
+  refine ⟨fun hx ↦ by simp [hx], fun hx ↦ ?_⟩
+  by_cases hx0 : x = 0
+  · simp [hx0]
+  · nth_rw 1 [coePolynomial_eq_algebraMap, div_eq_iff (by simp [x.denom_ne_zero]),
+      eq_comm, mul_eq_left₀ (by simp [hx0])] at hx
+    rwa [← (algebraMap_injective K).eq_iff, map_one]
+
+open scoped Classical in
+theorem denom_pow {n : ℕ} : (x ^ n).denom = x.denom ^ n := by
+  obtain ⟨c, _, hc⟩ := Polynomial.isUnit_iff.mp
+    ((gcd_isUnit_iff (x.num ^ n) (x.denom ^ n)).mpr (isCoprime_num_denom x).pow)
+  nth_rw 1 [← x.num_div_denom, div_pow, ← map_pow, ← map_pow,
+    denom_div _ (pow_ne_zero _ (denom_ne_zero _))]
+  simp only [← hc, div_C, leadingCoeff_monic_mul ((monic_denom _).pow n), leadingCoeff_C, inv_inv]
+  rw [mul_comm, mul_assoc, ← map_mul, inv_mul_cancel₀ (by aesop)]
+  simp
 section mapAlg
 
 variable (k : Type*) [Field k] (F : Type*) [CommRing F] [IsDomain F] [Algebra k F]

@@ -25,15 +25,13 @@ section Polynomial
 
 open IsDedekindDomain.HeightOneSpectrum Polynomial WithZero RatFunc
 
-variable (k F : Type*) [Field k] [Field F] [DecidableEq k⟮X⟯]
+variable {k F : Type*} [Field k] [Field F] [DecidableEq k⟮X⟯]
 
-lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B k⟮X⟯]
-    (hB : ∀ (x : B), algebraMap _ _ x ∈ coeffRing k (inftyValuation k)) :
-    ∀ (x : B), (algebraMap B k⟮X⟯ x).denom = 1 := by
-  simp only [mem_coeffRing_iff] at hB
-  revert hB
-  contrapose!
-  rintro ⟨b, hb1⟩
+lemma RatFunc.denom_eq_one_of_mem_coeffRing {B : Type*} [CommRing B] [Algebra B k⟮X⟯] {b : B}
+    (hb : algebraMap _ _ b ∈ coeffRing k (inftyValuation k)) :
+    (algebraMap B k⟮X⟯ b).denom = 1 := by
+  simp only [mem_coeffRing_iff] at hb
+  contrapose! hb
   have hb0 : (algebraMap B k⟮X⟯ b).denom ≠ 0 := denom_ne_zero (algebraMap B k⟮X⟯ b)
   obtain ⟨p, hp_irred, hp_dvd⟩ : ∃ p, Irreducible p ∧ p ∣ (algebraMap B k⟮X⟯ b).denom := by
     apply WfDvdMonoid.exists_irreducible_factor _ hb0
@@ -41,7 +39,7 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
   set mp : IsDedekindDomain.HeightOneSpectrum k[X] :=
     ofPrime (Ideal.prime_span_singleton_iff.mpr hp_irred.prime)
   have hmp : mp.asIdeal = Ideal.span {p} := rfl
-  use b, mp.toPlace k
+  use mp.toPlace k
   refine ⟨?_, ?_⟩
   · exact fun h ↦ adicValuation_not_isEquiv_infty_valuation mp
       ((Valuation.isEquiv_valuation_valuationSubring _).trans h)
@@ -57,6 +55,8 @@ lemma RatFunc.denom_eq_one_of_mem_coeffRing (B : Type*) [CommRing B] [Algebra B 
       Ideal.span_singleton_dvd_span_singleton_iff_dvd]
     exact hp_dvd
 
+variable (k)
+
 theorem Valuation.isCoeffRing_inftyValuation_polynomial :
     IsCoeffRing k (inftyValuation k) k[X] where
   reg p S hne := by
@@ -64,17 +64,17 @@ theorem Valuation.isCoeffRing_inftyValuation_polynomial :
     rw [← S.valuation_le_one_iff, IsEquiv.le_one_iff_le_one hu]
     exact valuation_le_one u p
   univ B _ _ hB := by
-    have hdenom : ∀ (x : B), (algebraMap B k⟮X⟯ x).denom = 1 :=
-      denom_eq_one_of_mem_coeffRing _ _ hB
+    have hdenom (x : B) : (algebraMap B k⟮X⟯ x).denom = 1 :=
+      denom_eq_one_of_mem_coeffRing (hB x)
     have hnum (x : B) : (algebraMap B k⟮X⟯ x).num = algebraMap B k⟮X⟯ x := by
       conv_rhs => rw [← num_div_denom (algebraMap B k⟮X⟯ x)]
       simp [hdenom]
     set f : B →+* k[X] := {
       toFun x       := (algebraMap B k⟮X⟯ x).num
       map_one'      := by simp
-      map_mul' x y  := by simpa using mul_num_of_denom_eq_one (hdenom x) (hdenom y)
+      map_mul' x y  := by simpa using num_mul_of_denom_eq_one (hdenom x) (hdenom y)
       map_zero'     := by simp
-      map_add' x y  := by simpa using add_num_of_denom_eq_one (hdenom x) (hdenom y)
+      map_add' x y  := by simpa using num_add_of_denom_eq_one (hdenom x) (hdenom y)
     } with hf
     use f
     ext x
