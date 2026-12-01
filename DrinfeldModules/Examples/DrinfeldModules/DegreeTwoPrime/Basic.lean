@@ -121,10 +121,7 @@ lemma drinfeldModule_tA : φ.drinfeldModule p.tA = φ.Φt := by simp
 /-- The image of `w = X / f` is `Φw`. -/
 lemma drinfeldModule_wA : φ.drinfeldModule p.wA = φ.Φw := by simp
 
-variable [∀ t : k⟮X⟯,
-    Module.Finite (adjoin k {t}) (integralClosure (adjoin k {t}) k⟮X⟯)]
-  [Module.Finite (adjoin k {coeffRing.pole k p.valuation})
-    (integralClosure (adjoin k {coeffRing.pole k p.valuation}) k⟮X⟯)]
+variable [∀ t : k⟮X⟯, Module.Finite (adjoin k {t}) (integralClosure (adjoin k {t}) k⟮X⟯)]
   [DecidableEq K]
 
 /-- The τ-degree of `Φt`, the image of the pole, is `2 · rank`. -/
