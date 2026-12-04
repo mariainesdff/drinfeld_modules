@@ -30,6 +30,10 @@ import DrinfeldModules.ForMathlib.TorsionLemmas
 
 ## Tags
 Drinfeld module, rank.
+
+## Declaration of AI use
+In this file, Xavier Généreux used the following tool(s):
+`Claude Opus 4.8 (agent)`, closely supervised: prototyped some proofs.
 -/
 
 universe u

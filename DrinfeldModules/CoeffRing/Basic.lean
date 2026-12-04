@@ -33,6 +33,9 @@ We transport these result to any `A` satisfying `IsCoeffRing k v`:
 * `Valuation.IsCoeffRing.isFractionRing`: `F` is a fraction ring for `A`.
 * `Valuation.IsCoeffRing.finite_classGroup`: the class group of `A` is finite.
 
+## Declaration of AI use
+In this file, Xavier Généreux used the following tool(s):
+`Gemini 3 / 3.1 Pro (chat)`: proof ideas and lemma suggestions.
 -/
 
 universe u
