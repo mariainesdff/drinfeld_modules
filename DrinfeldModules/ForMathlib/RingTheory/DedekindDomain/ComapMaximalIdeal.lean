@@ -13,6 +13,10 @@ Notes:
   it in thm applications and it would automatically apply for IsDVR.
 - The theorem `Valuation.HasExtension.maximalIdeal_comap_algebraMap_eq_maximalIdeal` looks
   like a special case of `IsLocalRing.comapMaximalIdeal`.
+
+## Declaration of AI use
+In this file, Xavier Généreux used the following tool(s):
+`Claude Opus 4.7 / 4.8 (agent)`, closely supervised: prototyped the structure and proofs.
 -/
 
 section comap

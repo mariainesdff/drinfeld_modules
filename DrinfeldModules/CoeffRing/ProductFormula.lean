@@ -22,6 +22,9 @@ trivial on `F`, and let `A` be a coefficient ring for `v`.
 
 * M. Rosen (2002), *Number Theory in Function Fields*.
 
+## Declaration of AI use
+In this file, Xavier Généreux used the following tool(s):
+`Claude Opus 4.8 (agent)`, closely supervised: proofs prototyped, later rewritten by hand.
 -/
 
 universe u

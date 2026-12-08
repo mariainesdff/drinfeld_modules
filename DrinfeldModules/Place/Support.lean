@@ -12,6 +12,10 @@ import Mathlib.NumberTheory.FunctionField
 # The Support of a Place
 
 function field, places, support
+
+## Declaration of AI use
+In this file, Xavier Généreux used the following tool(s):
+`Claude Opus 4.7 / 4.8 (agent)`, closely supervised: prototyped the equiv lemmas.
 -/
 
 noncomputable section

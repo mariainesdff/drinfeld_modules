@@ -22,6 +22,9 @@ Design note:
   `ValuationSubring` with the appropriate typeclass assumptions.
   See `PrimeDegreeFinite.lean` for example.
 
+## Declaration of AI use
+In this file, Xavier Généreux used the following tool(s):
+`Claude Opus 4.8 (agent)`, closely supervised: prototyped the definitions and structure, cleanups.
 -/
 
 variable (k : Type*) [Field k] {F : Type*} [Field F] [Algebra k F]
