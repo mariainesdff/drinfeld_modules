@@ -205,13 +205,12 @@ lemma nonZeroDivisors_le_supp_primeCompl :
   intro x hx
   simp only [valuationIsCoeffRing, Ideal.mem_primeCompl_iff, mem_supp_iff, Valuation.coe_mk,
     MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ite_eq_left_iff, exp_ne_zero, imp_false,
-    Decidable.not_not]
-  suffices ¬ϕ x = ϕ 0 by simp_all
+    Decidable.not_not, ← map_zero ϕ]
   have : Nontrivial A := by
     use 0, 1
     have : algebraMap A F 0 ≠ algebraMap A F 1 := by simp
-    exact fun a => this (congrArg (⇑(algebraMap A F)) a)
-  exact Injective.ne (DrinfeldModule.injective ..) (nonZeroDivisors.ne_zero hx)
+    exact fun a ↦ this (congrArg (⇑(algebraMap A F)) a)
+  exact ϕ.injective.ne (nonZeroDivisors.ne_zero hx)
 
 /-- The `DrinfeldModule.valuation` of `x = r/s : F` is the quotient of `exp ((ϕ r).natDegree : ℤ)`
   by `exp ((ϕ s).natDegree : ℤ)`. -/
