@@ -47,7 +47,7 @@ of `Fq`, and let `γ : A →+* R` be a ring homomorphism.
 * `DrinfeldModule.v_isEquiv_valuation`: the valuation `v` is equivalent to the valuation
   induced by an `A`-Drinfeld module.
 * `DrinfeldModule.torsion_principal_eq_rootSet_toPolynomial`: given a nonzero `a : A`, the
-  `(a)`-torsion points of `ϕ` on an `R`-algebra `M` are the `M`-roots of the additive polynomial
+  `(a)`-torsion points of `ϕ` on an `R`-algebra `L` are the `L`-roots of the additive polynomial
   induced by `ϕ a`.
 * `DrinfeldModule.card_torsion_principal`: given a nonzero `a : A`, there are
   `(p ^ n) ^ (ϕ a).natDegree` `(a)`-torsion points of `ϕ` on an algebraically closed `R`-algebra.
@@ -392,7 +392,7 @@ theorem torsion_le_torsion_principal {I : Ideal A} {a : A} (ha : a ∈ I) :
 
 end FaithfulSMul
 
-variable {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p n]
+variable {L : Type*} [Field L] [Algebra R L] [FaithfulSMul R L] [CharP L p] [RingFrobData L p n]
   [v.Pole (coeffRing Fq v)] [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
   [IsDomain R] [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F] {ϕ}
 
@@ -408,7 +408,7 @@ private lemma n_ne_zero (p n : ℕ) (Fq : Type*) [Field Fq] [Finite Fq]
 /-- Given a nonzero `a : A`, the `(a)`-torsion points of `ϕ` on an `R`-algebra `M` are the
  `M`-roots of the additive polynomial induced by `ϕ a`. -/
 theorem torsion_principal_eq_rootSet_toPolynomial {a : A} (ha : a ≠ 0) :
-    ϕ.torsion M (Ideal.span {a}) = (ϕ a).toPolynomial.rootSet M := by
+    ϕ.torsion L (Ideal.span {a}) = (ϕ a).toPolynomial.rootSet L := by
   have hn : n ≠ 0 := n_ne_zero p n Fq
   have : ϕ a ≠ 0 := (map_ne_zero_iff ϕ ϕ.injective).mpr ha
   have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
@@ -417,48 +417,48 @@ theorem torsion_principal_eq_rootSet_toPolynomial {a : A} (ha : a ≠ 0) :
     SkewPolynomial.toPolynomial_eq_zero_iff _ hp hn, Polynomial.aeval_def, and_iff_right this]
 
 theorem torsion_principal_finite {a : A} (ha : a ≠ 0) :
-    Finite (ϕ.torsion M (Ideal.span {a})) := by
-  have := (ϕ a).toPolynomial.rootSet_finite M
+    Finite (ϕ.torsion L (Ideal.span {a})) := by
+  have := (ϕ a).toPolynomial.rootSet_finite L
   rwa [← torsion_principal_eq_rootSet_toPolynomial ha] at this
 
 /-- Given an ideal `I` of `A` which contains an element `b` away from
-  `RingHom.ker (algebraMap A R)`, `ϕ.torsion M I` is finite, since it embeds in the finite
+  `RingHom.ker (algebraMap A R)`, `ϕ.torsion L I` is finite, since it embeds in the finite
   `(b)`-torsion. -/
 theorem torsion_finite (I : Ideal A) {a : A} (haI : a ∈ I) (ha0 : a ≠ 0) :
-    Finite (ϕ.torsion M I) :=
-  have : Finite (ϕ.torsion M (Ideal.span {a})) := torsion_principal_finite ha0
-  .of_injective (β := ϕ.torsion M (Ideal.span {a}))
-    (Submodule.inclusion (M := (asModule M ϕ)) (torsion_le_torsion_principal haI))
+    Finite (ϕ.torsion L I) :=
+  have : Finite (ϕ.torsion L (Ideal.span {a})) := torsion_principal_finite ha0
+  .of_injective (β := ϕ.torsion L (Ideal.span {a}))
+    (Submodule.inclusion (M := (asModule L ϕ)) (torsion_le_torsion_principal haI))
     (Submodule.inclusion_injective _)
 
-variable [IsAlgClosed M]
+variable [IsAlgClosed L]
 
 theorem asModule_smul_surjective {a : A} (ha : a ≠ 0) :
-    Function.Surjective (a • · : asModule M ϕ → asModule M ϕ) := by
+    Function.Surjective (a • · : asModule L ϕ → asModule L ϕ) := by
   have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
   have hϕa : ϕ a ≠ 0 := by
     contrapose! ha
     apply DrinfeldModule.injective ϕ
     simp [ha]
   intro y
-  have hdeg : 0 < ((ϕ a).toPolynomial.map (algebraMap R M)).degree := by
-    rw [Polynomial.degree_map_eq_of_injective (FaithfulSMul.algebraMap_injective R M),
+  have hdeg : 0 < ((ϕ a).toPolynomial.map (algebraMap R L)).degree := by
+    rw [Polynomial.degree_map_eq_of_injective (FaithfulSMul.algebraMap_injective R L),
       ← Polynomial.natDegree_pos_iff_degree_pos,
       SkewPolynomial.toPolynomial_degree hp (n_ne_zero p n Fq) hϕa]
     grind
   obtain ⟨x, hx⟩ := IsAlgClosed.exists_root
-    ((ϕ a).toPolynomial.map (algebraMap R M) - Polynomial.C (asModuleEquiv M ϕ y))
+    ((ϕ a).toPolynomial.map (algebraMap R L) - Polynomial.C (asModuleEquiv L ϕ y))
     (by rw [Polynomial.degree_sub_C hdeg]; exact hdeg.ne')
-  refine ⟨(asModuleEquiv M ϕ).symm x, (asModuleEquiv M ϕ).injective ?_⟩
+  refine ⟨(asModuleEquiv L ϕ).symm x, (asModuleEquiv L ϕ).injective ?_⟩
   simpa [SkewPolynomial.eval₂_eq_toPolynomial, Polynomial.eval₂_eq_eval_map, sub_eq_zero] using hx
 
-noncomputable instance : DivisibleBy (asModule M ϕ) A :=
+noncomputable instance : DivisibleBy (asModule L ϕ) A :=
   divisibleByOfSMulRightSurj _ _ fun ha ↦ asModule_smul_surjective ha
 
-variable [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M]
+variable [Algebra (FractionRing R) L] [IsScalarTower R (FractionRing R) L]
 
 theorem card_torsion_principal {a : A} (ha : a ∉ RingHom.ker (algebraMap A R)) :
-    Nat.card (ϕ.torsion M (Ideal.span {a})) = (p ^ n) ^ (ϕ a).natDegree := by
+    Nat.card (ϕ.torsion L (Ideal.span {a})) = (p ^ n) ^ (ϕ a).natDegree := by
   have h0 : a ≠ 0 := by contrapose! ha; simp [ha]
   have : ϕ a ≠ 0 := by
     contrapose! h0
@@ -477,7 +477,7 @@ theorem card_torsion_principal {a : A} (ha : a ∉ RingHom.ker (algebraMap A R))
       zero_add]
     rw [← Polynomial.C_mul, inv_mul_cancel₀ (by simp_all), map_one]
   · exact IsAlgClosed.splits
-      (Polynomial.map (algebraMap (FractionRing R) M)
+      (Polynomial.map (algebraMap (FractionRing R) L)
         (Polynomial.map (algebraMap R (FractionRing R)) (ϕ a).toPolynomial))
 
 end Torsion

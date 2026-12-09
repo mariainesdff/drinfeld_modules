@@ -56,6 +56,7 @@ variable {A Fq F : Type*} [CommRing A] [IsDedekindDomain A] [Field Fq] [Field F]
 attribute [local instance] instAlgebraValuationSubring instIsScalarTowerValuationSubring
   isLocalization_valuationSubring
 
+/-- The `Fq`-rank of `A/P` is equal to the degree of `P.valuation F`. -/
 lemma finrank_quotient_eq_degree [Algebra Fq A] [IsScalarTower Fq A F] (P : HeightOneSpectrum A) :
     finrank Fq (A ⧸ P.asIdeal) = (P.valuation F).degree Fq := by
   let w : Place Fq F := P.toPlace Fq
@@ -79,6 +80,7 @@ lemma finite_quotient_heightOne [Finite Fq] (P : HeightOneSpectrum A) :
     (finite_iff_finite (M := IsLocalRing.ResidueField w)).mp (residueField_finite w)
   exact .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal P.asIdeal w).toEquiv.symm
 
+/-- The `Fq`-rank of `A/(P ^n)` is equal to `n` times the degree of `P.valuation F`. -/
 lemma finrank_quotient_pow_eq_mul_degree [Algebra Fq A] [IsScalarTower Fq A F] [Finite Fq]
     (P : HeightOneSpectrum A) (n : ℕ) :
     finrank Fq (A ⧸ P.asIdeal ^ n) = n * (P.valuation F).degree Fq := by

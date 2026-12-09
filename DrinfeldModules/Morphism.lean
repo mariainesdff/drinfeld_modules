@@ -76,7 +76,7 @@ variable [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ 
   [∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)] [IsScalarTower Fq A F]
 
 /-- If `P` is a nonzero morphism of Drinfeld modules from `ϕ₁` to `ϕ₂`, then `ϕ₁` and `ϕ₂` have
-  the same rank [Goss, Remark. 4.5.5(3)]. -/
+  the same rank [Goss, Remark 4.5.5(3)]. -/
 lemma rank_eq_of_nonzero_morphism [IsDomain R] {P : Morphism ϕ₁ ϕ₂} (hP : P ≠ 0) :
     ϕ₁.rank = ϕ₂.rank  := by
   have h₁ := valuationIsCoeffRing_eq_v_pow_rank ϕ₁

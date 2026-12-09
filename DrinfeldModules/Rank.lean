@@ -89,30 +89,37 @@ variable [IsDomain R]
 section TorsionCount
 
 variable [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
-  {M : Type*} [Field M] [Algebra R M] [FaithfulSMul R M] [CharP M p] [RingFrobData M p n]
-  [IsAlgClosed M]
+  {L : Type*} [Field L] [Algebra R L] [FaithfulSMul R L] [CharP L p] [RingFrobData L p n]
+  [IsAlgClosed L]
 
 lemma card_torsion_prime_pow [IsDedekindDomain A] (P : HeightOneSpectrum A) (m : ℕ) :
-    Nat.card (ϕ.torsion M (P.asIdeal ^ m)) = Nat.card (ϕ.torsion M P.asIdeal) ^ m := by
+    Nat.card (ϕ.torsion L (P.asIdeal ^ m)) = Nat.card (ϕ.torsion L P.asIdeal) ^ m := by
   simp only [torsion, Submodule.card_torsionBySet_prime_pow_eq P m]
 
-variable [IsScalarTower Fq A F] [Algebra (FractionRing R) M] [IsScalarTower R (FractionRing R) M]
+variable [IsScalarTower Fq A F] [Algebra (FractionRing R) L] [IsScalarTower R (FractionRing R) L]
 
+/-- Given `a : A`, a nonzero `m : ℕ`, and a prime ideal `P` of `A` such that `P ^ m = (a)`, we
+  prove that `deg_τ(a) = hA * finrank (A ⧸ P) (ϕ.torsion L P) * deg (P.valuation)`, by counting
+  the number of elements of `ϕ.torsion L (a)` in two different ways. -/
 lemma natDegree_apply_of_pow_eq_span [IsDedekindDomain A] [IsFractionRing A F]
     (P : HeightOneSpectrum A) {a : A}
     {m : ℕ} (hm : m ≠ 0) (ha : P.asIdeal ^ m = Ideal.span {a})
     (hker : a ∉ RingHom.ker (algebraMap A R)) :
     (ϕ a).natDegree =
-      m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion M P.asIdeal) * (P.valuation F).degree Fq := by
+      m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion L P.asIdeal) * (P.valuation F).degree Fq := by
   let : Field (A ⧸ P.asIdeal) := Ideal.Quotient.field P.asIdeal
   have hmem : a ∈ P.asIdeal := Ideal.pow_le_self hm (by simp [ha])
   have ha0 : a ≠ 0 := by contrapose! hker; simp [hker]
-  have : Finite (ϕ.torsion M P.asIdeal) := torsion_finite (M := M) P.asIdeal hmem ha0
+  have : Finite (ϕ.torsion L P.asIdeal) := torsion_finite (L := L) P.asIdeal hmem ha0
   have hq : 1 < p ^ n := by simp [← h_card.out, Finite.one_lt_card]
+  /- Since `L` is algebraically closed, `ϕ.torsion L (a)` has `(p ^ n) ^ deg_τ(ϕ a)` elements.
+    On the other hand, `(a) = P ^ m`, so
+    `# ϕ.torsion L (a) = ϕ.torsion L (P ^ m) = (ϕ.torsion L P) ^ m =
+      (p ^ n) ^ (m * finrank (A/P) (ϕ.torsion L P)) * ((P.valuation F).degree Fq)`. -/
   have hcount : (p ^ n) ^ (ϕ a).natDegree =
-      (p ^ n) ^ (m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion M P.asIdeal)
+      (p ^ n) ^ (m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion L P.asIdeal)
         * (P.valuation F).degree Fq) := by
-    rw [← card_torsion_principal (M := M) hker, ← ha, card_torsion_prime_pow ϕ P m,
+    rw [← card_torsion_principal (L := L) hker, ← ha, card_torsion_prime_pow ϕ P m,
       Module.natCard_eq_pow_finrank (K := A ⧸ P.asIdeal),
       natCard_quotient_eq_pow_degree (Fq := Fq) (F := F), h_card.out]
     ring
@@ -125,22 +132,26 @@ variable [IsScalarTower Fq A F] [DecidableEq (SkewPolynomial R)] [v.IsRankOneDis
 
 /-- There exists a positive natural number `r` such that
   `ϕ.valuation = v.normalized ^ r * (v.degree Fq)`.
-  This number `r` is known as the rank of
-  Since taking rational powers of elements in `ℤᵐ⁰` is not possible, we implement this by
-  showing that there exist two positive integers `n, d` such that
-  `ϕ.valuation ^ d = v ^ (n * (v.degree Fq))`.
+  This number `r` is known as the rank of `ϕ`.
   [Goss, Proposition 4.5.3], [Rosen, Theorem 13.1]. -/
 lemma exists_nat_rank :
     ∃ (r : ℕ), 0 < r ∧  ∀ (f : F), ϕ.valuation f = v.normalized f ^ (r * v.degree Fq) := by
+  -- We set up instances and notation for the coefficient ring A.
   have : IsDedekindDomain A := IsCoeffRing.isDedekindDomain Fq v A
-  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A --TODO: unify arguments and order
+  have : IsFractionRing A F := IsCoeffRing.isFractionRing Fq v A
   have : Nontrivial (HeightOneSpectrum A) := IsCoeffRing.nontrivial_heightOneSpectrum Fq v A
-  let M := AlgebraicClosure (FractionRing R)
-  have : FaithfulSMul R M := FaithfulSMul.trans _ (FractionRing R) _
-  let : RingFrobData M p n := {}
-  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank_normalized ϕ
   set hA := classNumber A
   have hA0 : hA ≠ 0 := IsCoeffRing.classNumber_ne_zero Fq v A
+  -- Let `L` be the algebraic closure of `FractionRing R`, endowed with `RingFrobData L p n`.
+  let L := AlgebraicClosure (FractionRing R)
+  have : FaithfulSMul R L := FaithfulSMul.trans _ (FractionRing R) _
+  let : RingFrobData L p n := {}
+  /- Obtain positive integers `n, d` such that the desired equation holds for the (a priori)
+    rational number `r = n/d`. -/
+  obtain ⟨n, d, hn0, hd0, hndA⟩ := exists_nonzero_rank_normalized ϕ
+  /- Pick a prime ideal `P` in `A` different than the characteristic of `R` (that is, the kernel
+    of `algebraMap A R`). Since `A` has finite class number `hA`, `P^hA` is equal to the ideal
+    `(a)` for some nonzero `a ∈ P`. -/
   let charR := RingHom.ker (algebraMap A R)
   obtain ⟨P, hP⟩ := exists_asIdeal_ne charR
   obtain ⟨a, ha⟩ : ∃ (a : A), P.asIdeal ^ hA = Ideal.span {a} :=
@@ -151,9 +162,15 @@ lemma exists_nat_rank :
   have ha0 : a ≠ 0 := fun h0 ↦ haker (h0 ▸ charR.zero_mem)
   have haϕ0 : ϕ a ≠ 0 := fun h0 ↦ ha0 (injective ϕ (by simp [h0]))
   have hamem : a ∈ P.asIdeal := Ideal.pow_le_self hA0 (by simp [ha])
-  set e := Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion M P.asIdeal)
+  /- Let `e` be the rank of `ϕ.torsion L P` as an `A/P`-module.
+    We will show that we can take `r = e`. -/
+  set e := Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion L P.asIdeal)
+  /- We prove that `deg_τ(a) = hA * e * deg (P.valuation)`, by counting the number of elements
+    of ``ϕ.torsion L (a)` in two different ways (see `natDegree_apply_of_pow_eq_span`). -/
   have hdeg : (ϕ a).natDegree = hA * e * (P.valuation F).degree Fq :=
     natDegree_apply_of_pow_eq_span ϕ P hA0 ha haker
+  /- By definition of `n, d`, we have that
+    `deg_τ(ϕ a) = n/d * (v.degree Fq) * (v.normalized a).log`. -/
   have hrank : d * ((ϕ a).natDegree : ℤ) =
       n * (v.degree Fq : ℤ) * (v.normalized (algebraMap A F a)).log := by
     have hlog := congr(log $(hndA (algebraMap A F a)))
@@ -161,6 +178,8 @@ lemma exists_nat_rank :
   have hnn : 0 ≤ (v.normalized (algebraMap A F a)).log :=
     le_log_of_exp_le (by simpa [exp_zero, Valuation.normalized_one_le_iff] using
       IsCoeffRing.one_le_valuation_algebraMap Fq (v := v) (by simp [ha0]))
+  /- We show that
+    `(v.normalized a).log * (v.degree Fq) =  hA * ((P.valuation F).degree Fq)`. -/
   have heq : (v.normalized (algebraMap A F a)).log * (v.degree Fq : ℤ) =
       hA * ((P.valuation F).degree Fq : ℤ) := by
     have : (v.normalized (algebraMap A F a)).log.toNat * v.degree Fq =
@@ -169,6 +188,7 @@ lemma exists_nat_rank :
         ← ha, finrank_quotient_pow_eq_mul_degree (F := F)]
     zify at this
     rwa [Int.toNat_of_nonneg hnn] at this
+  /- By combining `heq, hrank` and `hdeg`, we deduce that `e = n/d`. -/
   have hde : n = d * e := by
     have hcancel : (hA : ℤ) * (P.valuation F).degree Fq ≠ 0 := by
       simp [hA0, ((P.valuation F).degree_pos Fq).ne']
@@ -179,6 +199,7 @@ lemma exists_nat_rank :
       _ = d * e * (hA * (P.valuation F).degree Fq) := by rw [hdeg]; push_cast; ring
   have he0 : 0 < e := by grind
   simp only [hde, mul_comm d, mul_assoc, zpow_mul, zpow_natCast, ← pow_mul] at hndA
+  /- `e : ℕ` is positive and, since `e = n/d`, it satisfies the desired equation. -/
   refine ⟨e, he0, fun f ↦ ?_⟩
   specialize hndA f
   rwa [zpow_left_inj₀ (by simp) (by simp) (by grind)] at hndA
