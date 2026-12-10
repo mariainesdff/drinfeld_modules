@@ -26,14 +26,14 @@ open Polynomial RatFunc Valuation Algebra IsDedekindDomain HeightOneSpectrum Wit
 
 section AdicPlaceRank
 
-variable {R Fq : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k]
-  [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
-  [Algebra Fq R] [DecidableEq R] [IsDomain R] [DecidableEq Fq]
+variable {p k : ℕ} [Fact (Nat.Prime p)]
+  {Fq R A : Type u} [Field Fq] [Finite Fq] [Fact (Nat.card Fq = p ^ k)] [DecidableEq Fq]
   [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
-  (P : HeightOneSpectrum Fq[X])
-  {A : Type u} [CommRing A] [Algebra A R] [Algebra Fq A] [Algebra A Fq⟮X⟯]
-  [FaithfulSMul A Fq⟮X⟯] [IsScalarTower Fq A Fq⟮X⟯] [IsCoeffRing Fq (P.valuation Fq⟮X⟯) A]
-  (ϕ : DrinfeldModule A R Fq (P.valuation Fq⟮X⟯)) {a : A}
+  [CommRing R] [RingFrobData R p k] [CharP R p] [Algebra Fq R] [DecidableEq R] [IsDomain R]
+  [CommRing A] [Algebra A R] [Algebra Fq A] [Algebra A Fq⟮X⟯]
+  [FaithfulSMul A Fq⟮X⟯] [IsScalarTower Fq A Fq⟮X⟯]
+  (P : HeightOneSpectrum Fq[X]) [IsCoeffRing Fq (P.valuation Fq⟮X⟯) A]
+  (ϕ : DrinfeldModule Fq (P.valuation Fq⟮X⟯) A R) {a : A}
 
 /-- Let `P = (m)` be a finite place of `Fq(X)` and `A` a coefficient ring for `v_P`. If `a : A` is
 the pole `1 / m`, a Drinfeld `A`-module `ϕ` satisfies `(ϕ a).natDegree = ϕ.rank * deg P`.

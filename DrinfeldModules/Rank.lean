@@ -46,13 +46,13 @@ namespace DrinfeldModule
 
 section Rank
 
-variable {A : Type u} {R : Type*} {p n : ℕ} [CommRing A] [CommRing R] [Algebra A R]
-  [RingFrobData R p n] [CharP R p] [Fact (Nat.Prime p)]
-  {Fq : Type*} [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ n)] [Algebra Fq R]
-  {F : Type u} [Field F] [Algebra Fq F] [Algebra Fq A] [Algebra A F] [FaithfulSMul A F]
-  [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F]
-  {v : Valuation F ℤᵐ⁰} [IsCoeffRing Fq v A] [v.Pole (coeffRing Fq v)]
-  (ϕ : DrinfeldModule A R Fq v)
+variable {p n : ℕ} [Fact (Nat.Prime p)]
+  {Fq : Type*} [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ n)]
+  {F : Type u} [Field F] [Algebra Fq F] [Algebra Fq⟮X⟯ F] [FunctionField Fq F]
+  [IsScalarTower Fq Fq⟮X⟯ F] {v : Valuation F ℤᵐ⁰} [v.Pole (coeffRing Fq v)]
+  {A : Type u} [CommRing A] [Algebra Fq A] [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A]
+  {R : Type*} [CommRing R] [Algebra A R] [RingFrobData R p n] [CharP R p] [Algebra Fq R]
+  (ϕ : DrinfeldModule Fq v A R)
 
 section NoZeroDivisors
 

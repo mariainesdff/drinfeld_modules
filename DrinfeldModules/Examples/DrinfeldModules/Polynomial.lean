@@ -39,9 +39,9 @@ namespace Polynomial
 
 open _root_.Polynomial
 
-variable (R Fq : Type u) {p k : ℕ} [CommRing R] [RingFrobData R p k]
-  [CharP R p] [Fact (Nat.Prime p)] [Field Fq] [Finite Fq] [h_card : Fact (Nat.card Fq = p ^ k)]
-  [Algebra Fq R] [Algebra Fq[X] R] [DecidableEq Fq⟮X⟯]
+variable {p k : ℕ} [Fact (Nat.Prime p)] (Fq R : Type u)
+  [Field Fq] [Finite Fq] [Fact (Nat.card Fq = p ^ k)] [DecidableEq Fq⟮X⟯]
+  [CommRing R] [RingFrobData R p k] [CharP R p] [Algebra Fq R] [Algebra Fq[X] R]
 
 instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := isCoeffRing_inftyValuation_polynomial Fq
 
@@ -51,7 +51,7 @@ open Algebra
   [Papikian, Remark 3.2.4]. -/ -- TODO: update reference
 lemma rank_eq_natDegree [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R]
-    (ϕ : DrinfeldModule Fq[X] R Fq (inftyValuation Fq)) :
+    (ϕ : DrinfeldModule Fq (inftyValuation Fq) Fq[X] R) :
     ϕ.rank = (ϕ X).natDegree := by
   have h := ϕ.valuationIsCoeffRing_eq_v_pow_rank X
   have hX : ϕ X ≠ 0 := fun h0 ↦ Polynomial.X_ne_zero (ϕ.injective (by rw [h0, map_zero]))
@@ -67,8 +67,8 @@ noncomputable abbrev x := SkewPolynomial.C (algebraMap Fq[X] R Polynomial.X)
 section Carlitz
 
 /-- The Carlitz module is the `Fq[x]`-Drinfeld module sending `x` to `τ + x`. -/
-noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyValuation Fq) where
-  toAlgHom := Polynomial.aeval (τ R + x R Fq)
+noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq (inftyValuation Fq) Fq[X] R where
+  toAlgHom := Polynomial.aeval (τ R + x Fq R)
   coeff_zero' := by
     ext p
     induction p using Polynomial.induction_on with
@@ -76,22 +76,22 @@ noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyValua
     | add p q hp hq => simp [← hp, ← hq]
     | monomial n a h => simp_all [pow_succ, ← mul_assoc]
   nontrivial  := by
-    have hX : ¬ (aeval (τ R + x R Fq)) (X : Fq[X]) = x R Fq := by simp [SkewPolynomial.X_ne_zero]
+    have hX : ¬ (aeval (τ R + x Fq R)) (X : Fq[X]) = x Fq R := by simp [SkewPolynomial.X_ne_zero]
     rw [Ne, funext_iff]
     contrapose! hX
     aesop
 
 @[simp]
-theorem carlitz_apply [Nontrivial R] (f : Fq[X]) : carlitz R Fq f = f.aeval (τ R + x R Fq) := rfl
+theorem carlitz_apply [Nontrivial R] (f : Fq[X]) : carlitz Fq R f = f.aeval (τ R + x Fq R) := rfl
 
 lemma carlitz_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
-    (carlitz R Fq f).natDegree = f.natDegree := by
+    (carlitz Fq R f).natDegree = f.natDegree := by
   simp
 
 /-- The Carlitz module has rank one. -/
 lemma rank_carlitz_eq_one [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R] :
-    (carlitz R Fq).rank = 1 := by
+    (carlitz Fq R).rank = 1 := by
   rw [rank_eq_natDegree, carlitz_natDegree, natDegree_X]
 
 end Carlitz
@@ -104,8 +104,8 @@ private lemma natDegree_ex [Nontrivial R] : (τ R ^ 3 + 2 * τ R).natDegree = 3 
   · simp [le_trans SkewPolynomial.natDegree_mul_le]
 
 /-- A Drinfeld `Fq[X]`-module sending `X` to the skew polynomial `τ ^ 3 + 2 * τ + X` -/
-noncomputable def rankThreeEx [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyValuation Fq) where
-  toAlgHom := Polynomial.aeval (τ R ^ 3 + 2 * τ R + x R Fq)
+noncomputable def rankThreeEx [Nontrivial R] : DrinfeldModule Fq (inftyValuation Fq) Fq[X] R where
+  toAlgHom := Polynomial.aeval (τ R ^ 3 + 2 * τ R + x Fq R)
   coeff_zero' := by
     ext p
     induction p using Polynomial.induction_on with
@@ -113,7 +113,7 @@ noncomputable def rankThreeEx [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyV
     | add p q hp hq => simp [← hp, ← hq]
     | monomial n a h => simp_all [pow_succ, ← mul_assoc]
   nontrivial  := by
-    have hX : ¬ (aeval (τ R ^ 3 + 2 * τ R + x R Fq)) (X : Fq[X]) =  x R Fq := by
+    have hX : ¬ (aeval (τ R ^ 3 + 2 * τ R + x Fq R)) (X : Fq[X]) =  x Fq R := by
       have h3 := natDegree_ex R
       simp only [aeval_X, add_eq_right]
       exact SkewPolynomial.ne_zero_of_natDegree_gt (n := 0) (by omega)
@@ -123,16 +123,16 @@ noncomputable def rankThreeEx [Nontrivial R] : DrinfeldModule Fq[X] R Fq (inftyV
 
 @[simp]
 theorem rankThreeEx_apply [Nontrivial R] (f : Fq[X]) :
-    rankThreeEx R Fq f = f.aeval (τ R ^ 3 + 2 * τ R + x R Fq) := rfl
+    rankThreeEx Fq R f = f.aeval (τ R ^ 3 + 2 * τ R + x Fq R) := rfl
 
 lemma rankThreeEx_natDegree [Nontrivial R] [NoZeroDivisors R] (f : Fq[X]) :
-    (rankThreeEx R Fq f).natDegree = 3 * f.natDegree := by
+    (rankThreeEx Fq R f).natDegree = 3 * f.natDegree := by
   simp [natDegree_ex, mul_comm 3]
 
 /-- The Drinfeld module `rankThreeEx` has rank three. -/
 lemma rank_rankThreeEx_eq_three [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R] :
-    (rankThreeEx R Fq).rank = 3 := by
+    (rankThreeEx Fq R).rank = 3 := by
   rw [rank_eq_natDegree, rankThreeEx_natDegree, natDegree_X]
 
 end RankThree

@@ -28,7 +28,7 @@ of `Fq`, and let `γ : A →+* R` be a ring homomorphism.
   all `a : A`.
 * `DrinfeldModule.valuation`: the valuation on `F` given by sending `r/s : F`, where `r, s : A`
   to the quotient of `exp ((ϕ r).natDegree : ℤ)` by `exp ((ϕ s).natDegree : ℤ)`.
-* `DrinfeldModule.asModule`: given `S : Type*` and `ϕ : DrinfeldModule A R Fq v`, `ϕ.asModule S`
+* `DrinfeldModule.asModule`: given `S : Type*` and `ϕ : DrinfeldModule Fq v A R`, `ϕ.asModule S`
   is a type synonym for `S`, which we equip with the module instance induced by `ϕ`
   (see `DrinfeldModule.module`).
 * `DrinfeldModule.smul`: the action of `A` on an `R`-algebra `S` induced by the Drinfeld module `ϕ`,
@@ -52,7 +52,7 @@ of `Fq`, and let `γ : A →+* R` be a ring homomorphism.
 * `DrinfeldModule.card_torsion_principal`: given a nonzero `a : A`, there are
   `(p ^ n) ^ (ϕ a).natDegree` `(a)`-torsion points of `ϕ` on an algebraically closed `R`-algebra.
 * `DrinfeldModule.torsion_finite`: given a nonzero ideal `I` of `A`, the `I`-torsion submodule of
-  `ϕ : DrinfeldModule A R Fq v` is finite.
+  `ϕ : DrinfeldModule Fq v A R` is finite.
 
 ## References
 
@@ -73,11 +73,11 @@ section DrinfeldModule
 
 open SkewPolynomial
 
-variable (A : Type u) (R : Type*) {p n : ℕ} [CommRing A] [CommRing R] [Algebra A R]
-  [RingFrobData R p n] [CharP R p] [Fact (Nat.Prime p)]
-  (Fq : Type*) [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ n)] [Algebra Fq R]
-  {F : Type u} [Field F] [Algebra Fq F] [Algebra Fq A] [Algebra A F] [FaithfulSMul A F]
-  (v : Valuation F ℤᵐ⁰)
+variable {p n : ℕ} [Fact (Nat.Prime p)]
+  (Fq : Type*) [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ n)]
+  {F : Type u} [Field F] [Algebra Fq F] (v : Valuation F ℤᵐ⁰)
+  (A : Type u) [CommRing A] [Algebra Fq A] [Algebra A F] [FaithfulSMul A F]
+  (R : Type*) [CommRing R] [Algebra A R] [RingFrobData R p n] [CharP R p] [Algebra Fq R]
 
 /-- Let `Fq` be a finite field with `p ^ n` elements, let `R` be a commutative ring of
   characteristic `p`, let `A` be a coefficient ring for a valuation `v` on an `Fq`-algebra `F`,
@@ -92,9 +92,9 @@ structure DrinfeldModule [IsCoeffRing Fq v A] extends
 
 namespace DrinfeldModule
 
-variable {A R Fq v} [IsCoeffRing Fq v A] (ϕ : DrinfeldModule A R Fq v)
+variable {Fq v A R} [IsCoeffRing Fq v A] (ϕ : DrinfeldModule Fq v A R)
 
-instance : FunLike (DrinfeldModule A R Fq v) A (SkewPolynomial R) where
+instance : FunLike (DrinfeldModule Fq v A R) A (SkewPolynomial R) where
   coe ϕ := ϕ.toFun
   coe_injective ϕ₁ ϕ₂ h := by ext; simp at h; simp [h];
 
@@ -109,7 +109,7 @@ lemma toRingHom_apply (a : A) : ϕ.toRingHom a = ϕ a := rfl
 
 lemma toAlgHom_apply (a : A) : ϕ.toAlgHom a = ϕ a := rfl
 
-instance : AlgHomClass (DrinfeldModule A R Fq v) Fq A (SkewPolynomial R) where
+instance : AlgHomClass (DrinfeldModule Fq v A R) Fq A (SkewPolynomial R) where
   map_zero := by simp [← toFun_apply]
   map_one  := by simp [← toFun_apply]
   map_mul  := by simp [← toFun_apply]
@@ -255,14 +255,14 @@ end Valuation
 
 section asModule
 
-/-- If `ϕ : DrinfeldModule A R Fq v`, then `ϕ.asModule S` is a type synonym for `S`, which we
+/-- If `ϕ : DrinfeldModule Fq v A R`, then `ϕ.asModule S` is a type synonym for `S`, which we
 equip below with the `Module A (ϕ.asModule S)` instance given by the Drinfeld action
 `DrinfeldModule.module S ϕ` (i.e. `a • s = (ϕ a) (s)`, evaluated via `eval₂`).
 
 This mirrors `Representation.asModule`, the type synonym carrying the `MonoidAlgebra k G`-module
 structure of a `k`-linear representation of `G`. -/
 @[nolint unusedArguments]
-def asModule (S : Type*) (_ : DrinfeldModule A R Fq v) := S
+def asModule (S : Type*) (_ : DrinfeldModule Fq v A R) := S
 
 variable (S : Type*) [Ring S]
 
@@ -271,27 +271,27 @@ instance : AddCommGroup (asModule S ϕ) := inferInstanceAs (AddCommGroup S)
 /-- The additive equivalence from `ϕ.asModule S` to the underlying `S`. This is just the identity,
   but it is helpful for typechecking and keeping track of instances. Mirrors
   `Representation.asModuleEquiv`. -/
-def asModuleEquiv (ϕ : DrinfeldModule A R Fq v) : asModule S ϕ ≃+ S := AddEquiv.refl _
+def asModuleEquiv (ϕ : DrinfeldModule Fq v A R) : asModule S ϕ ≃+ S := AddEquiv.refl _
 
 variable {S}
 
 /-- The underlying set of a set-like object over `ϕ.asModule S`, returned as a `Set S` via
   `(asModuleEquiv S ϕ).symm`. -/
-def asModule.toSet {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)] (T : σ) :
+def asModule.toSet {ϕ : DrinfeldModule Fq v A R} {σ : Type*} [SetLike σ (asModule S ϕ)] (T : σ) :
     Set S :=
   (asModuleEquiv S ϕ).symm ⁻¹' (T : Set (asModule S ϕ))
 
 /-- Any set-like object over `ϕ.asModule S` coerces to a set in `S`.
   This instance is scoped in the `DrinfeldModule` namespace. -/
-scoped instance {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)] :
+scoped instance {ϕ : DrinfeldModule Fq v A R} {σ : Type*} [SetLike σ (asModule S ϕ)] :
     CoeHead σ (Set S) := ⟨asModule.toSet⟩
 
 @[simp]
-lemma asModule.mem_coe {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)]
+lemma asModule.mem_coe {ϕ : DrinfeldModule Fq v A R} {σ : Type*} [SetLike σ (asModule S ϕ)]
     {T : σ} {x : S} : x ∈ (T : Set S) ↔ (asModuleEquiv S ϕ).symm x ∈ T := Iff.rfl
 
 /-- A set-like object over `ϕ.asModule S` is in bijection with its underlying set in `S`. -/
-def asModule.equivCoe {ϕ : DrinfeldModule A R Fq v} {σ : Type*} [SetLike σ (asModule S ϕ)]
+def asModule.equivCoe {ϕ : DrinfeldModule Fq v A R} {σ : Type*} [SetLike σ (asModule S ϕ)]
     (T : σ) : T ≃ (T : Set S) :=
   (asModuleEquiv S ϕ).toEquiv.subtypeEquiv fun _ ↦ Iff.rfl
 
@@ -304,33 +304,33 @@ variable (S : Type*) [CommRing S] [Algebra R S] [CharP S p] [RingFrobData S p n]
 /-- The action of `A` on an `R`-algebra `S` induced by the Drinfeld module `ϕ`,
   given by `a • s = (ϕ a) (s)` for `a : A, s : S`. -/
 @[simps, implicit_reducible]
-def smul (ϕ : DrinfeldModule A R Fq v) : SMul A S where
+def smul (ϕ : DrinfeldModule Fq v A R) : SMul A S where
   smul a s := eval₂ (algebraMap _ _ ) s (ϕ a)
 
 variable {S}
 
-lemma smul_def (ϕ : DrinfeldModule A R Fq v) (a : A) (s : S) :
+lemma smul_def (ϕ : DrinfeldModule Fq v A R) (a : A) (s : S) :
     (smul S ϕ).smul a s = eval₂ (algebraMap _ _ ) s (ϕ a) := rfl
 
-lemma one_smul (ϕ : DrinfeldModule A R Fq v) (s : S) :
+lemma one_smul (ϕ : DrinfeldModule Fq v A R) (s : S) :
     (smul S ϕ).smul 1 s = s := by simp [smul_def]
 
-lemma zero_smul (ϕ : DrinfeldModule A R Fq v) (s : S) :
+lemma zero_smul (ϕ : DrinfeldModule Fq v A R) (s : S) :
     (smul S ϕ).smul 0 s = 0 := by simp [smul_def]
 
-lemma smul_zero (ϕ : DrinfeldModule A R Fq v) (a : A) :
+lemma smul_zero (ϕ : DrinfeldModule Fq v A R) (a : A) :
     (smul S ϕ).smul a 0 = 0 := by simp [smul_def, eval₂_def]
 
-theorem smul_add (ϕ : DrinfeldModule A R Fq v) (a : A) (s t : S) :
+theorem smul_add (ϕ : DrinfeldModule Fq v A R) (a : A) (s t : S) :
     (smul S ϕ).smul a (s + t) = (smul S ϕ).smul a s + (smul S ϕ).smul a t := by simp [smul_def]
 
-theorem add_smul (ϕ : DrinfeldModule A R Fq v) (a b : A) (s : S) :
+theorem add_smul (ϕ : DrinfeldModule Fq v A R) (a b : A) (s : S) :
     (smul S ϕ).smul (a + b) s = (smul S ϕ).smul a s + (smul S ϕ).smul b s := by simp [smul_def]
 section FaithfulSMul
 
 variable [Nontrivial R] [IsReduced R] [IsLeftCancelMulZero S] [FaithfulSMul R S]
 
-theorem mul_smul (ϕ : DrinfeldModule A R Fq v) (a b : A) (s : S) :
+theorem mul_smul (ϕ : DrinfeldModule Fq v A R) (a b : A) (s : S) :
     (smul S ϕ).smul (a * b) s = (smul S ϕ).smul a ((smul S ϕ).smul b s) := by
   simp only [smul_def, map_mul]
   rw [eval₂_mul]
@@ -342,7 +342,7 @@ theorem mul_smul (ϕ : DrinfeldModule A R Fq v) (a b : A) (s : S) :
 variable (S) in
 /-- The `A`-module structure on an `R`-algebra `S` induced by the Drinfeld module `ϕ`. -/
 @[implicit_reducible]
-def module (ϕ : DrinfeldModule A R Fq v) : Module A S where
+def module (ϕ : DrinfeldModule Fq v A R) : Module A S where
   smul a s  := (smul S ϕ).smul a s
   one_smul  := one_smul ϕ
   mul_smul  := mul_smul ϕ

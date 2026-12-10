@@ -140,7 +140,7 @@ def skewPair : place.SkewPair 𝔽₄⟮X⟯ where
   natDegree_pos := by rw [Φt, SkewPolynomial.natDegree_quadratic a₂_ne_zero]; exact two_pos
 
 /-- The explicit rank-one Drinfeld module for the place `X² + X + 1` of `𝔽₂(X)`. -/
-def φDM : DrinfeldModule (AdjoinRoot place.conic) 𝔽₄⟮X⟯ 𝔽₂ place.valuation :=
+def φDM : DrinfeldModule  𝔽₂ place.valuation (AdjoinRoot place.conic) 𝔽₄⟮X⟯ :=
   skewPair.drinfeldModule
 
 -- The module sends the generators `t = 1/f` and `w = X/f` of the coefficient ring to `Φt`, `Φw`.

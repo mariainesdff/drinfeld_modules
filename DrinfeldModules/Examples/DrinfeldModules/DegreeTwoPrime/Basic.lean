@@ -109,7 +109,7 @@ variable [IsScalarTower k (AdjoinRoot p.conic) K]
     φ.coeff_zero_Φw]
 
 /-- The Drinfeld module defined by the pair `(Φt, Φw)`. -/
-def drinfeldModule : DrinfeldModule (AdjoinRoot p.conic) K k p.valuation where
+def drinfeldModule : DrinfeldModule  k p.valuation (AdjoinRoot p.conic) K where
   toAlgHom := φ.liftAlgHom
   coeff_zero' := by aesop
   nontrivial h := φ.natDegree_pos.ne' <| by

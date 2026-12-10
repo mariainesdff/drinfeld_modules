@@ -35,11 +35,12 @@ namespace DrinfeldModule
 
 section Morphism
 
-variable {R : Type u} {p k : ℕ} [CommRing R] [RingFrobData R p k] [CharP R p] [Fact (Nat.Prime p)]
-  {Fq : Type u} [Field Fq] [Finite Fq] [Fact (Nat.card Fq = p ^ k)] [Algebra Fq R]
+variable {p n : ℕ} [Fact (Nat.Prime p)]
+  {Fq : Type*} [Field Fq] [Finite Fq] [Fact (Nat.card Fq = p ^ n)]
   {F : Type u} [Field F] [Algebra Fq F] {v : Valuation F ℤᵐ⁰}
-  {A : Type u} [CommRing A] [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A] [Algebra Fq A]
-  [Algebra A R] (ϕ₁ ϕ₂ : DrinfeldModule A R Fq v)
+  {A : Type u} [CommRing A] [Algebra Fq A] [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A]
+  {R : Type*} [CommRing R] [Algebra A R] [RingFrobData R p n] [CharP R p] [Algebra Fq R]
+  (ϕ₁ ϕ₂ : DrinfeldModule Fq v A R)
 
 /-- A morphism between two Drinfeld modules `ϕ₁` and `ϕ₂` is a skew polynomial `P` such that
   `∀ a : A, P * ϕ₁ a = ϕ₂ a * P.` [Goss, Definition 4.4.3]. -/

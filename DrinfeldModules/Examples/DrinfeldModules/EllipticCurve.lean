@@ -138,7 +138,7 @@ lemma φ_of (p : k[X]) : φ (AdjoinRoot.of f p) = φ' p := by
   simp [φ, AdjoinRoot.liftAlgHom'_of]
 
 /-- The Drinfeld `A`-module with underlying map `φ`. See [Hayes, Section 2.1, Example 1]. -/
-def φDM [DecidableEq k⟮X⟯] : DrinfeldModule A F k v where
+def φDM [DecidableEq k⟮X⟯] : DrinfeldModule k v A F where
     toAlgHom    := φ
     coeff_zero' := by
       ext z
