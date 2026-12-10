@@ -237,6 +237,14 @@ abbrev x' := algebraMap k[X] F Polynomial.X
 lemma x'_eq : x' = algebraMap k⟮X⟯ F X := by
   rw [x', IsScalarTower.algebraMap_apply k[X] k⟮X⟯, algebraMap_X]
 
+lemma α_ne_zero : α ≠ 0 := by
+  simp only [α, f, y, ← mk_X, ne_eq, mk_eq_zero, map_add, map_pow, map_one, x]
+  intro h
+  have hdeg : (Polynomial.X ^ 2 + Polynomial.X + (Polynomial.C Polynomial.X ^ 3 +
+      Polynomial.C Polynomial.X + 1 : k[X][X])).degree = 2 := by compute_degree <;> simp
+  have := Polynomial.degree_le_of_dvd h X_ne_zero
+  simp [hdeg] at this
+
 lemma β_ne_zero : β ≠ 0 := by
   simp only [β, ← mk_X, ne_eq, mk_eq_zero, Polynomial.map_add, Polynomial.map_pow, map_X, map_add,
     map_pow, map_one, map_C, algebraMap_X, Polynomial.map_one]

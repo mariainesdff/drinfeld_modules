@@ -51,9 +51,8 @@ of `Fq`, and let `γ : A →+* R` be a ring homomorphism.
   induced by `ϕ a`.
 * `DrinfeldModule.card_torsion_principal`: given a nonzero `a : A`, there are
   `(p ^ n) ^ (ϕ a).natDegree` `(a)`-torsion points of `ϕ` on an algebraically closed `R`-algebra.
-* `DrinfeldModule.torsion_finite`: given an ideal `I` of `A` which contains an element away from
-  `RingHom.ker (algebraMap A R)`, the `I`-torsion submodule of `ϕ : DrinfeldModule A R Fq v` is
-  finite.
+* `DrinfeldModule.torsion_finite`: given a nonzero ideal `I` of `A`, the `I`-torsion submodule of
+  `ϕ : DrinfeldModule A R Fq v` is finite.
 
 ## References
 
@@ -421,13 +420,13 @@ theorem torsion_principal_finite {a : A} (ha : a ≠ 0) :
   have := (ϕ a).toPolynomial.rootSet_finite L
   rwa [← torsion_principal_eq_rootSet_toPolynomial ha] at this
 
-/-- Given an ideal `I` of `A` which contains an element `b` away from
-  `RingHom.ker (algebraMap A R)`, `ϕ.torsion L I` is finite, since it embeds in the finite
-  `(b)`-torsion. -/
-theorem torsion_finite (I : Ideal A) {a : A} (haI : a ∈ I) (ha0 : a ≠ 0) :
-    Finite (ϕ.torsion L I) :=
+/-- Given a nonzero ideal `I` of `A`, `ϕ.torsion L I` is finite, since it embeds in the finite
+  `(a)`-torsion, where `a ∈ I` is any nonzero element. -/
+theorem torsion_finite {I : Ideal A} (hI : I ≠ ⊥) :
+    Finite (ϕ.torsion L I) := by
+  obtain ⟨a, haI, ha0⟩ : ∃ a : A, a ∈ I ∧ a ≠ 0 := Submodule.exists_mem_ne_zero_of_ne_bot hI
   have : Finite (ϕ.torsion L (Ideal.span {a})) := torsion_principal_finite ha0
-  .of_injective (β := ϕ.torsion L (Ideal.span {a}))
+  exact .of_injective (β := ϕ.torsion L (Ideal.span {a}))
     (Submodule.inclusion (M := (asModule L ϕ)) (torsion_le_torsion_principal haI))
     (Submodule.inclusion_injective _)
 

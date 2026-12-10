@@ -182,10 +182,10 @@ defined as the dimension of `A/(a)` over `Fq`.
 See [Rosen02, Theorem 13.8]. Note that Rosen uses additive language for valuations, stating the
 formula as `- v_add a * v.degree = deg a`, where `v_add` denotes the additive valuation
 corresponding to `v`, so that `v a = x ^ - v_add a` and `log v a = - v.add a`. -/
-lemma log_normalized_mul_degree_eq_finrank_quotient [IsDedekindDomain A]
-    (ha : algebraMap A F a ≠ 0) :
+lemma log_normalized_mul_degree_eq_finrank_quotient [IsDedekindDomain A] (ha : a ≠ 0) :
     (v.normalized (algebraMap A F a)).log.toNat * v.degree Fq =
       finrank Fq (A ⧸ Ideal.span {a}) := by
+  replace ha : algebraMap A F a ≠ 0 := by simp [ha]
   have h := FunctionField.sum_zeros_add_sum_poles_eq_zero Fq (algebraMap A F a) ha
   rw [sum_zeros_eq (v := v) ha, sum_poles_eq (v := v) ha] at h
   omega

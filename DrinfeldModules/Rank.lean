@@ -102,23 +102,22 @@ variable [IsScalarTower Fq A F] [Algebra (FractionRing R) L] [IsScalarTower R (F
   prove that `deg_τ(a) = hA * finrank (A ⧸ P) (ϕ.torsion L P) * deg (P.valuation)`, by counting
   the number of elements of `ϕ.torsion L (a)` in two different ways. -/
 lemma natDegree_apply_of_pow_eq_span [IsDedekindDomain A] [IsFractionRing A F]
-    (P : HeightOneSpectrum A) {a : A}
-    {m : ℕ} (hm : m ≠ 0) (ha : P.asIdeal ^ m = Ideal.span {a})
+    (P : HeightOneSpectrum A) {a : A} {m : ℕ} (hm : m ≠ 0) (ha : P.asIdeal ^ m = Ideal.span {a})
     (hker : a ∉ RingHom.ker (algebraMap A R)) :
     (ϕ a).natDegree =
       m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion L P.asIdeal) * (P.valuation F).degree Fq := by
   let : Field (A ⧸ P.asIdeal) := Ideal.Quotient.field P.asIdeal
   have hmem : a ∈ P.asIdeal := Ideal.pow_le_self hm (by simp [ha])
   have ha0 : a ≠ 0 := by contrapose! hker; simp [hker]
-  have : Finite (ϕ.torsion L P.asIdeal) := torsion_finite (L := L) P.asIdeal hmem ha0
+  have : Finite (ϕ.torsion L P.asIdeal) := torsion_finite P.ne_bot
   have hq : 1 < p ^ n := by simp [← h_card.out, Finite.one_lt_card]
   /- Since `L` is algebraically closed, `ϕ.torsion L (a)` has `(p ^ n) ^ deg_τ(ϕ a)` elements.
     On the other hand, `(a) = P ^ m`, so
     `# ϕ.torsion L (a) = ϕ.torsion L (P ^ m) = (ϕ.torsion L P) ^ m =
       (p ^ n) ^ (m * finrank (A/P) (ϕ.torsion L P)) * ((P.valuation F).degree Fq)`. -/
   have hcount : (p ^ n) ^ (ϕ a).natDegree =
-      (p ^ n) ^ (m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion L P.asIdeal)
-        * (P.valuation F).degree Fq) := by
+      (p ^ n) ^ (m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion L P.asIdeal) *
+        (P.valuation F).degree Fq) := by
     rw [← card_torsion_principal (L := L) hker, ← ha, card_torsion_prime_pow ϕ P m,
       Module.natCard_eq_pow_finrank (K := A ⧸ P.asIdeal),
       natCard_quotient_eq_pow_degree (Fq := Fq) (F := F), h_card.out]
@@ -184,8 +183,8 @@ lemma exists_nat_rank :
       hA * ((P.valuation F).degree Fq : ℤ) := by
     have : (v.normalized (algebraMap A F a)).log.toNat * v.degree Fq =
         hA * (P.valuation F).degree Fq := by
-      rw [IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient (v := v) (by simp [ha0]),
-        ← ha, finrank_quotient_pow_eq_mul_degree (F := F)]
+      rw [IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient ha0, ← ha,
+        finrank_quotient_pow_eq_mul_degree (F := F)]
     zify at this
     rwa [Int.toNat_of_nonneg hnn] at this
   /- By combining `heq, hrank` and `hdeg`, we deduce that `e = n/d`. -/

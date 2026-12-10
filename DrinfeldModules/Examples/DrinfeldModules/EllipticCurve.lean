@@ -230,9 +230,8 @@ lemma finrank_quotient_span_cubic : Module.finrank k (k[X] ⧸ Ideal.span {x ^ 3
 open Algebra in
 lemma v_degree [DecidableEq k⟮X⟯] [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] :
     v.degree k = 1 := by
-  have hα0 : ((algebraMap (AdjoinRoot f) F) α) ≠ 0 := by simp [β_ne_zero]
-  have h := IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient (Fq := k) (v := v) hα0
-  have hr : Module.finrank k (A⧸ Ideal.span {α}) = 3 := by
+  have h := IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient (Fq := k) (v := v) α_ne_zero
+  have hr : Module.finrank k (A ⧸ Ideal.span {α}) = 3 := by
     rw [← finrank_quotient_span_cubic, (quotientEquiv.symm).toLinearEquiv.finrank_eq ]
   simpa [v_normalized, algebraMap_A_F_α, v_β, hr] using h
 
