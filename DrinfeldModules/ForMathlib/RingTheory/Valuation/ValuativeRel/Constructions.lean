@@ -3,10 +3,11 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
+import Mathlib.RingTheory.Valuation.Discrete.Basic
 import Mathlib.RingTheory.Valuation.ExtendToLocalization
 import Mathlib.RingTheory.Valuation.Quotient
+import Mathlib.RingTheory.Valuation.ValuativeRel.Basic
 
 /-! # Valuations on a quotient ring and its fraction field
 
@@ -18,12 +19,6 @@ valuation that `v` induces on `R / vr.supp`.
 If `L` is a fraction field of `R`, `v.onQuotSuppExtend R L` is the extension of `v.onQuotSupp`
 to `L`. -/
 
--- In #43675
-lemma MonoidWithZeroHom.valueGroup.mk_eq_div {A B : Type*} [MonoidWithZero A]
-    [CommGroupWithZero B] (f : A →*₀ B) {r s : A} (hr : f r ≠ 0) (hs : f s ≠ 0) :
-    (valueGroup.mk f r s hr hs : Bˣ) = f s / f r := by
-  simp [valueGroup.mk, inv_mul_eq_div]
-
 namespace Valuation
 
 open IsRankOneDiscrete MonoidWithZeroHom
@@ -33,12 +28,7 @@ section Ring
 variable {R Γ Γ' : Type*} [CommRing R] [LinearOrderedCommGroupWithZero Γ]
   [LinearOrderedCommGroupWithZero Γ'] {v : Valuation R Γ} {w : Valuation R Γ'}
   (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
-
--- PR to Mathlib.RingTheory.Valuation.Basic
-lemma IsEquiv.supp (h : v.IsEquiv w) : v.supp = w.supp := by
-  ext; simp [h.eq_zero]
-
-variable [vr : ValuativeRel R] [hv : v.Compatible]
+  [vr : ValuativeRel R] [hv : v.Compatible]
 
 variable (v) in
 /-- Given `vr : ValuativeRel R` and a valuation `v` on `R` compatible with `vr`, this is the
@@ -59,25 +49,21 @@ lemma onQuotSupp_isRankOneDiscrete [hv : IsRankOneDiscrete v] : v.onQuotSupp.IsR
     refine ⟨γ, ?_, hg1⟩
     rw [hγ]
     ext g
-    simp only [mem_valueGroup_iff_exists_mk_of_comm, MonoidWithZeroHom.coe_ofClass]
+    simp only [mem_valueGroup_iff_exists_mk_of_comm, coe_toMonoidWithZeroHom, ne_eq]
     refine ⟨fun ⟨x, y, hx0, hy0, h⟩ ↦ by
         use Ideal.Quotient.mk _ x, Ideal.Quotient.mk _ y
-        simp only [h, onQuotSupp_mk, ne_eq, hy0, not_false_eq_true, exists_true_left, hx0]
+        simp only [h, onQuotSupp_mk, hy0, not_false_eq_true, exists_true_left, hx0]
         ext
-        rw [valueGroup.mk_eq_div (ofClass v) hx0 hy0,
-          valueGroup.mk_eq_div (ofClass v.onQuotSupp) (by aesop) (by aesop)]
+        rw [valueGroup.mk_eq_div _ hx0 hy0,
+          valueGroup.mk_eq_div _ (by aesop) (by aesop)]
         simp [onQuotSupp_mk],
       fun ⟨x, y, hx0, hy0, h⟩ ↦ ?_⟩
-    obtain ⟨r, hr⟩ :=  Ideal.Quotient.mk_surjective x
-    obtain ⟨s, hs⟩ :=  Ideal.Quotient.mk_surjective y
+    obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective x
+    obtain ⟨s, hs⟩ := Ideal.Quotient.mk_surjective y
     refine ⟨r, s, by simpa only [← hr, ne_eq, onQuotSupp_mk] using hx0,
       by simpa only [← hs, ne_eq, onQuotSupp_mk] using hy0, ?_⟩
     ext
-    have hr0 : v r ≠ 0 := by aesop
-    have hs0 : v s ≠ 0 := by aesop
-    simp [h, valueGroup.mk_eq_div (ofClass v) hr0 hs0,
-      valueGroup.mk_eq_div (ofClass v.onQuotSupp),
-      ← hr, ← hs, onQuotSupp_mk]
+    simp [h, valueGroup.mk_eq_div, ← hr, ← hs, onQuotSupp_mk]
 
 variable (v w) in
 lemma onQuotSupp_isEquiv [w.Compatible] : (onQuotSupp v).IsEquiv (onQuotSupp w) := by
@@ -122,25 +108,22 @@ lemma onQuotSuppExtend_isRankOneDiscrete [hv : IsRankOneDiscrete v] :
     refine ⟨γ, ?_, hg1⟩
     rw [hγ]
     ext g
-    simp only [mem_valueGroup_iff_exists_mk_of_comm, MonoidWithZeroHom.coe_ofClass]
+    simp only [mem_valueGroup_iff_exists_mk_of_comm, coe_toMonoidWithZeroHom, ne_eq]
     refine ⟨fun ⟨x, y, hx0, hy0, h⟩ ↦
         ⟨algebraMap _ L x, algebraMap _ L y, by simp [hx0], by simp [hy0], ?_⟩,
       fun ⟨x, y, hx0, hy0, h⟩ ↦ ?_⟩
     · rw [h]
       ext
-      rw [valueGroup.mk_eq_div (ofClass (onQuotSuppExtend R v L)) (by simp [hx0]) (by simp [hy0])]
-      simp [valueGroup.mk_eq_div (ofClass v.onQuotSupp) hx0 hy0]
+      simp
     obtain ⟨nx, dx, hdx0, hx⟩ := IsFractionRing.div_surjective (R ⧸ vr.supp) x
     obtain ⟨ny, dy, hdy0, hy⟩ := IsFractionRing.div_surjective (R ⧸ vr.supp) y
-    simp only [mem_nonZeroDivisors_iff_ne_zero, ne_eq] at hdx0 hdy0
-    simp only [← hx, map_div₀, onQuotSuppExtend_algebraMap', ne_eq,
-      div_eq_zero_iff, not_or, ← hy] at hx0 hy0
+    simp only [← hx, map_div₀, onQuotSuppExtend_algebraMap',  div_eq_zero_iff, not_or, ← hy]
+      at hx0 hy0
     refine ⟨nx * dy, dx * ny,by simp [hx0, hy0], by simp [hx0, hy0], ?_⟩
     ext
-    rw [valueGroup.mk_eq_div (ofClass v.onQuotSupp) (by aesop) (by aesop), h,
-      valueGroup.mk_eq_div ((ofClass (onQuotSuppExtend R v L))) (by aesop) (by aesop),
-      ← hx, ← hy]
-    simp only [map_div₀, MonoidWithZeroHom.coe_ofClass, onQuotSuppExtend_algebraMap', map_mul]
+    rw [valueGroup.mk_eq_div _ (by aesop) (by aesop), h,
+      valueGroup.mk_eq_div _ (by aesop) (by aesop), ← hx, ← hy]
+    simp only [map_div₀, coe_toMonoidWithZeroHom, onQuotSuppExtend_algebraMap', map_mul]
     field_simp -- This is slow
 
 variable (v w) in

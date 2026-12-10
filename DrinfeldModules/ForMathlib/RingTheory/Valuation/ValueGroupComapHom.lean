@@ -3,7 +3,7 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range
+import Mathlib.Algebra.GroupWithZero.Range
 import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.RingTheory.Valuation.Discrete.Basic
 
@@ -19,12 +19,11 @@ variable (k : Type*) {F Γ : Type*} [Field k] [Field F] [Algebra k F]
 /-- The canonical multiplicative map from the value group of the comap of a valuation
   `v : Valuation F Γ` under `algebraMap k F` to the value group of `v`. -/
 def valueGroupComapHom (v : Valuation F Γ) :
-    (ofClass (comap (algebraMap k F) v)).valueGroup →* (ofClass v).valueGroup := by
+    (comap (algebraMap k F) v).valueGroup →* v.valueGroup := by
   apply MonoidHom.codRestrict (Subgroup.subtype _)
   intro γ
-  obtain ⟨r, s, hr, hs, rfl⟩ := (MonoidWithZeroHom.exists_mk _ γ)
-  simp only [mem_valueGroup_iff_exists_mk_of_comm,
-    MonoidWithZeroHom.coe_ofClass, ne_eq, map_eq_zero]
+  obtain ⟨r, s, hr, hs, rfl⟩ := (valueGroup.exists_mk _ γ)
+  simp only [mem_valueGroup_iff_exists_mk_of_comm, ne_eq, map_eq_zero]
   exact ⟨algebraMap _ _ r, algebraMap _ _ s, by simpa using hr, by simpa using hs, rfl⟩
 
 lemma valueGroupComapHom_injective {v : Valuation F Γ} :
@@ -41,11 +40,10 @@ lemma comap_isRankOneDiscrete [IsGalois k F] [FiniteDimensional k F]
   obtain ⟨⟨u, hu_mem⟩, hu⟩ := v.exists_isUniformizer_of_isCyclic_of_nontrivial
   set vu := v.comap (algebraMap k F) (Algebra.norm k u)
   have hvu : IsUnit vu := by simp [vu, hu.ne_zero]
-  have hvu_mem : hvu.unit ∈ (ofClass (comap (algebraMap k F) v)).valueGroup := by
-    simp only [mem_valueGroup_iff_of_comm, MonoidWithZeroHom.coe_ofClass, comap_apply, ne_eq,
-      map_eq_zero, IsUnit.unit_spec]
+  have hvu_mem : hvu.unit ∈ (comap (algebraMap k F) v).valueGroup := by
+    simp only [mem_valueGroup_iff_of_comm, ne_eq, map_eq_zero, IsUnit.unit_spec]
     exact ⟨1, one_ne_zero, ((Algebra.norm k) u), by simp [vu]⟩
-  have : Nontrivial (ofClass (comap (algebraMap k F) v)).valueGroup := {
+  have : Nontrivial (comap (algebraMap k F) v).valueGroup := {
     exists_pair_ne := by
       use 1, ⟨hvu.unit, hvu_mem⟩
       rw [ne_eq, Subtype.ext_iff, ← Units.val_inj]
@@ -60,7 +58,7 @@ lemma comap_isRankOneDiscrete [IsGalois k F] [FiniteDimensional k F]
       rw [this, ← pow_zero (v u), pow_right_inj₀ hu.val_pos hu.val_lt_one.ne]
       exact NeZero.ne' (Fintype.card Gal(F/k))
   }
-  have : IsCyclic (ofClass (comap (algebraMap k F) v)).valueGroup :=
+  have : IsCyclic (comap (algebraMap k F) v).valueGroup :=
     isCyclic_of_injective _ (v.valueGroupComapHom_injective k)
   exact IsRankOneDiscrete.mk' _
 

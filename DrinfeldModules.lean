@@ -17,10 +17,8 @@ import DrinfeldModules.Examples.DrinfeldModules.Polynomial
 import DrinfeldModules.Examples.Pole
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
-import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.Range -- In #43675
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
 import DrinfeldModules.ForMathlib.Algebra.Order.AbsoluteValue.Nonarchimedean -- Not used in project
-import DrinfeldModules.ForMathlib.Algebra.Order.Group.Cyclic -- In #43678
 import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Polynomial.Roots
 import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
@@ -65,7 +63,6 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- In #441
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing -- In #43655
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- In #44179
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn -- In #43591
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Basic -- In #43683
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions -- In #43675
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized -- In #44187
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValueGroupComapHom

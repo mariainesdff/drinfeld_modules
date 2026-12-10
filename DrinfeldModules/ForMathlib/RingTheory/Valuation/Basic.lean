@@ -9,11 +9,19 @@ import Mathlib.RingTheory.Valuation.Basic
 
 namespace Valuation
 
-variable {R Γ₀ : Type*} [Ring R] [LinearOrderedCommMonoidWithZero Γ₀]
+variable {Γ₀ : Type*} [LinearOrderedCommMonoidWithZero Γ₀]
 
 -- [Mathlib.RingTheory.Valuation.Basic]
 /-- Opposite elements have the same valuation. -/
-theorem map_eq_of_add_eq_zero (v : Valuation R Γ₀) {a b : R} (h : a + b = 0) : v a = v b := by
+theorem map_eq_of_add_eq_zero {R : Type*} [Ring R]
+    (v : Valuation R Γ₀) {a b : R} (h : a + b = 0) : v a = v b := by
   rw [eq_neg_of_add_eq_zero_left h, map_neg]
+
+-- In #43688
+variable {v} in
+lemma IsEquiv.supp {R : Type*} [CommRing R] {v : Valuation R Γ₀}
+    {Γ₀' : Type*} [LinearOrderedCommMonoidWithZero Γ₀'] {w : Valuation R Γ₀'}
+    (h : v.IsEquiv w) : v.supp = w.supp := by
+  ext; simp [h.eq_zero]
 
 end Valuation
