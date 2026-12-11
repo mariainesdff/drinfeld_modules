@@ -198,7 +198,7 @@ lemma exists_nat_rank :
       _ = d * e * (hA * (P.valuation F).degree Fq) := by rw [hdeg]; push_cast; ring
   have he0 : 0 < e := by
     clear heq hdeg
-    -- `grind` crashes without the clear
+    -- Note: `grind` crashes without the clear
     grind
   simp only [hde, mul_comm d, mul_assoc, zpow_mul, zpow_natCast, ← pow_mul] at hndA
   /- `e : ℕ` is positive and, since `e = n/d`, it satisfies the desired equation. -/

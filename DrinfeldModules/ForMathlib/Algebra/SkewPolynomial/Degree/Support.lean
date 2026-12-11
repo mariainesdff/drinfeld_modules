@@ -118,7 +118,7 @@ theorem le_degree_of_mem_supp (a : ℕ) : a ∈ p.support → ↑a ≤ degree p 
 -- Note : There exists `Polynomial.nonempty_support_iff` and `Polynomial.support_nonempty`
 -- (Duplicate thms)
 theorem nonempty_support_iff : p.support.Nonempty ↔ p ≠ 0 := by
-  rw [Ne, nonempty_iff_ne_empty, Ne, ← support_eq_empty]
+  rw [Ne, ← Finset.ne_empty_iff_nonempty, Ne, ← support_eq_empty]
 
 end Semiring
 

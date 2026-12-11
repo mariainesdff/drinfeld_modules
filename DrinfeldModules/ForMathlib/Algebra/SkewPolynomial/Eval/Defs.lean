@@ -52,11 +52,11 @@ variable (f : R →+* S) (x : S)
 
 /-- Evaluate a polynomial `p` given a ring hom `f` from the scalar ring
   to the target and a value `x` for the variable in the target -/
-irreducible_def eval₂ (p : SkewPolynomial R) : S :=
+@[irreducible] def eval₂ (p : SkewPolynomial R) : S :=
   p.sum fun e a => f a * φ^[e] x
 
 theorem eval₂_eq_sum {f : R →+* S} {x : S} : p.eval₂ f x = p.sum fun e a => f a * φ^[e] x := by
-  rw [eval₂_def]
+  rw [eval₂]
 
 theorem eval₂_congr {f g : R →+* S} {s t : S}
     {φ ψ : SkewPolynomial R} : f = g → s = t → φ = ψ → eval₂ f s φ = eval₂ g t ψ := by
@@ -89,7 +89,7 @@ theorem eval₂_add : (p + q).eval₂ f x = p.eval₂ f x + q.eval₂ f x := by
 @[simp]
 theorem eval₂_add' (f : R →+* S) (p : SkewPolynomial R) (s t : S) :
     eval₂ f (s + t) p = eval₂ f s p + eval₂ f t p := by
-  simp [eval₂_def, iterate_map_add, ← SkewPolynomial.sum_add, mul_add]
+  simp [eval₂_eq_sum, iterate_map_add, ← SkewPolynomial.sum_add, mul_add]
 
 open Function
 
@@ -101,7 +101,7 @@ theorem eval₂_mul [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] [I
     eval₂ f s (p * q) = eval₂ f (eval₂ f s q) p := by
   induction p using SkewPolynomial.induction_on with
   | C a =>
-    simp only [eval₂_def, C_mul', map_zero, iterate_zero, id_eq, zero_mul, sum_C_index]
+    simp only [eval₂_eq_sum, C_mul', map_zero, iterate_zero, id_eq, zero_mul, sum_C_index]
     rw [sum_smul_index _ _ _ (by simp)]
     simp only [map_mul, mul_assoc]
     simp [sum_def, Finset.mul_sum] --TODO: add mul_sum
@@ -113,7 +113,7 @@ theorem eval₂_mul [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] [I
         rw [← pow_one X, X_pow_eq_monomial, C_mul_monomial, monomial_mul_C]
         simp
       simp only [mul_assoc] at h ⊢
-      simp only [C_mul', eval₂_def] at h ⊢
+      simp only [C_mul', eval₂_eq_sum] at h ⊢
       rw [sum_smul_index _ _ _ (by simp)] at h ⊢
       rw [sum_smul_index _ _ _ (by simp)] at h ⊢
       simp only [add_comm n, pow_add, pow_one, mul_assoc]
@@ -203,7 +203,7 @@ theorem eval₂_finset_sum (s : Finset ι) (g : ι → SkewPolynomial R) (x : S)
 /- @[simp]
 theorem eval₂_mul_X_pow [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) :
     eval₂ f x (p * X ^ n) = eval₂ f x p * φ^[n] x := by
-  simp only [eval₂_def, sum_def]
+  simp only [eval₂_eq_sum, sum_def]
   simp_rw [coeff_mul_X_pow']
   congr
   sorry
@@ -212,7 +212,7 @@ theorem eval₂_mul_X_pow [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) :
 @[simp]
 theorem eval₂_mul_X_pow' [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) :
     eval₂ f x (p * X ^ n) = eval₂ f x p * φ^[n] x := by
-  simp only [eval₂_def, sum_def]
+  simp only [eval₂_eq_sum, sum_def]
   simp_rw [coeff_mul_X_pow']
   calc
     ∑ k ∈ (p * X ^ n).support, f (if n ≤ k then p.coeff (k- n) else 0) *  φ^[k] x
@@ -255,7 +255,7 @@ theorem eval₂_mul_X [MulSemiringAction (Multiplicative ℕ) R] :
 /- -- This statement is worng; there does not seem to be a simple statement.
 theorem eval₂_mul_C' [MulSemiringAction (Multiplicative ℕ) R] (h : Commute (f a) x) :
     eval₂ f x (p * C a) = eval₂ f x p * f a := by
-  simp only [eval₂_def, sum_def, coeff_mul_C, map_mul]
+  simp only [eval₂_eq_sum, sum_def, coeff_mul_C, map_mul]
   by_cases ha : a = 0
   · simp [ha]
   · rw [Finset.sum_mul]
@@ -474,7 +474,7 @@ theorem IsRoot.eq_zero (h : IsRoot p x) : eval x p = 0 :=
 
 theorem not_isRoot_C (r a : R) (hra : r * a ≠ 0) : ¬IsRoot (C r) a := by simpa using hra
 
-theorem eval_surjective (x : Rˣ) : Function.Surjective <| eval x.1 :=
+theorem eval_surjective (x : Rˣ) : Function.Surjective <| eval x.val :=
   fun y => ⟨C (y * x.inv), by simp [eval_C]⟩
 
 end Eval

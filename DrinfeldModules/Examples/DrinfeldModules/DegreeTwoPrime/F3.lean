@@ -46,7 +46,7 @@ def place : DegreeTwoPrime 𝔽₃ :=
 
 lemma f_place : place.f = Xₚ ^ 2 + 1 := by simp [place]
 
-@[simp] lemma c₀_place : place.c₀ = 1 := by simp [c₀, f_place, coeff_one]
+@[simp] lemma c₀_place : place.c₀ = 1 := by simp [c₀, f_place]
 
 @[simp] lemma c₁_place : place.c₁ = 0 := by simp [c₁, f_place, coeff_one]
 

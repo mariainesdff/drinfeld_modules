@@ -9,7 +9,7 @@ import Mathlib.GroupTheory.Divisible
 import Mathlib.LinearAlgebra.AffineSpace.Combination
 import Mathlib.RingTheory.DedekindDomain.Factorization
 import Mathlib.RingTheory.Valuation.Discrete.Basic
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
+import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 /-! # Helper lemmas for working with torsion submodules of Drinfeld modules -/

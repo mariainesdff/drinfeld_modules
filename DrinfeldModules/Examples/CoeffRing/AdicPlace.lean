@@ -96,7 +96,7 @@ lemma mul_pow_mem_coeffRing_inftyValuation [DecidableEq k⟮X⟯] {z : k⟮X⟯}
             ≤ exp (n : ℤ) * exp (-1) ^ n := by
               rw [adicValuation_algebraMap_monicGenerator]; gcongr
           _ = 1 := by grind
-  · exact mul_le_one' ((mem_coeffRing_adicValuation_iff.mp hz).2 Q hQ)
+  · exact mul_le_one ((mem_coeffRing_adicValuation_iff.mp hz).2 Q hQ)
       (pow_le_one₀ zero_le (Q.valuation_le_one _))
 
 /-- Every element of `coeffRing k v_P` is `g / f ^ n` with `deg g ≤ n · deg f`, `P = (f)`. -/

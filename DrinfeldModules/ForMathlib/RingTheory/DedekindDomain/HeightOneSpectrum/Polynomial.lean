@@ -5,7 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.DegreeQuotient
 import Mathlib.Algebra.Polynomial.FieldDivision
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
+import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 import Mathlib.RingTheory.PrincipalIdealDomain
 
 /-! # The monic generator of a height-one prime of `k[X]`

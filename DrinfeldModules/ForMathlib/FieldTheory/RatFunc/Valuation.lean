@@ -21,19 +21,19 @@ lemma inftyValuation.mem_valuationSubring_iff {f : k⟮X⟯} :
   rw [Valuation.mem_valuationSubring_iff]
   by_cases hf : f = 0
   · simp_all
-  · rw [inftyValuation_apply, inftyValuation_of_nonzero k hf, ← WithZero.exp_zero,
+  · rw [inftyValuation_apply, inftyValuation_of_ne_zero k hf, ← WithZero.exp_zero,
       WithZero.exp_le_exp]
 
 lemma inftyValuation.mem_maximalIdeal_iff {f : (inftyValuation k).valuationSubring} (hf0 : f ≠ 0) :
-    f ∈ IsLocalRing.maximalIdeal (inftyValuation k).valuationSubring ↔ f.1.intDegree < 0 := by
+    f ∈ IsLocalRing.maximalIdeal (inftyValuation k).valuationSubring ↔ f.val.intDegree < 0 := by
   rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, ← not_iff_not, not_not, not_lt,
     isUnit_iff_exists_inv]
   refine ⟨fun ⟨g, hfg⟩ ↦ ?_,
-    fun h ↦ ⟨⟨f.1⁻¹, by simp [inftyValuation_apply, inftyValuationDef, hf0, h]⟩, by ext; aesop⟩⟩
-  have heq : g = f.1⁻¹ := by
+    fun h ↦ ⟨⟨f.val⁻¹, by simp [inftyValuation_apply, inftyValuationDef, hf0, h]⟩, by ext; aesop⟩⟩
+  have heq : g = f.val⁻¹ := by
     rw [eq_comm, DivisionMonoid.inv_eq_of_mul]
     simp [← MulMemClass.coe_mul, hfg]
-  have hg := g.2
+  have hg := g.property
   rw [inftyValuation.mem_valuationSubring_iff, heq] at hg
   simpa using hg
 
@@ -69,7 +69,7 @@ lemma degree_inftyValuation_eq_one [Finite k] :
       IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_exists, Subtype.exists,
       MulMemClass.mk_mul_mk, one_mul, mul_one, and_self, mem_valuationSubring_iff, not_exists,
       not_forall, Decidable.not_not, u]
-    exact ⟨u, u.2, by ext; simp [u]⟩
+    exact ⟨u, u.property, by ext; simp [u]⟩
   · intro w
     obtain ⟨⟨v, hv⟩, rfl⟩ := IsLocalRing.residue_surjective w
     by_cases hv0 : v = 0
@@ -117,7 +117,7 @@ lemma degree_inftyValuation_eq_one [Finite k] :
         simp only [← Subtype.val_inj, MulMemClass.coe_mul, OneMemClass.coe_one] at hvw
         have hdeg' : v.intDegree < 0 :=
           lt_of_le_of_ne (inftyValuation.mem_valuationSubring_iff.mp hv) hdeg
-        have hw := w.2
+        have hw := w.property
         rw [inftyValuation.mem_valuationSubring_iff, ← DivisionMonoid.inv_eq_of_mul v _ hvw] at hw
         simp at hw
         linarith

@@ -82,7 +82,7 @@ open  MonoidWithZeroHom.ValueGroup₀
 lemma normalized_exp_neg_one_mem_range (π : v.Uniformizer) :
     WithZero.exp (-1 : ℤ) ∈ Set.range v.normalized := by
   refine ⟨π.val, ?_⟩
-  have hπ := π.2
+  have hπ := π.valuation_gt_one
   rw [IsUniformizer, ← embedding_generator', ← embedding_restrict,
     embedding_strictMono.injective.eq_iff] at hπ
   rw [normalized, map_apply, hπ, OrderMonoidIso.coe_toOrderMonoidWithZeroHom]
@@ -178,7 +178,7 @@ lemma IsRankOneDiscrete.rankOne_hom_eq_normalized :
   simp only [rankOne_hom_eq, MonoidHom.coe_comp, MonoidHom.coe_mk, ZeroHom.toFun_eq_coe,
     toZeroHom_coe, coe_comp, OneHom.coe_mk, Function.comp_apply,
     coeMonoidHom_apply, coe_zpow, map_zpow₀, valueGroup₀_equiv_withZeroMulInt_apply, map'_coe,
-    MonoidHom.coe_coe, NNReal.coe_zpow, OrderMonoidIso.toMulEquiv_eq_coe,
+    MonoidHom.coe_ofClass, NNReal.coe_zpow, OrderMonoidIso.toMulEquiv_eq_coe,
     MulEquiv.toMonoidWithZeroHom_apply, OrderMonoidIso.coe_mulEquiv,
     normalizedOrderMonoidIso_generator']
   nth_rw 2 [← inv_inv (generator' v), ← inv_inv (generator' v.normalized),

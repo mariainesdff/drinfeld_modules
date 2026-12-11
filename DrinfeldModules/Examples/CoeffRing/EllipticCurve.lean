@@ -69,10 +69,9 @@ lemma cubic_irred : Irreducible (x ^ 3 + x + 1) := by
   have : Fintype k := Fintype.ofFinite k
   have h3 : (x ^ 3 + x + 1).natDegree = 3 := deg_cubic_eq_three
   rw [irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) (by omega),
-    roots_eq_zero_iff_isRoot_eq_bot]
-  · ext c
-    simp only [IsRoot.def, Polynomial.eval_add, eval_pow, Polynomial.eval_X, Polynomial.eval_one,
-      Pi.bot_apply, «Prop».bot_eq_false, iff_false]
+    roots_eq_zero_iff_not_isRoot]
+  · intro c
+    simp only [IsRoot.def, Polynomial.eval_add, eval_pow, Polynomial.eval_X, Polynomial.eval_one]
     have hc : c = 0 ∨ c = 1 := by
       rw [← ZMod.val_eq_one one_lt_two, ← ZMod.val_eq_zero]
       grind
@@ -104,7 +103,7 @@ lemma Polynomial.isMonicOfDegreeOne_of_mul {R : Type*} [Semiring R] [Nontrivial 
     (hg1 : g ≠ 1) (hg'1 : g' ≠ 1) (hf : f.IsMonicOfDegree 2) (h : g * g' = f) :
     g.IsMonicOfDegree 1 ∧ g'.IsMonicOfDegree 1 := by
   have h2 : g.natDegree + g'.natDegree = 2 := by
-    rw [← natDegree_mul (hg.ne_zero) (hg'.ne_zero), h, hf.1]
+    rw [← natDegree_mul (hg.ne_zero) (hg'.ne_zero), h, hf.natDegree_eq]
   obtain ⟨hgd, hg'd⟩ : g.natDegree = 1 ∧ g'.natDegree = 1 := by
     have h1 : g.natDegree = 1 := by
       have hle : g.natDegree ≤ 1 := by
@@ -125,7 +124,7 @@ lemma f_irred : Irreducible f := by
   obtain ⟨a, rfl⟩ : ∃ a, g = y + .C a := isMonicOfDegree_one_iff.mp this.1
   obtain ⟨b, rfl⟩ : ∃ b, g' = y + .C b := isMonicOfDegree_one_iff.mp this.2
   ring_nf at h
-  rw [Polynomial.ext_iff] at h
+  rw [AddMonoidAlgebra.ext_iff, DFunLike.ext_iff] at h
   have hadd : a + b = 1 := by
     specialize h 1
     simp only [X_mul_C, coeff_add, coeff_mul_X, coeff_C_zero, coeff_X_pow, OfNat.one_ne_ofNat,
@@ -564,7 +563,7 @@ lemma gal_F_eq : Finset.univ (α := Gal(F/k⟮X⟯)) = {AlgEquiv.id k⟮X⟯ F, 
 
 lemma id_ne_σF : AlgEquiv.id k⟮X⟯ F ≠ σF := by
   simp only [ne_eq, AlgEquiv.ext_iff, AlgEquiv.id_apply, AlgHom.toRingHom_eq_coe,
-    AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe, RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe,
+    AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe, RingHom.toMonoidHom_id, OneHom.toFun_eq_coe,
     MonoidHom.toOneHom_coe, MonoidHom.id_apply, not_forall]
   exact ⟨β, by simp [σF_β]⟩
 
@@ -579,7 +578,7 @@ lemma trace_eq (a b : k⟮X⟯) : Algebra.trace k⟮X⟯ F (a + b * β) = b := b
     Finset.sum_congr gal_F_eq (fun _ _ ↦ by rfl), Finset.sum_insert (by simp [id_ne_σF])]
   simp only [← AdjoinRoot.algebraMap_eq, map_add, AlgEquiv.commutes, map_mul, AlgEquiv.id_apply,
     AlgHom.toRingHom_eq_coe, AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe,
-    RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply,
+    RingHom.toMonoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply,
     Finset.sum_singleton, σF_β]
   ring_nf
   simp [CharTwo.two_eq_zero]
@@ -593,7 +592,7 @@ private lemma norm_eq' (a b : k⟮X⟯) :
     Finset.prod_congr gal_F_eq (fun _ _ ↦ by rfl), Finset.prod_insert (by simp [id_ne_σF])]
   conv_lhs => simp [← AdjoinRoot.algebraMap_eq, map_add, AlgEquiv.commutes, map_mul,
     AlgEquiv.id_apply, AlgHom.toRingHom_eq_coe, AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe,
-    RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply,
+    RingHom.toMonoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply,
     Finset.prod_singleton, σF_β]
 
 lemma norm_eq (a b : k⟮X⟯) :
@@ -604,7 +603,7 @@ lemma norm_eq (a b : k⟮X⟯) :
     Finset.prod_congr gal_F_eq (fun _ _ ↦ by rfl), Finset.prod_insert (by simp [id_ne_σF])]
   conv_lhs => simp [← AdjoinRoot.algebraMap_eq, map_add, AlgEquiv.commutes, map_mul,
     AlgEquiv.id_apply, AlgHom.toRingHom_eq_coe, AlgHom.id_toRingHom, RingHom.toMonoidHom_eq_coe,
-    RingHom.coe_monoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply,
+    RingHom.toMonoidHom_id, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.id_apply,
     Finset.prod_singleton, σF_β]
   have : algebraMap k⟮X⟯ F (a ^ 2 + a * b + b ^ 2 * (x ^ 3 + x + 1)) =
       algebraMap k⟮X⟯ F (a ^ 2) + algebraMap k⟮X⟯ F (a * b) + algebraMap k⟮X⟯ F (b ^ 2) *
@@ -706,9 +705,8 @@ lemma map_β {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
       simp [map_add_eq_of_lt_left]
     simp only [x'_eq, ← map_pow, ← map_add, ← map_one (algebraMap k⟮X⟯ F), hext,
       Valued.toNormedField.norm_def]
-    simp only [IsRankOneDiscrete.rankOne_hom_eq,
-      MonoidWithZeroHom.coe_comp, MonoidWithZeroHom.coe_ofClass, Function.comp_apply,
-      IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_apply, NNReal.coe_inj]
+    simp only [IsRankOneDiscrete.rankOne_hom_eq, MonoidWithZeroHom.coe_comp, Function.comp_apply,
+      NNReal.coe_inj]
     congr 1
     rw [← h3, ← normalized_eq_self (v := inftyValuation k) ⟨X⁻¹, by simp⟩]
     rfl
@@ -744,8 +742,7 @@ lemma map_ne {a b : k⟮X⟯} (hb : b ≠ 0) {n : AlgebraNorm k⟮X⟯ F}
     map_β hpm hext hnonarch]
   rw [ne_eq, mul_comm, ← div_eq_iff (by simp [hb]), ← norm_div]
   simp only [Valued.toNormedField.norm_def, IsRankOneDiscrete.rankOne_hom_eq,
-    MonoidWithZeroHom.coe_comp, MonoidWithZeroHom.coe_ofClass, Function.comp_apply,
-    NNReal.coe_inj]
+    MonoidWithZeroHom.coe_comp, Function.comp_apply, NNReal.coe_inj]
   rw [← pow_left_inj₀ (by simp) (by simp) two_ne_zero, ← map_pow, sq_sqrt,
     (toNNReal_strictMono one_lt_two).injective.eq_iff]
   by_contra h
@@ -793,7 +790,7 @@ lemma map_norm {f : F} {n : AlgebraNorm k⟮X⟯ F} (hpm : IsPowMul n)
   by_cases hb0 : b = 0
   · simp [hab, hb0, ← pow_two, hpm _ one_le_two]
   simp only [AlgHom.toRingHom_eq_coe, RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe,
-    MonoidHom.toOneHom_coe, AlgEquiv.id_apply, AlgHom.id_toRingHom, RingHom.coe_monoidHom_id,
+    MonoidHom.toOneHom_coe, AlgEquiv.id_apply, AlgHom.id_toRingHom, RingHom.toMonoidHom_id,
     MonoidHom.id_apply, map_σF hpm hext hnonarch] at hle ⊢
   have heq : f * σF f = f ^ 2 + b * f := by simp [hab]; ring
   rw [heq, eq_comm]
@@ -846,8 +843,7 @@ lemma abs_eq_sq_spectralNorm (f : F) : abs f = (spectralNorm k⟮X⟯ F f) ^ 2 :
   rw [heq]
   rw [← Algebra.norm_eq_prod_automorphisms, hgext]
   simp only [Valued.toNormedField.norm_def, IsRankOneDiscrete.rankOne_hom_eq,
-    MonoidWithZeroHom.coe_comp, MonoidWithZeroHom.coe_ofClass, Function.comp_apply,
-    IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_apply, NNReal.coe_inj]
+    MonoidWithZeroHom.coe_comp, Function.comp_apply, NNReal.coe_inj]
   congr 1
   rw [← normalized_eq_self (v := inftyValuation k) ⟨X⁻¹, by simp⟩]
   rfl -- TODO: Missing API?
@@ -1031,7 +1027,7 @@ lemma not_isEquiv_v_iff_forall_mem_toValuationSubring [DecidableEq k⟮X⟯] (P 
   simp only [map_mul, sup_le_iff, ValuationSubring.valuation_le_one_iff]
   simp only [← hpoly] at h ⊢
   exact ⟨mem_of_valuation_le_one _ _ (valuation_le_one_of_valuation_x'_le_one h _),
-    mul_le_one' (valuation_le_one_of_valuation_x'_le_one h _)
+    mul_le_one (valuation_le_one_of_valuation_x'_le_one h _)
       (valuation_β_le_one_of_valuation_x'_le_one h)⟩
 
 open ValuationSubring in
@@ -1092,7 +1088,7 @@ def ARingHomCoeffRing [DecidableEq k⟮X⟯] : A →+* ↥(coeffRing k v) where
     rw [hP.le_one_iff_le_one]
     apply (P.valuation F).map_add_le (valuation_le_one P ((of f) r))
     rw [map_mul]
-    apply mul_le_one' (valuation_le_one P ((of f) s))
+    apply mul_le_one (valuation_le_one P ((of f) s))
     refine valuation_β_le_one_of_valuation_x'_le_one ?_
     have hP' : ¬ (valuation F P).IsEquiv v := fun h ↦ hw (hP.trans h)
     rw [isEquiv_v_iff] at hP'

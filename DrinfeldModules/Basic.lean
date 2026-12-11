@@ -123,7 +123,7 @@ lemma injective [v.Pole (coeffRing Fq v)] [NoZeroDivisors R] [InjectiveSMul (Mul
     [Nontrivial R] [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
     [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F] :
     Injective ϕ := by
-  by_contra! hϕ
+  by_contra hϕ
   /- If `ϕ` is not injective, then for every `a : A` such that `ϕ a ≠ 0`, we
     deduce that `ϕ a` is a unit. That is, the image of `ϕ` is a subfield of the
     skew polynomial ring `R{τ}`.-/
@@ -166,7 +166,7 @@ def valuationIsCoeffRing : Valuation A ℤᵐ⁰ where
     have (hb : ϕ b ≠ 0) : (⇑φ)^[(ϕ a).natDegree] (ϕ b).leadingCoeff ≠ 0 := by
       have hinj : Injective (φ)^[(ϕ a).natDegree] :=
         (iterateFrobenius_inj R p n).iterate (ϕ a).natDegree
-      contrapose! hb
+      contrapose hb
       rw [← leadingCoeff_eq_zero, ← hinj.eq_iff, iterate_map_zero φ (ϕ a).natDegree, hb]
     split_ifs <;> simp_all;
   map_add_le_max' a b := by
@@ -320,7 +320,7 @@ lemma zero_smul (ϕ : DrinfeldModule Fq v A R) (s : S) :
     (smul S ϕ).smul 0 s = 0 := by simp [smul_def]
 
 lemma smul_zero (ϕ : DrinfeldModule Fq v A R) (a : A) :
-    (smul S ϕ).smul a 0 = 0 := by simp [smul_def, eval₂_def]
+    (smul S ϕ).smul a 0 = 0 := by simp [smul_def, eval₂_eq_sum]
 
 theorem smul_add (ϕ : DrinfeldModule Fq v A R) (a : A) (s t : S) :
     (smul S ϕ).smul a (s + t) = (smul S ϕ).smul a s + (smul S ϕ).smul a t := by simp [smul_def]
@@ -437,7 +437,7 @@ theorem asModule_smul_surjective {a : A} (ha : a ≠ 0) :
     Function.Surjective (a • · : asModule L ϕ → asModule L ϕ) := by
   have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
   have hϕa : ϕ a ≠ 0 := by
-    contrapose! ha
+    contrapose ha
     apply DrinfeldModule.injective ϕ
     simp [ha]
   intro y
@@ -459,9 +459,9 @@ variable [Algebra (FractionRing R) L] [IsScalarTower R (FractionRing R) L]
 
 theorem card_torsion_principal {a : A} (ha : a ∉ RingHom.ker (algebraMap A R)) :
     Nat.card (ϕ.torsion L (Ideal.span {a})) = (p ^ n) ^ (ϕ a).natDegree := by
-  have h0 : a ≠ 0 := by contrapose! ha; simp [ha]
+  have h0 : a ≠ 0 := by contrapose ha; simp [ha]
   have : ϕ a ≠ 0 := by
-    contrapose! h0
+    contrapose h0
     exact DrinfeldModule.injective ϕ (by simp [h0])
   have hp : 2 ≤ p := Nat.Prime.two_le Fact.out
   have hn : n ≠ 0 := n_ne_zero p n Fq

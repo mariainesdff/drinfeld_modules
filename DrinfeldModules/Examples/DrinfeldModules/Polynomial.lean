@@ -78,7 +78,7 @@ noncomputable def carlitz [Nontrivial R] : DrinfeldModule Fq (inftyValuation Fq)
   nontrivial  := by
     have hX : ¬ (aeval (τ R + x Fq R)) (X : Fq[X]) = x Fq R := by simp [SkewPolynomial.X_ne_zero]
     rw [Ne, funext_iff]
-    contrapose! hX
+    contrapose hX
     aesop
 
 @[simp]
@@ -118,7 +118,7 @@ noncomputable def rankThreeEx [Nontrivial R] : DrinfeldModule Fq (inftyValuation
       simp only [aeval_X, add_eq_right]
       exact SkewPolynomial.ne_zero_of_natDegree_gt (n := 0) (by omega)
     rw [Ne, funext_iff]
-    contrapose! hX
+    contrapose hX
     aesop
 
 @[simp]

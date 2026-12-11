@@ -50,7 +50,7 @@ namespace DegreeTwoPrime
 variable {k : Type u} [Field k] [DecidableEq k] (p : DegreeTwoPrime k)
 
 /-- The underlying height-one prime. -/
-def toHeightOneSpectrum : HeightOneSpectrum k[X] := p.1
+def toHeightOneSpectrum : HeightOneSpectrum k[X] := p.val
 
 /-- The monic generator of the prime. -/
 def f : k[X] := p.toHeightOneSpectrum.monicGenerator
@@ -58,7 +58,7 @@ def f : k[X] := p.toHeightOneSpectrum.monicGenerator
 @[simp, grind =] lemma monicGenerator_toHeightOneSpectrum :
     p.toHeightOneSpectrum.monicGenerator = p.f := rfl
 
-@[simp, grind =] lemma natDegree_eq_two : p.f.natDegree = 2 := p.2
+@[simp, grind =] lemma natDegree_eq_two : p.f.natDegree = 2 := p.property
 
 lemma monic : p.f.Monic := monic_monicGenerator _
 
@@ -116,7 +116,7 @@ lemma algebraMap_f_ne_zero : algebraMap k[X] k⟮X⟯ p.f ≠ 0 := algebraMap_ne
 @[grind =] lemma algebraMap_f_eq : algebraMap k[X] k⟮X⟯ p.f = Xᵣ ^ 2 + Cᵣ p.c₁ * Xᵣ + Cᵣ p.c₀ := by
   simp [p.f_eq]
 
-@[simp] lemma t_mem_coeffRing : p.t ∈ coeffRing k p.valuation := (adicPole _).2
+@[simp] lemma t_mem_coeffRing : p.t ∈ coeffRing k p.valuation := (adicPole _).property
 
 @[simp] lemma w_mem_coeffRing : p.w ∈ coeffRing k p.valuation := by
   rw [w, ← algebraMap_X]
@@ -198,7 +198,7 @@ lemma inftyValuation_smul_t_pow {c : k} (hc : c ≠ 0) (i : ℕ) :
 
 lemma inftyValuation_aeval_t {g : k[X]} (hg : g ≠ 0) :
     v∞ (aeval p.t g) = exp (-2 * (g.natTrailingDegree : ℤ)) := by
-  have htc : g.coeff g.natTrailingDegree ≠ 0 := trailingCoeff_nonzero_iff_nonzero.mpr hg
+  have htc : g.coeff g.natTrailingDegree ≠ 0 := trailingCoeff_ne_zero.mpr hg
   rw [aeval_eq_sum_range, ← p.inftyValuation_smul_t_pow htc]
   refine Valuation.map_sum_eq_of_lt v∞
     (by simpa using Nat.lt_succ_of_le g.natTrailingDegree_le_natDegree) fun i hi ↦ ?_
@@ -265,7 +265,7 @@ lemma mem_range_toRatFunc_of_mem {z : k⟮X⟯} (hz : z ∈ coeffRing k p.valuat
   exact p.algebraMap_div_pow_mem_range (by grind)
 
 lemma aeval_t_mem (g : k[X]) : aeval p.t g ∈ coeffRing k p.valuation := by
-  simpa using (aeval (⟨p.t, p.t_mem_coeffRing⟩ : coeffRing k p.valuation) g).2
+  simpa using (aeval (⟨p.t, p.t_mem_coeffRing⟩ : coeffRing k p.valuation) g).property
 
 lemma toRatFunc_mem (z : AdjoinRoot p.conic) : p.toRatFunc z ∈ coeffRing k p.valuation := by
   obtain ⟨g₀, g₁, rfl⟩ := p.exists_eq_of_add_of_mul_root z

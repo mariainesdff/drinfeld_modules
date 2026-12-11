@@ -144,14 +144,14 @@ def φDM [DecidableEq k⟮X⟯] : DrinfeldModule k v A F where
       ext z
       obtain ⟨p, q, rfl⟩ := exists_linearComb_A z
       simp only [AlgHom.toRingHom_eq_coe, RingHom.toMonoidHom_eq_coe, AlgHom.toRingHom_toMonoidHom,
-        OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe, Function.comp_apply,
+        OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_ofClass, Function.comp_apply,
         map_add, φ_of, map_mul, φ_α, SkewPolynomial.coeff_add, SkewPolynomial.mul_coeff_zero,
         algebraMap_A_F_α, φ'_coeff_zero]
       simp [φβ]
     nontrivial  := by
       simp only [AlgHom.toRingHom_eq_coe, RingHom.toMonoidHom_eq_coe, AlgHom.toRingHom_toMonoidHom,
-        OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe, AddMonoidHom.coe_comp,
-        AddMonoidHom.coe_coe, ne_eq, funext_iff, Function.comp_apply, not_forall]
+        OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_ofClass, AddMonoidHom.coe_comp,
+        AddMonoidHom.coe_ofClass, ne_eq, funext_iff, Function.comp_apply, not_forall]
       use α
       rw [φ_α]
       have := degree_φβ
@@ -188,8 +188,7 @@ lemma v_normalized [DecidableEq k⟮X⟯] : v.normalized = v := normalized_eq_se
 lemma span_le_comap : Ideal.span {x ^ 3 + x + 1} ≤
     Ideal.comap (↑(AdjoinRoot.ofAlgHom k f)) (Ideal.span {α}) := by
   intro p hp
-  simp only [Ideal.mem_span_singleton, dvd_iff_exists_eq_mul_left, Ideal.mem_comap,
-    AdjoinRoot.coe_ofAlgHom] at hp ⊢
+  simp only [Ideal.mem_span_singleton, dvd_iff_exists_eq_mul_left, Ideal.mem_comap] at hp ⊢
   obtain ⟨q, rfl⟩ := hp
   use q * (α + 1)
   have : (α + 1) * α = x ^ 3 + x + 1 := by simp [← α_root]; ring

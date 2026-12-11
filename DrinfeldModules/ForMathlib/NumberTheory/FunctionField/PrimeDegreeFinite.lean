@@ -93,7 +93,7 @@ theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B]
   obtain ⟨n, h1, ⟨j, hmem, hj⟩⟩ := WfDvdMonoid.multiplicity_finset b hbI s hsNe f hNe0
   choose! f' hf using h1
   use n, f', hf, j, hmem
-  contrapose! hj
+  contrapose hj
   rw [hf j hmem, pow_succ]
   exact mul_dvd_mul_left _ hj
 
@@ -112,7 +112,7 @@ theorem WfDvdMonoid.max_power_factor_of_family_finsupp [IsDomain B] [WfDvdMonoid
   · simp only [Finsupp.coe_mk, Finsupp.mem_support_iff, ne_eq, f₀]
     use hf, j
     refine ⟨by aesop, ?_⟩
-    contrapose! hj
+    contrapose hj
     rw [hf j, pow_succ]
     exact mul_dvd_mul_left _ hj
 
@@ -163,7 +163,7 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
     LinearIndependent.map_of_surjective_injective this
       (algebraMap _ k[algebraMap A F y]) (algebraMap A F).toAddMonoidHom
       (RingHom.adjoinAlgebraMap_surjective y) (by simp) (fun _ _ ↦ rfl)
-  contrapose! h
+  contrapose h
   simp only [not_linearIndependent_iff_linearCombination, linearCombination_apply] at h ⊢
   obtain ⟨f, hf, hf0⟩ := h
   have hWf : WfDvdMonoid k[y] := adjoin_wfDvdMonoid_of_transcendental ht

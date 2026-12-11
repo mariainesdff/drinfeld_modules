@@ -106,7 +106,7 @@ lemma isCoeffRing_of_ringEquiv {A : Type*} [CommRing A] [Algebra A F] [FaithfulS
     simp only [RingHom.ext_iff, RingHom.coe_comp, RingHom.coe_coe, comp_apply,
       Subalgebra.algebraMap_apply, Subtype.forall] at hf
     rw [← f.symm_apply_apply a, hf (f a)]
-    exact v.mem_coeffRing_iff.mp (f a).2 P hP
+    exact v.mem_coeffRing_iff.mp (f a).property P hP
   univ B _ _ hB := by
     let g : B →+* v.coeffRing k := {
       toFun b      := ⟨algebraMap B F b, hB b⟩

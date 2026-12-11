@@ -218,7 +218,7 @@ theorem pole_mem_integralClosure : (π).val ∈ (integralClosure k[π] F) := by
 theorem not_isEquiv_iff_forall_mem_valuationSubring :
     ¬ Q.valuation.IsEquiv v ↔
       ∀ r : integralClosure k[π] F, algebraMap _ F r ∈ Q.toValuationSubring :=
-  ⟨fun hQv r ↦ integralClosure_adjoinPole_le_valuationSubring k hQv r.2,
+  ⟨fun hQv r ↦ integralClosure_adjoinPole_le_valuationSubring k hQv r.property,
     fun hmem hequiv ↦ not_le_of_gt (coeffRing.one_lt_valuation_pole k v)
     (hequiv.le_one_iff_le_one.mp ((Q.toValuationSubring.valuation_le_one_iff _).mpr
       (hmem ⟨π, pole_mem_integralClosure k⟩)))⟩
@@ -322,7 +322,7 @@ variable {v} in
 valuation is not equivalent to `v`: the centre of `Q` in `integralClosure k[π] F`. -/
 abbrev 𝔮 : IsDedekindDomain.HeightOneSpectrum (integralClosure k[π] F) :=
   Q.toValuationSubring.comapMaximalIdeal
-    (fun r ↦ integralClosure_adjoinPole_le_valuationSubring k hQv r.2)
+    (fun r ↦ integralClosure_adjoinPole_le_valuationSubring k hQv r.property)
 
 variable {v} in
 theorem localization_at_𝔮_eq_valuationSubring :

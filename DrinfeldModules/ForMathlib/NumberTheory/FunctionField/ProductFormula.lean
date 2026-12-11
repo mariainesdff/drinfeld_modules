@@ -241,7 +241,8 @@ private lemma zeros_term_eq_exp (w : Place k F) (hw : w ∈ zeros k ht.out.ne_ze
   rw [zeros_term_eq_heightOne k x w hw]
   let P := zerosEquivFactors k x ⟨w, hw⟩
   let q : IsDedekindDomain.HeightOneSpectrum (R k x) := 𝔭 k x P
-  have hq_mem : q.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) := P.2
+  have hq_mem : q.asIdeal ∈ IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) :=
+    P.property
   rw [val_eq_ramificationIdx k x q hq_mem, deg_place_eq_inertiaDeg k x q hq_mem,
     show q.asIdeal = P from rfl, ← exp_nsmul]
   congr 1

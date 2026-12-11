@@ -100,7 +100,7 @@ theorem valuationSubringAtPrime_comapMaximalIdeal_eq [FaithfulSMul S F]
     {f : R →+* S} (hf : (algebraMap S F).comp f = algebraMap R F) (hbot : maximalIdeal S ≠ ⊥)
     (h : (maximalIdeal S).comap f ≠ ⊥) :
     valuationSubringAtPrime F (comapMaximalIdeal f h) = S := by
-  apply eq_of_le_of_ne_top _ (?_) (by contrapose! hbot; aesop)
+  apply eq_of_le_of_ne_top _ (?_) (by contrapose hbot; aesop)
   -- Note : classic aesop only works after contrapose...
   rintro x ⟨a, s, hs, rfl⟩
   simp only [← valuation_le_one_iff]
@@ -184,13 +184,13 @@ noncomputable def equivValuationSubringLE :
   toFun p := ⟨(p.valuation F).valuationSubring, inferInstance,
     fun r ↦ (mem_valuationSubring_iff _ _).mpr (valuation_le_one p r)⟩
   invFun S :=
-    have := S.2.1
-    S.1.comapMaximalIdeal S.2.2
+    have := S.property.1
+    S.val.comapMaximalIdeal S.property.2
   left_inv p :=
     valuationSubring_valuation_injective _ (valuationSubring_valuation_comapMaximalIdeal _)
   right_inv S := by
-    have := S.2.1
-    exact Subtype.ext (valuationSubring_valuation_comapMaximalIdeal S.2.2)
+    have := S.property.1
+    exact Subtype.ext (valuationSubring_valuation_comapMaximalIdeal S.property.2)
 
 end IsDedekindDomain.HeightOneSpectrum
 
@@ -232,21 +232,21 @@ variable [Algebra k R] [IsScalarTower k R F]
 noncomputable def equivHeightOneSpectrum :
     {P : Place k F // ∀ r : R, algebraMap R F r ∈ P.toValuationSubring} ≃
       HeightOneSpectrum R where
-  toFun P := P.1.toValuationSubring.comapMaximalIdeal P.2
+  toFun P := P.val.toValuationSubring.comapMaximalIdeal P.property
   invFun p := ⟨p.toPlace k, by simp [valuation_le_one]⟩
   left_inv P := Subtype.ext (toValuationSubring_injective
-    (ValuationSubring.valuationSubring_valuation_comapMaximalIdeal P.2))
+    (ValuationSubring.valuationSubring_valuation_comapMaximalIdeal P.property))
   right_inv p := valuationSubring_valuation_injective _
     (ValuationSubring.valuationSubring_valuation_comapMaximalIdeal _)
 
 @[simp]
 theorem equivHeightOneSpectrum_apply
     (P : {P : Place k F // ∀ r : R, algebraMap R F r ∈ P.toValuationSubring}) :
-    equivHeightOneSpectrum k P = P.1.toValuationSubring.comapMaximalIdeal P.2 := rfl
+    equivHeightOneSpectrum k P = P.val.toValuationSubring.comapMaximalIdeal P.property := rfl
 
 @[simp]
 theorem equivHeightOneSpectrum_symm_apply (p : HeightOneSpectrum R) :
-    ((equivHeightOneSpectrum (k := k) (F := F)).symm p).1 = ofHeightOneSpectrum k p := rfl
+    ((equivHeightOneSpectrum (k := k) (F := F)).symm p).val = ofHeightOneSpectrum k p := rfl
 
 /-- For a given element `r`, `equivHeightOneSpectrum` maps the zeros of `r`
 to the primes of `R` containing `r`. -/
@@ -256,19 +256,19 @@ noncomputable def equivHeightOneSpectrumLtOne (r : R) :
       {p : HeightOneSpectrum R // r ∈ p.asIdeal} := -- `r` is contained in the prime `p`
   (Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
     ((equivHeightOneSpectrum k).subtypeEquiv fun P ↦
-      (ValuationSubring.mem_comapMaximalIdeal_iff P.2).symm)
+      (ValuationSubring.mem_comapMaximalIdeal_iff P.property).symm)
 
 @[simp]
 theorem equivHeightOneSpectrumLtOne_apply_coe (r : R)
     (P : {P : Place k F // (∀ s : R, algebraMap R F s ∈ P.toValuationSubring) ∧
         P.valuation (algebraMap R F r) < 1}) :
     (equivHeightOneSpectrumLtOne k r P : HeightOneSpectrum R) =
-      P.1.toValuationSubring.comapMaximalIdeal P.2.1 := rfl
+      P.val.toValuationSubring.comapMaximalIdeal P.property.1 := rfl
 
 @[simp]
 theorem equivHeightOneSpectrumLtOne_symm_apply_coe (r : R)
     (p : {p : HeightOneSpectrum R // r ∈ p.asIdeal}) :
     ((equivHeightOneSpectrumLtOne (k := k) (F := F) r).symm p : Place k F) =
-      ofHeightOneSpectrum k p.1 := rfl
+      ofHeightOneSpectrum k p.val := rfl
 
 end Place

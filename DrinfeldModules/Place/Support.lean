@@ -113,7 +113,7 @@ variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k
 /-- Prime ideals in the integral closure over `span {(x : k[x])}` are non zero primes. -/
 def 𝔭 (p : IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
     IsDedekindDomain.HeightOneSpectrum (R k x) :=
-  .ofPrime (prime_of_factor p.1 (Multiset.mem_toFinset.mp p.2))
+  .ofPrime (prime_of_factor p.val (Multiset.mem_toFinset.mp p.property))
 
 @[simp]
 lemma 𝔭_asIdeal (p : IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) :
@@ -160,8 +160,8 @@ variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k
 def primesOverFinsetEquivContaining :
     (IsDedekindDomain.primesOverFinset (span {(x : k[x])}) ↥(R k x)) ≃
       {p : HeightOneSpectrum (R k x) // (x : (R k x)) ∈ p.asIdeal} where
-  toFun p     := ⟨𝔭 k x p, (mem_primesOverFinset_span_iff k x (𝔭 k x p)).mp p.2⟩
-  invFun p    := ⟨p.1.asIdeal, (mem_primesOverFinset_span_iff k x p.1).mpr p.2⟩
+  toFun p     := ⟨𝔭 k x p, (mem_primesOverFinset_span_iff k x (𝔭 k x p)).mp p.property⟩
+  invFun p    := ⟨p.val.asIdeal, (mem_primesOverFinset_span_iff k x p.val).mpr p.property⟩
   left_inv _  := rfl
   right_inv _ := rfl
 
@@ -171,7 +171,7 @@ def primesOverFinsetEquivPlaceLtOne :
   (primesOverFinsetEquivContaining k x).trans <|
   (Place.equivHeightOneSpectrumLtOne k (x : R k x)).symm.trans <|
   .subtypeEquivRight fun _ ↦
-    ⟨fun h ↦ h.2, fun h ↦ ⟨fun s ↦ R_le_valuationSubring k x h.le s.2, h⟩⟩
+    ⟨fun h ↦ h.2, fun h ↦ ⟨fun s ↦ R_le_valuationSubring k x h.le s.property, h⟩⟩
 
 @[simp]
 lemma primesOverFinsetEquivPlaceLtOne_apply_coe
@@ -185,7 +185,7 @@ lemma primesOverFinsetEquivPlaceLtOne_symm_apply_coe (P : Place k F)
     (((primesOverFinsetEquivPlaceLtOne k x).symm ⟨P, hP⟩ :
         IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) : Ideal (R k x)) =
       (P.toValuationSubring.comapMaximalIdeal
-        (fun s ↦ R_le_valuationSubring k x hP.le s.2)).asIdeal := rfl
+        (fun s ↦ R_le_valuationSubring k x hP.le s.property)).asIdeal := rfl
 
 end Equiv
 
