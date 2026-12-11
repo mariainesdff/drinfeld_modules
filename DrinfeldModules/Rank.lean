@@ -5,7 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.Basic
 import DrinfeldModules.CoeffRing.ProductFormula
-import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
+import Mathlib.RingTheory.ClassGroup.Basic
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
 import DrinfeldModules.ForMathlib.TorsionLemmas
 
@@ -154,7 +154,7 @@ lemma exists_nat_rank :
   let charR := RingHom.ker (algebraMap A R)
   obtain ⟨P, hP⟩ := exists_asIdeal_ne charR
   obtain ⟨a, ha⟩ : ∃ (a : A), P.asIdeal ^ hA = Ideal.span {a} :=
-    (ClassGroup.pow_card_isPrincipal P.asIdeal).principal
+    (ClassGroup.isPrincipal_pow_card P.asIdeal).principal
   have haker : a ∉ charR := fun hmem ↦ hP <|
     P.isMaximal.eq_of_le (RingHom.ker_ne_top _) <| (RingHom.ker_isPrime _).le_of_pow_le <|
       ha.le.trans ((Ideal.span_singleton_le_iff_mem _).mpr hmem)
