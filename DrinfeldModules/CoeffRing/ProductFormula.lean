@@ -173,7 +173,7 @@ lemma sum_zeros_eq [IsDedekindDomain A] :
   refine (Fintype.sum_equiv ((Equiv.subtypeEquivRight hmemiff).trans
     ((zerosEquivPrimes (v := v) ha).symm)) _ _ fun ⟨P, hP⟩ ↦ ?_).symm
   simp [Equiv.subtypeEquivRight_apply, zerosEquivPrimes_symm_apply_valuation_normalized,
-    valuation_of_algebraMap, intValuation_if_neg _ ha0]
+    valuation_of_algebraMap, intValuation_eq_exp_neg_multiplicity _ ha0]
   ring!
 
 /-- For every `a : A`, we have the equality `log v a * v.degree = deg a`, where `deg a` is

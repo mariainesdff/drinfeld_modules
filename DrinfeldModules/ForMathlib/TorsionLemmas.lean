@@ -86,11 +86,10 @@ theorem primary_isInternal (h : IsTorsion A M) :
 
 variable (π : P.intValuation.Uniformizer)
 
-open Classical in
 @[simp]
-theorem uniformizer_count : Multiset.count P.asIdeal
-    (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {(π.val : A)})) = 1 := by
-  rw [Ideal.count_normalizedFactors_eq] <;> aesop (add norm [Ideal.span_singleton_le_iff_mem])
+theorem uniformizer_multiplicity : multiplicity P.asIdeal (Ideal.span {(π.val : A)}) = 1 := by
+  rw [← Ideal.count_normalizedFactors_eq_multiplicity, Ideal.count_normalizedFactors_eq] <;>
+    aesop (add norm [Ideal.span_singleton_le_iff_mem])
 
 variable (e : ℕ)
 
@@ -103,7 +102,7 @@ theorem torsionBySet_prime_eq_primary_torsionBySet_uniformizer :
       (torsionBySet A M (Ideal.span {(π.val : A) ^ e})).subtype := by
   have hnbot : (Ideal.span {(π.val : A) ^ e}) ≠ ⊥ := by simp [Valuation.Uniformizer.ne_zero π]
   obtain ⟨Q, hcoprime, heq⟩ := by
-    simpa [← Ideal.span_singleton_pow, -Ideal.count_normalizedFactors_eq_multiplicity] using
+    simpa [← Ideal.span_singleton_pow] using
       Ideal.eq_prime_pow_mul_coprime hnbot P
   rw [← Ideal.span_singleton_pow, heq]
   ext x

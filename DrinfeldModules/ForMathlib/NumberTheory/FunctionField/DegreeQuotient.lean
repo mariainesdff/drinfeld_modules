@@ -33,7 +33,7 @@ lemma finrank_quotient_eq_sum_factors (hfin : ∀ P : HeightOneSpectrum A, Finit
     {I : Ideal A} (hI : I ≠ 0) :
     finrank Fq (A ⧸ I) =
       ∑ P ∈ (Ideal.finite_factors hI).toFinset,
-        (Associates.mk P.asIdeal).count (Associates.mk I).factors * finrank Fq (A ⧸ P.asIdeal) := by
+        multiplicity P.asIdeal I * finrank Fq (A ⧸ P.asIdeal) := by
   classical
   set S := (Ideal.finite_factors hI).toFinset with hS
   have e : (A ⧸ I) ≃ₗ[Fq] (∀ P : S, A ⧸ (P : HeightOneSpectrum A).maxPowDividing I) :=
@@ -42,9 +42,7 @@ lemma finrank_quotient_eq_sum_factors (hfin : ∀ P : HeightOneSpectrum A, Finit
   have hfinP (P : S) : Module.Finite Fq (A ⧸ (P : HeightOneSpectrum A).maxPowDividing I) :=
     finite_iff_finite.mpr <| Ideal.finite_quotient_pow P.val.asIdeal.fg_of_isNoetherianRing _
   rw [e.finrank_eq, finrank_pi_fintype Fq, ← Finset.sum_coe_sort S]
-  refine Finset.sum_congr rfl fun ⟨P, _⟩ _ => ?_
-  rw [Ideal.count_associates_factors_eq_multiplicity]
-  exact finrank_quotient_pow P.ne_bot _
+  exact Finset.sum_congr rfl fun ⟨P, _⟩ _ => finrank_quotient_pow P.ne_bot _
 
 end FinrankQuotient
 
@@ -101,7 +99,7 @@ lemma finrank_quotient_eq_sum_degree [Algebra Fq A] [IsScalarTower Fq A F] [Fini
     {I : Ideal A} (hI : I ≠ 0) :
     finrank Fq (A ⧸ I) =
       ∑ P ∈ (Ideal.finite_factors hI).toFinset,
-        (Associates.mk P.asIdeal).count (Associates.mk I).factors * (P.valuation F).degree Fq := by
+        multiplicity P.asIdeal I * (P.valuation F).degree Fq := by
   rw [finrank_quotient_eq_sum_factors (Fq := Fq)
     (fun P : HeightOneSpectrum A => finite_quotient_heightOne (Fq := Fq) (F := F) P) hI]
   exact Finset.sum_congr rfl fun P _ => by rw [finrank_quotient_eq_degree (F := F) P]
