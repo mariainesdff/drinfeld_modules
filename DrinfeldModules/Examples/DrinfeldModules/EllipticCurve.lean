@@ -58,7 +58,7 @@ abbrev τ := SkewPolynomial.X (R := F)
 
 section RingFrobData
 
-variable [RingFrobData F 2 1]
+instance : RingFrobData F 2 1 := ⟨⟩
 
 /-- The image of `x` under the Drinfeld module `φ`. -/
 def φx' : SkewPolynomial F := τ ^ 2 + (x' ^ 2 + x') • τ + SkewPolynomial.C x'
@@ -226,8 +226,9 @@ lemma finrank_quotient_span_cubic : Module.finrank k (k[X] ⧸ Ideal.span {x ^ 3
   compute_degree
   exact one_ne_zero
 
-open Algebra in
-lemma v_degree [DecidableEq k⟮X⟯] [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] :
+set_option linter.concreteInstances false
+
+lemma v_degree [DecidableEq k⟮X⟯] [∀ (t : F), Module.Finite k[t] (integralClosure k[t] F)] :
     v.degree k = 1 := by
   have h := IsCoeffRing.log_normalized_mul_degree_eq_finrank_quotient (Fq := k) (v := v) α_ne_zero
   have hr : Module.finrank k (A ⧸ Ideal.span {α}) = 3 := by
@@ -235,8 +236,8 @@ lemma v_degree [DecidableEq k⟮X⟯] [∀ (t : F), Module.Finite k[t] (integral
   simpa [v_normalized, algebraMap_A_F_α, v_β, hr] using h
 
 /-- The Drinfeld module `φDM` has rank one. -/
-lemma rank_φDM_eq_one [DecidableEq k⟮X⟯] [RingFrobData F 2 1]
-    [∀ (t : F), Module.Finite k[t] (integralClosure (k[t]) F)] :
+lemma rank_φDM_eq_one [DecidableEq k⟮X⟯]
+    [∀ (t : F), Module.Finite k[t] (integralClosure k[t] F)] :
     φDM.rank = 1 := by
   have hdegv : v.degree k = 1 := v_degree
   have hvα : v.normalized ((algebraMap A F) α) = exp 3 := by

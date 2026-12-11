@@ -8,9 +8,8 @@ allowNonModules = true
 pp.unicode.fun = true                 # pretty-prints `fun a ↦ b`
 autoImplicit = false
 relaxedAutoImplicit = false
-weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
-weak.linter.concreteInstances = false
+weak.linter.mathlibStandardSet = true
 linter.style.header = true
 
 [[require]]

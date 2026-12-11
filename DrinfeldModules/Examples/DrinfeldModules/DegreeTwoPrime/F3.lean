@@ -137,6 +137,7 @@ def φDM : DrinfeldModule 𝔽₃ place.valuation (AdjoinRoot place.conic) 𝔽�
 example : φDM place.tA = Φt := skewPair.drinfeldModule_tA
 example : φDM place.wA = Φw := skewPair.drinfeldModule_wA
 
+set_option linter.concreteInstances false in
 open Algebra in
 /-- The Drinfeld module `φDM` has rank one. -/
 theorem rank_φDM [∀ t : 𝔽₃⟮X⟯, Module.Finite 𝔽₃[t] (integralClosure 𝔽₃[t] 𝔽₃⟮X⟯)]
