@@ -51,7 +51,6 @@ open IsDedekindDomain HeightOneSpectrum ValuationSubring Valuation
 variable {R F : Type*} [CommRing R] [IsDedekindDomain R] [Field F] [Algebra R F]
   [IsFractionRing R F]
 
--- TODO : Should these be global? (Probably not? MI: I agree)
 -- Note : These instances are needed for `IsLocalization.AtPrime`.
 
 /-- The `R`-algebra structure on the valuation subring of `valuation F p`, where `p` is a height

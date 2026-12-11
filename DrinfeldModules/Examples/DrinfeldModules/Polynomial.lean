@@ -26,6 +26,10 @@ where `τ` denotes the variable in the skew polynomial ring `R{τ}`.
 - The `Fq`-algebra map from `Fq[X]` to `R{τ}` sending `X` to `τ ^ 3 + 2 * τ + X` gives
 rise to a Drinfeld module of rank `3`.
 
+# References
+
+* M. Papikian (2023), *Drinfeld Modules*.
+
 -/
 
 namespace DrinfeldModule
@@ -48,7 +52,7 @@ instance : IsCoeffRing Fq (inftyValuation Fq) Fq[X] := isCoeffRing_inftyValuatio
 open Algebra
 
 /-- The rank of a Drinfeld module `ϕ` over `Fq[X]` is the `τ`-degree of `ϕ_X`
-  [Papikian, Remark 3.2.4]. -/ -- TODO: update reference
+  [Papikian, Remark 3.2.4]. -/
 lemma rank_eq_natDegree [∀ x : Fq⟮X⟯, Module.Finite Fq[x] (integralClosure Fq[x] Fq⟮X⟯)]
     [DecidableEq (SkewPolynomial R)] [IsDomain R]
     (ϕ : DrinfeldModule Fq (inftyValuation Fq) Fq[X] R) :

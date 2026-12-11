@@ -842,7 +842,7 @@ lemma abs_eq_sq_spectralNorm (f : F) : abs f = (spectralNorm k⟮X⟯ F f) ^ 2 :
     MonoidWithZeroHom.coe_comp, Function.comp_apply, NNReal.coe_inj]
   congr 1
   rw [← normalized_eq_self (v := inftyValuation k) ⟨X⁻¹, by simp⟩]
-  rfl -- TODO: Missing API?
+  rfl
 
 /-- The valuation at infinity on `F`, that is, the unique normalized valuation on `F`
 whose restriction to `k⟮X⟯` is equivalent to the valuation at infinity.

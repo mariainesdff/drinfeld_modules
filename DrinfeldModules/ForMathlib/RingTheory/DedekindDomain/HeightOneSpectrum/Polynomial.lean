@@ -10,10 +10,10 @@ import Mathlib.RingTheory.PrincipalIdealDomain
 
 /-! # The monic generator of a height-one prime of `k[X]`
 
-Let `k` be a field and `P` be a height-one prime of `k[X]`.
+Let `k` be a field and `P` be a height-one prime ideal of `k[X]`.
 The polynomial `P.monicGenerator` is the monic polynomial generating `P`.
 
-TODO: Generalize to any PID? -/
+-/
 
 open Polynomial Ideal
 

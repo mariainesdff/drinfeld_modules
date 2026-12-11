@@ -136,17 +136,8 @@ instance : Algebra (R k x) (w.valuation F).valuationSubring :=
   ((algebraMap (R k x) F).codRestrict (w.valuation F).valuationSubring.toSubring
     (fun r ↦ by simpa [mem_valuationSubring_iff] using valuation_le_one w r)).toAlgebra
 
-instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal := by
-  apply isLocalization_valuationSubring
-  -- have hEq := valuationSubringAtPrime_eq_valuationSubring w (K := F)
-  -- have h : IsLocalization.AtPrime (valuationSubringAtPrime F w) w.asIdeal :=
-  --   Localization.subalgebra.isLocalization_ofField _ _ _
-  -- let hEquiv : valuationSubringAtPrime F w ≃+* (w.valuation F).valuationSubring :=
-  --   .subringCongr (by grind)
-  --   -- TODO : PR Unify?
-  --   -- Note this name is really annoying to find...
-  --   -- (Compared to say Subalgebra.equivOfEq)
-  -- apply (IsLocalization.isLocalization_iff_of_ringEquiv _ hEquiv).mp h
+instance : IsLocalization.AtPrime (w.valuation F).valuationSubring w.asIdeal :=
+  isLocalization_valuationSubring _
 
 open Module in
 lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
@@ -273,9 +264,6 @@ lemma prod_zeros_eq :
         (adjoin_transcendental_self_isPrime x).isMaximal hp_ne_bot
       congr 1
       simp only [Finset.sum_neg_distrib, neg_inj]
-      -- TODO: Since `Ideal.sum_ramification_inertia_eq_finrank` now uses
-      -- a subtype instead of a set, would it be worth to restate everything as
-      -- the same subtype?
       rw [Finset.sum_subtype _ (fun _ ↦ IsDedekindDomain.mem_primesOverFinset_iff hp_ne_bot _)]
       exact_mod_cast (Ideal.sum_ramification_inertia_eq_finrank (span {(x : k[x])}) (R k x)).trans
         (IsFractionRing.finrank_eq k[x] k⟮x⟯ (R k x) F).symm
@@ -352,7 +340,6 @@ open Algebra IntermediateField NNReal Valuation WithZero
 variable {k : Type*} [Field k] {F : Type*} [Field F] [Algebra k F] [Algebra (RatFunc k) F]
   [FunctionField k F] [IsScalarTower k (RatFunc k) F] {x : F}
 
--- TODO: use `log` in `WithZeroMulInt.toNNReal` in Mathlib.
 theorem rankOne_hom_normalized_restrict_eq_absNorm_pow (hx : x ≠ 0) (w : Place k F) :
     ((IsRankOneDiscrete.rankOne w.valuation.normalized (one_lt_absNorm_nnreal w)).hom)
       (w.valuation.normalized.restrict x) = (w.absNorm : ℝ≥0) ^ (w.valuation.normalized x).log := by
@@ -375,7 +362,6 @@ private theorem prod_norm_eq_one_aux (n : ℝ≥0) (hn : 0 < n) (hx : x ≠ 0) :
   convert this using 3
   simp [zpow_mul]
 
--- TODO: use `log` in `WithZeroMulInt.toNNReal` in Mathlib.
 theorem prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w.norm x) = 1 := by
   have h := prod_normalized_valuation_eq_one k hx
   have hx0 (w : Place k F) : w.valuation.normalized x ≠ 0 := by simp [hx]

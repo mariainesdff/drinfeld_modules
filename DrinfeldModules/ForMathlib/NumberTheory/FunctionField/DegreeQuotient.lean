@@ -18,7 +18,6 @@ section FinrankQuotient
 
 variable {A Fq : Type*} [CommRing A] [Finite Fq] [Field Fq] [Algebra Fq A] [IsDedekindDomain A]
 
--- TODO: use Submodule.cardQuot to define degree?
 lemma finrank_quotient_pow {P : Ideal A} [P.IsMaximal] (hP : P ≠ ⊥) [Finite (A ⧸ P)] (n : ℕ) :
     finrank Fq (A ⧸ P ^ n) = n * finrank Fq (A ⧸ P) := by
   have := natCard_quotient_pow_of_prime hP n
@@ -27,8 +26,6 @@ lemma finrank_quotient_pow {P : Ideal A} [P.IsMaximal] (hP : P ≠ ⊥) [Finite 
   rwa [← Nat.pow_right_inj (Finite.one_lt_card (α := Fq)), ← Module.natCard_eq_pow_finrank,
     pow_mul', ← Module.natCard_eq_pow_finrank]
 
--- TODO : Generalize to `[Module.Finite Fq (A ⧸ P.asIdeal)]`? (I think it's a fair amount of work)
--- This would simplify all juggling between `Module.Finite` and `Finite` in the file.
 lemma finrank_quotient_eq_sum_factors (hfin : ∀ P : HeightOneSpectrum A, Finite (A ⧸ P.asIdeal))
     {I : Ideal A} (hI : I ≠ 0) :
     finrank Fq (A ⧸ I) =
@@ -64,10 +61,8 @@ lemma finrank_quotient_eq_degree [Algebra Fq A] [IsScalarTower Fq A F] (P : Heig
     IsScalarTower.of_algebraMap_eq fun y => by
       apply FaithfulSMul.algebraMap_injective w.toValuationSubring F
       simp only [← IsScalarTower.algebraMap_apply]
-  -- TODO : Golf when #39287 is available.
-  let := IsLocalization.AtPrime.equivQuotMaximalIdealPow P.asIdeal w 1
-  rw [pow_one, pow_one] at this
-  exact (this.restrictScalars Fq).toLinearEquiv.finrank_eq
+  exact ((IsLocalization.AtPrime.equivQuotMaximalIdeal P.asIdeal w).restrictScalars
+    Fq).toLinearEquiv.finrank_eq
 
 -- The residue-field finiteness below comes from `F` being a function field over `Fq`.
 variable [Algebra (RatFunc Fq) F] [FunctionField Fq F] [IsScalarTower Fq (RatFunc Fq) F]

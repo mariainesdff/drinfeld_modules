@@ -55,10 +55,7 @@ variable {R S T : Type*} [CommRing R] [CommRing S] [Ring T] [Algebra R S] [Algeb
 @[simps!]
 noncomputable def liftAlgHom' : AdjoinRoot p →ₐ[R] T where
   __ :=  lift' i _ h hc
-  commutes' r := by
-    simp only [algebraMap_eq', OneHom.toFun_eq_coe, RingHom.coe_comp]
-    erw [lift'_of h hc] --TODO: remove erw
-    simp
+  commutes' r := by simp [algebraMap_eq', lift'_of h hc]
 
 @[simp] lemma toRingHom_liftAlgHom' :
     (liftAlgHom' p i x h hc : AdjoinRoot p →+* T) = lift' i.toRingHom _ h hc := rfl

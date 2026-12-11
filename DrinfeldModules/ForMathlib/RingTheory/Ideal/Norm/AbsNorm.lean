@@ -5,9 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 
-/-!
-### `Nat.card` versions of `Submodule.cardQuot` lemmas.
--/
+/-! # `Nat.card` version of a `Submodule.cardQuot` lemma. -/
 
 /-- `Nat.card` version of `cardQuot_pow_of_prime`. -/
 lemma natCard_quotient_pow_of_prime {A : Type*} [CommRing A] [IsDedekindDomain A]

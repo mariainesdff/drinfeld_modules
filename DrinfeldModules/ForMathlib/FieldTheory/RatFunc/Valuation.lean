@@ -41,24 +41,6 @@ lemma inftyValuation.mem_maximalIdeal_iff {f : (inftyValuation k).valuationSubri
 lemma normalized_inftyValuation : (inftyValuation k).normalized = inftyValuation k :=
   normalized_eq_self ⟨(algebraMap k[X] (k⟮X⟯) Polynomial.X)⁻¹, by simp⟩
 
-/-
-TODO: delete comment after discussion
-
-NOTE (MI): I wrote up the direct proof to avoid having to add
-`[∀ y : F⟮X⟯, Module.Finite F[y] (integralClosure F[y] F⟮X⟯)]` as an hypothesis.
-Note:
-
-We were previously using the product formula to get this pretty much for free.
-TODO also consider:
-
-1. A direct proof using `finrank_eq_one_iff'`.
-2. We could use the machinery we have with the center of a `ValuationSubring` in a Dedekind domain
-   and get the degree from the isomorphic residue fields in Dedekind domain.
-   The advantage is that this strategy also work for finding the degree of the
-   other places of Fq(X).
-3. Using the rank formula. (Not a good idea but we could)
-
--/
 open Algebra Polynomial in
 lemma degree_inftyValuation_eq_one : (inftyValuation k).degree k = 1 := by
   let u : (inftyValuation k).valuationSubring := ⟨1, by simp⟩

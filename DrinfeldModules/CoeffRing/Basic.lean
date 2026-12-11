@@ -177,7 +177,7 @@ def ratFuncAlgEquivFieldAdjoinPole :  k⟮X⟯ ≃ₐ[k[X]] k⟮algebraMap _ F �
       simp only [AdjoinSimple.coe_aeval_gen_apply, polynomialAlgEquivAdjoinPole,
         Polynomial.algEquivOfTranscendental_apply]
       rw [aeval_algebraMap_apply, ← Algebra.adjoin_aeval_self]
-      rfl -- TODO: missing API?
+      rfl
 
 instance : IsFractionRing k[π] k⟮algebraMap _ F π⟯ := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv _
