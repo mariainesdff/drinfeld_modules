@@ -64,7 +64,6 @@ import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivia
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions -- In #43675
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Normalized -- In #44187
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValueGroupComapHom
--- import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring -- Unused
 import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Infrastructure.ComputeSkewDegree
 import DrinfeldModules.Infrastructure.Notation
