@@ -25,8 +25,6 @@ open SkewPolynomial Multiplicative
 
 namespace SkewPolynomial
 
---universe u v
-
 variable {R S : Type*} {a b : R} {n m : ℕ} [Semiring R] {p q r : SkewPolynomial R}
 
 section Coeff

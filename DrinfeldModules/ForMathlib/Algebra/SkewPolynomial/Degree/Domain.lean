@@ -5,7 +5,7 @@ Authors: Xavier Généreux, María Inés de Frutos-Fernández
 -/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 
-/-! # # Theory of degrees of skew polynomials -/
+/-! # Theory of degrees of skew polynomials -/
 
 noncomputable section
 
@@ -23,9 +23,7 @@ section Semiring
 
 variable [Semiring R] {p q : SkewPolynomial R}
 
-@[simp]
-lemma NoZeroDivisors.natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
-  [MulSemiringAction (Multiplicative ℕ) R]
+lemma NoZeroDivisors.natDegree_mul [NoZeroDivisors R] [MulSemiringAction (Multiplicative ℕ) R]
   {p q : SkewPolynomial R} (hp : p ≠ 0) (hq' : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
     natDegree (p * q) = natDegree p + natDegree q := by
   have hq : q ≠ 0 := fun h0 ↦ by simp [h0] at hq'
@@ -36,11 +34,10 @@ lemma NoZeroDivisors.natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
     Nat.cast_add, ← degree_eq_natDegree hp, ← degree_eq_natDegree hq, NoZeroDivisors.degree_mul hq']
 
 @[simp]
-lemma natDegree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
-  [MulSemiringAction (Multiplicative ℕ) R] [InjectiveSMul (Multiplicative ℕ) R]
-  {p q : SkewPolynomial R} (hp : p ≠ 0) (hq : q ≠ 0) :
+lemma natDegree_mul [NoZeroDivisors R] [MulSemiringAction (Multiplicative ℕ) R]
+    [InjectiveSMul (Multiplicative ℕ) R]
+    {p q : SkewPolynomial R} (hp : p ≠ 0) (hq : q ≠ 0) :
     natDegree (p * q) = natDegree p + natDegree q := by
-  have hq : q ≠ 0 := fun h0 ↦ by simp [h0] at hq
   have hpq : p * q ≠ 0 := by
     rw [← leadingCoeff_ne_zero, @leadingCoeff_mul R _ _ _ _ p q]
     exact mul_ne_zero (leadingCoeff_ne_zero.mpr hp)
@@ -70,41 +67,6 @@ lemma natDegree_pow {R : Type*} [Ring R] [NoZeroDivisors R]
   · have : Nontrivial R := ⟨⟨p.leadingCoeff, 0, leadingCoeff_ne_zero.mpr hp⟩⟩
     exact natDegree_pow' (pow_ne_zero n hp)
       fun h ↦ hp (leadingCoeff_eq_zero.mp (φ_iterate_eq_zero_iff.mp h))
-
--- lemma natDegree_le_of_dvd (h1 : p ∣ q) (h2 : q ≠ 0) : p.natDegree ≤ q.natDegree := by
---   obtain ⟨q, rfl⟩ := h1
---   rw [mul_ne_zero_iff] at h2
---   rw [natDegree_mul h2.1 h2.2]; exact Nat.le_add_right _ _
-
--- lemma degree_le_of_dvd (h1 : p ∣ q) (h2 : q ≠ 0) : degree p ≤ degree q := by
---   rcases h1 with ⟨q, rfl⟩; rw [mul_ne_zero_iff] at h2
---   exact degree_le_mul_left p h2.2
-
--- lemma eq_zero_of_dvd_of_degree_lt (h₁ : p ∣ q) (h₂ : degree q < degree p) : q = 0 := by
---   by_contra hc
---   exact lt_iff_not_ge.mp h₂ (degree_le_of_dvd h₁ hc)
-
--- lemma eq_zero_of_dvd_of_natDegree_lt (h₁ : p ∣ q) (h₂ : natDegree q < natDegree p) :
---     q = 0 := by
---   by_contra hc
---   exact lt_iff_not_ge.mp h₂ (natDegree_le_of_dvd h₁ hc)
-
--- lemma not_dvd_of_degree_lt (h0 : q ≠ 0) (hl : q.degree < p.degree) : ¬p ∣ q := by
---   by_contra hcontra
---   exact h0 (eq_zero_of_dvd_of_degree_lt hcontra hl)
-
--- lemma not_dvd_of_natDegree_lt (h0 : q ≠ 0) (hl : q.natDegree < p.natDegree) :
---     ¬p ∣ q := by
---   by_contra hcontra
---   exact h0 (eq_zero_of_dvd_of_natDegree_lt hcontra hl)
-
--- /-- This lemma is useful for working with the `intDegree` of a rational function. -/
--- lemma natDegree_sub_eq_of_prod_eq {p₁ p₂ q₁ q₂ : SkewPolynomial R} (hp₁ : p₁ ≠ 0) (hq₁ : q₁ ≠ 0)
---     (hp₂ : p₂ ≠ 0) (hq₂ : q₂ ≠ 0) (h_eq : p₁ * q₂ = p₂ * q₁) :
---     (p₁.natDegree : ℤ) - q₁.natDegree = (p₂.natDegree : ℤ) - q₂.natDegree := by
---   rw [sub_eq_sub_iff_add_eq_add]
---   norm_cast
---   rw [← natDegree_mul hp₁ hq₂, ← natDegree_mul hp₂ hq₁, h_eq]
 
 end Semiring
 

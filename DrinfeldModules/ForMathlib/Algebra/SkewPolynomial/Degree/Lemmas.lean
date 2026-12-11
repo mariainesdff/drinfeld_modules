@@ -57,8 +57,6 @@ theorem natDegree_add_le_iff_right {n : ℕ} (p q : SkewPolynomial R) (pn : p.na
   rw [add_comm]
   exact natDegree_add_le_iff_left _ _ pn
 
--- TODO: Do we really want the following two lemmas? They are straightforward consequences of a
--- more atomic lemma
 theorem natDegree_C_mul_le [MulSemiringAction (Multiplicative ℕ) R] (a : R)
     (f : SkewPolynomial R) : (C a * f).natDegree ≤ f.natDegree := by
   simpa using natDegree_mul_le (p := C a)

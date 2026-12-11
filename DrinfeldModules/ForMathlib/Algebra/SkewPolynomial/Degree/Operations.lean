@@ -34,7 +34,7 @@ variable [Semiring R] [Semiring S] {p q r : SkewPolynomial R}
 theorem degree_lt_wf : WellFounded fun p q : SkewPolynomial R => degree p < degree q :=
   InvImage.wf degree wellFounded_lt
 
-instance : WellFoundedRelation (SkewPolynomial R) := ⟨_, degree_lt_wf⟩
+instance instWellFoundedRelation : WellFoundedRelation (SkewPolynomial R) := ⟨_, degree_lt_wf⟩
 
 @[nontriviality]
 theorem monic_of_subsingleton [Subsingleton R] (p : SkewPolynomial R) : Monic p :=
@@ -99,10 +99,8 @@ theorem ext_iff_degree_le {p q : SkewPolynomial R} {n : ℕ} (hp : p.degree ≤ 
 theorem coeff_natDegree_succ_eq_zero {p : SkewPolynomial R} : p.coeff (p.natDegree + 1) = 0 :=
   coeff_eq_zero_of_natDegree_lt (lt_add_one _)
 
--- We need the explicit `Decidable` argument here because an exotic one shows up in a moment!
-theorem ite_le_natDegree_coeff (p : SkewPolynomial R) (n : ℕ)
-    (I : Decidable (n < 1 + natDegree p)) :
-    @ite _ (n < 1 + natDegree p) I (coeff p n) 0 = coeff p n := by
+theorem ite_le_natDegree_coeff (p : SkewPolynomial R) (n : ℕ) :
+    ite (n < 1 + natDegree p) (coeff p n) 0 = coeff p n := by
   split_ifs with h
   · rfl
   · exact (coeff_eq_zero_of_natDegree_lt (not_le.1 fun w => h (Nat.lt_one_add_iff.2 w))).symm
@@ -111,8 +109,7 @@ end Semiring
 
 section Ring
 
-variable [Ring R]
-variable [MulSemiringAction (Multiplicative ℕ) R]
+variable [Ring R] [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem coeff_mul_X_sub_C {p : SkewPolynomial R} {r : R} {a : ℕ} :
     coeff (p * (X - C r)) (a + 1) = coeff p a - coeff p (a + 1) * (⇑φ)^[a + 1] r := by
@@ -519,7 +516,7 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
   rw [natDegree_mul', natDegree_X_pow, add_comm]
   simp [iterate_leadingCoeff_ne_zero hφ hp]
 
---  This lemma explicitly does not require the `Nontrivial R` assumption.
+--  This lemma does not require the `Nontrivial R` assumption.
 theorem natDegree_X_pow_le {R : Type*} [Semiring R] [MulSemiringAction (Multiplicative ℕ) R]
    (n : ℕ) : (X ^ n : SkewPolynomial R).natDegree ≤ n := by
   nontriviality R
@@ -609,7 +606,7 @@ theorem natDegree_X_add_C (x : R) : (X + C x).natDegree = 1 :=
   natDegree_eq_of_degree_eq_some <| degree_X_add_C x
 
 @[simp]
-theorem nextCoeff_X_add_C [Semiring S] (c : S) [MulSemiringAction (Multiplicative ℕ) S] :
+theorem nextCoeff_X_add_C [Semiring S] (c : S) :
     nextCoeff (X + C c) = c := by
   nontriviality S
   simp [nextCoeff_of_natDegree_pos]
@@ -707,7 +704,7 @@ theorem InjectiveSMul.injective {R : Type*} [Ring R]
   exact ⟨InjectiveSMul.eq_zero_of_smul_eq_zero, fun h ↦ by simp [h]⟩
 
 @[simp]
-lemma degree_mul {R : Type*} [Ring R] [NoZeroDivisors R]
+lemma degree_mul {R : Type*} [Semiring R] [NoZeroDivisors R]
   [MulSemiringAction (Multiplicative ℕ) R] [InjectiveSMul (Multiplicative ℕ) R]
   (p q : SkewPolynomial R) :
     degree (p * q) = degree p + degree q := by
@@ -815,7 +812,7 @@ theorem natDegree_X_sub_C (x : R) : (X - C x).natDegree = 1 := by
   rw [natDegree_sub_C, natDegree_X]
 
 @[simp]
-theorem nextCoeff_X_sub_C [Ring S] (c : S) [MulSemiringAction (Multiplicative ℕ) S] :
+theorem nextCoeff_X_sub_C [Ring S] (c : S) :
     nextCoeff (X - C c) = -c := by
   rw [sub_eq_add_neg, ← map_neg C c, nextCoeff_X_add_C]
 

@@ -149,8 +149,8 @@ theorem eval₂_mul [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] [I
       exact hinj
 
 @[simp]
-theorem eval₂_one [MulSemiringAction (Multiplicative ℕ) R] :
-    (1 : SkewPolynomial R).eval₂ f x = x := by rw [← C_1, eval₂_C, f.map_one, one_mul]
+theorem eval₂_one : (1 : SkewPolynomial R).eval₂ f x = x := by
+  rw [← C_1, eval₂_C, f.map_one, one_mul]
 
 /-- `eval₂AddMonoidHom (f : R →+* S) (x : S)` is the `AddMonoidHom` from
 `SkewPolynomial R` to `S` obtained by evaluating the pushforward of `p` along `f` at `x`. -/
@@ -161,7 +161,7 @@ def eval₂AddMonoidHom : SkewPolynomial R →+ S where
   map_add' _ _ := eval₂_add _ _
 
 @[simp]
-theorem eval₂_natCast [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) :
+theorem eval₂_natCast (n : ℕ) :
     (n : SkewPolynomial R).eval₂ f x = n * x := by
   induction n with
   | zero =>
@@ -169,8 +169,7 @@ theorem eval₂_natCast [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) :
   | succ n ih => rw [n.cast_succ, eval₂_add, ih, eval₂_one, n.cast_succ, add_mul, one_mul]
 
 @[simp]
-lemma eval₂_ofNat [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ)
-    [n.AtLeastTwo] (f : R →+* S) (a : S) :
+lemma eval₂_ofNat (n : ℕ) [n.AtLeastTwo] (f : R →+* S) (a : S) :
     (ofNat(n) : SkewPolynomial R).eval₂ f a = ofNat(n) * a := by
   simp [OfNat.ofNat]
 
@@ -198,148 +197,7 @@ theorem eval₂_finset_sum (s : Finset ι) (g : ι → SkewPolynomial R) (x : S)
     (∑ i ∈ s, g i).eval₂ f x = ∑ i ∈ s, (g i).eval₂ f x :=
   map_sum (eval₂AddMonoidHom f x) _ _
 
-
-
-/- @[simp]
-theorem eval₂_mul_X_pow [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) :
-    eval₂ f x (p * X ^ n) = eval₂ f x p * φ^[n] x := by
-  simp only [eval₂_eq_sum, sum_def]
-  simp_rw [coeff_mul_X_pow']
-  congr
-  sorry
-
---TODO: golf
-@[simp]
-theorem eval₂_mul_X_pow' [MulSemiringAction (Multiplicative ℕ) R] (n : ℕ) :
-    eval₂ f x (p * X ^ n) = eval₂ f x p * φ^[n] x := by
-  simp only [eval₂_eq_sum, sum_def]
-  simp_rw [coeff_mul_X_pow']
-  calc
-    ∑ k ∈ (p * X ^ n).support, f (if n ≤ k then p.coeff (k- n) else 0) *  φ^[k] x
-    _ = ∑ k ∈ (p * X ^ n).support, f (if n ≤ k then p.coeff (k - n) else 0) *  φ^[k - n] x *
-         φ^[n] x := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [mul_assoc]
-      congr
-      by_cases hkn : n ≤ k
-      · simp?
-        sorry/- rw [← pow_add]
-        congr
-        omega -/
-      · aesop (add norm coeff_mul_X_pow')
-    _ = (∑ k ∈ (p * X ^ n).support, f (if n ≤ k then p.coeff (k - n) else 0) *  φ^[k - n] x) *
-         φ^[n] x := by rw [Finset.sum_mul]
-    _ = (∑ k ∈ p.support, f (p.coeff k) *  φ^[k] x) *  φ^[n] x := by
-      congr 1
-      rw [eq_comm]
-      refine sum_of_injOn (fun k ↦ k + n) (fun _ _ _ _ h ↦ Nat.add_right_cancel h) ?_ ?_ (by aesop)
-      · intro k hk
-        simp only [SetLike.mem_coe, mem_support_iff, ne_eq] at hk ⊢
-        rw [coeff_mul_X_pow]
-        exact hk
-      · intro k hk hk'
-        simp only [mem_support_iff, ne_eq, Set.mem_image, SetLike.mem_coe, not_exists,
-          not_and] at hk hk'
-        split_ifs with hkn
-        · specialize hk' (k - n)
-          simp only [hkn, Nat.sub_add_cancel, not_true_eq_false, imp_false, not_not] at hk'
-          simp [hk']
-        · simp -/
-
-/- @[simp]
-theorem eval₂_mul_X [MulSemiringAction (Multiplicative ℕ) R] :
-    eval₂ f x (p * X) = eval₂ f x p * (φ x) := by
-  rw [← pow_one X, eval₂_mul_X_pow, pow_one] -/
-
-/- -- This statement is worng; there does not seem to be a simple statement.
-theorem eval₂_mul_C' [MulSemiringAction (Multiplicative ℕ) R] (h : Commute (f a) x) :
-    eval₂ f x (p * C a) = eval₂ f x p * f a := by
-  simp only [eval₂_eq_sum, sum_def, coeff_mul_C, map_mul]
-  by_cases ha : a = 0
-  · simp [ha]
-  · rw [Finset.sum_mul]
-    apply Finset.sum_congr
-    · sorry
-    · intro n hn
-      sorry -/
-
-/- theorem eval₂_list_prod_noncomm [MulSemiringAction (Multiplicative ℕ) R]
-    (ps : List (SkewPolynomial R)) (hf : ∀ p ∈ ps, ∀ (k), Commute (f <| coeff p k) x) :
-    eval₂ f x ps.prod = (ps.map (SkewPolynomial.eval₂ f x)).prod := by
-  induction ps using List.reverseRecOn with
-  | nil => simp
-  | append_singleton ps p ihp =>
-    simp only [List.forall_mem_append, List.forall_mem_singleton] at hf
-    simp [eval₂_mul_noncomm _ _ hf.2, ihp hf.1]
-
-/-- `eval₂` as a `RingHom` for noncommutative rings -/
-@[simps]
-def eval₂RingHom' [MulSemiringAction (Multiplicative ℕ) R] (f : R →+* S) (x : S)
-    (hf : ∀ a, Commute (f a) x) : SkewPolynomial R →+* S where
-  toFun := eval₂ f x
-  map_add' _ _ := eval₂_add _ _
-  map_zero' := eval₂_zero _ _
-  map_mul' _p q := eval₂_mul_noncomm f x fun k => hf <| coeff q k
-  map_one' := eval₂_one _ _ -/
-
 end
-
-/-!
-We next prove that eval₂ is multiplicative
-as long as target ring is commutative
-(even if the source ring is not).
--/
-
-
-/- section Eval₂
-
-section
-
-variable [MulSemiringAction (Multiplicative ℕ) R] [CommSemiring S] (f : R →+* S) (x : S)
-
-/- @[simp]
-theorem eval₂_mul  :
-    (p * q).eval₂ f x = p.eval₂ f x * q.eval₂ f x :=
-  eval₂_mul_noncomm _ _ fun _k => Commute.all _ _ -/
-
-theorem eval₂_mul_eq_zero_of_left (q : SkewPolynomial R) (hp : p.eval₂ f x = 0) :
-    (p * q).eval₂ f x = 0 := by
-  rw [eval₂_mul f x]
-  exact mul_eq_zero_of_left hp (q.eval₂ f x)
-
-theorem eval₂_mul_eq_zero_of_right (p : SkewPolynomial R) (hq : q.eval₂ f x = 0) :
-    (p * q).eval₂ f x = 0 := by
-  rw [eval₂_mul f x]
-  exact mul_eq_zero_of_right (p.eval₂ f x) hq
-
-/-- `eval₂` as a `RingHom` -/
-def eval₂RingHom (f : R →+* S) (x : S) : SkewPolynomial R →+* S :=
-  { eval₂AddMonoidHom f x with
-    map_one' := eval₂_one _ _
-    map_mul' := fun _ _ => eval₂_mul _ _ }
-
-@[simp]
-theorem coe_eval₂RingHom (f : R →+* S) (x) :
-    ⇑(eval₂RingHom f x) = eval₂ f x := rfl
-
-theorem eval₂_pow (n : ℕ) : (p ^ n).eval₂ f x = p.eval₂ f x ^ n :=
-  (eval₂RingHom _ _).map_pow _ _
-
-@[gcongr]
-theorem eval₂_dvd : p ∣ q → eval₂ f x p ∣ eval₂ f x q := map_dvd (eval₂RingHom f x)
-
-theorem eval₂_eq_zero_of_dvd_of_eval₂_eq_zero (h : p ∣ q) (h0 : eval₂ f x p = 0) :
-    eval₂ f x q = 0 :=
-  zero_dvd_iff.mp (h0 ▸ eval₂_dvd f x h)
-
-theorem eval₂_list_prod (l : List (SkewPolynomial R)) (x : S) :
-    eval₂ f x l.prod = (l.map (eval₂ f x)).prod := map_list_prod (eval₂RingHom f x) l
-
-end
-
-end Eval₂ -/
-
 section Eval
 
 variable [MulSemiringAction (Multiplicative ℕ) R] {x : R}
@@ -428,15 +286,6 @@ theorem eval_C_mul : (C a * p).eval x = a * p.eval x := by
 theorem eval_natCast_mul {n : ℕ} : ((n : SkewPolynomial R) * p).eval x = n * p.eval x := by
   rw [← C_eq_natCast, eval_C_mul]
 
-/- @[simp]
-theorem eval_mul_X : (p * X).eval x = p.eval x * φ x := eval₂_mul_X .. -/
-
-/- @[simp]
-theorem eval_mul_X_pow {k : ℕ} : (p * X ^ k).eval x = p.eval x * φ x ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih => simp [pow_succ, ← mul_assoc, ih] -/
-
 /-- Polynomial evaluation commutes with `List.sum`. -/
 theorem eval_listSum (l : List (SkewPolynomial R)) (x : R) : eval x l.sum = (l.map (eval x)).sum :=
   eval₂_list_sum ..
@@ -465,12 +314,7 @@ instance IsRoot.decidable [DecidableEq R] : Decidable (IsRoot p a) := by
 theorem IsRoot.def : IsRoot p a ↔ p.eval a = 0 :=
   Iff.rfl
 
-theorem IsRoot.eq_zero (h : IsRoot p x) : eval x p = 0 :=
-  h
-
-/- theorem IsRoot.dvd {R : Type*} [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R]
-    {p q : SkewPolynomial R} {x : R} (h : p.IsRoot x) (hpq : p ∣ q) : q.IsRoot x := by
-  rwa [IsRoot, eval, eval₂_eq_zero_of_dvd_of_eval₂_eq_zero _ _ hpq] -/
+theorem IsRoot.eq_zero (h : IsRoot p x) : eval x p = 0 := h
 
 theorem not_isRoot_C (r a : R) (hra : r * a ≠ 0) : ¬IsRoot (C r) a := by simpa using hra
 
@@ -494,13 +338,6 @@ lemma smul_def (n : Multiplicative ℕ) (p : SkewPolynomial R) :
   · rfl
   · simp only [mem_support_iff, ne_eq, not_not] at h
     simp only [h, smul_zero]
-/-
-instance : MulActionHomClass (R →+* SkewPolynomial R) (Multiplicative ℕ) R (SkewPolynomial R) where
-  map_smulₛₗ f n r := by
-    rw [id_eq, smul_def, ← sum_monomial (f (n • r))]
-    simp? [sum_def]
-    sorry -/
-
 
 -- TODO: move
 @[simp]
@@ -533,15 +370,6 @@ def evalAddMonoidHom : R → SkewPolynomial R →+ R :=
 theorem coe_evalAddMonoidHom (r : R) :
     (evalAddMonoidHom r : SkewPolynomial R → R) = eval r := rfl
 
-/- @[simp]
-theorem eval_mul : (p * q).eval x = p.eval x * q.eval x :=
-  eval₂_mul _ _
-
-@[simp]
-theorem eval_pow (n : ℕ) : (p ^ n).eval x = p.eval x ^ n :=
-  eval₂_pow _ _ _
- -/
-
 theorem eval_X_pow (n : ℕ) : (X ^ n : SkewPolynomial R).eval x = φ^[n] x  := by
   simp only [eval, eval₂_X_pow]
 
@@ -552,30 +380,9 @@ theorem eval_geom_sum {n : ℕ} {x : R} :
 
 variable [NoZeroDivisors R]
 
-/- lemma root_mul : IsRoot (p * q) a ↔ IsRoot p a ∨ IsRoot q a := by
-  sorry --simp_rw [IsRoot, eval_mul, mul_eq_zero] -/
-
-/- lemma root_or_root_of_root_mul (h : IsRoot (p * q) a) : IsRoot p a ∨ IsRoot q a :=
-  root_mul.1 h -/
-
 end
 
 end Eval
-
--- Only work in comm case
-/- section Map
-
-variable [CommSemiring R] [CommSemiring S] (f : R →+* S)
-
-protected theorem map_multiset_prod (m : Multiset SkewPolynomial R) :
-    m.prod.map f = (m.map <| map f).prod :=
-  Eq.symm <| Multiset.prod_hom _ (mapRingHom f).toMonoidHom
-
-protected theorem map_prod {ι : Type*} (g : ι → SkewPolynomial R) (s : Finset ι) :
-    (∏ i ∈ s, g i).map f = ∏ i ∈ s, (g i).map f :=
-  map_prod (mapRingHom f) _ _
-
-end Map -/
 
 end CommSemiring
 
@@ -593,14 +400,6 @@ theorem eval₂_sub (f : R →+* S) {x : S} :
     (p - q).eval₂ f x = p.eval₂ f x - q.eval₂ f x := by
   rw [sub_eq_add_neg, eval₂_add, eval₂_neg, sub_eq_add_neg]
 
-variable [MulSemiringAction (Multiplicative ℕ) R]
-
-@[simp]
-theorem eval₂_at_intCast [MulActionHomClass (R →+* S) (Multiplicative ℕ) R S] (f : R →+* S)
-    (n : ℤ) : p.eval₂ f n = f (p.eval n) := by
-  convert eval₂_at_apply (p := p) f n
-  simp
-
 @[simp]
 theorem eval₂_intCast (f : R →+* S) (x : S) (n : ℤ) :
     (n : SkewPolynomial R).eval₂ f x = n * x := by
@@ -608,6 +407,14 @@ theorem eval₂_intCast (f : R →+* S) (x : S) (n : ℤ) :
   rcases hk with hk | hk
   · simp [hk]
   · simp [hk, eval₂_neg]
+
+variable [MulSemiringAction (Multiplicative ℕ) R]
+
+@[simp]
+theorem eval₂_at_intCast [MulActionHomClass (R →+* S) (Multiplicative ℕ) R S] (f : R →+* S)
+    (n : ℤ) : p.eval₂ f n = f (p.eval n) := by
+  convert eval₂_at_apply (p := p) f n
+  simp
 
 @[simp]
 theorem eval_intCast {n : ℤ} {x : R} : (n : SkewPolynomial R).eval x = n * x := by
@@ -635,7 +442,7 @@ section MulSemiringAction
 variable [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R]
 
 -- Acts on coefficients (TODO: golf, move to correct file)
-instance : MulSemiringAction (Multiplicative ℕ) (SkewPolynomial R) where
+instance instMulSemiringAction : MulSemiringAction (Multiplicative ℕ) (SkewPolynomial R) where
   one_smul r := by simp
   mul_smul n m p := by
     induction p using SkewPolynomial.induction_on with
@@ -681,8 +488,8 @@ lemma iterate_phi_X (n : ℕ) : φ^[n] (X : SkewPolynomial R) = X := by
   | zero => simp
   | succ n hn => simp [hn]
 
-instance {A : Type*} [CommSemiring A] [Algebra A R] [SMulCommClass (Multiplicative ℕ) A R] :
-    Algebra A (SkewPolynomial R) :=
+instance instAlgebraOfSMulCommClass {A : Type*} [CommSemiring A] [Algebra A R]
+    [SMulCommClass (Multiplicative ℕ) A R] : Algebra A (SkewPolynomial R) :=
   SkewMonoidAlgebra.instAlgebraOfSMulCommClass
 
 end MulSemiringAction

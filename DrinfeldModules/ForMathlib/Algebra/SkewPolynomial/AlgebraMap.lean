@@ -25,8 +25,6 @@ coefficients of a polynomial in `SkewPolynomial S`.
 
 -/
 
---assert_not_exists Ideal
-
 noncomputable section
 
 open Finset
@@ -44,6 +42,8 @@ section CommSemiring
 variable [CommSemiring R] [Semiring A] [MulSemiringAction (Multiplicative ℕ) A]
   [Algebra R A] [SMulCommClass (Multiplicative ℕ) R A] [Semiring B] [Algebra R B]
   {p q r : SkewPolynomial R}
+
+#check SkewPolynomial.instAlgebra
 
 instance instAlgebra : Algebra R (SkewPolynomial A) :=
   SkewMonoidAlgebra.instAlgebraOfSMulCommClass
