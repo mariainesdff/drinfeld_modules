@@ -18,10 +18,7 @@ import DrinfeldModules.Examples.Pole
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
-import DrinfeldModules.ForMathlib.Algebra.Order.AbsoluteValue.Nonarchimedean -- Not used in project
-import DrinfeldModules.ForMathlib.Algebra.Order.GroupWithZero.Canonical
 import DrinfeldModules.ForMathlib.Algebra.Polynomial.Roots
-import DrinfeldModules.ForMathlib.Algebra.Ring.Hom.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
@@ -37,7 +34,6 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Eval.Defs
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Monomial
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.RingFrobData
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
--- import DrinfeldModules.ForMathlib.Data.Nat.Prime.Defs -- Unused
 import DrinfeldModules.ForMathlib.Data.NNReal.Basic
 import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.FieldTheory.RatFunc.AsPolynomial
@@ -48,7 +44,6 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation -- Not used in project
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum
