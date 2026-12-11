@@ -48,7 +48,6 @@ import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.ProductFormula
 import DrinfeldModules.ForMathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
-import DrinfeldModules.ForMathlib.RingTheory.ClassGroup
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.AdicValuation -- Not used in project
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.Factorization
@@ -60,7 +59,6 @@ import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Basic
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic -- In #43655 and #44162
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Equiv -- In #44162
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing -- In #43655
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Normalized -- In #44179
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn -- In #43591
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuativeRel.Constructions -- In #43675

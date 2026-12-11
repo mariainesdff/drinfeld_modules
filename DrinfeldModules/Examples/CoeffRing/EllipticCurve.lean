@@ -976,16 +976,6 @@ lemma isEquiv_v_iff [DecidableEq k⟮X⟯] {w : Valuation F Γ} :
 
 open IsDedekindDomain HeightOneSpectrum MonoidWithZeroHom
 
-theorem valuation_le_one_of_valuation_X_le_one (v : Valuation k⟮X⟯ Γ) [hv : v.IsTrivialOn k]
-    (hle : v X ≤ 1) (p : k[X]) : v p ≤ 1 := by
-  rw [as_sum_range p, coePolynomial, map_sum]
-  apply map_sum_le v
-  intro i
-  by_cases h0 : p.coeff i = 0
-  · simp_all
-  · rw [← coePolynomial]
-    simp_all [pow_le_one, ← algebraMap_eq_C, hv.eq_one _ h0]
-
 lemma valuation_le_one_of_valuation_x'_le_one {w : Valuation F Γ} [hw : w.IsTrivialOn k]
     (hx : w x' ≤ 1) (p : k[X]) : w (of g p) ≤ 1 := by
   simp only [x'] at hx

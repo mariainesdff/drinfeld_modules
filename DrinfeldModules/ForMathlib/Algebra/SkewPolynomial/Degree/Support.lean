@@ -52,7 +52,7 @@ theorem supp_subset_range_natDegree_succ : p.support ⊆ Finset.range (natDegree
   supp_subset_range (Nat.lt_succ_self _)
 
 theorem as_sum_support (p : SkewPolynomial R) : p = ∑ i ∈ p.support, monomial i (p.coeff i) := by
-  nth_rw 1 [← sum_monomial_eq p, sum_def]
+  nth_rw 1 [← sum_monomial p, sum_def]
 
 theorem as_sum_support_C_mul_X_pow [MulSemiringAction (Multiplicative ℕ) R] (p : SkewPolynomial R) :
     p = ∑ i ∈ p.support, C (p.coeff i) * X ^ i :=
@@ -85,7 +85,7 @@ theorem sum_fin [AddCommMonoid S] (f : ℕ → R → S) (hf : ∀ i, f i 0 = 0) 
 
 theorem as_sum_range' (p : SkewPolynomial R) (n : ℕ) (hn : p.natDegree < n) :
     p = ∑ i ∈ range n, monomial i (coeff p i) :=
-  p.sum_monomial_eq.symm.trans <| p.sum_over_range' (monomial_zero_right ·) _ hn
+  p.sum_monomial.symm.trans <| p.sum_over_range' (monomial_zero_right ·) _ hn
 
 theorem as_sum_range (p : SkewPolynomial R) :
     p = ∑ i ∈ range (p.natDegree + 1), monomial i (coeff p i) :=

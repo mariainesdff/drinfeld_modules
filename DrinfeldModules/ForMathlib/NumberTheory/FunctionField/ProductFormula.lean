@@ -8,7 +8,8 @@ import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
 import DrinfeldModules.ForMathlib.Data.NNReal.Basic
 import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import DrinfeldModules.Place.Support
 import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
 import Mathlib.RingTheory.RamificationInertia.Basic

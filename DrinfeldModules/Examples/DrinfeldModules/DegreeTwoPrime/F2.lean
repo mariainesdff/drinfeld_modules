@@ -60,8 +60,6 @@ instance : RingFrobData 𝔽₄⟮X⟯ 2 1 := ⟨⟩
 
 instance : Fact (Nat.card 𝔽₂ = 2 ^ 1) := ⟨by simp⟩
 
-lemma two_eq_zero : (2 : 𝔽₄⟮X⟯) = 0 := ofNat_eq_zero 𝔽₄⟮X⟯ 2
-
 /-! ### The root `ω` and the generators `t`, `w` inside `𝔽₄(X)` -/
 
 /-- The root `ω` of `X² + X + 1`, inside `𝔽₄(X)` (an `abbrev`, so that lemmas about `Cᵣ`
@@ -72,7 +70,7 @@ lemma ω_sq : ω ^ 2 = ω + 1 := by
   have h₀ : mk place.f (Xₚ ^ 2 + Xₚ + 1) = 0 := by
     rw [← f_place]; exact mk_self
   simp only [map_add, map_pow, mk_X, map_one] at h₀
-  grind [congrArg (Cᵣ : 𝔽₄ → 𝔽₄⟮X⟯) h₀, two_eq_zero]
+  grind [congrArg (Cᵣ : 𝔽₄ → 𝔽₄⟮X⟯) h₀, (CharTwo.two_eq_zero : (2 : 𝔽₄⟮X⟯) = 0)]
 
 /-- The image of `t = 1/f` in `𝔽₄(X)`. -/
 @[simp] lemma algebraMap_tA : algebraMap (AdjoinRoot place.conic) 𝔽₄⟮X⟯ place.tA =

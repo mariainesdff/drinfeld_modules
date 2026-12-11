@@ -229,17 +229,13 @@ theorem exists_one_lt_valuation :
   obtain ⟨a, ha⟩ := exists_one_lt_valuationIsCoeffRing ϕ
   exact ⟨a, by simp [ha]⟩
 
-lemma valuation_valueGroup_nontrivial :
-    Nontrivial ϕ.valuation.valueGroup := by
+instance valuation_isNontrivial : ϕ.valuation.IsNontrivial := by
   obtain ⟨x, hx⟩ := exists_one_lt_valuation ϕ
-  use 1, ⟨(Units.mk0 (ϕ.valuation (algebraMap A F x)) (by aesop)),
-    mem_valueGroup _ (by simp [- valuation_algebraMap])⟩
-  simpa [Subtype.ext_iff, ← Units.val_inj] using hx.ne
+  exact ⟨algebraMap A F x, (zero_lt_one.trans hx).ne', hx.ne'⟩
 
 /-- The valuation induced by a Drinfeld module is discrete. -/
 instance valuation_isRankOneDiscrete :
     ϕ.valuation.IsRankOneDiscrete :=
-  have : Nontrivial ϕ.valuation.valueGroup := valuation_valueGroup_nontrivial _
   IsRankOneDiscrete.mk' ϕ.valuation
 
 /-- The valuation `v` is equivalent to `ϕ.valuation`.

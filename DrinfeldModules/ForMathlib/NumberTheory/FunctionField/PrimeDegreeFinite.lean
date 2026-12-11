@@ -22,16 +22,6 @@ variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 
 open Polynomial
 
-variable (k) in
-theorem ValuationSubring.transcendental_of_mem_maximalIdeal (A : ValuationSubring F)
-    [A.valuation.IsTrivialOn k] (y : A) (h0 : y ≠ 0)
-    (hy : y ∈ maximalIdeal A) : Transcendental k y := by
-  suffices Transcendental k (y : F) from
-    (transcendental_algebraMap_iff Subtype.val_injective).mp this
-  apply Valuation.transcendental_of_ne_one (v := A.valuation) k y (by simpa using h0) ?_
-  simp_all [ValuationSubring.valuation_eq_one_iff]
-
-
 section Algebra
 
 section CommRing
@@ -46,12 +36,6 @@ variable {y : B}
 variable (p : Polynomial A)
 
 open Ideal
-
-@[simp]
-theorem Polynomial.aeval_adjoin_gen_eq (w : Type*) {A : Type*} [CommSemiring w] [Semiring A]
-    [Algebra w A] {p : Polynomial w} (x : A) :
-    (aeval x p : w[x]) = aeval (x : w[x]) p := by
-  ext; simp
 
 theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A y) [IsDomain A] :
     Irreducible (y : A[y]) := by
@@ -92,7 +76,7 @@ theorem coincide_evalOfTranscendental {y : A} (ht : Transcendental k y)
     algebraMap k P (Algebra.adjoin.evalOfTranscendental y ht (0 : k) x) = algebraMap A P x := by
   induction x using adjoin_singleton_induction with
   | f q =>
-    rw [Polynomial.aeval_adjoin_gen_eq, Algebra.adjoin.evalOfTranscendental_aeval]
+    rw [Algebra.adjoin_aeval_self, Algebra.adjoin.evalOfTranscendental_aeval]
     simpa using coincide A q hy
 
 open Quotient Finsupp in
@@ -100,7 +84,7 @@ open scoped Algebra in
 theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
     (b : ι → P) (hy : y ∈ maximalIdeal A) (h : LinearIndependent k b) :
     LinearIndependent k[y : F] ((algebraMap A F) ∘ out ∘ b) := by
-  have ht := ValuationSubring.transcendental_of_mem_maximalIdeal k A y h0 hy
+  have ht : Transcendental k y := .of_not_isUnit h0 ((IsLocalRing.mem_maximalIdeal y).mp hy)
   suffices LinearIndependent k[y] (out ∘ b) from
     LinearIndependent.map_of_surjective_injective this
       (algebraMap _ k[algebraMap A F y]) (algebraMap A F).toAddMonoidHom

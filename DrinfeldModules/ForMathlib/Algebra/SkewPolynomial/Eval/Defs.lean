@@ -497,7 +497,7 @@ lemma smul_def (n : Multiplicative ℕ) (p : SkewPolynomial R) :
 /-
 instance : MulActionHomClass (R →+* SkewPolynomial R) (Multiplicative ℕ) R (SkewPolynomial R) where
   map_smulₛₗ f n r := by
-    rw [id_eq, smul_def, ← sum_monomial_eq (f (n • r))]
+    rw [id_eq, smul_def, ← sum_monomial (f (n • r))]
     simp? [sum_def]
     sorry -/
 

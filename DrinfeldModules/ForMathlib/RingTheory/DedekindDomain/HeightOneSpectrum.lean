@@ -31,12 +31,6 @@ variable {R : Type*} [CommRing R] [IsDedekindDomain R] [Algebra R F] [IsFraction
 variable [Algebra k R] [IsScalarTower k R F]
 
 -- in #42771
-instance (p : HeightOneSpectrum R) : (p.valuation F).IsTrivialOn k :=
-  .of_le_one _ fun a ↦ by
-    rw [IsScalarTower.algebraMap_apply k R F]
-    exact valuation_le_one p _
-
--- in #42771
 theorem IsDedekindDomain.HeightOneSpectrum.transcendental_algebraMap_of_mem
     (p : HeightOneSpectrum R) {a : R} (ha0 : a ≠ 0) (ha : a ∈ p.asIdeal) :
     Transcendental k (algebraMap R F a) := by

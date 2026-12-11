@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
-import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.Basic
+import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.Topology.Algebra.Valued.NormedValued
 
@@ -143,7 +144,7 @@ lemma FunctionField.residueField_finite : FiniteDimensional k (ResidueField w) :
     (IsDiscreteValuationRing.not_a_field w)
   have hyt : Transcendental k (y : F) :=
     (transcendental_algebraMap_iff (A := F) Subtype.val_injective).mpr
-      (w.toValuationSubring.transcendental_of_mem_maximalIdeal k y h0 hy)
+      (.of_not_isUnit h0 ((IsLocalRing.mem_maximalIdeal y).mp hy))
   have := finiteDimensional_of_adjoin_transcendental (F := k) (K := F) (y := y) hyt
   exact FunctionField.residueField_finite_aux w.toValuationSubring y h0 hy
 

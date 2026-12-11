@@ -58,11 +58,6 @@ theorem coeff_sum [Semiring S] (n : ℕ) (f : ℕ → R → SkewPolynomial S) :
     coeff (p.sum f) n = p.sum fun a b ↦ coeff (f a b) n := by
   simp [sum_def]
 
-@[simp]
-theorem sum_monomial_eq (p : SkewPolynomial R) : (p.sum fun n a ↦ monomial n a) = p := by
-  ext n
-  simp [sum_def, coeff_monomial, eq_comm (a := p.coeff n)]
-
 lemma coeff_list_sum (l : List (SkewPolynomial R)) (n : ℕ) :
     l.sum.coeff n = (l.map (lcoeff R n)).sum :=
   map_list_sum (lcoeff R n) _
@@ -75,7 +70,7 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
 
 theorem sum_C_mul_X_pow_eq (p : SkewPolynomial R) :
     (p.sum fun n a ↦ C a * X ^ n) = p := by
-  simp_rw [C_mul_X_pow_eq_monomial, sum_monomial_eq]
+  simp_rw [C_mul_X_pow_eq_monomial, sum_monomial]
 
 @[elab_as_elim]
 protected theorem induction_on {motive : SkewPolynomial R → Prop} (p : SkewPolynomial R)
