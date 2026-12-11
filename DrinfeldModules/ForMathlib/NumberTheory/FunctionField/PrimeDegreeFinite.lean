@@ -55,66 +55,10 @@ theorem Polynomial.aeval_adjoin_gen_eq (w : Type*) {A : Type*} [CommSemiring w] 
     (aeval x p : w[x]) = aeval (x : w[x]) p := by
   ext; simp
 
-theorem Algebra.adjoin_wfDvdMonoid_of_transcendental [UniqueFactorizationMonoid A]
-    (ht : Transcendental A y) : WfDvdMonoid A[y] :=
-  ((algEquivOfTranscendental (R := A) y ht).toMulEquiv.uniqueFactorizationMonoid
-    uniqueFactorizationMonoid).toWellFounded
-
 theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A y) [IsDomain A] :
     Irreducible (y : A[y]) := by
   simpa [← MulEquiv.irreducible_iff (algEquivOfTranscendental (R := A) y ht)]
     using irreducible_X (R := A)
-
------
-
--- In #37724
-
-theorem WfDvdMonoid.multiplicity_finset [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
-    {ι : Type*} (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B) (hNe0 : ∀ x ∈ s, f x ≠ 0) :
-    ∃ (n : ℕ), (∀ i ∈ s, b ^ n ∣ f i) ∧ ∃ j ∈ s, ¬ (b ^ (n + 1) ∣ f j) := by
-  obtain ⟨j, hjs, hj⟩ := s.exists_min_image (fun x ↦ multiplicity b (f x)) hsNe
-  refine ⟨multiplicity b (f j),
-    fun i hi ↦ (pow_dvd_pow b (hj i hi)).trans (pow_multiplicity_dvd b (f i)), j, hjs,
-    (FiniteMultiplicity.of_not_isUnit hbI.not_isUnit (hNe0 j hjs)).not_pow_dvd_of_multiplicity_lt
-      (lt_add_one _)⟩
-
-theorem WfDvdMonoid.multiplicity_finsupp [IsDomain B] [WfDvdMonoid B] (b : B) (hbI : Irreducible b)
-    {ι : Type*} (f : ι →₀ B) (h0 : f ≠ 0) :
-    ∃ (n : ℕ), (∀ i , b ^ n ∣ f i) ∧ ∃ j ∈ f.support, ¬ (b ^ (n + 1) ∣ f j) := by
-  classical
-  have ⟨n, h1, h2⟩ := multiplicity_finset b hbI f.support (by simp [*]) f (by simp)
-  refine ⟨n, fun i ↦ ?_, h2⟩
-  by_cases hi : i ∈ f.support <;> aesop
-
-theorem WfDvdMonoid.max_power_factor_of_family [IsDomain B] [WfDvdMonoid B]
-    {ι : Type*} (b : B) (hbI : Irreducible b) (s : Finset ι) (hsNe : s.Nonempty) (f : ι → B)
-    (hNe0 : ∀ x ∈ s, f x ≠ 0) :
-    ∃ (n : ℕ) (f' : ι → B), (∀ i ∈ s, f i = b ^ n * f' i) ∧ ∃ j ∈ s, ¬ (b ∣ f' j) := by
-  obtain ⟨n, h1, ⟨j, hmem, hj⟩⟩ := WfDvdMonoid.multiplicity_finset b hbI s hsNe f hNe0
-  choose! f' hf using h1
-  use n, f', hf, j, hmem
-  contrapose hj
-  rw [hf j hmem, pow_succ]
-  exact mul_dvd_mul_left _ hj
-
-theorem WfDvdMonoid.max_power_factor_of_family_finsupp [IsDomain B] [WfDvdMonoid B]
-    {ι : Type*} (b : B) (hbI : Irreducible b) (f : ι →₀ B) (h0 : f ≠ 0) :
-    ∃ (n : ℕ) (f' : ι →₀ B), f' ≠ 0 ∧ f'.support = f.support
-      ∧ (∀ i, f i = b ^ n * f' i) ∧ ∃ j ∈ f'.support, ¬ (b ∣ f' j) := by
-  classical
-  obtain ⟨n, h1, ⟨j, hmem, hj⟩⟩ := WfDvdMonoid.multiplicity_finsupp b hbI f h0
-  choose! f' hf using h1
-  let f₀ : ι →₀ B := ⟨f.support, f', by aesop⟩
-  use n, f₀
-  refine ⟨?_, ?_, ?_⟩
-  · aesop (add norm Finsupp.ext_iff)
-  · aesop
-  · simp only [Finsupp.coe_mk, Finsupp.mem_support_iff, ne_eq, f₀]
-    use hf, j
-    refine ⟨by aesop, ?_⟩
-    contrapose hj
-    rw [hf j, pow_succ]
-    exact mul_dvd_mul_left _ hj
 
 end CommRing
 
@@ -166,10 +110,9 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
   contrapose h
   simp only [not_linearIndependent_iff_linearCombination, linearCombination_apply] at h ⊢
   obtain ⟨f, hf, hf0⟩ := h
-  have hWf : WfDvdMonoid k[y] := adjoin_wfDvdMonoid_of_transcendental ht
+  have hWf : WfDvdMonoid k[y] := ht.wfDvdMonoid_adjoin
   have hIrr : Irreducible (y : k[y]) := adjoin_irreducible_gen_of_transcendental ht
-  obtain ⟨n, f', -, -, hfdiv, j, -, hj⟩ :=
-    WfDvdMonoid.max_power_factor_of_family_finsupp _ hIrr f hf0
+  obtain ⟨n, f', -, hfdiv, j, hj⟩ := WfDvdMonoid.max_power_factor_of_finsupp' hIrr hf0
   rw [show f = (y : k[y]) ^ n • f' from ext fun i ↦ by simpa using hfdiv i,
     Finsupp.sum_smul_index' (by simp)] at hf
   replace hf : (f'.sum fun i a ↦ a • (out ∘ b) i) = 0 := by
