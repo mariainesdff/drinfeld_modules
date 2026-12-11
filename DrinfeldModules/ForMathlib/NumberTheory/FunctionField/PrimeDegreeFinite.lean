@@ -47,8 +47,6 @@ variable (p : Polynomial A)
 
 open Ideal
 
--- See #37723 for this section
-
 @[simp]
 theorem Polynomial.aeval_adjoin_gen_eq (w : Type*) {A : Type*} [CommSemiring w] [Semiring A]
     [Algebra w A] {p : Polynomial w} (x : A) :
