@@ -36,8 +36,8 @@ lemma iterateFrobenius_smul_def' (m : Multiplicative ℕ) (b : R) :
     m • b = b := by
   simp [iterateFrobenius_smul_def]
 
-instance : Semiring (SkewPolynomial R) := inferInstance
+instance instSemiringSkewPolynomial : Semiring (SkewPolynomial R) := inferInstance
 
-instance : Ring (SkewPolynomial R) := inferInstance
+instance instRingSkewPolynomial : Ring (SkewPolynomial R) := inferInstance
 
 end SkewPolynomial

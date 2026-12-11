@@ -58,20 +58,20 @@ variable [AddCommGroup M] [Module A M] [IsDedekindDomain A]
 open Function Submodule Module IsDedekindDomain Ideal
 
 @[simp]
-theorem IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer_mem
+theorem IsDedekindDomain.HeightOneSpectrum.intValuationUniformizer_mem
     (π : P.intValuation.Uniformizer) : (π.val : A) ∈ P.asIdeal := by
   rw [← intValuation_lt_one_iff_mem P π.val]
   apply Valuation.IsUniformizer.val_lt_one π.valuation_gt_one
 
 @[simp]
-theorem IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer_not_mem_square
+theorem IsDedekindDomain.HeightOneSpectrum.intValuationUniformizer_notMem_square
     (π : P.intValuation.Uniformizer) : (π.val : A) ∉ P.asIdeal ^ 2 := by
   rw [← intValuation_le_pow_iff_mem P π.val 2, intValuation_uniformizer]
   simp only [Int.reduceNeg, WithZero.exp_neg, Nat.cast_ofNat, not_le]
   exact compareOfLessAndEq_eq_lt.mp rfl
 
 /-- A uniformizer for `P.intValuation`. -/
-noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuation_Uniformizer :
+noncomputable def IsDedekindDomain.HeightOneSpectrum.intValuationUniformizer :
     P.intValuation.Uniformizer :=
   have := P.intValuation_exists_uniformizer
   ⟨⟨this.choose, by rw [Valuation.mem_integer_iff, this.choose_spec]; decide⟩, by
@@ -116,16 +116,16 @@ theorem torsionBySet_prime_eq_primary_torsionBySet_uniformizer :
 variable (M) in
 /-- Given a uniformizer `π`, this is the A-linear map induced by multiplication on the left
   by `π`. It maps `torsionBySet A M (π) ^ (e + 1)` to `torsionBySet A M (π) ^ e`. -/
-def torsionBySet_mul_uniformizer_pow_succ :
+def torsionBySetUniformizerPowSucc :
     torsionBySet A M (Ideal.span {(π.val : A) ^ (e + 1)}) →ₗ[A]
       torsionBySet A M (Ideal.span {(π.val : A) ^ (e)}) where
   toFun x := ⟨(π.val : A) • x, torsionBySet.mul_mem_span_singleton e x⟩
   map_add' x y  := by simp
   map_smul' a x := by simpa using smul_comm (π.val : A) a (x : M)
 
-theorem torsionBySet_mul_uniformizer_pow_succ_surj [DivisibleBy M A] :
-    Surjective (torsionBySet_mul_uniformizer_pow_succ M P π e) := by
-  unfold torsionBySet_mul_uniformizer_pow_succ
+theorem torsionBySetUniformizerPowSucc_surj [DivisibleBy M A] :
+    Surjective (torsionBySetUniformizerPowSucc M P π e) := by
+  unfold torsionBySetUniformizerPowSucc
   intro ⟨y, hy⟩
   obtain ⟨a, ha⟩ := DivisibleBy.surjective_smul M A (π.ne_zero) y
   refine ⟨⟨a, ?_⟩, by simp_all⟩
@@ -138,11 +138,11 @@ theorem torsionBySet_mul_uniformizer_pow_succ_surj [DivisibleBy M A] :
     (Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self ((π.val : A) ^ e)))
   grind [mul_smul]
 
-theorem torsionBySet_mul_uniformizer_pow_succ_ker_eq :
-    (torsionBySet_mul_uniformizer_pow_succ M P π e).ker.map (Submodule.subtype _) =
+theorem torsionBySetUniformizerPowSucc_ker_eq :
+    (torsionBySetUniformizerPowSucc M P π e).ker.map (Submodule.subtype _) =
       torsionBySet A M (Ideal.span {(π.val : A)}) := by
   ext x
-  simp_all only [torsionBySet_mul_uniformizer_pow_succ, mem_map, LinearMap.mem_ker,
+  simp_all only [torsionBySetUniformizerPowSucc, mem_map, LinearMap.mem_ker,
     LinearMap.coe_mk, AddHom.coe_mk, mk_eq_zero, subtype_apply, Subtype.exists,
     mem_torsionBySet_iff, SetLike.coe_sort_coe, Subtype.forall, Ideal.mem_span_singleton',
     forall_exists_index, forall_apply_eq_imp_iff, mul_smul, exists_and_left, exists_prop,
@@ -151,26 +151,26 @@ theorem torsionBySet_mul_uniformizer_pow_succ_ker_eq :
   specialize h 1
   cases e <;> simp_all [pow_succ, mul_smul]
 
-theorem Ideal.primaryComponent.map_ker_torsionBySet_mul_uniformizer_pow_succ :
-    ((primaryComponent.map P (torsionBySet_mul_uniformizer_pow_succ M P π e)).ker.map
+theorem Ideal.primaryComponent.map_ker_torsionBySetUniformizerPowSucc :
+    ((primaryComponent.map P (torsionBySetUniformizerPowSucc M P π e)).ker.map
       (Submodule.subtype _)).map (Submodule.subtype _) = (primaryComponent
         (torsionBySet A M (Ideal.span {(π.val : A)})) P).map (Submodule.subtype _) := by
-  rw [primaryComponent.map_ker_eq, ← torsionBySet_mul_uniformizer_pow_succ_ker_eq _ π e]
+  rw [primaryComponent.map_ker_eq, ← torsionBySetUniformizerPowSucc_ker_eq _ π e]
   ext x
   simp_all only [mem_map, primaryComponent_mem, mem_torsionBySet_iff, SetLike.coe_sort_coe,
     subtype_apply, Subtype.exists, SetLike.mk_smul_mk, mk_eq_zero, LinearMap.mem_ker,
     exists_and_left, exists_prop, exists_eq_right_right, exists_and_right, exists_eq_right]
 
-theorem Ideal.primaryComponent.map_ker_torsionBySet_mul_uniformizer_pow_succ_card :
-    Nat.card (primaryComponent.map P (torsionBySet_mul_uniformizer_pow_succ M P π e)).ker =
+theorem Ideal.primaryComponent.map_ker_torsionBySetUniformizerPowSucc_card :
+    Nat.card (primaryComponent.map P (torsionBySetUniformizerPowSucc M P π e)).ker =
       Nat.card (primaryComponent (torsionBySet A M (Ideal.span {(π.val : A)})) (P : Ideal A)) := by
   simpa only [Nat.card_submodule_map_subtype] using
-    congr(Nat.card $(primaryComponent.map_ker_torsionBySet_mul_uniformizer_pow_succ (M := M) P π e))
+    congr(Nat.card $(primaryComponent.map_ker_torsionBySetUniformizerPowSucc (M := M) P π e))
 
 theorem torsionBySet.prime_pow_succ_card [DivisibleBy M A] :
     Nat.card (torsionBySet A M ↑(P.asIdeal ^ (e + 1))) =
       Nat.card (torsionBySet A M ↑(P.asIdeal ^ e)) * Nat.card (torsionBySet A M P.asIdeal) := by
-  let π := P.intValuation_Uniformizer
+  let π := P.intValuationUniformizer
   rw [torsionBySet_prime_eq_primary_torsionBySet_uniformizer P π,
     torsionBySet_prime_eq_primary_torsionBySet_uniformizer P π]
   have := torsionBySet_prime_eq_primary_torsionBySet_uniformizer P π 1 (M := M)
@@ -178,16 +178,16 @@ theorem torsionBySet.prime_pow_succ_card [DivisibleBy M A] :
   rw [this]
   clear this
   simp only [Nat.card_submodule_map_subtype]
-  rw [← primaryComponent.map_ker_torsionBySet_mul_uniformizer_pow_succ_card P π e,
+  rw [← primaryComponent.map_ker_torsionBySetUniformizerPowSucc_card P π e,
     ← Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective (primaryComponent.map P
-      (torsionBySet_mul_uniformizer_pow_succ M P π e)).toAddMonoidHom _).toEquiv]
-  · rw [show ↥(primaryComponent.map P (torsionBySet_mul_uniformizer_pow_succ M P π e)).ker =
-      ((primaryComponent.map P (torsionBySet_mul_uniformizer_pow_succ M P π e)).toAddMonoidHom).ker
+      (torsionBySetUniformizerPowSucc M P π e)).toAddMonoidHom _).toEquiv]
+  · rw [show ↥(primaryComponent.map P (torsionBySetUniformizerPowSucc M P π e)).ker =
+      ((primaryComponent.map P (torsionBySetUniformizerPowSucc M P π e)).toAddMonoidHom).ker
       by simp, ← AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup]
   · simp only [LinearMap.toAddMonoidHom_coe]
     exact primaryComponent.map_surjective
       (torsionBySet_ideal_isTorsion_of_noZeroDivisors (by simp [Valuation.Uniformizer.ne_zero π]))
-      P _ (torsionBySet_mul_uniformizer_pow_succ_surj P π e)
+      P _ (torsionBySetUniformizerPowSucc_surj P π e)
 
 theorem Submodule.card_torsionBySet_prime_pow_eq [DivisibleBy M A] :
     Nat.card (Submodule.torsionBySet A M (P.asIdeal ^ e : Ideal A)) =

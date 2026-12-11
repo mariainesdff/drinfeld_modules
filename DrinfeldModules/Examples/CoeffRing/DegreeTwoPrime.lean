@@ -76,7 +76,7 @@ def ofNotIsRoot (f : k[X]) (hDeg : f.natDegree = 2) (hm : f.Monic) (hr : ∀ x, 
   monicGenerator_eq_of_span_eq hm rfl
 
 /-- Macro to discharge `∀ x, ¬ f.IsRoot x` over finite fields. -/
-scoped macro "check_roots" : tactic => `(tactic| (simp [IsRoot]; decide))
+scoped macro "checkRoots" : tactic => `(tactic| (simp [IsRoot]; decide))
 
 instance : Fact (Irreducible p.f) := ⟨p.irreducible⟩
 
@@ -110,7 +110,7 @@ def w : k⟮X⟯ := Xᵣ / algebraMap k[X] k⟮X⟯ p.f
 /-- The element `u = X² / f` of the coefficient ring. -/
 def u : k⟮X⟯ := Xᵣ ^ 2 / algebraMap k[X] k⟮X⟯ p.f
 
-@[simp, grind .]
+@[grind .]
 lemma algebraMap_f_ne_zero : algebraMap k[X] k⟮X⟯ p.f ≠ 0 := algebraMap_ne_zero p.f_ne_zero
 
 @[grind =] lemma algebraMap_f_eq : algebraMap k[X] k⟮X⟯ p.f = Xᵣ ^ 2 + Cᵣ p.c₁ * Xᵣ + Cᵣ p.c₀ := by

@@ -1125,7 +1125,7 @@ def coeffSimpAll : TacticM Unit := do
 
 /-- `skew_coeffs` reduces an equality of skew polynomials to one goal per coefficient,
 left to be discharged by the user. See also `skew_poly_nf` and `skew_poly`. -/
-elab "skew_coeffs" : tactic => do
+elab (name := skewCoeffs) "skew_coeffs" : tactic => do
   let (names, _) ← reduceToConj
   runIfGoals <| splitAndTag names
   runIfGoals coeffSimpAll

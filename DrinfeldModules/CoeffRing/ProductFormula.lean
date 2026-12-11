@@ -55,14 +55,14 @@ theorem poles_eq_singleton (ha : 1 < v (algebraMap A F a)) :
   rw [Finset.mem_singleton, mem_poles_iff]
   refine ⟨place_eq_ofValuation_of_one_lt_valuation a, ?_⟩
   rintro rfl
-  exact (one_lt_valuation_ofValuation_iff _).mpr ha
+  exact v.isEquiv_valuation_valuationSubring.one_lt_iff_one_lt.mp ha
 
 lemma poles_eq_empty_of_valuation_le_one (h : v (algebraMap A F a) ≤ 1) :
     poles Fq (algebraMap A F a) = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
   intro w hw
   rw [mem_poles_iff, place_eq_ofValuation_of_one_lt_valuation (v := v) a hw,
-    one_lt_valuation_ofValuation_iff _] at hw
+    ← (isEquiv_valuation_valuationSubring _).one_lt_iff_one_lt] at hw
   grind
 
 variable {a}

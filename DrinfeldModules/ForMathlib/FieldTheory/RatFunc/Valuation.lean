@@ -60,8 +60,7 @@ TODO also consider:
 
 -/
 open Algebra Polynomial in
-lemma degree_inftyValuation_eq_one [Finite k] :
-    (inftyValuation k).degree k = 1 := by
+lemma degree_inftyValuation_eq_one : (inftyValuation k).degree k = 1 := by
   let u : (inftyValuation k).valuationSubring := ⟨1, by simp⟩
   simp only [Valuation.degree, finrank_eq_one_iff']
   refine ⟨algebraMap _ _ u, ?_, ?_⟩

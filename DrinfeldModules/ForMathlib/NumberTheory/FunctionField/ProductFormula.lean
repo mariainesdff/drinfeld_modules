@@ -165,7 +165,7 @@ lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
   rw [h_lhs, Ideal.inertiaDeg_eq_of_isMaximal (under k[x] w).asIdeal w.asIdeal]
   have e : (k[x] ⧸ (under k[x] w).asIdeal) ≃ₐ[k] k :=
     (Ideal.quotientEquivAlgOfEq k (under_w_eq_span_x k x w hw)).trans
-      (Algebra.algEquiv_adjoin_quotient_self ht.out)
+      (_root_.Algebra.algEquivAdjoinQuotientSelf ht.out)
   refine Algebra.finrank_eq_of_equiv_equiv e.symm (.refl _) ?_
   ext r
   change algebraMap _ _ (e.symm ((algebraMap k k) r)) = algebraMap k _ r

@@ -9,8 +9,7 @@ import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.Topology.Algebra.Valued.NormedValued
 
-/-! # Places in function fields -/
-/-
+/-! # Places in function fields
 
 Design note:
 
@@ -120,12 +119,6 @@ lemma eq_ofValuation_of_isEquiv {P : Place k F} (h : P.valuation.IsEquiv v) :
     (Valuation.isEquiv_iff_valuationSubring _ _).mp h
   simpa using h'
 
--- TODO: Check if nec.
-@[simp]
-lemma one_lt_valuation_ofValuation_iff (x : F) :
-    1 < (ofValuation k v).valuation x ↔ 1 < v x :=
-  (Valuation.isEquiv_valuation_valuationSubring v).one_lt_iff_one_lt.symm
-
 end OfValuation
 
 end Place
@@ -207,10 +200,13 @@ lemma Place.one_lt_absNorm_nnreal :
 
 variable (w : Place k F)
 
+/-- The rank one instance for the valuation associated to the place `w`, taking
+  `w.absNorm` as the base. -/
 @[implicit_reducible]
 noncomputable def Place.rankOne : RankOne w.valuation :=
   IsRankOneDiscrete.rankOne w.valuation (one_lt_absNorm_nnreal w)
 
+/-- The norm determined by a place `w`. -/
 noncomputable abbrev Place.norm : F → ℝ :=
   let := w.rankOne
   w.valuation.norm

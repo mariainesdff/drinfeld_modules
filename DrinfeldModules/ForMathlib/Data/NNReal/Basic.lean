@@ -19,7 +19,5 @@ lemma NNReal.coe_finprod {α : Type*} (f : α → ℝ≥0) : ∏ᶠ a, (f a : �
   split_ifs with h'
   · simp only [NNReal.coe_prod]
     congr 1; ext a;
-    -- TODO: why does `simp` fail?
-    rw [Set.Finite.mem_toFinset h',
-      Set.Finite.mem_toFinset (Eq.mpr_prop (propext this) h'), hsupp]
+    simp [h'.mem_toFinset, hsupp]
   · simp

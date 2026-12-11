@@ -3,23 +3,19 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.CoeffRing.Defs
 import DrinfeldModules.Examples.CoeffRing.Polynomial
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.RingTheory.AdjoinRoot
-import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 import Mathlib.FieldTheory.Finite.Valuation
 import Mathlib.FieldTheory.Galois.IsGaloisGroup
-import Mathlib.NumberTheory.RatFunc.Ostrowski
-import Mathlib.RingTheory.Norm.Transitivity
-import Mathlib.Tactic.Polynomial.Basic
-
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
+import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.RingTheory.RamificationInertia.Basic
+import Mathlib.Tactic.Polynomial.Basic
 
 /-! # The coefficient ring of the valuation at infinity on the function field of an elliptic curve
 

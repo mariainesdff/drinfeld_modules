@@ -42,7 +42,7 @@ abbrev 𝔽₃ := ZMod 3
 
 /-- The place `P = (X² + 1)` of `𝔽₃(X)`. -/
 def place : DegreeTwoPrime 𝔽₃ :=
-  .ofNotIsRoot (Xₚ ^ 2 + 1) (by compute_degree!) (by monicity!) (by check_roots)
+  .ofNotIsRoot (Xₚ ^ 2 + 1) (by compute_degree!) (by monicity!) (by checkRoots)
 
 lemma f_place : place.f = Xₚ ^ 2 + 1 := by simp [place]
 
@@ -70,12 +70,12 @@ lemma i_sq : i ^ 2 = -1 := by
   grind [congrArg (Cᵣ : 𝔽₉ → 𝔽₉⟮X⟯) h₀]
 
 /-- The image of `t = 1/f` in `𝔽₉(X)`. -/
-@[simp] lemma algebraMap_tA : algebraMap (AdjoinRoot place.conic) 𝔽₉⟮X⟯ place.tA =
+lemma algebraMap_tA : algebraMap (AdjoinRoot place.conic) 𝔽₉⟮X⟯ place.tA =
     (Xᵣ ^ 2 + 1)⁻¹ := by
   simp
 
 /-- The image of `w = X/f` in `𝔽₉(X)`. -/
-@[simp] lemma algebraMap_wA : algebraMap (AdjoinRoot place.conic) 𝔽₉⟮X⟯ place.wA =
+lemma algebraMap_wA : algebraMap (AdjoinRoot place.conic) 𝔽₉⟮X⟯ place.wA =
     Xᵣ / (Xᵣ ^ 2 + 1) := by
   simp
 
@@ -141,8 +141,6 @@ set_option linter.concreteInstances false in
 open Algebra in
 /-- The Drinfeld module `φDM` has rank one. -/
 theorem rank_φDM [∀ t : 𝔽₃⟮X⟯, Module.Finite 𝔽₃[t] (integralClosure 𝔽₃[t] 𝔽₃⟮X⟯)]
-    [Module.Finite 𝔽₃[coeffRing.pole 𝔽₃ place.valuation]
-      (integralClosure 𝔽₃[coeffRing.pole 𝔽₃ place.valuation] 𝔽₃⟮X⟯)]
     [DecidableEq 𝔽₉⟮X⟯] : φDM.rank = 1 :=
   skewPair.rank_eq_one (SkewPolynomial.natDegree_quadratic a₂_ne_zero)
 

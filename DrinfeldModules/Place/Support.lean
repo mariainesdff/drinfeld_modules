@@ -55,6 +55,7 @@ open Algebra Ideal IntermediateField algebraAdjoinAdjoin UniqueFactorizationMono
 
 section integralClosure
 
+/-- Notation for the integral closure of `k[X]` in `F`, as a subring. -/
 abbrev R : Subring F := (integralClosure k[x] F).toSubring
 
 instance : Algebra k (R k x) := (integralClosure k[x] F).algebra'
@@ -157,14 +158,18 @@ section Equiv
 variable [Algebra (RatFunc k) F] [FunctionField k F] [IsScalarTower k (RatFunc k) F]
   [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)] [ht : Fact (Transcendental k x)]
 
+/-- The correspondence between the primes of `R k x` above `(x)` and the
+  height one prime ideals of `R k x` containing `x`. -/
 def primesOverFinsetEquivContaining :
-    (IsDedekindDomain.primesOverFinset (span {(x : k[x])}) ↥(R k x)) ≃
+    (IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x)) ≃
       {p : HeightOneSpectrum (R k x) // (x : (R k x)) ∈ p.asIdeal} where
   toFun p     := ⟨𝔭 k x p, (mem_primesOverFinset_span_iff k x (𝔭 k x p)).mp p.property⟩
   invFun p    := ⟨p.val.asIdeal, (mem_primesOverFinset_span_iff k x p.val).mpr p.property⟩
   left_inv _  := rfl
   right_inv _ := rfl
 
+/-- The correspondence between the primes of `R k x` above `(x)` and the
+  places `P : Place k F` with `P.valuation x < 1`. -/
 def primesOverFinsetEquivPlaceLtOne :
     IsDedekindDomain.primesOverFinset (span {(x : k[x])}) (R k x) ≃
       {P : Place k F | P.valuation x < 1} :=

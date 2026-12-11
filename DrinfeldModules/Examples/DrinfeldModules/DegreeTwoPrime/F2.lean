@@ -42,7 +42,7 @@ abbrev 𝔽₂ := ZMod 2
 
 /-- The place `P = (X² + X + 1)` of `𝔽₂(X)`. -/
 def place : DegreeTwoPrime 𝔽₂ :=
-  .ofNotIsRoot (Xₚ ^ 2 + Xₚ + 1) (by compute_degree!) (by monicity!) (by check_roots)
+  .ofNotIsRoot (Xₚ ^ 2 + Xₚ + 1) (by compute_degree!) (by monicity!) (by checkRoots)
 
 lemma f_place : place.f = Xₚ ^ 2 + Xₚ + 1 := by simp [place]
 
@@ -73,12 +73,12 @@ lemma ω_sq : ω ^ 2 = ω + 1 := by
   grind [congrArg (Cᵣ : 𝔽₄ → 𝔽₄⟮X⟯) h₀, (CharTwo.two_eq_zero : (2 : 𝔽₄⟮X⟯) = 0)]
 
 /-- The image of `t = 1/f` in `𝔽₄(X)`. -/
-@[simp] lemma algebraMap_tA : algebraMap (AdjoinRoot place.conic) 𝔽₄⟮X⟯ place.tA =
+lemma algebraMap_tA : algebraMap (AdjoinRoot place.conic) 𝔽₄⟮X⟯ place.tA =
     (Xᵣ ^ 2 + Xᵣ + 1)⁻¹ := by
   simp
 
 /-- The image of `w = X/f` in `𝔽₄(X)`. -/
-@[simp] lemma algebraMap_wA : algebraMap (AdjoinRoot place.conic) 𝔽₄⟮X⟯ place.wA =
+lemma algebraMap_wA : algebraMap (AdjoinRoot place.conic) 𝔽₄⟮X⟯ place.wA =
     Xᵣ / (Xᵣ ^ 2 + Xᵣ + 1) := by
   simp
 
@@ -149,8 +149,6 @@ set_option linter.concreteInstances false in
 open Algebra in
 /-- The Drinfeld module `φDM` has rank one. -/
 theorem rank_φDM [∀ t : 𝔽₂⟮X⟯, Module.Finite 𝔽₂[t] (integralClosure 𝔽₂[t] 𝔽₂⟮X⟯)]
-    [Module.Finite 𝔽₂[coeffRing.pole 𝔽₂ place.valuation]
-      (integralClosure 𝔽₂[coeffRing.pole 𝔽₂ place.valuation] 𝔽₂⟮X⟯)]
     [DecidableEq 𝔽₄⟮X⟯] : φDM.rank = 1 :=
   skewPair.rank_eq_one (SkewPolynomial.natDegree_quadratic a₂_ne_zero)
 
