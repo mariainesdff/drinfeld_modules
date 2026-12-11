@@ -43,8 +43,6 @@ variable [CommSemiring R] [Semiring A] [MulSemiringAction (Multiplicative ℕ) A
   [Algebra R A] [SMulCommClass (Multiplicative ℕ) R A] [Semiring B] [Algebra R B]
   {p q r : SkewPolynomial R}
 
-#check SkewPolynomial.instAlgebra
-
 instance instAlgebra : Algebra R (SkewPolynomial A) :=
   SkewMonoidAlgebra.instAlgebraOfSMulCommClass
 
