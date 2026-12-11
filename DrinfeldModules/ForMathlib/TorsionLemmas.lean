@@ -103,7 +103,8 @@ theorem torsionBySet_prime_eq_primary_torsionBySet_uniformizer :
       (torsionBySet A M (Ideal.span {(π.val : A) ^ e})).subtype := by
   have hnbot : (Ideal.span {(π.val : A) ^ e}) ≠ ⊥ := by simp [Valuation.Uniformizer.ne_zero π]
   obtain ⟨Q, hcoprime, heq⟩ := by
-    simpa [← Ideal.span_singleton_pow] using Ideal.eq_prime_pow_mul_coprime hnbot P
+    simpa [← Ideal.span_singleton_pow, -Ideal.count_normalizedFactors_eq_multiplicity] using
+      Ideal.eq_prime_pow_mul_coprime hnbot P
   rw [← Ideal.span_singleton_pow, heq]
   ext x
   rw [mul_eq_inf_of_isCoprime (isCoprime_iff_sup_eq.mpr hcoprime).pow_left,
@@ -111,8 +112,7 @@ theorem torsionBySet_prime_eq_primary_torsionBySet_uniformizer :
     primaryComponent_sup _ _ _ (Submodule.disjoint_torsionBySet_ideal
     (Ideal.pow_sup_eq_top hcoprime)), primaryComponent_torsionBySet_of_isCoprime M
     P.asIdeal Q (Ideal.isCoprime_iff_sup_eq.mpr hcoprime)]
-  sorry
-  --aesop (add norm [primaryComponent_mem])
+  aesop (add norm [primaryComponent_mem])
 
 variable (M) in
 /-- Given a uniformizer `π`, this is the A-linear map induced by multiplication on the left

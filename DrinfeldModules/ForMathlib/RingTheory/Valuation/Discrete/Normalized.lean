@@ -24,16 +24,6 @@ valuation, discrete, normalized
 
 namespace Valuation
 
-section map
-
-variable {R Γ₀ Γ'₀ : Type*} [Ring R] [LinearOrderedCommMonoidWithZero Γ₀]
-  [LinearOrderedCommMonoidWithZero Γ'₀] {f : Γ₀ →*₀ Γ'₀} (hf : StrictMono ⇑f) (v : Valuation R Γ₀)
-
-lemma IsEquiv.map_self : v.IsEquiv (v.map f hf.monotone) :=
-  fun a b ↦ by aesop (add norm StrictMono.le_iff_le)
-
-end map
-
 open Valuation Valuation.IsRankOneDiscrete MonoidWithZeroHom WithZero Function
 
 variable {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
@@ -44,12 +34,11 @@ variable {R : Type*} [Ring R] (v : Valuation R Γ₀) [hv : v.IsRankOneDiscrete]
 
 /-- The surjective valuation onto `ℤᵐ⁰` which is equivalent to a given discrete valuation. -/
 noncomputable def normalized : Valuation R ℤᵐ⁰ :=
-  v.restrict.map (ofClass (hv.valueGroup₀_equiv_withZeroMulInt v))
-    (valueGroup₀_equiv_withZeroMulInt_strictMono v).monotone
+  v.restrict.map (hv.valueGroup₀_equiv_withZeroMulInt v).toOrderMonoidWithZeroHom
 
 theorem normalized_isEquiv : v.IsEquiv v.normalized :=
-  v.isEquiv_restrict.trans (IsEquiv.map_self
-    (valueGroup₀_equiv_withZeroMulInt_strictMono v) v.restrict)
+  v.isEquiv_restrict.trans (isEquiv_map_self_of_strictMono _
+    (valueGroup₀_equiv_withZeroMulInt v).injective).symm
 
 instance : v.normalized.IsNontrivial := by
   rw [← v.normalized_isEquiv.isNontrivial_iff]
@@ -59,12 +48,8 @@ instance normalized_isRankOneDiscrete : v.normalized.IsRankOneDiscrete := inferI
 
 @[simp]
 lemma normalized_inj {x y : R} : v.normalized x = v.normalized y ↔ v x = v y := by
-  have h : Monotone (ofClass (valueGroup₀_equiv_withZeroMulInt v)) :=
-    OrderMonoidWithZeroHom.ofClass_monotone
-      (OrderHomClass.mono (valueGroup₀_equiv_withZeroMulInt v))
-  simp only [normalized, map_apply _ h v.restrict,
-    MonoidWithZeroHom.coe_ofClass, valueGroup₀_equiv_withZeroMulInt_apply]
-  rw [(map'_injective (EquivLike.injective _)).eq_iff, v.restrict_inj]
+  rw [normalized, map_apply, map_apply, OrderMonoidIso.coe_toOrderMonoidWithZeroHom,
+    EmbeddingLike.apply_eq_iff_eq, v.restrict_inj]
 
 @[simp, grind =]
 lemma normalized_eq_zero_iff {x : R} : v.normalized x = 0 ↔ v x = 0 :=
@@ -96,18 +81,12 @@ open  MonoidWithZeroHom.ValueGroup₀
   containing a uniformizer for `v`. -/
 lemma normalized_exp_neg_one_mem_range (π : v.Uniformizer) :
     WithZero.exp (-1 : ℤ) ∈ Set.range v.normalized := by
-  obtain ⟨u, hu⟩ := IsRankOneDiscrete.exists_generator_lt_one v
-  simp only [Int.reduceNeg, exp_neg, Set.mem_range]
-  use π.val
+  refine ⟨π.val, ?_⟩
   have hπ := π.2
-  have h : Monotone (ofClass (valueGroup₀_equiv_withZeroMulInt v)) :=
-    OrderMonoidWithZeroHom.ofClass_monotone
-      (OrderHomClass.mono (valueGroup₀_equiv_withZeroMulInt v))
   rw [IsUniformizer, ← embedding_generator', ← embedding_restrict,
     embedding_strictMono.injective.eq_iff] at hπ
-  rw [normalized, map_apply _ h, hπ, exp, ← intEquivOfZPowersEqTop_symm_self
-    (g := (generator' v)⁻¹ ) (by simp [Subgroup.zpowers_inv, generator'_zpowers_eq_top v])]
-  simp [_root_.map_inv]
+  rw [normalized, map_apply, hπ, OrderMonoidIso.coe_toOrderMonoidWithZeroHom]
+  simpa using valueGroup₀_equiv_withZeroMulInt_apply_zpow v 1
 
 end Ring
 
@@ -144,7 +123,7 @@ theorem valuationSubring_normalized_eq_valuationSubring :
 lemma normalized_surjective : Function.Surjective v.normalized := by
   intro z
   obtain ⟨y, hy⟩ := (hv.valueGroup₀_equiv_withZeroMulInt v).surjective z
-  obtain ⟨r, hr⟩ := ValueGroup₀.restrict₀_surjective (f := ofClass v) y
+  obtain ⟨r, hr⟩ := ValueGroup₀.restrict₀_surjective (v : K →*₀ Γ₀) y
   exact ⟨r, by simp [← hy, ← hr, normalized]; congr⟩
 
 /-- The normalization of a rank-one discrete valuation is an invariant of its equivalence
@@ -165,30 +144,19 @@ theorem normalized_valuation_valuationSubring_eq_normalized :
 
 open MonoidWithZeroHom.ValueGroup₀
 
-/-- The ordered isomorphism between the `ValueGroup₀` of `ofClass v` and
-`ofClass v.normalized`. -/
+/-- The ordered isomorphism between the `ValueGroup₀` of `v` and of `v.normalized`. -/
 noncomputable abbrev normalizedOrderMonoidIso :
-    ValueGroup₀ (ofClass v) ≃*o ValueGroup₀ (ofClass v.normalized) :=
-  v.normalized_isEquiv.orderMonoidIso
+    v.ValueGroup₀ ≃*o v.normalized.ValueGroup₀ :=
+  v.normalized_isEquiv.orderMonoidIso₀
 
 lemma normalizedOrderMonoidIso_restrict (x : K) :
     v.normalizedOrderMonoidIso (v.restrict x) = v.normalized.restrict x := by
-  simp [IsEquiv.orderMonoidIso_spec]
+  simp [IsEquiv.orderMonoidIso₀_spec]
 
 @[simp]
 lemma normalizedOrderMonoidIso_generator' :
     v.normalizedOrderMonoidIso hv.generator' = v.normalized_isRankOneDiscrete.generator' := by
-  set g := (restrict₀_surjective (ofClass v) hv.generator').choose with hg_def
-  have hg : (restrict₀ (ofClass v)) g = ↑(generator' v) :=
-    (restrict₀_surjective (ofClass v) hv.generator').choose_spec
-  rw [← hg, ← restrict_def, normalizedOrderMonoidIso_restrict,
-    ← (embedding_strictMono (f := ofClass v.normalized)).injective.eq_iff,
-    embedding_generator', embedding_restrict]
-  obtain ⟨π, hπ⟩ := v.normalized.exists_isUniformizer_of_isCyclic_of_nontrivial
-  rw [← (embedding_strictMono (f := ofClass v)).injective.eq_iff,
-    embedding_restrict₀, coe_ofClass] at hg
-  rw [← hπ.val, normalized_inj, v.normalized_isEquiv.isUniformizer_iff.mpr hπ, hg,
-    embedding_generator']
+  simp [IsEquiv.orderMonoidIso₀_coe, IsEquiv.orderMonoidIso_generator']
 
 end Field
 
@@ -208,7 +176,7 @@ lemma IsRankOneDiscrete.rankOne_hom_eq_normalized :
     obtain ⟨k, hk⟩ := hx
     exact ⟨k, by rw [hk]⟩
   simp only [rankOne_hom_eq, MonoidHom.coe_comp, MonoidHom.coe_mk, ZeroHom.toFun_eq_coe,
-    toZeroHom_coe, coe_comp, MonoidWithZeroHom.coe_ofClass, OneHom.coe_mk, Function.comp_apply,
+    toZeroHom_coe, coe_comp, OneHom.coe_mk, Function.comp_apply,
     coeMonoidHom_apply, coe_zpow, map_zpow₀, valueGroup₀_equiv_withZeroMulInt_apply, map'_coe,
     MonoidHom.coe_coe, NNReal.coe_zpow, OrderMonoidIso.toMulEquiv_eq_coe,
     MulEquiv.toMonoidWithZeroHom_apply, OrderMonoidIso.coe_mulEquiv,

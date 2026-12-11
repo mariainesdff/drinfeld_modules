@@ -3,7 +3,7 @@ Copyright (c) 2026 Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xavier Généreux, María Inés de Frutos Fernández
 -/
-import Mathlib.RingTheory.Algebraic.Basic
+import Mathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import DrinfeldModules.ForMathlib.RingTheory.RingHom
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.RingTheory.DedekindDomain.IntegralClosure
@@ -20,9 +20,6 @@ section EuclideanDomain
 open Ideal
 
 variable [Ring S] [Algebra F S] (s : S)
-
-noncomputable instance [Fact (Transcendental F s)] : EuclideanDomain F[s] :=
-  (Polynomial.algEquivOfTranscendental F s Fact.out).symm.euclideanDomain
 
 theorem Algebra.adjoin_transcendental_self_isPrime [ht : Fact (Transcendental F s)] :
     (span {(s : F[s])}).IsPrime := by

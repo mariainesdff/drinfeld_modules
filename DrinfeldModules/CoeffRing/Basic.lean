@@ -9,6 +9,7 @@ import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.ComapMaximalIdeal
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.IntegralClosure
 import Mathlib.NumberTheory.ClassNumber.AdmissibleCardPowDegree
 import Mathlib.NumberTheory.ClassNumber.Finite
+import Mathlib.RingTheory.ClassGroup.ExtendedHom
 
 /-! # Coefficient rings of Drinfeld modules
 
@@ -63,7 +64,7 @@ variable [v.IsTrivialOn k]
 
 lemma aeval_pole_injective : Injective (aeval (R := k) π) := by
   set x := π with hx_def
-  rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
+  rw [injective_iff_map_eq_zero]
   intro p hp
   by_cases hd : p.natDegree = 0
   · rw [eq_C_of_natDegree_eq_zero hd] at hp ⊢
@@ -76,12 +77,12 @@ lemma aeval_pole_injective : Injective (aeval (R := k) π) := by
         v (algebraMap k F (p.coeff d) * x.val ^ d) = v x.val ^ d := by
       rw [map_mul, map_pow, IsTrivialOn.eq_one _ (mem_support_iff.mp hd), one_mul]
     have hlc : v (algebraMap k F (p.coeff p.natDegree) * x.val ^ p.natDegree) =
-        (v x.val) ^ p.natDegree := hvd (natDegree_mem_support_of_nonzero hp0)
+        (v x.val) ^ p.natDegree := hvd (natDegree_mem_support_of_ne_zero hp0)
     have hp_val' : v (algebraMap k F p.leadingCoeff * x.val ^ p.natDegree) =
         v ((aeval x.val).toRingHom p) := by
       rw [eq_comm]
-      simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_def, eval₂_def]
-      apply map_sum_eq_of_lt _ (natDegree_mem_support_of_nonzero hp0)
+      simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_def, eval₂_eq_sum]
+      apply map_sum_eq_of_lt _ (natDegree_mem_support_of_ne_zero hp0)
       intro d hd
       have hd' : d ∈ p.support := by
         rw [← Finset.mem_coe] at hd ⊢
@@ -111,7 +112,7 @@ lemma prime_pole : Prime (⟨π, Algebra.self_mem_adjoin_singleton k π⟩ : k[�
   have hx : Prime x := (MulEquiv.prime_iff (algEquivOfTranscendental k π
     (transcendental_pole k v))).mpr prime_X
   convert hx
-  rw [algEquivOfTranscendental_apply_X k π (transcendental_pole k v)]
+  rw [algEquivOfTranscendental_apply_X π (transcendental_pole k v)]
 
 lemma prime_pole_sub_C (c : k) : Prime (⟨π - (algebraMap k _ c), by
     have := aeval_mem_adjoin_singleton k (p := Polynomial.X - (algebraMap k _ c)) π
@@ -164,19 +165,19 @@ lemma algebraMap_poly_eq (f : k[X]) :
 
 /-- `k⟮X⟯` is `k⟮algebraMap (v.coeffRing k) F π⟯` as a `k`-algebra, via the map induced (on
   fraction fields) by the isomorphism `k[X] ≃ k[π]`. -/
-def ratFuncAlgEquivFieldAdjoinPole :  k⟮X⟯ ≃ₐ[k[X]] k⟮algebraMap _ F π⟯ where
-  __ := (RatFunc.algEquivOfTranscendental _ (transcendental_algebraMap_pole k v))
-  commutes' c := by
-    ext
-    conv_lhs => simp only [Subalgebra.algebraMap_apply, AlgEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe,
-      EquivLike.coe_coe, SetLike.coe_eq_coe]
-    rw [RatFunc.algEquivOfTranscendental_algebraMap (π : F)
-      (transcendental_algebraMap_pole k v)]
-    rw [algebraMap_poly_eq k v]
-    simp only [AdjoinSimple.coe_aeval_gen_apply, Subalgebra.aeval_coe,
-      polynomialAlgEquivAdjoinPole, Polynomial.algEquivOfTranscendental_apply]
-    rw [← aeval_adjoin_gen_eq]
-    rfl -- TODO: missing API?
+def ratFuncAlgEquivFieldAdjoinPole :  k⟮X⟯ ≃ₐ[k[X]] k⟮algebraMap _ F π⟯ :=
+  AlgEquiv.ofCommutes
+    (RatFunc.algEquivOfTranscendental (algebraMap _ F π)
+      (transcendental_algebraMap_pole k v)).toRingEquiv
+    fun c ↦ by
+      ext
+      rw [AlgEquiv.coe_toRingEquiv, RatFunc.algEquivOfTranscendental_algebraMap (algebraMap _ F π)
+        (transcendental_algebraMap_pole k v)]
+      rw [algebraMap_poly_eq k v]
+      simp only [AdjoinSimple.coe_aeval_gen_apply, polynomialAlgEquivAdjoinPole,
+        Polynomial.algEquivOfTranscendental_apply]
+      rw [aeval_algebraMap_apply, ← aeval_adjoin_gen_eq]
+      rfl -- TODO: missing API?
 
 instance : IsFractionRing k[π] k⟮algebraMap _ F π⟯ := by
   rw [IsFractionRing.isFractionRing_iff_of_base_ringEquiv _
@@ -367,7 +368,7 @@ instance : IsIntegralClosure (v.coeffRing k) k[π] F := by
 instance : Module.Finite k[π] (v.coeffRing k) :=
   let e : integralClosure k[π] F ≃+* v.coeffRing k :=
     RingEquiv.subringCongr (coeffRing_toSubring_eq_integralClosure k v).symm
-  Module.Finite.equiv (AlgEquiv.ofRingEquiv (R := k[π]) (f := e) (fun _ ↦ rfl)).toLinearEquiv
+  Module.Finite.equiv (AlgEquiv.ofCommutes (R := k[π]) e (fun _ ↦ rfl)).toLinearEquiv
 
 instance instIsDedekindDomain : IsDedekindDomain (v.coeffRing k) :=
   IsDedekindDomain.of_finite k[π] k⟮algebraMap _ F π⟯ F (v.coeffRing k)

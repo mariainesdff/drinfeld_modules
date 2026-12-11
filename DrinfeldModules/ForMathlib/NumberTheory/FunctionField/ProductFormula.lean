@@ -10,7 +10,7 @@ import DrinfeldModules.ForMathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import DrinfeldModules.ForMathlib.NumberTheory.FunctionField.PrimeDegreeFinite
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import DrinfeldModules.Place.Support
-import Mathlib.NumberTheory.RamificationInertia.Valuation
+import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
 import Mathlib.RingTheory.RamificationInertia.Basic
 
 /-!
@@ -129,8 +129,7 @@ lemma val_eq_ramificationIdx (w : HeightOneSpectrum (R k x))
     exp (- ramificationIdx w.asIdeal k[x] : ℤ)
   have : w.asIdeal.LiesOver (under k[x] w).asIdeal := ⟨rfl⟩
   rw [← valuation_liesOver F (under k[x] w) w, under_w_intValuation_x _ _ _ hw]
-  have hbot : w.asIdeal.under k[x] ≠ ⊥ := IsIntegral.under_ne_bot ↥k[x] w.ne_bot
-  simp [ramificationIdx'_eq_ramificationIdx (under k[x] w.asIdeal) w.asIdeal hbot]
+  simp
 
 instance : Algebra (R k x) (w.valuation F).valuationSubring :=
   ((algebraMap (R k x) F).codRestrict (w.valuation F).valuationSubring.toSubring
@@ -157,7 +156,7 @@ lemma deg_place_eq_inertiaDeg (w : HeightOneSpectrum (R k x))
       finrank k (R k x ⧸ w.asIdeal) :=
     LinearEquiv.finrank_eq <|
     -- Bundled version in PR #39287
-    (AlgEquiv.ofRingEquiv (f := IsLocalization.AtPrime.equivQuotMaximalIdeal _ _)
+    (AlgEquiv.ofCommutes (IsLocalization.AtPrime.equivQuotMaximalIdeal _ _).toRingEquiv
       (fun a ↦ rfl)).toLinearEquiv.symm
   have : w.asIdeal.LiesOver (under k[x] w).asIdeal :=
     (Ideal.liesOver_iff w.asIdeal (under k[x] w).asIdeal).mpr rfl
@@ -218,7 +217,7 @@ private lemma zeros_term_eq_heightOne (w : Place k F) (hw : w ∈ zeros k ht.out
   -- The Place's normalized valuation agrees with `q.valuation F` at `x`.
   have hval : w.valuation.normalized x = q.valuation F x := by
     have : w.valuation.normalized.IsRankOneDiscrete :=
-      isRankOneDiscrete_of_isEquiv w.valuation.normalized_isEquiv
+      IsRankOneDiscrete.of_isEquiv w.valuation.normalized_isEquiv
     have h_equiv : w.valuation.normalized.IsEquiv (q.valuation F) := by
       simp [isEquiv_iff_valuationSubring, 𝔭_zerosEquivFactors_valuationSubring, q, P]
     have h_range1 : exp (-1 : ℤ) ∈ Set.range w.valuation.normalized := by
@@ -285,7 +284,7 @@ Mirror of `prod_zeros_eq`: poles of `x` are zeros of `x⁻¹` (in the integral c
 exponent flips sign. -/
 lemma prod_poles_eq :
     ∏ w ∈ poles k x, (w.valuation.normalized x) ^ w.degree = exp (finrank k⟮x⟯ F : ℤ) := by
-  have : Fact (Transcendental k x⁻¹) := by aesop (add norm [Transcendental, IsAlgebraic.inv_iff])
+  have : Fact (Transcendental k x⁻¹) := ⟨fun h ↦ ht.out (IsAlgebraic.inv_iff.mp h)⟩
   have hterm (w : Place k F) :
       (w.valuation.normalized x) ^ w.degree = ((w.valuation.normalized x⁻¹) ^ w.degree)⁻¹ := by
     simp
@@ -338,7 +337,7 @@ theorem sum_zeros_add_sum_poles_eq_zero (hx : x ≠ 0) :
   have hsub : Function.support (fun w : Place k F ↦
       w.degree • log (w.valuation.normalized x)) ⊆ support k hx := by
     intro w hw
-    contrapose! hw
+    contrapose hw
     simp_all [(w.valuation).normalized_eq_one_iff.mpr]
   rw [← Finset.sum_union (zeros_disjoint_poles k _), zeros_union_poles_eq_support,
     ← finsum_eq_finsetSum_of_support_subset _ hsub]
@@ -358,11 +357,8 @@ theorem rankOne_hom_normalized_restrict_eq_absNorm_pow (hx : x ≠ 0) (w : Place
   rw [IsRankOneDiscrete.rankOne_hom_eq, MonoidWithZeroHom.comp_apply,
     WithZeroMulInt.toNNReal_neg_apply _ (by simpa using hx)]
   congr
-  rw [← exp_inj, exp_log (by simpa using hx)]
-  simp only [exp, ofAdd_toAdd, coe_unzero]
-  rw [MonoidWithZeroHom.coe_ofClass,
-    IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_restrict_apply_of_surjective
-      (normalized_surjective w.valuation)]
+  exact IsRankOneDiscrete.valueGroup₀_equiv_withZeroMulInt_restrict_apply_of_surjective
+    (normalized_surjective w.valuation) x
 
 variable [h : ∀ x : F, Module.Finite k[x] (integralClosure k[x] F)]
 
@@ -390,7 +386,8 @@ theorem prod_norm_eq_one (hx : x ≠ 0) : (∏ᶠ w : Place k F, w.norm x) = 1 :
           (one_lt_absNorm_nnreal w)).hom.comp
             w.valuation.normalizedOrderMonoidIso.toMonoidWithZeroHom)
           (w.valuation.restrict x) :=
-      finprod_congr (fun _ ↦  by rw [IsRankOneDiscrete.rankOne_hom_eq_normalized])
+      finprod_congr (fun w ↦ DFunLike.congr (IsRankOneDiscrete.rankOne_hom_eq_normalized
+        (one_lt_absNorm_nnreal w)) rfl)
     _ = ∏ᶠ (w : Place k F), ((IsRankOneDiscrete.rankOne w.valuation.normalized
         (one_lt_absNorm_nnreal w)).hom) (w.valuation.normalized.restrict x) := by simp
     _ = (∏ᶠ (w : Place k F), (↑w.absNorm) ^ log (w.valuation.normalized x)) :=

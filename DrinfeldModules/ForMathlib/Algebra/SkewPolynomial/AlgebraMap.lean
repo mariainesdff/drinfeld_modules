@@ -80,7 +80,7 @@ def CAlgHom : A →ₐ[R] (SkewPolynomial A) where
 theorem algHom_ext' {f g : (SkewPolynomial A) →ₐ[R] B}
     (hC : f.comp CAlgHom = g.comp CAlgHom)
     (hX : f X = g X) : f = g :=
-  AlgHom.coe_ringHom_injective (ringHom_ext' (congr_arg AlgHom.toRingHom hC) hX)
+  AlgHom.toRingHom_injective (ringHom_ext' (congr_arg AlgHom.toRingHom hC) hX)
 
 instance subalgebraNontrivial [Nontrivial A] : Nontrivial (Subalgebra R (SkewPolynomial A)) :=
   ⟨⟨⊥, ⊤, by

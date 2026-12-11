@@ -136,7 +136,8 @@ lemma injective [v.Pole (coeffRing Fq v)] [NoZeroDivisors R] [InjectiveSMul (Mul
       have := IsCoeffRing.isDedekindDomain Fq v A
       ϕ.toRingHom.quotientKerEquivRange.toMulEquiv.symm.isField
         ((Ideal.Quotient.maximal_ideal_iff_isField_quotient _).mp
-          ((RingHom.ker_isPrime ..).isMaximal (by rwa [RingHom.injective_iff_ker_eq_bot] at hϕ)))
+          ((RingHom.ker_isPrime ..).isMaximal
+            fun h ↦ hϕ ((RingHom.injective_iff_ker_eq_bot _).mpr h)))
     exact isUnit_iff_exists_inv.mpr (h.mul_inv_cancel (Subtype.coe_ne_coe.mp h0))
   simp only [ne_eq, SkewPolynomial.isUnit_iff] at h
   /- However, the units of `R{τ}` agree with the units of `R`. Therefore the nontriviality
@@ -229,7 +230,7 @@ theorem exists_one_lt_valuation :
   exact ⟨a, by simp [ha]⟩
 
 lemma valuation_valueGroup_nontrivial :
-    Nontrivial (valueGroup (ofClass ϕ.valuation)) := by
+    Nontrivial ϕ.valuation.valueGroup := by
   obtain ⟨x, hx⟩ := exists_one_lt_valuation ϕ
   use 1, ⟨(Units.mk0 (ϕ.valuation (algebraMap A F x)) (by aesop)),
     mem_valueGroup _ (by simp [- valuation_algebraMap])⟩
@@ -238,7 +239,7 @@ lemma valuation_valueGroup_nontrivial :
 /-- The valuation induced by a Drinfeld module is discrete. -/
 instance valuation_isRankOneDiscrete :
     ϕ.valuation.IsRankOneDiscrete :=
-  have : Nontrivial (valueGroup (ofClass ϕ.valuation)) := valuation_valueGroup_nontrivial _
+  have : Nontrivial ϕ.valuation.valueGroup := valuation_valueGroup_nontrivial _
   IsRankOneDiscrete.mk' ϕ.valuation
 
 /-- The valuation `v` is equivalent to `ϕ.valuation`.

@@ -23,9 +23,8 @@ theorem mulSupport_maxPowDividing {I : Ideal R} (hI : I ≠ 0) :
     Function.mulSupport (fun P : HeightOneSpectrum R => P.maxPowDividing I) =
       {P : HeightOneSpectrum R | P.asIdeal ∣ I} := by
   ext P
-  simp [maxPowDividing, ← Associates.count_ne_zero_iff_dvd hI P.irreducible,
-    Ideal.one_eq_top, Ideal.pow_eq_top_iff, P.isPrime.ne_top]
-  sorry
+  simp [Ideal.dvd_iff_le, maxPowDividing_ne_one_iff, Ideal.mem_normalizedFactors_iff hI,
+      -one_eq_top, P.isPrime]
 
 theorem finsetProd_heightOneSpectrum_factorization {I : Ideal R} (hI : I ≠ 0) :
     ∏ P : (Ideal.finite_factors hI).toFinset, P.val.maxPowDividing I = I := by

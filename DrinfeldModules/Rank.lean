@@ -108,7 +108,7 @@ lemma natDegree_apply_of_pow_eq_span [IsDedekindDomain A] [IsFractionRing A F]
       m * Module.finrank (A ⧸ P.asIdeal) (ϕ.torsion L P.asIdeal) * (P.valuation F).degree Fq := by
   let : Field (A ⧸ P.asIdeal) := Ideal.Quotient.field P.asIdeal
   have hmem : a ∈ P.asIdeal := Ideal.pow_le_self hm (by simp [ha])
-  have ha0 : a ≠ 0 := by contrapose! hker; simp [hker]
+  have ha0 : a ≠ 0 := by contrapose hker; simp [hker]
   have : Finite (ϕ.torsion L P.asIdeal) := torsion_finite P.ne_bot
   have hq : 1 < p ^ n := by simp [← h_card.out, Finite.one_lt_card]
   /- Since `L` is algebraically closed, `ϕ.torsion L (a)` has `(p ^ n) ^ deg_τ(ϕ a)` elements.
@@ -196,7 +196,10 @@ lemma exists_nat_rank :
         = n * v.degree Fq * (v.normalized (algebraMap A F a)).log := by rw [← heq]; ring
       _ = d * (ϕ a).natDegree := hrank.symm
       _ = d * e * (hA * (P.valuation F).degree Fq) := by rw [hdeg]; push_cast; ring
-  have he0 : 0 < e := by grind
+  have he0 : 0 < e := by
+    clear heq hdeg
+    -- `grind` crashes without the clear
+    grind
   simp only [hde, mul_comm d, mul_assoc, zpow_mul, zpow_natCast, ← pow_mul] at hndA
   /- `e : ℕ` is positive and, since `e = n/d`, it satisfies the desired equation. -/
   refine ⟨e, he0, fun f ↦ ?_⟩

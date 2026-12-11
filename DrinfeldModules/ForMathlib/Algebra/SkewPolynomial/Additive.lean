@@ -64,7 +64,7 @@ theorem toPolynomial_coeff (hp : 2 ≤ p) (hn : n ≠ 0) (m : ℕ) :
   | h0 => simp [SkewPolynomial.toPolynomial]
   | ha m' b f hm' hb ih =>
     simp_all only [mem_support_iff, ne_eq, not_not, toPolynomial_add, toPolynomial_monomial,
-      Polynomial.coeff_add, Polynomial.coeff_monomial, coeff_add, coeff_monomial]
+      Polynomial.coeff_add, Polynomial.coeff_monomial_apply, coeff_add, coeff_monomial]
     by_cases h : m' = m
     · rw [ite_eq_left h, ite_eq_left (by rw [h])]
     · have : (p ^ n) ^ m' ≠ (p ^ n) ^ m := by

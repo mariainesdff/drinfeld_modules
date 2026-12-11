@@ -83,7 +83,7 @@ lemma degree_inftyValuation_eq_one [Finite k] :
         by_cases hvnum : C v.num.leadingCoeff = v
         · congr
           conv_lhs => rw [← hvnum]
-          simp [u]; rfl
+          simp [u]
         rw [← sub_eq_zero, ← map_sub' _ (by simp), IsLocalRing.residue_eq_zero_iff]
         by_cases h0 : ⟨v, hv⟩ -
           (algebraMap k ↥(inftyValuation k).valuationSubring) v.num.leadingCoeff * u = 0

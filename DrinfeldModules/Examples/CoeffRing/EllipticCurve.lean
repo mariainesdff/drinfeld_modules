@@ -18,10 +18,8 @@ import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.Tactic.Polynomial.Basic
 
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-import Mathlib.NumberTheory.RamificationInertia.Valuation
+import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
 import Mathlib.RingTheory.RamificationInertia.Basic
---TODO: replace previous after Mathlib update
---import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
 
 /-! # The coefficient ring of the valuation at infinity on the function field of an elliptic curve
 
@@ -238,7 +236,7 @@ lemma x'_eq : x' = algebraMap k⟮X⟯ F X := by
   rw [x', IsScalarTower.algebraMap_apply k[X] k⟮X⟯, algebraMap_X]
 
 lemma α_ne_zero : α ≠ 0 := by
-  simp only [α, f, y, ← mk_X, ne_eq, mk_eq_zero, map_add, map_pow, map_one, x]
+  simp only [α, f, y, ← mk_X, ne_eq, AdjoinRoot.mk_eq_zero, map_add, map_pow, map_one, x]
   intro h
   have hdeg : (Polynomial.X ^ 2 + Polynomial.X + (Polynomial.C Polynomial.X ^ 3 +
       Polynomial.C Polynomial.X + 1 : k[X][X])).degree = 2 := by compute_degree <;> simp
@@ -246,8 +244,8 @@ lemma α_ne_zero : α ≠ 0 := by
   simp [hdeg] at this
 
 lemma β_ne_zero : β ≠ 0 := by
-  simp only [β, ← mk_X, ne_eq, mk_eq_zero, Polynomial.map_add, Polynomial.map_pow, map_X, map_add,
-    map_pow, map_one, map_C, algebraMap_X, Polynomial.map_one]
+  simp only [β, ← mk_X, ne_eq, AdjoinRoot.mk_eq_zero, Polynomial.map_add, Polynomial.map_pow,
+    map_X, map_add, map_pow, map_one, map_C, algebraMap_X, Polynomial.map_one]
   intro h
   have hdeg : (Polynomial.X ^ 2 + Polynomial.X + (Polynomial.C RatFunc.X ^ 3 +
       Polynomial.C RatFunc.X + 1 : k⟮X⟯[X])).degree = 2 := by compute_degree <;> simp
@@ -857,7 +855,7 @@ lemma abs_eq_sq_spectralNorm (f : F) : abs f = (spectralNorm k⟮X⟯ F f) ^ 2 :
 /-- The valuation at infinity on `F`, that is, the unique normalized valuation on `F`
 whose restriction to `k⟮X⟯` is equivalent to the valuation at infinity.
 Given `f : F`, we have `v f = inftyValuation k (Algebra.norm k⟮X⟯ f)`. -/
-abbrev v : Valuation F ℤᵐ⁰ where
+def v : Valuation F ℤᵐ⁰ where
   toFun f   := inftyValuation k (Algebra.norm k⟮X⟯ f)
   map_zero' := by simp
   map_one'  := by simp
@@ -990,7 +988,7 @@ theorem valuation_le_one_of_valuation_X_le_one (v : Valuation k⟮X⟯ Γ) [hv :
   by_cases h0 : p.coeff i = 0
   · simp_all
   · rw [← coePolynomial]
-    simp_all [pow_le_one', ← algebraMap_eq_C, hv.eq_one _ h0]
+    simp_all [pow_le_one, ← algebraMap_eq_C, hv.eq_one _ h0]
 
 lemma valuation_le_one_of_valuation_x'_le_one {w : Valuation F Γ} [hw : w.IsTrivialOn k]
     (hx : w x' ≤ 1) (p : k[X]) : w (of g p) ≤ 1 := by
@@ -1002,8 +1000,9 @@ lemma valuation_le_one_of_valuation_x'_le_one {w : Valuation F Γ} [hw : w.IsTri
   intro i
   by_cases h0 : p.coeff i = 0
   · simp_all
-  · simp_all [-Polynomial.algebraMap_apply, ← C_mul_X_pow_eq_monomial, ← Polynomial.algebraMap_eq,
-       ← IsScalarTower.algebraMap_apply, hw.eq_one _ h0, pow_le_one']
+  · simp_all [-Polynomial.algebraMap_apply, -AddMonoidAlgebra.coe_algebraMap,
+      ← C_mul_X_pow_eq_monomial, ← Polynomial.algebraMap_eq, ← IsScalarTower.algebraMap_apply,
+      hw.eq_one _ h0, pow_le_one]
 
 lemma valuation_β_le_one_of_valuation_x'_le_one {w : Valuation F Γ} (hx : w x' ≤ 1) : w β ≤ 1 := by
   by_contra! h
@@ -1117,9 +1116,8 @@ lemma eq_num_of_mem_coeffRing' [DecidableEq k⟮X⟯] {s : k⟮X⟯} (hs : of g 
       ne_bot := Ideal.ne_bot_of_liesOver_of_ne_bot p.ne_bot q }
     set Q : Place k F := Place.ofHeightOneSpectrum k q'
     have hpow_le (s : k⟮X⟯) : valuation k⟮X⟯ p s ≤ 1 ↔
-        (valuation k⟮X⟯ p s) ^ p.asIdeal.ramificationIdx' q'.asIdeal ≤ 1 := by
+        (valuation k⟮X⟯ p s) ^ q'.asIdeal.ramificationIdx k[X] ≤ 1 := by
       rw [pow_le_one_iff]
-      rw [Ideal.ramificationIdx'_eq_ramificationIdx  _ _ p.ne_bot]
       exact ne_of_gt (Ideal.ramificationIdx_pos _ _)
     have h_le (s : k⟮X⟯) : valuation k⟮X⟯ p s ≤ 1 ↔ valuation F q' s ≤ 1 := by
       simp [hpow_le, ← AdjoinRoot.algebraMap_eq,
@@ -1156,7 +1154,7 @@ lemma eq_num_of_mem_coeffRing [DecidableEq k⟮X⟯] {r s : k⟮X⟯}
       all_goals
         simp only [h]
         ext
-        simp only [valueGroup.mk_eq_div, MonoidWithZeroHom.coe_ofClass, Valuation.comap_apply,
+        simp only [valueGroup.mk_eq_div, coe_toMonoidWithZeroHom, Valuation.comap_apply,
           this, RingHom.coe_coe]
     set Q' : Place k F := Place.ofValuation k vQ'
     specialize hrs Q' (by simpa [isEquiv_v_iff, Q', vQ', x'_eq] using hQ)

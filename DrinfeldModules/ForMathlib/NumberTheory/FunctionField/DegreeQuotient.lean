@@ -37,12 +37,14 @@ lemma finrank_quotient_eq_sum_factors (hfin : ∀ P : HeightOneSpectrum A, Finit
   classical
   set S := (Ideal.finite_factors hI).toFinset with hS
   have e : (A ⧸ I) ≃ₗ[Fq] (∀ P : S, A ⧸ (P : HeightOneSpectrum A).maxPowDividing I) :=
-    (AlgEquiv.ofRingEquiv (R := Fq) (f := quotientEquivPiMaxPowDividing hI)
+    (AlgEquiv.ofCommutes (R := Fq) (quotientEquivPiMaxPowDividing hI)
       (fun _ ↦ rfl)).toLinearEquiv
   have hfinP (P : S) : Module.Finite Fq (A ⧸ (P : HeightOneSpectrum A).maxPowDividing I) :=
-    finite_iff_finite.mpr <| Ideal.finite_quotient_pow P.1.asIdeal.fg_of_isNoetherianRing _
+    finite_iff_finite.mpr <| Ideal.finite_quotient_pow P.val.asIdeal.fg_of_isNoetherianRing _
   rw [e.finrank_eq, finrank_pi_fintype Fq, ← Finset.sum_coe_sort S]
-  refine Finset.sum_congr rfl fun ⟨P, _⟩ _ => finrank_quotient_pow P.ne_bot _
+  refine Finset.sum_congr rfl fun ⟨P, _⟩ _ => ?_
+  rw [Ideal.count_associates_factors_eq_multiplicity]
+  exact finrank_quotient_pow P.ne_bot _
 
 end FinrankQuotient
 

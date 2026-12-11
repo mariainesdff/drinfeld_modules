@@ -70,9 +70,9 @@ instance : CoeDep F x (R k x) where coe := ⟨x, mem_integralClosure_adjoin k x�
 
 instance : Algebra k[x] (R k x) := Subalgebra.algebra' _
 
-instance : FaithfulSMul k[x] (R k x) := by
-  change FaithfulSMul k[x] (integralClosure k[x] F)
-  exact Module.IsTorsionFree.to_faithfulSMul
+instance : FaithfulSMul k[x] (R k x) :=
+  (faithfulSMul_iff_algebraMap_injective ..).mpr fun _ _ h ↦
+    Subtype.val_injective (congrArg Subtype.val h :)
 
 instance : IsScalarTower k (R k x) F := .of_algebraMap_eq (congrFun rfl)
 
@@ -199,7 +199,7 @@ theorem finite_zeros (hx : x ≠ 0) : {P : Place k F | P.valuation x < 1}.Finite
   · have : Fact (Transcendental k x) := ⟨ht⟩
     exact Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne k x)
   · simp only [Transcendental, not_not] at ht
-    convert Set.finite_empty
+    convert Set.finite_empty using 1
     ext P
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
     apply le_of_eq
@@ -209,16 +209,14 @@ theorem finite_zeros (hx : x ≠ 0) : {P : Place k F | P.valuation x < 1}.Finite
 variable (x) in
 theorem finite_poles : {P : Place k F | 1 < P.valuation x}.Finite := by
   by_cases ht : Transcendental k x
-  · have : Fact (Transcendental k x⁻¹) := by
-      have : Fact (Transcendental k x) := ⟨ht⟩
-      aesop (add norm [Transcendental, IsAlgebraic.inv_iff])
+  · have : Fact (Transcendental k x⁻¹) := ⟨by rwa [Transcendental, IsAlgebraic.inv_iff]⟩
     have := Finite.of_equiv _ (primesOverFinsetEquivPlaceLtOne k x⁻¹)
     simp_rw [← Valuation.one_lt_val_iff (x := x) _ (ht.ne_zero)] at this
     exact this
   · by_cases hx : x = 0
     · simp [hx]
     simp only [Transcendental, not_not] at ht
-    convert Set.finite_empty
+    convert Set.finite_empty using 1
     ext P
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
     apply le_of_eq

@@ -5,6 +5,7 @@ Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.RingTheory.Valuation.ValuationSubring.IsTrivialOn
 import Mathlib.NumberTheory.FunctionField
+import Mathlib.RingTheory.Adjoin.Polynomial.Transcendental
 
 /-! # Prerequisites to define degree of places and valuations -/
 
@@ -57,26 +58,12 @@ theorem Polynomial.aeval_adjoin_gen_eq (w : Type*) {A : Type*} [CommSemiring w] 
 theorem Algebra.adjoin_wfDvdMonoid_of_transcendental [UniqueFactorizationMonoid A]
     (ht : Transcendental A y) : WfDvdMonoid A[y] :=
   ((algEquivOfTranscendental (R := A) y ht).toMulEquiv.uniqueFactorizationMonoid
-    uniqueFactorizationMonoid).toIsWellFounded
+    uniqueFactorizationMonoid).toWellFounded
 
 theorem Algebra.adjoin_irreducible_gen_of_transcendental (ht : Transcendental A y) [IsDomain A] :
     Irreducible (y : A[y]) := by
   simpa [← MulEquiv.irreducible_iff (algEquivOfTranscendental (R := A) y ht)]
     using irreducible_X (R := A)
-
-/-- Evaluation `A[y] →ₐ[A] A` sending the transcendental generator `y` to `c`, defined by
-transporting `Polynomial.aeval c` along the isomorphism `A[X] ≃ₐ[A] A[y]`. -/
-def Algebra.adjoin.evalOfTranscendental (ht : Transcendental A y) (c : A) : A[y] →ₐ[A] A :=
-  (aeval c).comp (algEquivOfTranscendental A y ht).symm
-
-theorem Algebra.adjoin.evalOfTranscendental_aeval (ht : Transcendental A y) (c : A) :
-    (evalOfTranscendental ht c) (p.aeval y : A[y]) = p.aeval c := by
-  simp_all [evalOfTranscendental, algEquivOfTranscendental_symm_aeval A y ht p]
-
-theorem Algebra.adjoin.evalOfTranscendental_eq_zero_iff (ht : Transcendental A y) (x : A[y])
-    (c : A) : evalOfTranscendental ht c x = 0 ↔ ((y : A[y]) - algebraMap A A[y] c) ∣ x := by
-  simp [evalOfTranscendental, ← map_dvd_iff (algEquivOfTranscendental A y ht).symm,
-    Polynomial.dvd_iff_isRoot]
 
 -----
 
@@ -160,10 +147,10 @@ open scoped Algebra in
 the maximal ideal. -/
 theorem coincide_evalOfTranscendental {y : A} (ht : Transcendental k y)
     (hy : y ∈ maximalIdeal A) (x : k[y]) :
-    algebraMap k P (Algebra.adjoin.evalOfTranscendental ht 0 x) = algebraMap A P x := by
+    algebraMap k P (Algebra.adjoin.evalOfTranscendental y ht (0 : k) x) = algebraMap A P x := by
   induction x using adjoin_singleton_induction with
   | f q =>
-    rw [Algebra.adjoin.evalOfTranscendental_aeval]
+    rw [Polynomial.aeval_adjoin_gen_eq, Algebra.adjoin.evalOfTranscendental_aeval]
     simpa using coincide A q hy
 
 open Quotient Finsupp in
@@ -189,7 +176,7 @@ theorem lift_LinearIndependent_family1 {ι : Type*} (y : A) (h0 : y ≠ 0)
     simp only [Finsupp.sum, smul_eq_mul, mul_smul, ← Finset.smul_sum, smul_eq_zero,
       pow_eq_zero_iff', ne_eq] at hf
     exact hf.resolve_left fun ⟨hy0, _⟩ ↦ (by aesop)
-  let g := Algebra.adjoin.evalOfTranscendental ht 0
+  let g := Algebra.adjoin.evalOfTranscendental y ht (0 : k)
   refine ⟨mapRange g (by simp) f', ?_, ?_⟩
   · rw [sum_mapRange_index (by simp)]
     suffices (f'.sum fun a c ↦ g c • b a)
