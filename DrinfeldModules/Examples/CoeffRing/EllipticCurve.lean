@@ -222,7 +222,7 @@ section FunctionField
 abbrev g := (Polynomial.map (algebraMap k[X] k⟮X⟯) f)
 /-- `β` is a root of `g`. -/
 abbrev β := AdjoinRoot.root g
-/-- `F` is the affine coordinate ring of the elliptic curve defined by `f`. -/
+/-- `F` is the function field of the elliptic curve defined by `f`. -/
 abbrev F := AdjoinRoot g
 /-- The image of `x` in `F`. -/
 abbrev x' := algebraMap k[X] F Polynomial.X
