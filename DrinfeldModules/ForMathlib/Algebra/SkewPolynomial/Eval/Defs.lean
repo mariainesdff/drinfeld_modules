@@ -10,8 +10,6 @@ import Mathlib.Algebra.GroupWithZero.Associated
 /-!
 # Evaluating a skew polynomial
 
-TODO: update docstring
-
 ## Main definitions
 * `SkewPolynomial.eval₂`: evaluate `p : SkewPolynomial R` in `S` given a ring hom `f : R →+* S`
   and `x : S`.
@@ -93,58 +91,42 @@ theorem eval₂_add' (f : R →+* S) (p : SkewPolynomial R) (s t : S) :
 
 open Function
 
---TODO: golf
 theorem eval₂_mul [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R] [IsLeftCancelMulZero S]
-    {f : R →+* S}
-    (hf_inj : Injective f) (hf : ∀ (n : Multiplicative ℕ) (r : R), f (n • r) = n • f r)
+    {f : R →+* S} (hf_inj : Injective f)
+    (hf : ∀ (n : Multiplicative ℕ) (r : R), f (n • r) = n • f r)
     (hinj : Injective (φ : R →+* R)) (p q : SkewPolynomial R) (s : S) :
     eval₂ f s (p * q) = eval₂ f (eval₂ f s q) p := by
   induction p using SkewPolynomial.induction_on with
   | C a =>
     simp only [eval₂_eq_sum, C_mul', map_zero, iterate_zero, id_eq, zero_mul, sum_C_index]
     rw [sum_smul_index _ _ _ (by simp)]
-    simp only [map_mul, mul_assoc]
-    simp [sum_def, Finset.mul_sum] --TODO: add mul_sum
+    simp [mul_assoc, sum_def, Finset.mul_sum]
   | add p p' hp hp' => simp [add_mul, hp, hp']
   | monomial n r h =>
     by_cases hr : r = 0
     · simp [hr]
-    · have : C (φ r) * X = X * (C r) := by -- TODO: use lemma
-        rw [← pow_one X, X_pow_eq_monomial, C_mul_monomial, monomial_mul_C]
-        simp
-      simp only [mul_assoc] at h ⊢
+    · simp only [mul_assoc] at h ⊢
       simp only [C_mul', eval₂_eq_sum] at h ⊢
-      rw [sum_smul_index _ _ _ (by simp)] at h ⊢
-      rw [sum_smul_index _ _ _ (by simp)] at h ⊢
-      simp only [add_comm n, pow_add, pow_one, mul_assoc]
-      simp only [map_mul, sum_def, coeff_X_mul', iterate_map_sum,
-        iterate_map_mul, coeff_X_pow, MonoidWithZeroHom.map_ite_one_zero]
+      rw [sum_smul_index _ _ _ (by simp), sum_smul_index _ _ _ (by simp)] at h ⊢
+      simp only [add_comm n, pow_add, pow_one, mul_assoc, map_mul, sum_def, coeff_X_mul',
+        iterate_map_sum, iterate_map_mul, coeff_X_pow, MonoidWithZeroHom.map_ite_one_zero]
       rw [support_X_mul_of_injective]
-      · simp only [Finset.sum_map,]
-        simp only [Embedding.coeFn_mk, Nat.add_eq_zero_iff,
-          one_ne_zero, and_false,
-          ↓reduceIte, add_tsub_cancel_right,]
+      · simp only [Finset.sum_map, Embedding.coeFn_mk, Nat.add_eq_zero_iff, one_ne_zero, and_false,
+          reduceIte, add_tsub_cancel_right]
         simp only [map_mul, sum_def, iterate_map_sum, iterate_map_mul, coeff_X_pow,
           MonoidWithZeroHom.map_ite_one_zero, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
           Finset.sum_ite_eq', mem_support_iff, ↓reduceIte, ne_eq] at h
         rw [ite_eq_left] at h
         · have hsupp : ((X : SkewPolynomial R) * X ^ n).support = {n + 1} := by
-            nth_rw 1 [← pow_one X, ← pow_add, add_comm, support_X_pow (n + 1)]
-          simp only [ hsupp,
-            Finset.sum_singleton, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
-            add_tsub_cancel_right, map_one, mul_one]
-          simp only [mul_assoc] at h ⊢
-          rw [← Finset.mul_sum] at h ⊢
+            rw [← pow_succ', support_X_pow]
+          simp only [hsupp, Finset.sum_singleton, Nat.add_eq_zero_iff, one_ne_zero, and_false,
+            reduceIte, add_tsub_cancel_right, map_one, one_mul]
+          simp only [mul_assoc, ← Finset.mul_sum] at h ⊢
           have : f r ≠ 0 := by rwa [← map_zero f, hf_inj.ne_iff]
-          replace h := mul_left_cancel₀ this h
-          congr 1
-          simp only [iterate_succ', comp_apply, ← map_mul, ← _root_.map_sum, ← h]
-          simp only [_root_.map_sum, map_mul]
-          apply Finset.sum_congr rfl
-          intro d hd
-          congr
-          simp only [MulSemiringAction.toRingHom_apply]
-          rw [hf]
+          simp only [iterate_succ', comp_apply, ← map_mul, ← _root_.map_sum,
+            ← mul_left_cancel₀ this h]
+          congr!
+          simp [hf]
         · simp
       exact hinj
 
@@ -323,34 +305,6 @@ theorem eval_surjective (x : Rˣ) : Function.Surjective <| eval x.val :=
 
 end Eval
 
-section Basic
-
-variable [MulSemiringAction (Multiplicative ℕ) R]
-
--- TODO: move to Basic file
-lemma smul_def (n : Multiplicative ℕ) (p : SkewPolynomial R) :
-    n • p = (p.sum fun (k : ℕ) (a : R) => (monomial k) (n • a)) := by
-  ext d
-  simp only [coeff_smul, coeff_sum]
-  simp only [coeff_monomial, sum_def]
-  rw [eq_comm, sum_ite_eq' p.support d (fun x => n • p.coeff x)]
-  split_ifs with h
-  · rfl
-  · simp only [mem_support_iff, ne_eq, not_not] at h
-    simp only [h, smul_zero]
-
--- TODO: move
-@[simp]
-lemma smul_X (n : Multiplicative ℕ) : n • (X : SkewPolynomial R) = X := by
-  simp [smul_def, monomial_one_one_eq_X]
-
--- TODO: move
-@[simp]
-lemma smul_C (n : Multiplicative ℕ) (a : R) : n • (C a) = C (n • a) := by
-  simp [smul_def]
-
-end Basic
-
 end Semiring
 
 section CommSemiring
@@ -432,68 +386,5 @@ theorem root_X_sub_C : IsRoot (X - C a) b ↔ a * b = φ b := by
   rw [IsRoot.def, eval_sub, eval_X, eval_C, sub_eq_zero, eq_comm]
 
 end Ring
-
-section Semiring
-
-variable [Semiring R]
-
-section MulSemiringAction
-
-variable [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R]
-
--- Acts on coefficients (TODO: golf, move to correct file)
-instance instMulSemiringAction : MulSemiringAction (Multiplicative ℕ) (SkewPolynomial R) where
-  one_smul r := by simp
-  mul_smul n m p := by
-    induction p using SkewPolynomial.induction_on with
-    | C r =>
-      simp only [smul_def, smul_zero, monomial_zero_left, map_zero, sum_C_index, C_inj]
-      exact mul_smul n m r
-    | add p q hp hq =>
-      ext d
-      simp only [ext_iff, coeff_smul] at hp hq
-      simp [coeff_smul, hp, hq]
-    | monomial k r h =>
-      by_cases hr : r = 0
-      · simp [hr]
-      · simp only [smul_def, sum_def, coeff_C_mul, coeff_X_pow, mul_ite, mul_one,
-          mul_zero, smul_ite, smul_zero, finset_sum_coeff]
-        simp only [support_C_mul_X_pow _ hr, sum_singleton, ↓reduceIte]
-        by_cases hmr : m • r = 0
-        · simp [mul_smul n m r, hmr]
-        · simp [support_monomial _ hmr, sum_singleton,mul_smul n m r, coeff_monomial]
-  smul_zero r := by simp
-  smul_add n p q := by
-    ext d
-    simp only [coeff_smul, coeff_add, smul_add]
-  smul_one n := by simp [smul_def, sum_def, ← C_1,  support_C one_ne_zero]
-  smul_mul n p q := by
-    ext d
-    simp only [coeff_smul, coeff_mul]
-    simp only [Finset.smul_sum, smul_mul']
-    apply Finset.sum_congr rfl
-    intro k hk
-    congr 1
-    induction k.1 with
-    | zero => simp
-    | succ k hk =>
-      simp [-Function.iterate_succ, Function.iterate_succ', ← hk, ← mul_smul, mul_comm]
-
--- TODO: rename, move
-lemma phi_X : φ (X : SkewPolynomial R) = X := by
-  simp [MulSemiringAction.toRingHom_apply, smul_X]
-
-lemma iterate_phi_X (n : ℕ) : φ^[n] (X : SkewPolynomial R) = X := by
-  induction n with
-  | zero => simp
-  | succ n hn => simp [hn]
-
-instance instAlgebraOfSMulCommClass {A : Type*} [CommSemiring A] [Algebra A R]
-    [SMulCommClass (Multiplicative ℕ) A R] : Algebra A (SkewPolynomial R) :=
-  SkewMonoidAlgebra.instAlgebraOfSMulCommClass
-
-end MulSemiringAction
-
-end Semiring
 
 end SkewPolynomial

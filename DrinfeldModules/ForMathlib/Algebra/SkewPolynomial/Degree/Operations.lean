@@ -1,8 +1,9 @@
 /-
-Copyright (c) 2025 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
+Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
+import DrinfeldModules.ForMathlib.Algebra.BigOperators.Group.Finset.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
@@ -350,17 +351,6 @@ theorem leadingCoeff_mul' (h : leadingCoeff p * φ^[natDegree p] (leadingCoeff q
   unfold leadingCoeff
   rw [natDegree_mul' h, coeff_mul_degree_add_degree]
   rfl
-
--- TODO: move
-@[to_additive (attr := simp)]
-lemma iterate_map_prod {M F ι : Type*} [CommMonoid M] [FunLike F M M] [MonoidHomClass F M M]
-    (f : F) (n : ℕ) (s : Finset ι) (g : ι → M) :
-    f^[n] (∏ k ∈ s, g k) = ∏ k ∈ s, f^[n] (g k) := by
-  induction n with
-  | zero => simp
-  | succ n hn =>
-    simp only [Function.iterate_succ', Function.comp_apply]
-    rw [hn, map_prod]
 
 theorem natDegree_pow' [Nontrivial R] [NoZeroDivisors R] {n : ℕ} (h0 : p ^ n ≠ 0)
     (h : φ^[n * natDegree p] (leadingCoeff p) ≠ 0) : natDegree (p ^ n) = n * natDegree p := by

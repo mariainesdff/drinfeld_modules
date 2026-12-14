@@ -3,8 +3,8 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import Mathlib.Algebra.SkewMonoidAlgebra.Basic
-import Mathlib.Algebra.SkewPolynomial.Basic
 import Mathlib.Algebra.CharP.Defs
 import Mathlib.Data.Finset.MulAntidiagonal
 import Mathlib.Data.Nat.Choose.Sum
@@ -180,13 +180,6 @@ theorem coeff_X_pow (k n : ℕ) : coeff (X ^ k : SkewPolynomial R) n = if n = k 
 
 theorem coeff_X_pow_self (n : ℕ) : coeff (X ^ n : SkewPolynomial R) n = 1 := by simp
 
---TODO: move to more basic file
-lemma C_mul_X_pow (n : ℕ) : C (φ^[n] a) * X ^ n = X ^ n * (C a) := by
-  simp [X_pow_eq_monomial, C_mul_monomial, monomial_mul_C]
-
-lemma C_mul_X : C (φ a) * X = X * (C a) := by
-  rw [← pow_one X, ← C_mul_X_pow, Function.iterate_one]
-
 theorem coeff_X_pow_mul_C (r : R) (k n : ℕ) :
     coeff ((X ^ k : SkewPolynomial R) * C r) n = if n = k then φ^[n] r else 0 := by
   rw [← C_mul_X_pow, coeff_C_mul_X_pow]
@@ -237,6 +230,71 @@ theorem coeff_mul_C (p : SkewPolynomial R) :
     {p : SkewPolynomial S} {a : ℤ} {k : ℕ} :
     coeff ((a : SkewPolynomial S) * p) k = a * coeff p k := by
   rw [← C_eq_intCast, coeff_C_mul]
+
+lemma smul_def (n : Multiplicative ℕ) (p : SkewPolynomial R) :
+    n • p = (p.sum fun (k : ℕ) (a : R) => (monomial k) (n • a)) := by
+  ext d
+  simp only [coeff_smul, coeff_sum]
+  simp only [coeff_monomial, sum_def]
+  rw [eq_comm, sum_ite_eq' p.support d (fun x => n • p.coeff x)]
+  split_ifs with h
+  · rfl
+  · simp only [mem_support_iff, ne_eq, not_not] at h
+    simp only [h, smul_zero]
+
+@[simp]
+lemma smul_X (n : Multiplicative ℕ) : n • (X : SkewPolynomial R) = X := by
+  simp [smul_def, monomial_one_one_eq_X]
+
+@[simp]
+lemma smul_C (n : Multiplicative ℕ) (a : R) : n • (C a) = C (n • a) := by
+  simp [smul_def]
+
+section Algebra
+
+variable [Nontrivial R]
+
+instance instMulSemiringAction : MulSemiringAction (Multiplicative ℕ) (SkewPolynomial R) where
+  one_smul r := by simp
+  mul_smul n m p := by
+    induction p using SkewPolynomial.induction_on with
+    | C r => simp [mul_smul n m r]
+    | add p q hp hq => simp [hp, hq]
+    | monomial k r h =>
+      by_cases hr : r = 0
+      · simp [hr]
+      · simp only [smul_def, sum_def]
+        by_cases hmr : m • r = 0
+        · simp [mul_smul n m r, hmr]
+        · simp [support_monomial _ hmr, mul_smul n m r, coeff_monomial, support_C_mul_X_pow _ hr]
+  smul_zero r := by simp
+  smul_add n p q := by simp
+  smul_one n := by simp [← C_1]
+  smul_mul n p q := by
+    ext d
+    simp only [coeff_smul, coeff_mul, Finset.smul_sum, smul_mul']
+    apply Finset.sum_congr rfl (fun k _ ↦ ?_)
+    congr 1
+    induction k.1 with
+    | zero => simp
+    | succ k hk =>
+      simp [-Function.iterate_succ, Function.iterate_succ', ← hk, ← mul_smul, mul_comm]
+
+set_option linter.unusedSectionVars false in
+lemma φ_X : φ (X : SkewPolynomial R) = X := by
+  simp [MulSemiringAction.toRingHom_apply, smul_X]
+
+set_option linter.unusedSectionVars false in
+lemma iterate_φ_X (n : ℕ) : φ^[n] (X : SkewPolynomial R) = X := by
+  induction n with
+  | zero => simp
+  | succ n hn => simp [hn]
+
+instance instAlgebraOfSMulCommClass {A : Type*} [CommSemiring A] [Algebra A R]
+    [SMulCommClass (Multiplicative ℕ) A R] : Algebra A (SkewPolynomial R) :=
+  SkewMonoidAlgebra.instAlgebraOfSMulCommClass
+
+end Algebra
 
 section Fewnomials
 

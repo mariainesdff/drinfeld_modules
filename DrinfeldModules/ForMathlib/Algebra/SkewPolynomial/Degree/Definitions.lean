@@ -26,11 +26,6 @@ import Mathlib.Order.SuccPred.Nat
 * `SkewPolynomial.degree_eq_natDegree`: the degree and natDegree coincide for nonzero polynomials
 -/
 
-/-
-TODO : Organise sections.
-TODO : Fix outdated lemmas
--/
-
 noncomputable section
 
 open Finsupp Finset
@@ -172,14 +167,13 @@ theorem degree_monomial_le (n : ℕ) (a : R) : degree (monomial n a) ≤ n := by
   · simp [h]
   · exact le_of_eq (degree_monomial n h)
 
-section MulSemiringAction
-
 theorem degree_one_le : degree (1 : SkewPolynomial R) ≤ (0 : WithBot ℕ) := by
   rw [← C_1]; exact degree_C_le
 
 @[simp]
 theorem natDegree_one : natDegree (1 : SkewPolynomial R) = 0 := natDegree_C 1
 
+section MulSemiringAction
 
 variable [MulSemiringAction (Multiplicative ℕ) R]
 
@@ -474,6 +468,7 @@ theorem degree_pow_le_of_le {a : WithBot ℕ} (b : ℕ) (hp : degree p ≤ a) :
   | succ n hn =>
       rw [Nat.cast_succ, add_mul, one_mul, pow_succ]
       exact degree_mul_le_of_le hn hp
+
 @[simp]
 theorem leadingCoeff_monomial (a : R) (n : ℕ) : leadingCoeff (monomial n a) = a := by
   classical
@@ -559,7 +554,7 @@ end Semiring
 section NontrivialSemiring
 
 variable [Semiring R] [Nontrivial R] {p q : SkewPolynomial R} (n : ℕ)
-variable [MulSemiringAction (Multiplicative ℕ) R]
+  [MulSemiringAction (Multiplicative ℕ) R]
 
 @[simp]
 theorem degree_X_pow : degree ((X : SkewPolynomial R) ^ n) = n := by

@@ -9,8 +9,6 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 /-!
 # Degree and support of univariate polynomials
 
-TODO: rewrite
-
 ## Main results
 * `Polynomial.as_sum_support`: write `p : SkewPolynomial R` as a sum over its support
 * `Polynomial.as_sum_range`: write `p : SkewPolynomial R` as a sum over `{0, ..., natDegree p}`
@@ -73,7 +71,6 @@ theorem sum_over_range [AddCommMonoid S] (p : SkewPolynomial R) {f : ℕ → R �
     (h : ∀ n, f n 0 = 0) : p.sum f = ∑ a ∈ range (p.natDegree + 1), f a (coeff p a) :=
   sum_over_range' p h (p.natDegree + 1) (lt_add_one _)
 
--- TODO this is essentially a duplicate of `sum_over_range`, and should be removed.
 theorem sum_fin [AddCommMonoid S] (f : ℕ → R → S) (hf : ∀ i, f i 0 = 0) {n : ℕ}
     {p : SkewPolynomial R} (hn : p.degree < n) : (∑ i : Fin n, f i (p.coeff i)) = p.sum f := by
   by_cases hp : p = 0

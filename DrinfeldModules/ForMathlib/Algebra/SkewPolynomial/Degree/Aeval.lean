@@ -11,13 +11,14 @@ import Mathlib.Algebra.Polynomial.AlgebraMap
 
 # Evaluating polynomials with skew polynomials
 
-This case is important for drinfeld modules with `A = k[T]`. Indeed, from **Remark 3.2.4** in
-Papikian (TODO: cite) we find that, for `a : k[T]`, `ϕₐ = ∑ aᵢ(ϕ_T)ⁱ`.
+This case is important for drinfeld modules with `A = k[T]`. Indeed, from [Papikian, Remark 3.2.4]
+we find that, for `a : k[T]`, `ϕₐ = ∑ aᵢ(ϕ_T)ⁱ`.
 This means that a drinfeld module over `k[T]` can be defined from
 `ϕ_T = γ(T) + g₁τ + ... + gᵣτʳ : SkewPolynomial R` by `ϕₐ = aeval ϕ_T a`.
 
-*TODO* : Discuss file placement?
+#References
 
+* M. Papikian (2023), *Drinfeld Modules*.
 -/
 
 noncomputable section

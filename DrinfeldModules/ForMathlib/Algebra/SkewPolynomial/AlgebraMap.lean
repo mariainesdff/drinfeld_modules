@@ -10,8 +10,6 @@ import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 /-!
 # Theory of univariate polynomials
 
-TODO: rewrite docs
-
 We show that `SkewPolynomial A` is an R-algebra when `A` is an R-algebra.
 We promote `eval₂` to an algebra hom in `aeval`.
 
