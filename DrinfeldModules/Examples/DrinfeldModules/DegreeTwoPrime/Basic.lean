@@ -125,7 +125,7 @@ def drinfeldModule : DrinfeldModule  k p.valuation (AdjoinRoot p.conic) K where
 @[simp] lemma drinfeldModule_apply (z : AdjoinRoot p.conic) :
     φ.drinfeldModule z = φ.liftAlgHom z := rfl
 
-/-- The image of the pole `1 / f = t` is `Φt`. -/
+/-- The image of the non-integer `1 / f = t` is `Φt`. -/
 lemma drinfeldModule_tA : φ.drinfeldModule p.tA = φ.Φt := by simp
 
 /-- The image of `w = X / f` is `Φw`. -/
@@ -134,12 +134,12 @@ lemma drinfeldModule_wA : φ.drinfeldModule p.wA = φ.Φw := by simp
 variable [∀ t : k⟮X⟯, Module.Finite (adjoin k {t}) (integralClosure (adjoin k {t}) k⟮X⟯)]
   [DecidableEq K]
 
-/-- The τ-degree of `Φt`, the image of the pole, is `2 · rank`. -/
+/-- The τ-degree of `Φt`, the image of the non-integer `t`, is `2 · rank`. -/
 lemma natDegree_Φt_eq_rank : φ.Φt.natDegree = 2 * φ.drinfeldModule.rank := by
   rw [← φ.drinfeldModule_tA, DrinfeldModule.natDegree_apply_eq_rank_mul_natDegree _ _ (by simp [t]),
     monicGenerator_toHeightOneSpectrum, p.natDegree_eq_two, mul_comm]
 
-/-- The Drinfeld module has rank one as soon as `Φt`, the image of the pole, has τ-degree two. -/
+/-- The Drinfeld module has rank one when `Φt` has τ-degree two. -/
 theorem rank_eq_one (h : φ.Φt.natDegree = 2) : φ.drinfeldModule.rank = 1 := by
   grind [φ.natDegree_Φt_eq_rank]
 

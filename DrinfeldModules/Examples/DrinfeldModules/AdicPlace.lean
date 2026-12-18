@@ -3,16 +3,16 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.Examples.Pole
+import DrinfeldModules.Examples.NonInteger
 import DrinfeldModules.Rank
 
 /-!
 # The rank of a Drinfeld module over the coefficient ring associated to an adic place of `k(X)`
 
 Let `P = (m)` be a height-one prime of `Fq[X]`, let `A` be a coefficient ring for the `P`-adic
-valuation `v_P` and let `ϕ` be a Drinfeld `A`-module. If `a : A` is the pole `1 / m`, then the
-`τ`-degree of `ϕ a` is `rank ϕ · deg m`.
-For `A = coeffRing Fq v_P` this element `a` is `P.adicPole`.
+valuation `v_P` and let `ϕ` be a Drinfeld `A`-module. If `a : A` is the non-integral element
+`1 / m`, then the `τ`-degree of `ϕ a` is `rank ϕ · deg m`.
+For `A = coeffRing Fq v_P` this element `a` is `P.adicNonInteger`.
 
 ## Declaration of AI use
 In this file, Xavier Généreux used the following tool(s):
@@ -36,7 +36,7 @@ variable {p k : ℕ} [Fact (Nat.Prime p)]
   (ϕ : DrinfeldModule Fq (P.valuation Fq⟮X⟯) A R) {a : A}
 
 /-- Let `P = (m)` be a finite place of `Fq(X)` and `A` a coefficient ring for `v_P`. If `a : A` is
-the pole `1 / m`, a Drinfeld `A`-module `ϕ` satisfies `(ϕ a).natDegree = ϕ.rank * deg P`.
+the non-integer `1 / m`, a Drinfeld `A`-module `ϕ` satisfies `(ϕ a).natDegree = ϕ.rank * deg P`.
 Analogous to `rank_eq_natDegree` for `v_∞`. -/
 lemma DrinfeldModule.natDegree_apply_eq_rank_mul_degree
     (ha : algebraMap A Fq⟮X⟯ a = (algebraMap Fq[X] Fq⟮X⟯ P.monicGenerator)⁻¹) :

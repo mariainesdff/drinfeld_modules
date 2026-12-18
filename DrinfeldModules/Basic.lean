@@ -119,8 +119,9 @@ instance : AlgHomClass (DrinfeldModule Fq v A R) Fq A (SkewPolynomial R) where
 open RatFunc
 
 /-- The underlying map of a Drinfeld module is injective. -/
-lemma injective [v.Pole (coeffRing Fq v)] [NoZeroDivisors R] [InjectiveSMul (Multiplicative ℕ) R]
-    [Nontrivial R] [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
+lemma injective [v.NonInteger (coeffRing Fq v)] [NoZeroDivisors R]
+    [InjectiveSMul (Multiplicative ℕ) R] [Nontrivial R]
+    [Module.Finite Fq[nonInteger Fq v] (integralClosure (Fq[nonInteger Fq v]) F)]
     [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F] :
     Injective ϕ := by
   by_contra hϕ
@@ -197,8 +198,9 @@ theorem exists_one_lt_valuationIsCoeffRing : ∃ a, 1 < valuationIsCoeffRing ϕ 
       rw [SkewPolynomial.eq_C_of_natDegree_eq_zero hle, coeff_zero, comp_apply]
   exact DrinfeldModule.nontrivial ϕ (funext_iff.mpr heq)
 
-variable [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F] [v.Pole (coeffRing Fq v)]
-  [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
+variable [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F]
+  [v.NonInteger (coeffRing Fq v)]
+  [Module.Finite Fq[nonInteger Fq v] (integralClosure (Fq[nonInteger Fq v]) F)]
 
 lemma nonZeroDivisors_le_supp_primeCompl :
     nonZeroDivisors A ≤ ϕ.valuationIsCoeffRing.supp.primeCompl := by
@@ -389,7 +391,8 @@ theorem torsion_le_torsion_principal {I : Ideal A} {a : A} (ha : a ∈ I) :
 end FaithfulSMul
 
 variable {L : Type*} [Field L] [Algebra R L] [FaithfulSMul R L] [CharP L p] [RingFrobData L p n]
-  [v.Pole (coeffRing Fq v)] [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
+  [v.NonInteger (coeffRing Fq v)]
+  [Module.Finite Fq[nonInteger Fq v] (integralClosure (Fq[nonInteger Fq v]) F)]
   [IsDomain R] [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F] {ϕ}
 
 private lemma n_ne_zero (p n : ℕ) (Fq : Type*) [Field Fq] [Finite Fq]

@@ -7,16 +7,16 @@ import DrinfeldModules.Examples.CoeffRing.EllipticCurve
 import DrinfeldModules.Examples.CoeffRing.Polynomial
 import DrinfeldModules.ForMathlib.RingTheory.DedekindDomain.HeightOneSpectrum.Polynomial
 
-/-! # Examples of poles
+/-! # Examples of non-integers
 
-In this file we provide examples of poles for several coefficient rings of Drinfeld modules.
+In this file we provide examples of non-integers for several coefficient rings of Drinfeld modules.
 
 ## Main results
 
-* `inftyValuationPole` : `X` is a pole for the valuation at infinity on `k⟮X⟯`.
-* `adicValuationPole` : `1 / P.monicGenerator` is a pole for the `P`-adic valuation.
-* `Examples.EllipticCurve.pole` : a pole for the valuation at infinity on the function field of
-  the elliptic curve `y ^ 2 + y = x ^ 3 + x + 1` over `𝔽₂`.
+* `inftyValuationNonInteger` : `X` is non-integral at the valuation at infinity on `k⟮X⟯`.
+* `adicValuationNonInteger` : `1 / P.monicGenerator` is non-integral at the `P`-adic valuation.
+* `Examples.EllipticCurve.nonInteger` : a non-integer at the valuation at infinity on the function
+  field of the elliptic curve `y ^ 2 + y = x ^ 3 + x + 1` over `𝔽₂`.
 -/
 
 noncomputable section
@@ -26,17 +26,17 @@ section Polynomial
 
 variable {k Γ : Type*} [Field k] [DecidableEq k⟮X⟯]
 
-/-- `X` is a pole for the valuation at infinity on `k⟮X⟯`. -/
-instance inftyValuationPole : (inftyValuation k).Pole k[X] where
-  pole := X
-  one_lt_valuation_pole := by
+/-- `X` is non-integral at the valuation at infinity on `k⟮X⟯`. -/
+instance inftyValuationNonInteger : (inftyValuation k).NonInteger k[X] where
+  val := X
+  one_lt_valuation_val := by
     simp only [algebraMap_X, inftyValuation.X]
     decide
 
-instance coeffRingInftyValuationPole :
-    (inftyValuation k).Pole (coeffRing k (inftyValuation k)) :=
+instance coeffRingInftyValuationNonInteger :
+    (inftyValuation k).NonInteger (coeffRing k (inftyValuation k)) :=
   have := isCoeffRing_inftyValuation_polynomial k
-  IsCoeffRing.poleCoeffRing k (inftyValuation k) k[X]
+  IsCoeffRing.nonIntegerCoeffRing k (inftyValuation k) k[X]
 
 end Polynomial
 
@@ -74,28 +74,29 @@ variable [DecidableEq k]
     P.valuation k⟮X⟯ (algebraMap k[X] k⟮X⟯ P.monicGenerator) = exp (-1) :=
   P.adicValuation_algebraMap P.span_monicGenerator
 
-/-- The pole `1 / P.monicGenerator` of the place `P`, as an element of its coefficient ring. -/
-noncomputable def adicPole : coeffRing k (P.valuation k⟮X⟯) :=
+/-- The non-integer `1 / P.monicGenerator` at the place `P`, as an element of its
+  coefficient ring. -/
+noncomputable def adicNonInteger : coeffRing k (P.valuation k⟮X⟯) :=
   ⟨(algebraMap k[X] k⟮X⟯ P.monicGenerator)⁻¹,
     P.inv_algebraMap_mem_coeffRing_adicValuation P.span_monicGenerator⟩
 
 @[simp]
-lemma algebraMap_adicPole :
-    algebraMap _ k⟮X⟯ P.adicPole = (algebraMap k[X] k⟮X⟯ P.monicGenerator)⁻¹ :=
+lemma algebraMap_adicNonInteger :
+    algebraMap _ k⟮X⟯ P.adicNonInteger = (algebraMap k[X] k⟮X⟯ P.monicGenerator)⁻¹ :=
   rfl
 
 @[simp]
-lemma coe_adicPole : P.adicPole = (algebraMap k[X] k⟮X⟯ P.monicGenerator)⁻¹ :=
+lemma coe_adicNonInteger : P.adicNonInteger = (algebraMap k[X] k⟮X⟯ P.monicGenerator)⁻¹ :=
   rfl
 
-lemma adicPole_ne_zero : P.adicPole ≠ 0 := by
-  simp [adicPole, Subtype.ext_iff, P.monicGenerator_ne_zero]
+lemma adicNonInteger_ne_zero : P.adicNonInteger ≠ 0 := by
+  simp [adicNonInteger, Subtype.ext_iff, P.monicGenerator_ne_zero]
 
-/-- The pole `1 / P.monicGenerator` for the `P`-adic valuation. -/
-noncomputable instance adicValuationPole :
-    (P.valuation k⟮X⟯).Pole (coeffRing k (P.valuation k⟮X⟯)) where
-  pole := P.adicPole
-  one_lt_valuation_pole := by simp [← exp_zero]
+/-- The non-integer `1 / P.monicGenerator` at the `P`-adic valuation. -/
+noncomputable instance adicValuationNonInteger :
+    (P.valuation k⟮X⟯).NonInteger (coeffRing k (P.valuation k⟮X⟯)) where
+  val := P.adicNonInteger
+  one_lt_valuation_val := by simp [← exp_zero]
 
 end IsDedekindDomain.HeightOneSpectrum
 
@@ -107,18 +108,18 @@ namespace EllipticCurve
 
 variable [DecidableEq k⟮X⟯]
 
-/-- A pole for the valuation at infinity on the function field of the elliptic curve
+/-- A non-integer on `A` at the valuation at infinity on the function field of the elliptic curve
 `y ^ 2 + y = x ^ 3 + x + 1` over `𝔽₂`. -/
-instance pole : v.Pole A where
-  pole := x
-  one_lt_valuation_pole := by
+instance nonInteger : v.NonInteger A where
+  val := x
+  one_lt_valuation_val := by
     convert one_lt_v_x'; simp [x'_eq_x]
 
-/-- A pole for the valuation at infinity on the function field of the elliptic curve
+/-- A non-integer at the valuation at infinity on the function field of the elliptic curve
 `y ^ 2 + y = x ^ 3 + x + 1` over `𝔽₂`, as an element of `coeffRing k v`. -/
-instance coeffRingPole : v.Pole (coeffRing k v) :=
+instance coeffRingNonInteger : v.NonInteger (coeffRing k v) :=
   have := isCoeffRing_inftyValuation_polynomial k
-  IsCoeffRing.poleCoeffRing k v A
+  IsCoeffRing.nonIntegerCoeffRing k v A
 
 end EllipticCurve
 

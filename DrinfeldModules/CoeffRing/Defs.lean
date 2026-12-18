@@ -20,7 +20,7 @@ We fix a field extension `F/k`, a `LinearOrderedCommGroupWithZero Γ` and a valu
   with this property.
 * `Valuation.isCoeffRingEquivCoeffRing`: a coefficient ring `A` for `v` is canonically isomorphic
   to `v.coeffRing k`, via the codomain-restricted structure map `A → F`.
-* `Valuation.Pole`: a pole of `v` in `A` is an element of `A` whose image in `F` has valuation
+* `Valuation.NonInteger`: an element of `A` is non-integral at `v` if its image in `F` has valuation
   greater than `1`.
 
 ## Main results
@@ -31,7 +31,7 @@ We fix a field extension `F/k`, a `LinearOrderedCommGroupWithZero Γ` and a valu
 
 ## Tags
 
-valuation, coeffRing, pole
+valuation, coeffRing, nonInteger
 
 -/
 
@@ -95,7 +95,7 @@ theorem coeffRing_toSubring_eq_iInf :
 class IsCoeffRing (A : Type*) [CommRing A] [Algebra A F] [FaithfulSMul A F] : Prop where
   /-- Regularity condition: every element of `A` is regular away from `v`. -/
   reg : ∀ (x : A), algebraMap A F x ∈ v.coeffRing k
-  /-- Universal condition: any algebra regular away from `v` factors through `A`. -/
+  /-- Universal property: any algebra regular away from `v` factors through `A`. -/
   univ : ∀ (B : Type u) [CommRing B] [Algebra B F], (∀ (x : B), algebraMap B F x ∈ v.coeffRing k) →
     ∃ (f : B →+* A), algebraMap B F = (algebraMap A F).comp f
 
@@ -203,76 +203,79 @@ end IsCoeffRing
 
 end IsCoeffRing
 
-section pole
+section nonInteger
 
 variable (A : Type u) [CommRing A] [Algebra A F]
 
 variable {k} in
-/-- A pole of `v` in `A` is an element of `A` whose image in `F` has valuation greater than `1`. -/
-class Pole where
-  /-- The chosen pole: an element of `A`. -/
-  pole : A
-  /-- The image of the pole in `F` has valuation strictly greater than `1`. -/
-  one_lt_valuation_pole : 1 < v (algebraMap A F pole)
+/-- An element of `A` is non-integral at `v` if its image in `F` has valuation greater than `1`. -/
+class NonInteger where
+  /-- An element `val` of `A`. -/
+  val : A
+  /-- The image of the point `val` in `F` has valuation strictly greater than `1`. -/
+  one_lt_valuation_val : 1 < v (algebraMap A F val)
 
 section coeffRing
 
-variable [p : v.Pole (v.coeffRing k)]
+variable [p : v.NonInteger (v.coeffRing k)]
 
-/-- A chosen pole of `v` inside `v.coeffRing k`. -/
-noncomputable abbrev coeffRing.pole := p.pole
+/-- A chosen element of `v.coeffRing k` that is non-integral at `v`. -/
+noncomputable abbrev coeffRing.nonInteger := p.val
 
-/-- The pole has valuation `> 1`. -/
-lemma coeffRing.one_lt_valuation_pole :
-    1 < v (algebraMap _ F (coeffRing.pole k v)) :=
-  p.one_lt_valuation_pole
+/-- `coeffRing.nonInteger` has valuation `> 1`. -/
+lemma coeffRing.one_lt_valuation_nonInteger :
+    1 < v (algebraMap _ F (coeffRing.nonInteger k v)) :=
+  p.one_lt_valuation_val
 
-lemma coeffRing.pole_spec : algebraMap _ F (coeffRing.pole k v) ∉ v.valuationSubring := by
+lemma coeffRing.nonInteger_spec :
+    algebraMap _ F (coeffRing.nonInteger k v) ∉ v.valuationSubring := by
   rw [Valuation.mem_valuationSubring_iff, not_le]
-  exact coeffRing.one_lt_valuation_pole k v
+  exact coeffRing.one_lt_valuation_nonInteger k v
 
-theorem coeffRing.pole_ne_zero : (coeffRing.pole k v) ≠ 0 :=
-  fun h ↦ coeffRing.pole_spec k v (by simp [h])
+theorem coeffRing.nonInteger_ne_zero : (coeffRing.nonInteger k v) ≠ 0 :=
+  fun h ↦ coeffRing.nonInteger_spec k v (by simp [h])
 
 variable {k}
 
-theorem coeffRing.pole_ne_algebraMap [v.IsTrivialOn k] (a : k) :
-    (coeffRing.pole k v) ≠ algebraMap k _ a := by
+theorem coeffRing.nonInteger_ne_algebraMap [v.IsTrivialOn k] (a : k) :
+    (coeffRing.nonInteger k v) ≠ algebraMap k _ a := by
   intro h
-  apply coeffRing.pole_spec k v
+  apply coeffRing.nonInteger_spec k v
   rw [h, ← IsScalarTower.algebraMap_apply, Valuation.mem_valuationSubring_iff]
   exact Valuation.IsTrivialOn.valuation_algebraMap_le_one v a
 
 variable (k) in
-/-- A pole of `v` in `v.coeffRing k` transports to a pole in any coefficient ring `A`, via the
-inverse of the isomorphism `isCoeffRingEquivCoeffRing`. -/
-@[reducible] noncomputable def IsCoeffRing.pole [FaithfulSMul A F] [hcr : v.IsCoeffRing k A] :
-    v.Pole A where
-  pole := (v.isCoeffRingEquivCoeffRing k A).symm p.pole
-  one_lt_valuation_pole := by
+/-- An element of `v.coeffRing k` that is non-integral at `v` transports to an element of a
+coefficient ring `A` that is non-integral at `v`, via the inverse of the isomorphism
+`isCoeffRingEquivCoeffRing`. -/
+@[reducible] noncomputable def IsCoeffRing.nonInteger [FaithfulSMul A F] [hcr : v.IsCoeffRing k A] :
+    v.NonInteger A where
+  val := (v.isCoeffRingEquivCoeffRing k A).symm p.val
+  one_lt_valuation_val := by
     rw [algebraMap_isCoeffRingEquivCoeffRing_symm]
-    exact p.one_lt_valuation_pole
+    exact p.one_lt_valuation_val
 
 theorem IsCoeffRing.forall_mem_valuationSubring_iff [FaithfulSMul A F] [v.IsCoeffRing k A]
     (Q : Place k F) :
     (∀ a : A, algebraMap A F a ∈ Q.toValuationSubring) ↔ ¬ Q.valuation.IsEquiv v := by
   refine ⟨fun h hQ ↦ ?_, fun hQ a ↦ IsCoeffRing.reg a Q hQ⟩
-  let hpole : v.Pole A := IsCoeffRing.pole k v A
-  exact absurd (hQ.le_one_iff_le_one.mp ((Q.valuation_le_one_iff _).mpr (h hpole.pole)))
-    (not_le.mpr hpole.one_lt_valuation_pole)
+  let ni : v.NonInteger A := IsCoeffRing.nonInteger k v A
+  exact absurd (hQ.le_one_iff_le_one.mp ((Q.valuation_le_one_iff _).mpr (h ni.val)))
+    (not_le.mpr ni.one_lt_valuation_val)
 
 end coeffRing
 
-/-- A pole of `v` in a coefficient ring `A` transports to a pole in `v.coeffRing k`, via the
-  isomorphism `isCoeffRingEquivCoeffRing`. -/
-@[reducible] noncomputable def IsCoeffRing.poleCoeffRing [FaithfulSMul A F]
-    [v.IsCoeffRing k A] [p : v.Pole A] : v.Pole (v.coeffRing k) where
-  pole := v.isCoeffRingEquivCoeffRing k A p.pole
-  one_lt_valuation_pole := by
+/-- Given a coefficient ring `A` for `v` and `p : A` that is non-integral at `v`, we obtain
+an element in `v.coeffRing k` which is non-integral at `v`, via the isomorphism
+`isCoeffRingEquivCoeffRing`. -/
+@[reducible] noncomputable def IsCoeffRing.nonIntegerCoeffRing [FaithfulSMul A F]
+    [v.IsCoeffRing k A] [p : v.NonInteger A] : v.NonInteger (v.coeffRing k) where
+  val := v.isCoeffRingEquivCoeffRing k A p.val
+  one_lt_valuation_val := by
     rw [algebraMap_isCoeffRingEquivCoeffRing]
-    exact p.one_lt_valuation_pole
+    exact p.one_lt_valuation_val
 
-end pole
+end nonInteger
 
 end CoeffRing
 

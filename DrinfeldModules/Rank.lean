@@ -49,7 +49,7 @@ section Rank
 variable {p n : ℕ} [Fact (Nat.Prime p)]
   {Fq : Type*} [Field Fq] [hF : Finite Fq] [h_card : Fact (Nat.card Fq = p ^ n)]
   {F : Type u} [Field F] [Algebra Fq F] [Algebra Fq⟮X⟯ F] [FunctionField Fq F]
-  [IsScalarTower Fq Fq⟮X⟯ F] {v : Valuation F ℤᵐ⁰} [v.Pole (coeffRing Fq v)]
+  [IsScalarTower Fq Fq⟮X⟯ F] {v : Valuation F ℤᵐ⁰} [v.NonInteger (coeffRing Fq v)]
   {A : Type u} [CommRing A] [Algebra Fq A] [Algebra A F] [FaithfulSMul A F] [IsCoeffRing Fq v A]
   {R : Type*} [CommRing R] [Algebra A R] [RingFrobData R p n] [CharP R p] [Algebra Fq R]
   (ϕ : DrinfeldModule Fq v A R)
@@ -57,7 +57,7 @@ variable {p n : ℕ} [Fact (Nat.Prime p)]
 section NoZeroDivisors
 
 variable [v.IsRankOneDiscrete] [DecidableEq (SkewPolynomial R)] [NoZeroDivisors R] [Nontrivial R]
-  [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
+  [Module.Finite Fq[coeffRing.nonInteger Fq v] (integralClosure (Fq[coeffRing.nonInteger Fq v]) F)]
 
 lemma exists_nonzero_rank :
     ∃ (n : ℤ) (d : ℤ), 0 < n ∧ 0 < d ∧
@@ -88,7 +88,8 @@ variable [IsDomain R]
 
 section TorsionCount
 
-variable [Module.Finite Fq[pole Fq v] (integralClosure (Fq[pole Fq v]) F)]
+variable
+  [Module.Finite Fq[coeffRing.nonInteger Fq v] (integralClosure (Fq[coeffRing.nonInteger Fq v]) F)]
   {L : Type*} [Field L] [Algebra R L] [FaithfulSMul R L] [CharP L p] [RingFrobData L p n]
   [IsAlgClosed L]
 

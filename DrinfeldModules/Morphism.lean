@@ -73,7 +73,7 @@ end Morphism
 open Algebra RatFunc SkewPolynomial
 
 variable [Algebra Fq⟮X⟯ F] [FunctionField Fq F] [IsScalarTower Fq Fq⟮X⟯ F]
-  [DecidableEq (SkewPolynomial R)] [v.IsRankOneDiscrete] [v.Pole (coeffRing Fq v)]
+  [DecidableEq (SkewPolynomial R)] [v.IsRankOneDiscrete] [v.NonInteger (coeffRing Fq v)]
   [∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)] [IsScalarTower Fq A F]
 
 /-- If `P` is a nonzero morphism of Drinfeld modules from `ϕ₁` to `ϕ₂`, then `ϕ₁` and `ϕ₂` have
@@ -94,7 +94,7 @@ lemma rank_eq_of_nonzero_morphism [IsDomain R] {P : Morphism ϕ₁ ϕ₂} (hP : 
     · rw [h2, degree_zero, degree_eq_bot] at h
       exact absurd h h1
     · rw [natDegree_eq_of_degree_eq h]
-  obtain ⟨a, ha⟩ := IsCoeffRing.pole Fq v A
+  obtain ⟨a, ha⟩ := IsCoeffRing.nonInteger Fq v A
   rw [← Valuation.normalized_one_lt_iff] at ha
   have ha0 : 0 < v.normalized (algebraMap A F a) := gt_trans ha zero_lt_one
   specialize h₂ a

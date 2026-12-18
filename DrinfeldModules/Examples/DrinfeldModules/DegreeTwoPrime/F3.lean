@@ -104,7 +104,7 @@ def b₂ : 𝔽₉⟮X⟯ := 2 * i * (Xᵣ - i) ^ 9 * (Xᵣ + i) ^ 3
 
 lemma b₂_eq : b₂ = 2 * i * a₂ := by grind [a₂, b₂]
 
-/-- `Φt = a₂ τ² + a₁ τ + t`, the image of the pole `t = 1/f`. -/
+/-- `Φt = a₂ τ² + a₁ τ + t`, the image of the non-integer `t = 1/f`. -/
 def Φt : SkewPolynomial 𝔽₉⟮X⟯ :=
   Cₛ a₂ * τ ^ 2 + Cₛ a₁ * τ + Cₛ (algebraMap (AdjoinRoot place.conic) _ place.tA)
 

@@ -106,7 +106,7 @@ lemma sum_poles_eq (ha : algebraMap A F a ≠ 0) :
 
 end Poles
 
-variable [v.Pole (coeffRing Fq v)]
+variable [v.NonInteger (coeffRing Fq v)]
 
 /-! ### Specializing the product formula to a coefficient ring: the zeros -/
 
@@ -117,7 +117,8 @@ open Algebra Valuation IsCoeffRing
 variable [v.IsRankOneDiscrete] [IsTrivialOn Fq v] [Algebra Fq A] [IsScalarTower Fq A F]
   [∀ x : F, Module.Finite Fq[x] (integralClosure Fq[x] F)]
 
-instance : Module.Finite Fq[coeffRing.pole Fq v] (integralClosure Fq[coeffRing.pole Fq v] F) :=
+instance :
+    Module.Finite Fq[coeffRing.nonInteger Fq v] (integralClosure Fq[coeffRing.nonInteger Fq v] F) :=
   Module.Finite.integralClosure_adjoin _
 
 variable (v) in

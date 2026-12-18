@@ -14,7 +14,7 @@ import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime.F2
 import DrinfeldModules.Examples.DrinfeldModules.DegreeTwoPrime.F3
 import DrinfeldModules.Examples.DrinfeldModules.EllipticCurve
 import DrinfeldModules.Examples.DrinfeldModules.Polynomial
-import DrinfeldModules.Examples.Pole
+import DrinfeldModules.Examples.NonInteger
 import DrinfeldModules.ForMathlib.Algebra.Algebra.Operations
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Finprod
 import DrinfeldModules.ForMathlib.Algebra.BigOperators.Group.Finset.Basic

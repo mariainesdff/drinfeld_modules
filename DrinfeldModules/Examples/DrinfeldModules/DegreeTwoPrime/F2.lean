@@ -107,7 +107,7 @@ def b₂ : 𝔽₄⟮X⟯ := ω ^ 2 * (Xᵣ + ω ^ 2) ^ 2 * (Xᵣ + ω) ^ 4
 
 lemma b₂_eq : b₂ = ω ^ 2 * a₂ := by grind [a₂, b₂]
 
-/-- `Φt = a₂ τ² + a₁ τ + t`, the image of the pole `t = 1/f`. -/
+/-- `Φt = a₂ τ² + a₁ τ + t`, the image of the non-integer `t = 1/f`. -/
 def Φt : SkewPolynomial 𝔽₄⟮X⟯ :=
   Cₛ a₂ * τ ^ 2 + Cₛ a₁ * τ + Cₛ (algebraMap (AdjoinRoot place.conic) _ place.tA)
 
