@@ -79,7 +79,7 @@ open IsDedekindDomain HeightOneSpectrum ValuationSubring Valuation
 
 section comapMaximalIdeal
 
-variable {R S : Type*} [CommRing R] [IsDedekindDomain R] [CommRing S] [IsLocalRing S]
+variable {R S : Type*} [CommRing R] [CommRing S] [IsLocalRing S]
 
 /-- Pulls back the maximal ideal of a local ring `S` along a ring hom `f : R →+* S` to a
 height-one prime of `R`. When `f` is the structural inclusion of `R` into `S` this is the
