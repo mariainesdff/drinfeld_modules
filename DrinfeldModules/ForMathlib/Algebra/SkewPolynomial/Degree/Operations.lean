@@ -3,7 +3,6 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.Algebra.BigOperators.Group.Finset.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Definitions
 import DrinfeldModules.ForMathlib.Data.InjectiveSMul
@@ -13,6 +12,24 @@ import Mathlib.RingTheory.Ideal.Maps
 # Lemmas for calculating the degree of univariate skew polynomials
 
 ## Main results
+
+* `SkewPolynomial.coeff_mul_degree_add_degree` : the coefficient of `p * q` of degree
+  `natDegree p + natDegree q` is equal to `leadingCoeff p * φ^[natDegree p] (leadingCoeff q)`.
+
+* `SkewPolynomial.degree_mul'`: if `leadingCoeff p * φ^[natDegree p] (leadingCoeff q) ≠ 0`, then
+  the degree of `p * q` is the sum of the degrees.
+* `SkewPolynomial.Monic.degree_mul` if `q` is monic, then the degree of `p * q` is the sum
+  of the degrees.
+
+* `SkewPolynomial.leadingCoeff_add_of_degree_eq` : if `p` and `q` have the same degree and their
+  leading coefficients do not add up to zero, then the leading coefficient of `p + q` is the sum
+  of the leading coefficients of `p` and `q`.
+* `SkewPolynomial.leadingCoeff_add_of_degree_lt` : if `degree p < degree q`, then the leading
+  coefficient of `p + q` agrees with the one of `q`.
+
+* `SkewPolynomial.leadingCoeff_add_of_degree_lt'` : if `degree q < degree p`, then the leading
+  coefficient of `p + q` agrees with the one of `p`.
+
 
 -/
 
@@ -251,17 +268,21 @@ theorem monic_of_natDegree_le_of_coeff_eq_one (n : ℕ) (pn : p.natDegree ≤ n)
 theorem monic_of_degree_le (n : ℕ) (pn : p.degree ≤ n) (p1 : p.coeff n = 1) : Monic p :=
   monic_of_natDegree_le_of_coeff_eq_one n (natDegree_le_of_degree_le pn) p1
 
+/-- If `degree p < degree q`, then the leading coefficient of `p + q` agrees with the one of `q`. -/
 theorem leadingCoeff_add_of_degree_lt (h : degree p < degree q) :
     leadingCoeff (p + q) = leadingCoeff q := by
   have : coeff p (natDegree q) = 0 := coeff_natDegree_eq_zero_of_degree_lt h
   simp only [leadingCoeff, natDegree_eq_of_degree_eq (degree_add_eq_right_of_degree_lt h), this,
     coeff_add, zero_add]
 
+/-- If `degree q < degree p`, then the leading coefficient of `p + q` agrees with the one of `p`. -/
 theorem leadingCoeff_add_of_degree_lt' (h : degree q < degree p) :
     leadingCoeff (p + q) = leadingCoeff p := by
   rw [add_comm]
   exact leadingCoeff_add_of_degree_lt h
 
+/-- If `p` and `q` have the same degree and their leading coefficients do not add up to zero, then
+the leading coefficient of `p + q` is the sum of the leading coefficients of `p` and `q`. -/
 theorem leadingCoeff_add_of_degree_eq (h : degree p = degree q)
     (hlc : leadingCoeff p + leadingCoeff q ≠ 0) :
     leadingCoeff (p + q) = leadingCoeff p + leadingCoeff q := by

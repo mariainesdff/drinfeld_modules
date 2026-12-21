@@ -4,16 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
-import Mathlib.Algebra.SkewMonoidAlgebra.Basic
 import Mathlib.Algebra.CharP.Defs
-import Mathlib.Data.Finset.MulAntidiagonal
 import Mathlib.Data.Nat.Choose.Sum
 
 /-!
-# Theory of univariate polynomials
+# Theory of univariate skew polynomials
 
-The theorems include formulas for computing coefficients, such as
-`coeff_add`, `coeff_sum`, `coeff_mul`
+The theorems include formulas for computing coefficient of skew polynomials, such as
+`coeff_smul`, `coeff_sum`, `coeff_mul`.
 
 -/
 
@@ -91,7 +89,7 @@ protected theorem induction_on {motive : SkewPolynomial R → Prop} (p : SkewPol
   rw [← sum_C_mul_X_pow_eq p, SkewPolynomial.sum_def]
   exact B (support p)
 
-/-- To prove something about skew polynomials, it suffices to show the condition is closed under
+/-- To prove a property about skew polynomials, it suffices to show that it is closed under
 taking sums, and it holds for monomials. -/
 @[elab_as_elim]
 protected theorem induction_on' {motive : SkewPolynomial R → Prop} (p : SkewPolynomial R)
@@ -108,9 +106,9 @@ def lsum {R A M : Type*} [Semiring R] [Semiring A] [AddCommMonoid M] [Module R A
   map_add' p q := sum_add_index p q (fun x1 x2 ↦ (f x1) x2) (by simp) (by simp)
   map_smul' c p := by simp [sum_def']
 
-/-- Decomposes the coefficient of the product `p * q` as a sum
-over `antidiagonal`. A version which sums over `range (n + 1)` can be obtained
-by using `Finset.Nat.sum_antidiagonal_eq_sum_range_succ`. -/
+/-- Decomposes the coefficient of the product `p * q` as a sum over `antidiagonal`.
+  A version which sums over `range (n + 1)` can be obtained by using
+  `Finset.Nat.sum_antidiagonal_eq_sum_range_succ`. -/
 theorem coeff_mul (n : ℕ) :
     coeff (p * q) n = ∑ x ∈ antidiagonal n, coeff p x.1 * φ^[x.1] (coeff q x.2) := by
   set s : Finset (Multiplicative ℕ × Multiplicative ℕ) := mulAntidiagonal (ofAdd n)
@@ -133,7 +131,7 @@ theorem mul_coeff_one (p q : SkewPolynomial R) :
   simp [sum_range_succ]
   congr
 
-/-- `constantCoeff p` returns the constant term of the polynomial `p`,
+/-- `constantCoeff p` returns the constant term of the skew polynomial `p`,
   defined as `coeff p 0`. This is a ring homomorphism. -/
 @[simps]
 def constantCoeff : SkewPolynomial R →+* R where
@@ -156,8 +154,7 @@ theorem coeff_X_mul_zero (p : SkewPolynomial R) : coeff (X * p) 0 = 0 := by simp
 
 theorem coeff_C_mul_X_pow (r : R) (k n : ℕ) :
     coeff (C r * X ^ k : SkewPolynomial R) n = if n = k then r else 0 := by
-  rw [C_mul_X_pow_eq_monomial, coeff_monomial]
-  simp [eq_comm]
+  simp [C_mul_X_pow_eq_monomial, coeff_monomial, eq_comm]
 
 theorem coeff_C_mul_X (r : R) (n : ℕ) :
     coeff (C r * X : SkewPolynomial R) n = if n = 1 then r else 0 := by
@@ -232,11 +229,11 @@ theorem coeff_mul_C (p : SkewPolynomial R) :
   rw [← C_eq_intCast, coeff_C_mul]
 
 lemma smul_def (n : Multiplicative ℕ) (p : SkewPolynomial R) :
-    n • p = (p.sum fun (k : ℕ) (a : R) => (monomial k) (n • a)) := by
+    n • p = (p.sum fun (k : ℕ) (a : R) ↦ (monomial k) (n • a)) := by
   ext d
   simp only [coeff_smul, coeff_sum]
   simp only [coeff_monomial, sum_def]
-  rw [eq_comm, sum_ite_eq' p.support d (fun x => n • p.coeff x)]
+  rw [eq_comm, sum_ite_eq' p.support d (fun x ↦ n • p.coeff x)]
   split_ifs with h
   · rfl
   · simp only [mem_support_iff, ne_eq, not_not] at h
@@ -249,52 +246,6 @@ lemma smul_X (n : Multiplicative ℕ) : n • (X : SkewPolynomial R) = X := by
 @[simp]
 lemma smul_C (n : Multiplicative ℕ) (a : R) : n • (C a) = C (n • a) := by
   simp [smul_def]
-
-section Algebra
-
-variable [Nontrivial R]
-
-instance instMulSemiringAction : MulSemiringAction (Multiplicative ℕ) (SkewPolynomial R) where
-  one_smul r := by simp
-  mul_smul n m p := by
-    induction p using SkewPolynomial.induction_on with
-    | C r => simp [mul_smul n m r]
-    | add p q hp hq => simp [hp, hq]
-    | monomial k r h =>
-      by_cases hr : r = 0
-      · simp [hr]
-      · simp only [smul_def, sum_def]
-        by_cases hmr : m • r = 0
-        · simp [mul_smul n m r, hmr]
-        · simp [support_monomial _ hmr, mul_smul n m r, coeff_monomial, support_C_mul_X_pow _ hr]
-  smul_zero r := by simp
-  smul_add n p q := by simp
-  smul_one n := by simp [← C_1]
-  smul_mul n p q := by
-    ext d
-    simp only [coeff_smul, coeff_mul, Finset.smul_sum, smul_mul']
-    apply Finset.sum_congr rfl (fun k _ ↦ ?_)
-    congr 1
-    induction k.1 with
-    | zero => simp
-    | succ k hk =>
-      simp [-Function.iterate_succ, Function.iterate_succ', ← hk, ← mul_smul, mul_comm]
-
-set_option linter.unusedSectionVars false in
-lemma φ_X : φ (X : SkewPolynomial R) = X := by
-  simp [MulSemiringAction.toRingHom_apply, smul_X]
-
-set_option linter.unusedSectionVars false in
-lemma iterate_φ_X (n : ℕ) : φ^[n] (X : SkewPolynomial R) = X := by
-  induction n with
-  | zero => simp
-  | succ n hn => simp [hn]
-
-instance instAlgebraOfSMulCommClass {A : Type*} [CommSemiring A] [Algebra A R]
-    [SMulCommClass (Multiplicative ℕ) A R] : Algebra A (SkewPolynomial R) :=
-  SkewMonoidAlgebra.instAlgebraOfSMulCommClass
-
-end Algebra
 
 section Fewnomials
 
@@ -509,7 +460,7 @@ end cast
 instance charZero [CharZero R] [MulSemiringAction (Multiplicative ℕ) R] :
     CharZero (SkewPolynomial R) where cast_injective _x _y := natCast_inj.mp
 
-instance charP {p : ℕ} [MulSemiringAction (Multiplicative ℕ) R] [CharP R p] :
+instance charP {p : ℕ} [CharP R p] [MulSemiringAction (Multiplicative ℕ) R] :
     CharP (SkewPolynomial R) p where
   cast_eq_zero_iff n := by
     rw [← CharP.cast_eq_zero_iff R, ← C_inj (R := R), ← CRingHom_eq_C, map_natCast, C_0]

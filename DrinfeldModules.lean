@@ -21,7 +21,7 @@ import DrinfeldModules.ForMathlib.Algebra.BigOperators.Group.Finset.Basic
 import DrinfeldModules.ForMathlib.Algebra.GroupWithZero.WithZero
 import DrinfeldModules.ForMathlib.Algebra.Polynomial.Roots
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Additive
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Algebra
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Coeff
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Aeval

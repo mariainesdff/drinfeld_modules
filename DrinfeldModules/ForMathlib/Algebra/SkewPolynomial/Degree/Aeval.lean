@@ -3,7 +3,7 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
-import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.AlgebraMap
+import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Algebra
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Domain
 import Mathlib.Algebra.Polynomial.AlgebraMap
 
@@ -11,9 +11,9 @@ import Mathlib.Algebra.Polynomial.AlgebraMap
 
 # Evaluating polynomials with skew polynomials
 
-This case is important for drinfeld modules with `A = k[T]`. Indeed, from [Papikian, Remark 3.2.4]
+This case is important for `k[T]`-Drinfeld modules. Indeed, from [Papikian, Remark 3.2.4]
 we find that, for `a : k[T]`, `ϕₐ = ∑ aᵢ(ϕ_T)ⁱ`.
-This means that a drinfeld module over `k[T]` can be defined from
+A `k[T]`-Drinfeld module over `k[T]` can be defined from
 `ϕ_T = γ(T) + g₁τ + ... + gᵣτʳ : SkewPolynomial R` by `ϕₐ = aeval ϕ_T a`.
 
 #References

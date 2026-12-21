@@ -3,6 +3,7 @@ Copyright (c) 2026 María Inés de Frutos-Fernández, Xavier Généreux. All rig
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández, Xavier Généreux
 -/
+import DrinfeldModules.ForMathlib.Algebra.BigOperators.Group.Finset.Basic
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 import Mathlib.Algebra.Group.Nat.Hom
 import Mathlib.Algebra.GroupWithZero.Associated
@@ -15,15 +16,10 @@ import Mathlib.Algebra.GroupWithZero.Associated
   and `x : S`.
 * `SkewPolynomial.eval`: evaluate `p : SkewPolynomial R` given `x : R`.
 * `SkewPolynomial.IsRoot`: `x : R` is a root of `p : SkewPolynomial R`.
-* `SkewPolynomial.comp`: compose two skew polynomials `p q : SkewPolynomial R` by evaluating `p`
-  at `q`.
-* `SkewPolynomial.map`: apply `f : R →+* S` to the coefficients of `p : SkewPolynomial R`.
 
 We also provide the following bundled versions:
-* `SkewPolynomial.eval₂AddMonoidHom`, `SkewPolynomial.eval₂RingHom`
-* `SkewPolynomial.evalRingHom`
-* `SkewPolynomial.compRingHom`
-* `SkewPolynomial.mapRingHom`
+* `SkewPolynomial.eval₂AddMonoidHom`,
+* `SkewPolynomial.evalAddMonoidHom`.
 
 We include results on applying the definitions to `C`, `X` and ring operations.
 
@@ -35,9 +31,7 @@ open Finset SkewMonoidAlgebra
 
 namespace SkewPolynomial
 
-universe u v w y
-
-variable {R : Type u} {S : Type v} {T : Type w} {ι : Type y} {a b : R} {m n : ℕ}
+variable {R S T ι : Type*} {a b : R} {m n : ℕ}
 
 section Semiring
 
@@ -45,20 +39,18 @@ variable [Semiring R] {p q r : SkewPolynomial R}
 
 section
 
-variable [Semiring S] [MulSemiringAction (Multiplicative ℕ) S]
-variable (f : R →+* S) (x : S)
+variable [Semiring S] [MulSemiringAction (Multiplicative ℕ) S] (f : R →+* S) (x : S)
 
-/-- Evaluate a polynomial `p` given a ring hom `f` from the scalar ring
-  to the target and a value `x` for the variable in the target -/
+/-- Evaluate a skew polynomial `p : SkewPolynomial R` given a ring hom `f : R →+* S`
+  and a value `x : S` for the image of the variable. -/
 @[irreducible] def eval₂ (p : SkewPolynomial R) : S :=
-  p.sum fun e a => f a * φ^[e] x
+  p.sum fun e a ↦ f a * φ^[e] x
 
-theorem eval₂_eq_sum {f : R →+* S} {x : S} : p.eval₂ f x = p.sum fun e a => f a * φ^[e] x := by
+theorem eval₂_eq_sum {f : R →+* S} {x : S} : p.eval₂ f x = p.sum fun e a ↦ f a * φ^[e] x := by
   rw [eval₂]
 
 theorem eval₂_congr {f g : R →+* S} {s t : S}
-    {φ ψ : SkewPolynomial R} : f = g → s = t → φ = ψ → eval₂ f s φ = eval₂ g t ψ := by
-  rintro rfl rfl rfl; rfl
+    {φ ψ : SkewPolynomial R} : f = g → s = t → φ = ψ → eval₂ f s φ = eval₂ g t ψ := by grind
 
 @[simp]
 theorem eval₂_zero : (0 : SkewPolynomial R).eval₂ f x = 0 := by simp [eval₂_eq_sum]
@@ -158,14 +150,13 @@ lemma eval₂_ofNat (n : ℕ) [n.AtLeastTwo] (f : R →+* S) (a : S) :
 variable [Semiring T]
 
 theorem eval₂_sum (p : SkewPolynomial T) (g : ℕ → T → SkewPolynomial R) (x : S) :
-    (p.sum g).eval₂ f x = p.sum fun n a => (g n a).eval₂ f x := by
+    (p.sum g).eval₂ f x = p.sum fun n a ↦ (g n a).eval₂ f x := by
   let T : SkewPolynomial R →+ S :=
     { toFun := eval₂ f x
       map_zero' := eval₂_zero _ _
-      map_add' := fun p q => eval₂_add _ _ }
-  have A : ∀ y, eval₂ f x y = T y := fun y => rfl
-  simp only [A]
-  rw [sum_def', map_finsuppSum, sum]
+      map_add' _ _ := eval₂_add _ _ }
+  have A : ∀ y, eval₂ f x y = T y := fun y ↦ rfl
+  simp [A, map_finsuppSum, sum]
 
 theorem eval₂_list_sum (l : List (SkewPolynomial R)) (x : S) :
     eval₂ f x l.sum = (l.map (eval₂ f x)).sum :=
@@ -184,14 +175,14 @@ section Eval
 
 variable [MulSemiringAction (Multiplicative ℕ) R] {x : R}
 
-/-- `eval x p` is the evaluation of the polynomial `p` at `x` -/
+/-- `eval x p` is the evaluation of the skew polynomial `p` at `x : R` -/
 def eval (x : R) (p : SkewPolynomial R) : R :=
   eval₂ (RingHom.id _) x p
 
 @[simp]
 theorem eval₂_id : eval₂ (RingHom.id _) x p = p.eval x := rfl
 
-theorem eval_eq_sum : p.eval x = p.sum fun e a => a * φ^[e] x := by
+theorem eval_eq_sum : p.eval x = p.sum fun e a ↦ a * φ^[e] x := by
   rw [eval, eval₂_eq_sum]
   rfl
 
@@ -206,15 +197,13 @@ theorem eval₂_at_apply {S : Type*} [Semiring S] [MulSemiringAction (Multiplica
 theorem eval₂_at_one {S : Type*} [Semiring S] [MulSemiringAction (Multiplicative ℕ) S]
     [MulActionHomClass (R →+* S) (Multiplicative ℕ) R S] (f : R →+* S) :
     p.eval₂ f 1 = f (p.eval 1) := by
-  convert eval₂_at_apply (p := p) f 1
-  simp
+  simp [← eval₂_at_apply f]
 
 @[simp]
 theorem eval₂_at_natCast {S : Type*} [Semiring S] [MulSemiringAction (Multiplicative ℕ) S]
     [MulActionHomClass (R →+* S) (Multiplicative ℕ) R S] (f : R →+* S) (n : ℕ) :
     p.eval₂ f n = f (p.eval n) := by
-  convert eval₂_at_apply (p := p) f n
-  simp
+  simp [← eval₂_at_apply f]
 
 @[simp]
 theorem eval₂_at_ofNat {S : Type*} [Semiring S] [MulSemiringAction (Multiplicative ℕ) S]
@@ -232,23 +221,19 @@ theorem eval_natCast {n : ℕ} :
 @[simp]
 lemma eval_ofNat (n : ℕ) [n.AtLeastTwo] (a : R) :
     (ofNat(n) : SkewPolynomial R).eval a = ofNat(n) * a := by
-  simp only [OfNat.ofNat, eval_natCast]
+  simp [OfNat.ofNat]
 
 @[simp]
-theorem eval_X : X.eval x = φ x :=
-  eval₂_X _ _
+theorem eval_X : X.eval x = φ x := eval₂_X _ _
 
 @[simp]
-theorem eval_monomial {n a} : (monomial n a).eval x = a * φ^[n] x :=
-  eval₂_monomial _ _
+theorem eval_monomial {n a} : (monomial n a).eval x = a * φ^[n] x := eval₂_monomial _ _
 
 @[simp]
-theorem eval_zero : (0 : SkewPolynomial R).eval x = 0 :=
-  eval₂_zero _ _
+theorem eval_zero : (0 : SkewPolynomial R).eval x = 0 := eval₂_zero _ _
 
 @[simp]
-theorem eval_add : (p + q).eval x = p.eval x + q.eval x :=
-  eval₂_add _ _
+theorem eval_add : (p + q).eval x = p.eval x + q.eval x := eval₂_add _ _
 
 @[simp]
 theorem eval_add' (x y : R) :
@@ -261,47 +246,45 @@ theorem eval_one : (1 : SkewPolynomial R).eval x = x := eval₂_one _ _
 @[simp]
 theorem eval_C_mul : (C a * p).eval x = a * p.eval x := by
   induction p using SkewPolynomial.induction_on' with
-  | add p q ph qh => simp only [mul_add, eval_add, ph, qh]
-  | monomial n b => simp only [mul_assoc, C_mul_monomial, eval_monomial]
+  | add _ _ hp hq => simp [mul_add, hp, hq]
+  | monomial => simp [mul_assoc]
 
 @[simp]
 theorem eval_natCast_mul {n : ℕ} : ((n : SkewPolynomial R) * p).eval x = n * p.eval x := by
   rw [← C_eq_natCast, eval_C_mul]
 
-/-- Polynomial evaluation commutes with `List.sum`. -/
+/-- Skew polynomial evaluation commutes with `List.sum`. -/
 theorem eval_listSum (l : List (SkewPolynomial R)) (x : R) : eval x l.sum = (l.map (eval x)).sum :=
   eval₂_list_sum ..
 
-/-- Polynomial evaluation commutes with `Multiset.sum`. -/
+/-- Skew polynomial evaluation commutes with `Multiset.sum`. -/
 theorem eval_multisetSum (s : Multiset (SkewPolynomial R)) (x : R) :
     eval x s.sum = (s.map (eval x)).sum :=
   eval₂_multiset_sum ..
 
 theorem eval_sum (p : SkewPolynomial R) (f : ℕ → R → SkewPolynomial R) (x : R) :
-    (p.sum f).eval x = p.sum fun n a => (f n a).eval x :=
+    (p.sum f).eval x = p.sum fun n a ↦ (f n a).eval x :=
   eval₂_sum _ _ _ _
 
 theorem eval_finset_sum (s : Finset ι) (g : ι → SkewPolynomial R) (x : R) :
     (∑ i ∈ s, g i).eval x = ∑ i ∈ s, (g i).eval x :=
   eval₂_finset_sum _ _ _ _
 
-/-- `IsRoot p x` implies `x` is a root of `p`. The evaluation of `p` at `x` is zero -/
-def IsRoot (p : SkewPolynomial R) (a : R) : Prop :=
-  p.eval a = 0
+/-- `IsRoot p x` states that `x` is a root of `p`, that is, the evaluation of `p` at `x` is zero. -/
+def IsRoot (p : SkewPolynomial R) (a : R) : Prop := p.eval a = 0
 
 instance IsRoot.decidable [DecidableEq R] : Decidable (IsRoot p a) := by
   unfold IsRoot; infer_instance
 
 @[simp]
-theorem IsRoot.def : IsRoot p a ↔ p.eval a = 0 :=
-  Iff.rfl
+theorem IsRoot.def : IsRoot p a ↔ p.eval a = 0 := Iff.rfl
 
 theorem IsRoot.eq_zero (h : IsRoot p x) : eval x p = 0 := h
 
 theorem not_isRoot_C (r a : R) (hra : r * a ≠ 0) : ¬IsRoot (C r) a := by simpa using hra
 
 theorem eval_surjective (x : Rˣ) : Function.Surjective <| eval x.val :=
-  fun y => ⟨C (y * x.inv), by simp [eval_C]⟩
+  fun y ↦ ⟨C (y * x.inv), by simp [eval_C]⟩
 
 end Eval
 
@@ -367,16 +350,14 @@ variable [MulSemiringAction (Multiplicative ℕ) R]
 @[simp]
 theorem eval₂_at_intCast [MulActionHomClass (R →+* S) (Multiplicative ℕ) R S] (f : R →+* S)
     (n : ℤ) : p.eval₂ f n = f (p.eval n) := by
-  convert eval₂_at_apply (p := p) f n
-  simp
+  simp [← eval₂_at_apply f]
 
 @[simp]
 theorem eval_intCast {n : ℤ} {x : R} : (n : SkewPolynomial R).eval x = n * x := by
-  simp only [← C_eq_intCast, eval_C]
+  simp [← C_eq_intCast]
 
 @[simp]
-theorem eval_neg (p : SkewPolynomial R) (x : R) : (-p).eval x = -p.eval x :=
-  eval₂_neg _
+theorem eval_neg (p : SkewPolynomial R) (x : R) : (-p).eval x = -p.eval x := eval₂_neg _
 
 @[simp]
 theorem eval_sub (p q : SkewPolynomial R) (x : R) : (p - q).eval x = p.eval x - q.eval x :=

@@ -8,6 +8,11 @@ import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.SmallDegree
 
 /-!
 # Degree of skew polynomials that are units
+
+## Main results
+
+* `SkewPolynomial.isUnit_iff` : if `R` is an integral domain `R`, then a skew polynomial `p : R{τ}`
+  is a unit if and only if it is the image of a unit of `R`.
 -/
 
 noncomputable section
@@ -28,7 +33,8 @@ variable [Ring R] [NoZeroDivisors R] {p q : SkewPolynomial R}
 lemma natDegree_eq_zero_of_isUnit (h : IsUnit p) : natDegree p = 0 := by
   nontriviality R
   obtain ⟨q, hq⟩ := h.exists_right_inv
-  have := natDegree_mul (left_ne_zero_of_mul_eq_one hq) (right_ne_zero_of_mul_eq_one hq)
+  have := natDegree_mul_of_injectiveSMul (left_ne_zero_of_mul_eq_one hq)
+    (right_ne_zero_of_mul_eq_one hq)
   rw [hq, natDegree_one, eq_comm, add_eq_zero] at this
   exact this.1
 
@@ -40,14 +46,13 @@ lemma degree_eq_zero_of_isUnit [Nontrivial R] (h : IsUnit p) : degree p = 0 :=
 lemma degree_coe_units [Nontrivial R] (u : (SkewPolynomial R)ˣ) :
     degree (u : SkewPolynomial R) = 0 := degree_eq_zero_of_isUnit ⟨u, rfl⟩
 
-/-- Characterization of a unit of a polynomial ring over an integral domain `R`.
-See `Polynomial.isUnit_iff_coeff_isUnit_isNilpotent` when `R` is a commutative ring. -/
+/-- Characterization of the units of a skew polynomial ring over an integral domain `R`. -/
 lemma isUnit_iff : IsUnit p ↔ ∃ r : R, IsUnit r ∧ C r = p :=
-  ⟨fun hp =>
+  ⟨fun hp ↦
     ⟨p.coeff 0,
       let h := eq_C_of_natDegree_eq_zero (natDegree_eq_zero_of_isUnit hp)
       ⟨isUnit_C.1 (h ▸ hp), h.symm⟩⟩,
-    fun ⟨_, hr, hrp⟩ => hrp ▸ isUnit_C.2 hr⟩
+    fun ⟨_, hr, hrp⟩ ↦ hrp ▸ isUnit_C.2 hr⟩
 
 lemma not_isUnit_of_degree_pos (p : SkewPolynomial R) (hpl : 0 < p.degree) : ¬ IsUnit p := by
   cases subsingleton_or_nontrivial R

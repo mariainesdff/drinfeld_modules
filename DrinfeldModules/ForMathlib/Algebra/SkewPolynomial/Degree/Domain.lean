@@ -23,7 +23,7 @@ section Semiring
 
 variable [Semiring R] {p q : SkewPolynomial R}
 
-lemma NoZeroDivisors.natDegree_mul [NoZeroDivisors R] [MulSemiringAction (Multiplicative ℕ) R]
+lemma natDegree_mul [NoZeroDivisors R] [MulSemiringAction (Multiplicative ℕ) R]
   {p q : SkewPolynomial R} (hp : p ≠ 0) (hq' : φ^[natDegree p] (leadingCoeff q) ≠ 0) :
     natDegree (p * q) = natDegree p + natDegree q := by
   have hq : q ≠ 0 := fun h0 ↦ by simp [h0] at hq'
@@ -34,7 +34,7 @@ lemma NoZeroDivisors.natDegree_mul [NoZeroDivisors R] [MulSemiringAction (Multip
     Nat.cast_add, ← degree_eq_natDegree hp, ← degree_eq_natDegree hq, NoZeroDivisors.degree_mul hq']
 
 @[simp]
-lemma natDegree_mul [NoZeroDivisors R] [MulSemiringAction (Multiplicative ℕ) R]
+lemma natDegree_mul_of_injectiveSMul [NoZeroDivisors R] [MulSemiringAction (Multiplicative ℕ) R]
     [InjectiveSMul (Multiplicative ℕ) R]
     {p q : SkewPolynomial R} (hp : p ≠ 0) (hq : q ≠ 0) :
     natDegree (p * q) = natDegree p + natDegree q := by
@@ -47,8 +47,8 @@ lemma natDegree_mul [NoZeroDivisors R] [MulSemiringAction (Multiplicative ℕ) R
 
 variable (p) in
 lemma natDegree_smul {S : Type*} [Semiring S] [Module S R] [Module.IsTorsionFree S R]
-    [IsCancelMulZero S] {a : S}
-    (ha : a ≠ 0) : (a • p).natDegree = p.natDegree := by
+    [IsCancelMulZero S] {a : S} (ha : a ≠ 0) :
+    (a • p).natDegree = p.natDegree := by
   by_cases hp : p = 0
   · simp only [hp, smul_zero]
   · apply natDegree_eq_of_le_of_coeff_ne_zero

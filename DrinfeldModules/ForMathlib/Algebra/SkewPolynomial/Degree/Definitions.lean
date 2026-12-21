@@ -15,15 +15,15 @@ import Mathlib.Order.SuccPred.Nat
 
 ## Main definitions
 
-* `SkewPolynomial.degree`: the degree of a polynomial, where `0` has degree `⊥`
-* `SkewPolynomial.natDegree`: the degree of a polynomial, where `0` has degree `0`
-* `SkewPolynomial.leadingCoeff`: the leading coefficient of a polynomial
-* `SkewPolynomial.Monic`: a polynomial is monic if its leading coefficient is 0
-* `SkewPolynomial.nextCoeff`: the next coefficient after the leading coefficient
+* `SkewPolynomial.degree`: the degree of a skew polynomial, where `0` has degree `⊥`.
+* `SkewPolynomial.natDegree`: the degree of a skew polynomial, where `0` has degree `0`.
+* `SkewPolynomial.leadingCoeff`: the leading coefficient of a skew polynomial.
+* `SkewPolynomial.Monic`: a skew polynomial is monic if its leading coefficient is 0.
+* `SkewPolynomial.nextCoeff`: the next coefficient after the leading coefficient.
 
 ## Main results
 
-* `SkewPolynomial.degree_eq_natDegree`: the degree and natDegree coincide for nonzero polynomials
+* `SkewPolynomial.degree_eq_natDegree`: the degree and natDegree agree for nonzero skew polynomials.
 -/
 
 noncomputable section
@@ -40,7 +40,7 @@ section Semiring
 
 variable [Semiring R] {p q r : SkewPolynomial R}
 
-/-- `degree p` is the degree of the polynomial `p`, i.e. the largest `X`-exponent in `p`.
+/-- `degree p` is the degree of the skew polynomial `p`, i.e. the largest `X`-exponent in `p`.
 `degree p = some n` when `p ≠ 0` and `n` is the highest power of `X` that appears in `p`, otherwise
 `degree 0 = ⊥`. -/
 def degree (p : SkewPolynomial R) : WithBot ℕ :=
@@ -54,7 +54,7 @@ def natDegree (p : SkewPolynomial R) : ℕ :=
 def leadingCoeff (p : SkewPolynomial R) : R :=
   coeff p (natDegree p)
 
-/-- a polynomial is `Monic` if its leading coefficient is 1 -/
+/-- A skew polynomial is `Monic` if its leading coefficient is 1. -/
 def Monic (p : SkewPolynomial R) :=
   leadingCoeff p = (1 : R)
 
@@ -79,7 +79,7 @@ theorem coeff_natDegree : coeff p (natDegree p) = leadingCoeff p := rfl
 
 @[simp]
 theorem degree_eq_bot : degree p = ⊥ ↔ p = 0 :=
-  ⟨fun h => support_eq_empty.1 (Finset.max_eq_bot.1 h), fun h => h.symm ▸ rfl⟩
+  ⟨fun h ↦ support_eq_empty.1 (Finset.max_eq_bot.1 h), fun h ↦ h.symm ▸ rfl⟩
 
 theorem degree_ne_bot : degree p ≠ ⊥ ↔ p ≠ 0 := degree_eq_bot.not
 
@@ -234,7 +234,7 @@ theorem degree_X_pow_le (n : ℕ) : degree (X ^ n : SkewPolynomial R) ≤ n := b
 
 end MulSemiringAction
 
-theorem coeff_ne_zero_of_eq_degree (hn : degree p = n) : coeff p n ≠ 0 := fun h =>
+theorem coeff_ne_zero_of_eq_degree (hn : degree p = n) : coeff p n ≠ 0 := fun h ↦
   mem_support_iff.mp (mem_of_max hn) h
 
 theorem degree_X_le : degree (X : SkewPolynomial R) ≤ 1 :=
@@ -364,10 +364,10 @@ theorem leadingCoeff_zero : leadingCoeff (0 : SkewPolynomial R) = 0 := rfl
 
 @[simp]
 theorem leadingCoeff_eq_zero : leadingCoeff p = 0 ↔ p = 0 :=
-  ⟨fun h =>
-    Classical.by_contradiction fun hp =>
+  ⟨fun h ↦
+    Classical.by_contradiction fun hp ↦
       mt mem_support_iff.1 (Classical.not_not.2 h) (mem_of_max (degree_eq_natDegree hp)),
-    fun h => h.symm ▸ leadingCoeff_zero⟩
+    fun h ↦ h.symm ▸ leadingCoeff_zero⟩
 
 theorem leadingCoeff_ne_zero : leadingCoeff p ≠ 0 ↔ p ≠ 0 := by rw [Ne, leadingCoeff_eq_zero]
 
@@ -388,7 +388,7 @@ theorem degree_erase_le (p : SkewPolynomial R) (n : ℕ) : degree (p.erase n) �
 theorem degree_erase_lt (hp : p ≠ 0) : degree (p.erase (natDegree p)) < degree p := by
   apply lt_of_le_of_ne (degree_erase_le _ _)
   rw [degree_eq_natDegree hp, degree, support_erase]
-  exact fun h => notMem_erase _ _ (mem_of_max h)
+  exact fun h ↦ notMem_erase _ _ (mem_of_max h)
 
 theorem degree_update_le (p : SkewPolynomial R) (n : ℕ) (a : R) :
     degree (p.update n a) ≤ max (degree p) n := by
@@ -400,9 +400,9 @@ theorem degree_update_le (p : SkewPolynomial R) (n : ℕ) (a : R) :
     exact le_rfl
 
 theorem degree_sum_le (s : Finset ι) (f : ι → SkewPolynomial R) :
-    degree (∑ i ∈ s, f i) ≤ s.sup fun b => degree (f b) :=
+    degree (∑ i ∈ s, f i) ≤ s.sup fun b ↦ degree (f b) :=
   Finset.cons_induction_on s (by simp only [sum_empty, sup_empty, degree_zero, le_refl])
-    fun a s has ih =>
+    fun a s has ih ↦
     calc
       degree (∑ i ∈ cons a s has, f i) ≤ max (degree (f a)) (degree (∑ i ∈ s, f i)) := by
         rw [Finset.sum_cons]; exact degree_add_le _ _
@@ -411,7 +411,7 @@ theorem degree_sum_le (s : Finset ι) (f : ι → SkewPolynomial R) :
 theorem natDegree_sum_le (s : Finset ι) (f : ι → SkewPolynomial R) :
     natDegree (∑ i ∈ s, f i) ≤ s.fold max 0 (natDegree ∘ f) :=
   Finset.cons_induction_on s (by simp only [sum_empty, fold_empty, natDegree_zero, le_refl])
-    fun a s has ih =>
+    fun a s has ih ↦
     calc
       _ ≤ max (natDegree (f a)) (natDegree (∑ i ∈ s, f i)) := by
         rw [Finset.sum_cons]; exact natDegree_add_le _ _
@@ -504,20 +504,18 @@ theorem leadingCoeff_one : leadingCoeff (1 : SkewPolynomial R) = 1 := leadingCoe
 @[simp]
 theorem monic_one : Monic (1 : SkewPolynomial R) := leadingCoeff_C _
 
-theorem Monic.ne_zero_of_polynomial_ne {r} (hp : Monic p) (hne : q ≠ r) : p ≠ 0 :=
+theorem Monic.ne_zero_of_skewPolynomial_ne {r} (hp : Monic p) (hne : q ≠ r) : p ≠ 0 :=
   haveI := Nontrivial.of_polynomial_ne hne
   hp.ne_zero
 
 theorem natDegree_mul_le {p q : SkewPolynomial R} :
-    natDegree (p * q) ≤ natDegree p + natDegree q := by
-  apply natDegree_le_of_degree_le
-  apply le_trans (degree_mul_le p q)
-  rw [Nat.cast_add]
-  apply add_le_add <;> apply degree_le_natDegree
+    natDegree (p * q) ≤ natDegree p + natDegree q :=
+  natDegree_le_of_degree_le
+    (le_trans (degree_mul_le p q) (add_le_add degree_le_natDegree degree_le_natDegree))
 
 theorem natDegree_mul_le_of_le (hp : natDegree p ≤ m) (hg : natDegree q ≤ n) :
     natDegree (p * q) ≤ m + n :=
-natDegree_mul_le.trans <| add_le_add ‹_› ‹_›
+  natDegree_mul_le.trans <| add_le_add ‹_› ‹_›
 
 theorem natDegree_pow_le {p : SkewPolynomial R} {n : ℕ} : (p ^ n).natDegree ≤ n * p.natDegree := by
   induction n with
@@ -529,7 +527,6 @@ theorem natDegree_pow_le_of_le (n : ℕ) (hp : natDegree p ≤ m) :
   natDegree_pow_le.trans (Nat.mul_le_mul le_rfl ‹_›)
 
 end MulSemiringAction
-
 
 theorem natDegree_eq_zero_iff_degree_le_zero : p.natDegree = 0 ↔ p.degree ≤ 0 := by
   rw [← nonpos_iff_eq_zero, natDegree_le_iff_degree_le, Nat.cast_zero]
@@ -553,8 +550,8 @@ end Semiring
 
 section NontrivialSemiring
 
-variable [Semiring R] [Nontrivial R] {p q : SkewPolynomial R} (n : ℕ)
-  [MulSemiringAction (Multiplicative ℕ) R]
+variable [Semiring R] [Nontrivial R] [MulSemiringAction (Multiplicative ℕ) R]
+  {p q : SkewPolynomial R} (n : ℕ)
 
 @[simp]
 theorem degree_X_pow : degree ((X : SkewPolynomial R) ^ n) = n := by

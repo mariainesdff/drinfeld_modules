@@ -20,8 +20,6 @@ the `p^n-th` Frobenius map.
   the by the `p^n-th` Frobenius map.
 -/
 
-universe u
-
 noncomputable section
 
 open Function Multiplicative Set WithZero

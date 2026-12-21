@@ -7,12 +7,12 @@ import Mathlib.Algebra.SkewMonoidAlgebra.Support
 import DrinfeldModules.ForMathlib.Algebra.SkewPolynomial.Degree.Operations
 
 /-!
-# Degree and support of univariate polynomials
+# Degree and support of univariate skew polynomials
 
 ## Main results
-* `Polynomial.as_sum_support`: write `p : SkewPolynomial R` as a sum over its support
-* `Polynomial.as_sum_range`: write `p : SkewPolynomial R` as a sum over `{0, ..., natDegree p}`
-* `Polynomial.natDegree_mem_support_of_nonzero`: `natDegree p ∈ support p` if `p ≠ 0`
+* `SkewPolynomial.as_sum_support`: write `p : SkewPolynomial R` as a sum over its support.
+* `SkewPolynomial.as_sum_range`: write `p : SkewPolynomial R` as a sum over `{0, ..., natDegree p}`.
+* `SkewPolynomial.natDegree_mem_support_of_nonzero`: `natDegree p ∈ support p` if `p ≠ 0`.
 -/
 
 noncomputable section
@@ -74,9 +74,7 @@ theorem sum_over_range [AddCommMonoid S] (p : SkewPolynomial R) {f : ℕ → R �
 theorem sum_fin [AddCommMonoid S] (f : ℕ → R → S) (hf : ∀ i, f i 0 = 0) {n : ℕ}
     {p : SkewPolynomial R} (hn : p.degree < n) : (∑ i : Fin n, f i (p.coeff i)) = p.sum f := by
   by_cases hp : p = 0
-  · rw [hp, sum_zero_index, Finset.sum_eq_zero]
-    intro i _
-    exact hf i
+  · simp [hp, hf]
   rw [sum_over_range' _ hf n ((natDegree_lt_iff_degree_lt hp).mpr hn),
     Fin.sum_univ_eq_sum_range fun i => f i (p.coeff i)]
 
@@ -112,8 +110,6 @@ theorem card_supp_le_succ_natDegree (p : SkewPolynomial R) : #p.support ≤ p.na
 theorem le_degree_of_mem_supp (a : ℕ) : a ∈ p.support → ↑a ≤ degree p :=
   le_degree_of_ne_zero ∘ mem_support_iff.mp
 
--- Note : There exists `Polynomial.nonempty_support_iff` and `Polynomial.support_nonempty`
--- (Duplicate thms)
 theorem nonempty_support_iff : p.support.Nonempty ↔ p ≠ 0 := by
   rw [Ne, ← Finset.ne_empty_iff_nonempty, Ne, ← support_eq_empty]
 
