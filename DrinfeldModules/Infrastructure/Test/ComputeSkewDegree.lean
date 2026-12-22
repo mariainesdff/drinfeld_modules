@@ -58,6 +58,13 @@ example [MulSemiringAction (Multiplicative ℕ) R] [Nontrivial R] [CharZero R] :
     (3 * ((X (R := R)) ^ 2)).natDegree = 2 := by
   compute_skew_degree!
 
+example [MulSemiringAction (Multiplicative ℕ) R] [Nontrivial R] [CharZero R] :
+    ((X (R := R)) ^ 2 * X^ 2).natDegree = 4 := by
+  compute_skew_degree!
+  all_goals
+  · have : X (R := R) ^ 2 * X ^ 2 = X ^ 4 := by grind
+    simp [this]
+
 /- ## `degree` inequality -/
 
 example [Nontrivial R] {r : R} : (C r).degree ≤ 2 := by
