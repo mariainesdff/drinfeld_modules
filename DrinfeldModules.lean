@@ -66,7 +66,6 @@ import DrinfeldModules.ForMathlib.TorsionLemmas
 import DrinfeldModules.Infrastructure.ComputeSkewDegree
 import DrinfeldModules.Infrastructure.Notation
 import DrinfeldModules.Infrastructure.SkewPoly.Attr
-import DrinfeldModules.Infrastructure.SkewPoly.FractionQF
 import DrinfeldModules.Infrastructure.SkewPoly.SkewNF
 import DrinfeldModules.Infrastructure.Test.ComputeSkewDegree
 import DrinfeldModules.Infrastructure.Test.SkewPoly

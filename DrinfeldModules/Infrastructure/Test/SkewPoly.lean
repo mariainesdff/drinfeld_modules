@@ -73,15 +73,12 @@ example (a : ZMod 2) (n : ℕ) : C a * X ^ n - C a * X ^ n = 0 := by
   skew_coeffs
   case deg_n => ring
 
--- deferred `≠ 0` obligations are named after the denominator atom
-/--
-error: unsolved goals
-case ne_zero_b
-a b : ZMod 2
-⊢ b ≠ 0
--/
-#guard_msgs in
-example (a b : ZMod 2) : X * C (a / b) = C (a ^ 2 / b ^ 2) * X := by skew_coeffs
+-- fractional coefficients are emitted as written
+example (a b : ZMod 2) : X * C (a / b) = C (a ^ 2 / b ^ 2) * X := by
+  skew_coeffs
+  case deg_1 =>
+    guard_target = (a / b) ^ 2 = a ^ 2 / b ^ 2
+    exact div_pow a b 2
 
 /-! ## Symbolic degrees and zero-padding -/
 
@@ -94,9 +91,82 @@ example (a : ZMod 2) (n : ℕ) : C a * X ^ n - C a * X ^ n = 0 := by skew_poly
 
 /-! ## Fraction-field coefficients -/
 
-example (a b : ZMod 2) (hb : b ≠ 0) : X * C (a / b) = C (a ^ 2 / b ^ 2) * X := by skew_poly
+-- identities that hold for the junk values `a / 0 = 0` need no nonzeroness hypothesis
+example (a b : ZMod 2) : X * C (a / b) = C (a ^ 2 / b ^ 2) * X := by skew_poly
 
-example (a b : ZMod 2) (hb : b ≠ 0) : C (a / b) * C (a / b) = C (a ^ 2 / b ^ 2) := by
+example (a : ZMod 2) : X * C a⁻¹ = C (a ^ 2)⁻¹ * X := by skew_poly
+
+example (a b : ZMod 2) : C (a / b) * C (a / b) = C (a ^ 2 / b ^ 2) := by skew_poly
+
+-- cancellation uses the `≠ 0` hypotheses in context
+example (a b : ZMod 2) (hb : b ≠ 0) : C (a / b) * C b = C a := by skew_poly
+
+example (a b c d : ZMod 2) (hb : b ≠ 0) (hd : d ≠ 0) :
+    C (a / b + c / d) * X = C ((a * d + c * b) / (b * d)) * X := by skew_poly
+
+/-! ## Ring-valued definitions in the coefficients
+
+A coefficient identity mentioning a definition has it unfolded before `grind` sees it, unless
+a passed relation talks about every definition in the identity. -/
+
+namespace SkewNF.Test
+
+/-- A definition that no relation mentions. -/
+def u : ZMod 3 := 1 + 1
+
+/-- A definition that unfolds to a numeral, with a relation that does not determine it. -/
+def w : ZMod 3 := 2
+
+theorem w_sq : w ^ 2 = 1 := by decide
+
+/-- A square root of `1` in `ZMod 3`. -/
+structure Root where
+  /-- The root. -/
+  val : ZMod 3
+  sq : val ^ 2 = 1
+
+/-- An unspecified square root of `1`. -/
+opaque root : Root := ⟨1, one_pow 2⟩
+
+/-- A definition whose unfolding is of no use: only `r_sq` says anything about it. -/
+def r : ZMod 3 := root.val
+
+theorem r_sq : r ^ 2 = 1 := root.sq
+
+-- an uncovered definition is unfolded
+example (a : ZMod 3) : (C u * X + C a) * X = C 2 * X ^ 2 + C a * X := by skew_poly
+
+-- the unfolding may close a coefficient goal by itself
+example : C w * X = C 2 * X := by skew_poly
+
+-- a covered definition stays folded, for the relation to apply
+example : C (r ^ 2) * X + C r = X + C r := by skew_poly [r_sq]
+
+-- a covered identity next to one that needs unfolding
+example : C (r ^ 2) * X + C u = X + C 2 := by skew_poly [r_sq]
+
+-- a covered identity that the relation does not close is unfolded as a last resort
+example : C w * X + C (w + 1) = C 2 * X := by skew_poly [w_sq]
+
+set_option linter.style.longLine false in
+/--
+error: skew_poly: `grind` could not discharge the `deg_1` coefficient identity — neither as written nor after unfolding [u]:
+  u = 1
+Run `skew_coeffs` to inspect all coefficient goals, pass missing relations (`skew_poly [rel₁, …]`), raise the solver budget (`skew_poly (ringSteps := …)`), or plug in a custom discharger (`skew_poly (disch := tac)`).
+An unprovable `c = 0` goal can also mean the degree structures of the two sides do not align (an unmatched `X ^ n` term).
+-/
+#guard_msgs in
+example : C u * X = X := by skew_poly
+
+end SkewNF.Test
+
+/-! ## Variables introduced inside the proof
+
+The batched discharge must run in the local context of the coefficient goals. -/
+
+example : ∀ a b : ZMod 2,
+    (X + C a) * (X + C b) = X ^ 2 + C (b ^ 2 + a) * X + C (b * a) := by
+  intro a b
   skew_poly
 
 /-! ## Normal form: goal position and `at h` -/
